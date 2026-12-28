@@ -1,0 +1,68 @@
+/// Phase 0 spike: torrent-style file I/O through the portable `std.sys.Fs`
+/// service: create, size with `truncate` (sparse where the OS allows), write
+/// blocks at offsets with `write_at`, read them back with `read_at`.
+///
+///   blood run transfusion.spikes.disk.main -- /tmp/tfx-sparse.bin
+///   stat -c '%s bytes, %b blocks of %B' /tmp/tfx-sparse.bin   (Linux)
+///   stat -f '%z bytes, %b blocks' /tmp/tfx-sparse.bin          (macOS)
+namespace transfusion.spikes.disk
+
+pub const BLOCK: u64 = 16384
+
+/// A block whose bytes encode its index, so a misplaced block is caught.
+pub fn block_bytes(index: u64) -> Vec<u8> {
+    let v: Vec<u8> = Vec.filled(BLOCK, 0u8)
+    for i in 0..BLOCK {
+        v[i] = ((index * 31 + i) % 251).to_u8()
+    }
+    v
+}
+
+/// Create `path` with logical size `size`, write the block at each offset in
+/// `offsets` (block-aligned), read each back, and return how many matched.
+pub fn write_blocks(path: str, size: u64, offsets: [u64]) -> u64 needs { std.sys.Fs } fails { std.sys.IoError } {
+    let fd = std.sys.Fs.open(path, std.sys.OpenHow.ReadWriteCreateTrunc)?
+    defer std.sys.Fs.close_quiet(move fd)
+    std.sys.Fs.truncate(fd, size)?
+    for at in offsets {
+        let data = block_bytes(at / BLOCK)
+        let wrote = std.sys.Fs.write_at(fd, at, data)?
+        if wrote != BLOCK {
+            fail std.sys.IoError { kind: .Invalid, path: "short write" }
+        }
+    }
+    std.sys.Fs.sync(fd, std.os.SyncMode.Stable)?
+    let matched: u64 = 0
+    for at in offsets {
+        let buf = std.bytes.Bytes.with_capacity(BLOCK)
+        let got = std.sys.Fs.read_at(fd, at, BLOCK, mut buf)?
+        if got == BLOCK && buf.view_of() == block_bytes(at / BLOCK).view_of() {
+            matched += 1
+        }
+    }
+    matched
+}
+
+/// Logical size of `path`.
+pub fn file_len(path: str) -> u64 needs { std.sys.Fs } fails { std.sys.IoError } {
+    std.sys.Fs.stat(path)?.len
+}
+
+pub fn main() -> u8 needs { std.sys.Fs, std.sys.Env, std.sys.Stdio } {
+    let args = std.os.args()
+    let path = if args.len() > 0 { args[args.len() - 1].clone() } else { "tfx-sparse.bin" }
+    let size: u64 = 1u64 << 30
+    // First block, one in the middle, and the last one: a 1 GiB file with 48 KiB of data.
+    let offsets: Vec<u64> = [0, size / 2, size - BLOCK]
+    try {
+        let matched = write_blocks(path, size, offsets)?
+        let len = file_len(path)?
+        std.sys.Stdio.write_out("$path: logical size $len, blocks verified $matched of ${offsets.len()}\n")?
+        0
+    } catch {
+        std.sys.IoError { path, .. } => {
+            std.sys.Stdio.eprintln("disk spike failed: $path")
+            1
+        }
+    }
+}

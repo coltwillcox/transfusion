@@ -1,0 +1,120 @@
+/// Phase 0 spike: TCP and UDP through the portable `std.sys.Net` service only.
+/// The same code runs on the real loopback (`std.sys.Net.Live`) and on std's
+/// in-memory network (`std.sim.SimNet`), which is the test seam for swarm sims.
+///
+///   blood run transfusion.spikes.net.main
+///   blood test spikes/net_tests.blood
+namespace transfusion.spikes.net
+
+/// A connect timeout of `ms` milliseconds.
+pub fn timeout_ms(ms: i64) -> std.os.Timespec {
+    std.os.Timespec { sec: ms / 1000, nsec: (ms % 1000) * 1_000_000 }
+}
+
+/// Wait until `fd` is readable or `timeout_ns` passes; true when readable.
+/// This is how peer code waits: through `std.sys.Poll`, which is epoll,
+/// kqueue or WSAPoll live, and `std.sim.SimPoll` (virtual time) in tests.
+pub fn wait_readable(fd: std.os.Fd, timeout_ns: u64) -> bool needs { std.sys.Poll } fails { std.sys.IoError } {
+    let p = std.sys.Poll.open()?
+    defer std.sys.Poll.close(mut p) ?? ()
+    std.sys.Poll.register_fd(mut p, fd.borrow(), std.sys.Token { raw: 1 }, std.sys.Interest.of(.Readable))?
+    let events: Vec<std.sys.PollEvent> = Vec.with_capacity(1)
+    std.sys.Poll.wait(mut p, mut events, .Some(timeout_ns))? > 0
+}
+
+/// Receive exactly `want` bytes from `fd` into a fresh buffer, waiting for
+/// readiness (up to 5 s per wait) whenever the socket has nothing yet.
+pub fn recv_exact(fd: std.os.Fd, want: u64) -> std.bytes.Bytes needs { std.sys.Net, std.sys.Poll } fails { std.sys.IoError } {
+    let buf = std.bytes.Bytes.with_capacity(want)
+    while buf.len() < want {
+        let n = try {
+            std.sys.Net.recv_upto(fd, mut buf, want - buf.len())?
+        } catch {
+            std.sys.IoError { kind: .WouldBlock, .. } => {
+                if !wait_readable(fd, 5_000_000_000)? {
+                    fail std.sys.IoError { kind: .TimedOut, path: "recv_exact" }
+                }
+                continue
+            }
+            e => fail e
+        }
+        if n == 0 {
+            fail std.sys.IoError { kind: .UnexpectedEof, path: "recv_exact" }
+        }
+    }
+    buf
+}
+
+/// Listen on an ephemeral loopback port, connect to it, send `msg` from the
+/// client, echo it back from the server, and return what the client read.
+/// Single-threaded: the kernel (or SimNet) completes the handshake into the
+/// listen backlog, so connect returns before accept runs.
+pub fn tcp_echo(msg: [u8]) -> Vec<u8> needs { std.sys.Net, std.sys.Poll } fails { std.sys.IoError } {
+    let listener = std.sys.Net.listen(std.sys.SocketAddr.localhost(0), std.sys.ListenOptions {})?
+    defer std.sys.Net.close_quiet(move listener)
+    let port = std.sys.Net.local_port(listener)?
+    let client = std.sys.Net.connect(std.sys.SocketAddr.localhost(port), .Some(timeout_ms(2000)))?
+    defer std.sys.Net.close_quiet(move client)
+    let server = std.sys.Net.accept(listener)?
+    defer std.sys.Net.close_quiet(move server)
+
+    std.sys.Net.send(client, msg)?
+    let got = recv_exact(server, msg.len())?
+    std.sys.Net.send(server, got.view_of())?
+    let back = recv_exact(client, msg.len())?
+    back.into_vec()
+}
+
+/// Bind two UDP sockets on loopback, send `msg` from one to the other, and
+/// return the payload plus whether the sender's port was reported correctly.
+pub fn udp_roundtrip(msg: [u8]) -> (Vec<u8>, bool) needs { std.sys.Net } fails { std.sys.IoError } {
+    let a = std.sys.bind_udp(std.sys.SocketAddr.localhost(0))?
+    defer std.sys.Net.close_quiet(move a)
+    let b = std.sys.bind_udp(std.sys.SocketAddr.localhost(0))?
+    defer std.sys.Net.close_quiet(move b)
+    let a_port = std.sys.Net.local_port(a)?
+    let b_port = std.sys.Net.local_port(b)?
+
+    let _ = std.sys.Net.send_to(b, std.sys.SocketAddr.localhost(a_port), msg)?
+    let buf = std.bytes.Bytes.with_capacity(1500)
+    let info = std.sys.Net.recv_from(a, mut buf, 1500)?
+    (buf.into_vec(), info.addr.port() == b_port)
+}
+
+/// Connect to a loopback port nobody listens on; returns the failure kind.
+pub fn connect_refused() -> std.sys.IoKind needs { std.sys.Net } {
+    // Bind and close a listener to get a port that is very likely free.
+    let port = try {
+        let l = std.sys.Net.listen(std.sys.SocketAddr.localhost(0), std.sys.ListenOptions {})?
+        defer std.sys.Net.close_quiet(move l)
+        std.sys.Net.local_port(l)?
+    } catch {
+        e => return e.kind
+    }
+    try {
+        let fd = std.sys.Net.connect(std.sys.SocketAddr.localhost(port), .Some(timeout_ms(1000)))?
+        std.sys.Net.close_quiet(move fd)
+        std.sys.IoKind.Invalid
+    } catch {
+        e => e.kind
+    }
+}
+
+pub fn main() -> u8 needs { std.sys.Net, std.sys.Poll, std.sys.Stdio } {
+    try {
+        let msg: Vec<u8> = b"BitTorrent protocol"
+        let echoed = tcp_echo(msg)?
+        let same = echoed == msg
+        std.sys.Stdio.write_out("tcp echo: ${echoed.len()} bytes, ok=$same\n")?
+        let (payload, port_ok) = udp_roundtrip(b"d1:ad2:id20:abcdefghij0123456789e1:q4:ping1:t2:aa1:y1:qe")?
+        std.sys.Stdio.write_out("udp: ${payload.len()} bytes, sender port ok=$port_ok\n")?
+        let refused = connect_refused() == std.sys.IoKind.Other { code: std.os.ECONNREFUSED }
+        std.sys.Stdio.write_out("connect to closed port refused: $refused\n")?
+        0
+    } catch {
+        std.sys.IoError { path, .. } => {
+            std.sys.Stdio.eprintln("net spike failed: $path")
+            1
+        }
+    }
+}

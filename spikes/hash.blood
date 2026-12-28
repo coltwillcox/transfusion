@@ -1,0 +1,95 @@
+/// Phase 0 spike: piece hashing throughput with std `Sha1`, one thread vs
+/// `PoolTasks`, compared against `sha1sum`.
+///
+///   blood build transfusion.spikes.hash.main --release -o /tmp/tfx-hash
+///   /tmp/tfx-hash /tmp/tfx-hash.bin && sha1sum /tmp/tfx-hash.bin
+namespace transfusion.spikes.hash
+
+/// 256 KiB, a common piece size.
+pub const PIECE: u64 = 262144
+
+/// Lowercase hex of `bytes`.
+pub fn hex(bytes: [u8]) -> str {
+    let digits = "0123456789abcdef"
+    let out = std.bytes.Bytes.with_capacity(bytes.len() * 2)
+    for b in bytes {
+        out.push_byte(digits.byte((b >> 4).to_u64()))
+        out.push_byte(digits.byte((b & 15u8).to_u64()))
+    }
+    out.to_str() ?? ""
+}
+
+/// One xorshift64 step.
+@overflow(wrap)
+pub fn xorshift(x: u64) -> u64 {
+    let y = x ^ (x << 13)
+    let z = y ^ (y >> 7)
+    z ^ (z << 17)
+}
+
+/// `len` bytes of deterministic pseudo-random data (xorshift64).
+pub fn test_data(len: u64) -> Vec<u8> {
+    let v: Vec<u8> = Vec.filled(len, 0u8)
+    let x: u64 = 0x9E3779B97F4A7C15
+    for i in 0..len {
+        x = xorshift(x)
+        v[i] = (x & 255).to_u8()
+    }
+    v
+}
+
+/// SHA-1 of every piece of `data`, on one thread.
+pub fn hash_pieces_serial(data: [u8]) -> Vec<[u8; 20]> {
+    let n = data.len() / PIECE
+    let out: Vec<[u8; 20]> = Vec.with_capacity(n)
+    for i in 0..n {
+        out.push(std.crypto.sha1(data[i * PIECE..(i + 1) * PIECE]))
+    }
+    out
+}
+
+/// SHA-1 of every piece of `data`, spread over the task pool.
+pub fn hash_pieces_parallel(data: [u8]) -> Vec<[u8; 20]> needs { std.tasks.Tasks } {
+    let n = data.len() / PIECE
+    let indices: Vec<u64> = Vec.with_capacity(n)
+    for i in 0..n { indices.push(i) }
+    std.tasks.par_map(indices) { i => std.crypto.sha1(data[i * PIECE..(i + 1) * PIECE]) }
+}
+
+/// MiB per second for `bytes` in `ns`.
+pub fn mib_per_s(bytes: u64, ns: u64) -> u64 {
+    let us = ns / 1000
+    if us == 0 { 0 } else { bytes * 1_000_000 / us / 1048576 }
+}
+
+pub fn main() -> u8 needs { std.sys.Fs, std.sys.Env, std.sys.Stdio } {
+    let args = std.os.args()
+    let path = if args.len() > 0 { args[args.len() - 1].clone() } else { "tfx-hash.bin" }
+    let size: u64 = 1024 * PIECE // 256 MiB
+    let data = test_data(size)
+
+    let t0 = std.perf.now_ns()
+    let serial = hash_pieces_serial(data)
+    let t1 = std.perf.now_ns()
+    let parallel = provide { std.tasks.PoolTasks } { hash_pieces_parallel(data) }
+    let t2 = std.perf.now_ns()
+    let whole = std.crypto.sha1(data)
+    let t3 = std.perf.now_ns()
+
+    let threads = provide { std.tasks.PoolTasks } { std.tasks.Tasks.width() }
+    let same = serial.len() == parallel.len() && serial == parallel
+    try {
+        std.sys.Stdio.write_out("pieces: ${serial.len()} x 256 KiB, serial == parallel: $same\n")?
+        std.sys.Stdio.write_out("serial:   ${mib_per_s(size, t1 - t0)} MiB/s (${(t1 - t0) / 1_000_000} ms)\n")?
+        std.sys.Stdio.write_out("parallel: ${mib_per_s(size, t2 - t1)} MiB/s on $threads threads (${(t2 - t1) / 1_000_000} ms)\n")?
+        std.sys.Stdio.write_out("whole-buffer sha1: ${hex(whole)} (${mib_per_s(size, t3 - t2)} MiB/s)\n")?
+        std.sys.Fs.write(path, data)?
+        std.sys.Stdio.write_out("wrote $path for sha1sum\n")?
+        0
+    } catch {
+        std.sys.IoError { path, .. } => {
+            std.sys.Stdio.eprintln("hash spike failed: $path")
+            1
+        }
+    }
+}

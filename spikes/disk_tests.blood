@@ -1,0 +1,33 @@
+namespace transfusion.spikes.disk
+
+test "blocks land at their offsets in an in-memory fs" {
+    provide { std.sys.MemFs } {
+        let offsets: Vec<u64> = [0, BLOCK * 10, BLOCK * 99]
+        assert write_blocks("/t.bin", BLOCK * 100, offsets)? == 3
+        assert file_len("/t.bin")? == BLOCK * 100
+    }
+}
+
+test "blocks land at their offsets on the real fs" {
+    provide { std.sys.SystemFs, std.sys.SystemEnv } {
+        let dir = std.r#test.TempDir.with_prefix("tfx-disk")?
+        defer std.r#test.TempDir.close(move dir)?
+        let path = dir.join("t.bin")?
+        let offsets: Vec<u64> = [0, BLOCK * 1000, BLOCK * 4095]
+        assert write_blocks(path, BLOCK * 4096, offsets)? == 3
+        assert file_len(path)? == BLOCK * 4096
+    }
+}
+
+test "unwritten ranges read back as zeros" {
+    provide { std.sys.MemFs } {
+        let offsets: Vec<u64> = [BLOCK * 2]
+        let _ = write_blocks("/z.bin", BLOCK * 4, offsets)?
+        let fd = std.sys.Fs.open("/z.bin", std.sys.OpenHow.Read)?
+        defer std.sys.Fs.close_quiet(move fd)
+        let buf = std.bytes.Bytes.with_capacity(BLOCK)
+        assert std.sys.Fs.read_at(fd, BLOCK, BLOCK, mut buf)? == BLOCK
+        let zeros: Vec<u8> = Vec.filled(BLOCK, 0u8)
+        assert buf.view_of() == zeros.view_of()
+    }
+}

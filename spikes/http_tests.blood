@@ -1,0 +1,93 @@
+namespace transfusion.spikes.http
+
+test "raw bytes are percent-encoded as BEP 3 expects" {
+    assert percent_encode(sample_info_hash()) == "%124Vx%9A%BC%DE%F1%23E%00%FFA~-%20%25%26%3D%3F"
+    assert percent_encode(b"-TF0001-") == "-TF0001-"
+    assert percent_encode(b"") == ""
+}
+
+test "announce url carries every field" {
+    let a = Announce { info_hash: sample_info_hash(), peer_id: sample_peer_id(), port: 6881, uploaded: 1, downloaded: 2, left: 3, event: "started" }
+    let url = announce_url("http://t.example/announce", a)
+    assert url.starts_with("http://t.example/announce?info_hash=%124Vx%9A")
+    assert url.contains("&peer_id=-TF0001-890123456789&port=6881&uploaded=1&downloaded=2&left=3&compact=1&event=started")
+}
+
+test "a passkey query in the tracker url is kept" {
+    let a = Announce { info_hash: sample_info_hash(), peer_id: sample_peer_id(), port: 1, uploaded: 0, downloaded: 0, left: 0 }
+    let url = announce_url("http://t.example/announce?passkey=abc", a)
+    assert url.starts_with("http://t.example/announce?passkey=abc&info_hash=")
+    assert !url.contains("&event=")
+}
+
+test "announce returns the body from a stubbed tracker" {
+    provide { http.Client.Stub(.empty()) } {
+        http.ClientStubCtrl.on_get("/announce", 200, "d8:intervali1800e5:peers0:e")
+        let a = Announce { info_hash: sample_info_hash(), peer_id: sample_peer_id(), port: 1, uploaded: 0, downloaded: 0, left: 0 }
+        let body = announce("http://t.example/announce", a)?
+        assert body == b"d8:intervali1800e5:peers0:e"
+    }
+}
+
+/// A bencoded reply with one compact peer, 127.0.0.1:6881, whose port bytes
+/// (0x1a 0xe1) and a 0xff byte make the body invalid UTF-8.
+pub fn tracker_reply_body() -> Vec<u8> {
+    let b: Vec<u8> = b"d8:intervali1800e5:peers6:"
+    b.push(127u8)
+    b.push(0u8)
+    b.push(0u8)
+    b.push(1u8)
+    b.push(0x1au8)
+    b.push(0xe1u8)
+    let tail: Vec<u8> = b"2:xx1:"
+    for x in tail { b.push(x) }
+    b.push(0xffu8)
+    b.push('e')
+    b
+}
+
+/// `serve_once`, with any failure reported as an `ERROR` line.
+pub fn serve_once_or_error(listener: std.os.Fd, body: [u8]) -> str needs { std.sys.Net } {
+    try { serve_once(listener, body)? } catch {
+        std.sys.IoError { .. } => "ERROR io",
+        std.Malformed { .. } => "ERROR utf8",
+    }
+}
+
+/// A fake tracker: accept one connection on `listener`, read the request
+/// head, answer `body`, and return the request line exactly as received.
+pub fn serve_once(listener: std.os.Fd, body: [u8]) -> str needs { std.sys.Net } fails { std.sys.IoError, std.Malformed } {
+    let conn = std.sys.Net.accept(listener)?
+    defer std.sys.Net.close_quiet(move conn)
+    let rx = std.bytes.Bytes.with_capacity(4096)
+    while rx.view_of().find(0, rx.len(), b"\r\n\r\n") == rx.len() {
+        if std.sys.Net.recv_upto(conn, mut rx, 4096)? == 0 { break }
+    }
+    let head = rx.to_str()?
+    let line_end = head.find("\r\n") ?? head.len()
+    let resp = std.bytes.Bytes.new()
+    resp.push_str("HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: ${body.len()}\r\nConnection: close\r\n\r\n")
+    resp.push_bytes(body)
+    std.sys.Net.send(conn, resp.view_of())?
+    head[0..line_end].clone()
+}
+
+test "announce over the real loopback: exact request target, binary body intact" {
+    provide { std.sys.Host, http.DnsLookup, http.ClientFetch(tracker_fetch_config()), std.tasks.PoolTasks } {
+        let listener = std.sys.Net.listen(std.sys.SocketAddr.localhost(0), std.sys.ListenOptions {})?
+        defer std.sys.Net.close_quiet(move listener)
+        let port = std.sys.Net.local_port(listener)?
+        let want = tracker_reply_body()
+        let a = Announce { info_hash: sample_info_hash(), peer_id: sample_peer_id(), port: 6881, uploaded: 0, downloaded: 0, left: 754974720, event: "started" }
+
+        let (line, body) = scope {
+            let server = fork { serve_once_or_error(listener, want) }
+            let got = try announce("http://127.0.0.1:$port/announce", a)
+            (std.tasks.Task.join_ok(move server), got)
+        }
+        let body = body?
+        let expected = "GET /announce${announce_url("", a)} HTTP/1.1"
+        assert line == expected
+        assert body == want
+    }
+}

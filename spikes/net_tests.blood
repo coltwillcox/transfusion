@@ -1,0 +1,70 @@
+namespace transfusion.spikes.net
+
+test "tcp echo over the real loopback" {
+    provide { std.sys.Net.Live, std.sys.Poll.Live } {
+        let msg: Vec<u8> = b"BitTorrent protocol"
+        assert tcp_echo(msg)? == msg
+    }
+}
+
+test "udp round trip over the real loopback" {
+    provide { std.sys.Net.Live, std.sys.Poll.Live } {
+        let msg: Vec<u8> = b"d1:q4:pinge"
+        let (got, port_ok) = udp_roundtrip(msg)?
+        assert got == msg
+        assert port_ok
+    }
+}
+
+test "connect to a closed loopback port is refused" {
+    provide { std.sys.Net.Live, std.sys.Poll.Live } {
+        assert connect_refused() == std.sys.IoKind.Other { code: std.os.ECONNREFUSED }
+    }
+}
+
+test "tcp echo over std.sim.SimNet" {
+    provide { std.sim.SimTapeStore(), std.sim.SimClockStore(), std.sim.SimNetStore(), std.sim.NetEnv } {
+        let msg: Vec<u8> = b"BitTorrent protocol"
+        assert tcp_echo(msg)? == msg
+    }
+}
+
+test "udp round trip over std.sim.SimNet" {
+    provide { std.sim.SimTapeStore(), std.sim.SimClockStore(), std.sim.SimNetStore(), std.sim.NetEnv } {
+        let msg: Vec<u8> = b"d1:q4:pinge"
+        let (got, port_ok) = udp_roundtrip(msg)?
+        assert got == msg
+        assert port_ok
+    }
+}
+
+test "tcp echo survives short reads and writes on SimNet" (seed: u64) {
+    provide { std.sim.SimTapeStore(), std.sim.SimClockStore(), std.sim.SimNetStore(), std.sim.NetEnv } {
+        std.sim.Env.seed(seed)
+        std.sim.Env.set_net_faults(std.sim.NetFaults { short_io: true, base_delay_ns: 1_000_000, max_jitter_ns: 5_000_000 })
+        let msg: Vec<u8> = Vec.filled(16384, 7u8)
+        assert tcp_echo(msg)? == msg
+    }
+}
+
+
+/// A peer that goes silent: the 5 s receive timeout fires in virtual time,
+/// so the test takes no real time.
+test "receive timeout fires in virtual time when the link is cut" {
+    provide { std.sim.SimTapeStore(), std.sim.SimClockStore(), std.sim.SimNetStore(), std.sim.NetEnv } {
+        let listener = std.sys.Net.listen(std.sys.SocketAddr.localhost(0), std.sys.ListenOptions {})?
+        defer std.sys.Net.close_quiet(move listener)
+        let port = std.sys.Net.local_port(listener)?
+        let client = std.sys.Net.connect(std.sys.SocketAddr.localhost(port), .Some(timeout_ms(2000)))?
+        defer std.sys.Net.close_quiet(move client)
+        let server = std.sys.Net.accept(listener)?
+        defer std.sys.Net.close_quiet(move server)
+
+        let started = std.sim.Env.now_ns()
+        let real_start = std.perf.now_ns()
+        let kind = try { let _ = recv_exact(server, 4)?; std.sys.IoKind.Invalid } catch { std.sys.IoError { kind, .. } => kind }
+        assert kind == std.sys.IoKind.TimedOut
+        assert std.sim.Env.now_ns() - started >= 5_000_000_000
+        assert std.perf.now_ns() - real_start < 1_000_000_000
+    }
+}
