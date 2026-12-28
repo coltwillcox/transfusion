@@ -1,0 +1,203 @@
+/// The contract between the engine and the UI. The engine sends a `Snapshot`
+/// a few times a second; the UI draws it and answers with `Command`s. Nothing
+/// else crosses: the UI never imports the engine, and the engine never imports
+/// Batatui.
+namespace transfusion.model
+
+/// What a torrent is doing. Labels use the transfusion vocabulary; every one
+/// has a plain meaning (`Status.plain`).
+@derive(Copy, Eq)
+pub enum Status {
+    /// Downloading.
+    Transfusing,
+    /// Seeding.
+    Donating,
+    /// Downloading, but nothing arrives.
+    Clotted,
+    /// Checking piece hashes.
+    BloodTest,
+    /// Queued.
+    Triage,
+    /// Paused.
+    OnIce,
+    /// Fetching the info dictionary of a magnet link.
+    Metadata,
+    /// Stopped by an error; see `Row.error`.
+    Hemorrhage,
+}
+
+pub fn Status.label(s: Status) -> str {
+    match s {
+        .Transfusing => "Transfusing",
+        .Donating => "Donating",
+        .Clotted => "Clotted",
+        .BloodTest => "Blood test",
+        .Triage => "Triage",
+        .OnIce => "On ice",
+        .Metadata => "Metadata",
+        .Hemorrhage => "Hemorrhage",
+    }
+}
+
+pub fn Status.plain(s: Status) -> str {
+    match s {
+        .Transfusing => "Downloading",
+        .Donating => "Seeding",
+        .Clotted => "Stalled",
+        .BloodTest => "Checking",
+        .Triage => "Queued",
+        .OnIce => "Paused",
+        .Metadata => "Fetching metadata",
+        .Hemorrhage => "Error",
+    }
+}
+
+/// Whether the torrent is still after data (for ETA and the Transfusing filter).
+pub fn Status.wants_data(s: Status) -> bool {
+    s == .Transfusing || s == .Clotted || s == .Metadata
+}
+
+/// One line of the transfer list. Sizes in bytes, speeds in bytes per second.
+pub struct Row {
+    pub id: u64,
+    pub name: str,
+    pub size: u64 = 0,
+    pub done: u64 = 0,
+    pub status: Status = .Triage,
+    pub down_rate: u64 = 0,
+    pub up_rate: u64 = 0,
+    pub seeds: u64 = 0,
+    pub peers: u64 = 0,
+    pub downloaded: u64 = 0,
+    pub uploaded: u64 = 0,
+    /// Seconds left, when there is anything to go by.
+    pub eta: Option<u64> = .None,
+    pub category: str = "",
+    pub tags: Vec<str> = [],
+    /// Host of the working tracker, "" if none.
+    pub tracker: str = "",
+    pub save_path: str = "",
+    /// Lowercase hex.
+    pub info_hash: str = "",
+    /// Unix seconds.
+    pub added: u64 = 0,
+    pub error: str = "",
+}
+
+/// Progress in tenths of a percent, 0 to 1000.
+pub fn Row.permille(r: Row) -> u64 {
+    if r.size == 0 { 0 } else { (r.done * 10000 / r.size + 5) / 10 }
+}
+
+/// Every wanted piece is here ("Full bag").
+pub fn Row.complete(r: Row) -> bool { r.size > 0 && r.done >= r.size }
+
+/// Moving data either way.
+pub fn Row.active(r: Row) -> bool { r.down_rate > 0 || r.up_rate > 0 }
+
+/// Session-wide numbers for the title and status bars.
+@derive(Copy)
+pub struct Totals {
+    pub down_rate: u64 = 0,
+    pub up_rate: u64 = 0,
+    pub downloaded: u64 = 0,
+    pub uploaded: u64 = 0,
+    /// `None` when DHT is off.
+    pub dht_nodes: Option<u64> = .None,
+    /// Free bytes where new torrents are saved.
+    pub free_space: u64 = 0,
+}
+
+/// The details panel's tabs. The engine fills `Detail` only for the open one.
+@derive(Copy, Eq)
+pub enum Tab { General, Trackers, Peers, Content, Pieces, Vitals }
+
+pub const TABS: [Tab; 6] = [Tab.General, Tab.Trackers, Tab.Peers, Tab.Content, Tab.Pieces, Tab.Vitals]
+
+pub fn Tab.label(t: Tab) -> str {
+    match t {
+        .General => "General",
+        .Trackers => "Trackers",
+        .Peers => "Peers",
+        .Content => "Content",
+        .Pieces => "Pieces",
+        .Vitals => "Vitals",
+    }
+}
+
+pub struct TrackerRow {
+    pub url: str,
+    pub tier: u64 = 0,
+    /// "Working", "Updating", "Not working", "Not contacted".
+    pub status: str = "Not contacted",
+    pub seeds: u64 = 0,
+    pub peers: u64 = 0,
+    pub message: str = "",
+}
+
+pub struct PeerRow {
+    pub address: str,
+    pub client: str = "",
+    /// qBittorrent's flag letters: D, U, d, u, K, ?, I, E, X, H, L, P.
+    pub flags: str = "",
+    /// Their progress, tenths of a percent.
+    pub permille: u64 = 0,
+    pub down_rate: u64 = 0,
+    pub up_rate: u64 = 0,
+}
+
+@derive(Copy, Eq)
+pub enum Priority { Skip, Low, Normal, High }
+
+pub fn Priority.label(p: Priority) -> str {
+    match p { .Skip => "Skip", .Low => "Low", .Normal => "Normal", .High => "High" }
+}
+
+pub struct FileRow {
+    /// Path inside the torrent, `/`-separated.
+    pub path: str,
+    pub size: u64 = 0,
+    pub done: u64 = 0,
+    pub priority: Priority = .Normal,
+}
+
+/// Piece states for the piece map.
+pub const PIECE_MISSING: u8 = 0
+pub const PIECE_PARTIAL: u8 = 1
+pub const PIECE_HAVE: u8 = 2
+
+/// Detail data for the selected torrent and the open tab only. Fields of other
+/// tabs stay empty.
+pub struct Detail {
+    pub id: u64,
+    pub tab: Tab,
+    pub trackers: Vec<TrackerRow> = [],
+    pub peers: Vec<PeerRow> = [],
+    pub files: Vec<FileRow> = [],
+    /// One entry per piece: `PIECE_MISSING`, `PIECE_PARTIAL` or `PIECE_HAVE`.
+    pub pieces: Vec<u8> = [],
+    /// How often each piece is seen in the swarm, for coloring by rarity.
+    pub availability: Vec<u64> = [],
+    /// Recent download plus upload rate, one sample per second, oldest first.
+    pub history: Vec<u64> = [],
+}
+
+pub struct Snapshot {
+    pub rows: Vec<Row> = [],
+    pub totals: Totals = Totals {},
+    pub detail: Option<Detail> = .None,
+}
+
+/// What the UI asks the engine to do. Ids are `Row.id`.
+pub enum Command {
+    /// A magnet link, http(s) URL, info hash or `.torrent` path.
+    Add { source: str, save_path: str, paused: bool },
+    Pause(Vec<u64>),
+    Resume(Vec<u64>),
+    Remove { ids: Vec<u64>, with_files: bool },
+    Recheck(Vec<u64>),
+    /// Fill `Snapshot.detail` for this torrent and tab from now on. Only the
+    /// latest request matters: it replaces any that has not been answered.
+    Watch { id: u64, tab: Tab },
+    SetPriority { id: u64, file: u64, priority: Priority },
+}
