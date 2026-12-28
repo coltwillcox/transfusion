@@ -1,0 +1,81 @@
+namespace transfusion
+
+pub const VERSION: str = "0.0.1"
+/// Redraw and snapshot rate: 4 Hz.
+pub const TICK_MS: u64 = 250
+
+pub fn banner() -> str {
+    "transfusion $VERSION\n"
+}
+
+/// Joins the UI to an engine: snapshots go in on every tick, the UI's
+/// commands go out after every event. Until the real engine exists, the
+/// engine is the demo.
+pub struct Runner {
+    app: transfusion.ui.App,
+    engine: transfusion.demo.Demo,
+}
+
+pub fn Runner.new() -> Runner {
+    let r = Runner { app: transfusion.ui.App.new(), engine: transfusion.demo.Demo.new() }
+    r.app.update(r.engine.snapshot())
+    r.flush()
+    r
+}
+
+/// Send what the UI queued, then show it the result.
+pub fn Runner.flush(mut r: Runner) {
+    if r.app.outbox.len() == 0 { return }
+    let out = std.mem.take(mut r.app.outbox)
+    for c in out { r.engine.apply(c) }
+    r.app.update(r.engine.snapshot())
+    // Applying a snapshot may queue a new `Watch`.
+    let again = std.mem.take(mut r.app.outbox)
+    for c in again { r.engine.apply(c) }
+    if again.len() > 0 { r.app.update(r.engine.snapshot()) }
+}
+
+pub fn Runner.handle(mut r: Runner, event: batatui.Event) -> batatui.Action {
+    let action = match event {
+        .Key(k) => r.app.key(k),
+        .Mouse { button, x, y, released } => r.app.mouse(button, x, y, released),
+        .Paste(text) => r.app.paste(text),
+        .Resize(_) => .Redraw,
+        .Tick => {
+            r.engine.tick(TICK_MS)
+            r.app.tick(TICK_MS)
+            r.app.update(r.engine.snapshot())
+            .Redraw
+        }
+        _ => .Continue,
+    }
+    r.flush()
+    action
+}
+
+impl batatui.Application for Runner {
+    fn wants_mouse(r: Runner) -> bool { true }
+    fn tick_interval(r: Runner, fallback: i32) -> i32 { TICK_MS.to_i32() }
+    fn view(mut r: Runner, mut frame: batatui.Frame, now: std.time.Timestamp) {
+        r.app.draw(mut frame)
+    }
+    fn on_event(mut r: Runner, event: batatui.Event, area: batatui.Rect) -> batatui.Action {
+        r.handle(event)
+    }
+}
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host, std.os.Libc, batatui.WinConsoleSys } {
+        let args = std.os.args()
+        if args.len() > 0 && (args[args.len() - 1] == "--version" || args[args.len() - 1] == "-V") {
+            std.sys.Stdio.write_out(banner())?
+            return
+        }
+        let r = Runner.new()
+        batatui.run_app(mut r, batatui.Options { tick_ms: TICK_MS.to_i32(), mouse: true, paste: true })?
+    }
+}
+
+test "banner names the version" {
+    assert banner() == "transfusion 0.0.1\n"
+}

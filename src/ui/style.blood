@@ -1,0 +1,111 @@
+/// Colors and number formats. Every color in the UI is one of the twelve
+/// `Palette` names, so a theme only swaps their values.
+namespace transfusion.ui
+
+@derive(Copy)
+pub struct Palette {
+    pub bg: batatui.Color,
+    pub surface: batatui.Color,
+    pub text: batatui.Color,
+    pub border: batatui.Color,
+    pub accent: batatui.Color,
+    pub highlight: batatui.Color,
+    pub info: batatui.Color,
+    pub emphasis: batatui.Color,
+    pub muted: batatui.Color,
+    pub selection: batatui.Color,
+    pub ok: batatui.Color,
+    pub error: batatui.Color,
+}
+
+/// `0xRRGGBB` as a color.
+pub fn rgb(hex: u64) -> batatui.Color {
+    .Rgb((hex / 65536 % 256).to_u8(), (hex / 256 % 256).to_u8(), (hex % 256).to_u8())
+}
+
+/// The default synthwave palette.
+pub fn default_palette() -> Palette {
+    Palette {
+        bg: rgb(0x000000), surface: rgb(0x3d0b43), text: rgb(0xffffff), border: rgb(0x743ad5),
+        accent: rgb(0xf222ff), highlight: rgb(0xfc28a8), info: rgb(0x03edf9), emphasis: rgb(0xffd318),
+        muted: rgb(0x8c8c8c), selection: rgb(0xff008d), ok: rgb(0x73c991), error: rgb(0xe4676b),
+    }
+}
+
+pub fn status_color(p: Palette, s: transfusion.model.Status) -> batatui.Color {
+    match s {
+        .Transfusing => p.info,
+        .Donating => p.ok,
+        .Clotted | .BloodTest | .Triage | .Metadata => p.emphasis,
+        .Hemorrhage => p.error,
+        .OnIce => p.muted,
+    }
+}
+
+pub fn bold(c: batatui.Color) -> batatui.Style { batatui.Style { fg: c, add: batatui.BOLD } }
+
+// ---------------------------------------------------------------- formats
+// Binary units with two decimals, blank idle speeds, as qBittorrent shows them.
+
+pub const UNITS: [str; 6] = ["B", "KiB", "MiB", "GiB", "TiB", "PiB"]
+
+pub fn two(x: u64) -> str { if x < 10 { "0$x" } else { "$x" } }
+
+/// "1023 B", "1.50 KiB", "754.00 MiB".
+pub fn bytes(n: u64) -> str {
+    if n < 1024 { return "$n B" }
+    let div: u64 = 1024
+    let unit: u64 = 1
+    for _ in 0..4 {
+        if n / div >= 1024 { div *= 1024; unit += 1 }
+    }
+    let hundredths = (n * 100 + div / 2) / div
+    "${hundredths / 100}.${two(hundredths % 100)} ${UNITS[unit]}"
+}
+
+/// A speed; empty for zero, as the list leaves idle cells blank.
+pub fn speed(rate: u64) -> str { if rate == 0 { "" } else { "${bytes(rate)}/s" } }
+
+pub fn speed_or_zero(rate: u64) -> str { if rate == 0 { "0 B/s" } else { speed(rate) } }
+
+/// The largest two units: "3d 4h", "5h 12m", "7m 3s"; "∞" when unknown.
+pub fn eta(secs: Option<u64>) -> str {
+    let s = secs ?? 100 * 86400
+    if s >= 100 * 86400 { return "∞" }
+    let (d, h, m) = (s / 86400, s / 3600 % 24, s / 60 % 60)
+    if d > 0 { "${d}d ${h}h" } else if h > 0 { "${h}h ${m}m" } else if m > 0 { "${m}m ${s % 60}s" } else { "${s}s" }
+}
+
+pub fn ratio(up: u64, down: u64) -> str {
+    if down == 0 { return if up == 0 { "0.00" } else { "∞" } }
+    let h = (up * 1000 / down + 5) / 10
+    "${h / 100}.${two(h % 100)}"
+}
+
+/// " 81.0%" from tenths of a percent.
+pub fn percent(permille: u64) -> str {
+    "${pad_left("${permille / 10}.${permille % 10}", 5)}%"
+}
+
+pub fn pad_left(s: str, w: u64) -> str { "${batatui.repeat(" ", batatui.sub(w, batatui.width(s)))}$s" }
+pub fn pad_right(s: str, w: u64) -> str { "$s${batatui.repeat(" ", batatui.sub(w, batatui.width(s)))}" }
+
+/// `s` cut to `w` cells, with "…" when cut.
+pub fn fit(s: str, w: u64) -> str {
+    if batatui.width(s) <= w { return s.clone() }
+    if w == 0 { return "" }
+    let out = ""
+    let used: u64 = 0
+    let i: u64 = 0
+    while i < s.len() {
+        let next = std.text.next_grapheme(s, i)
+        let g = s[i..next].clone()
+        let gw = batatui.width(g)
+        if used + gw + 1 > w { break }
+        out.push(g)
+        used += gw
+        i = next
+    }
+    out.push("…")
+    out
+}

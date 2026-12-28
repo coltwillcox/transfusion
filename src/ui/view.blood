@@ -1,0 +1,503 @@
+/// Drawing: title bar, filter sidebar, transfer list, details, status bar,
+/// dialogs. Reads `App` state and records where things landed for the mouse.
+namespace transfusion.ui
+
+/// A panel: rounded, accent border and pink title when focused, violet
+/// border and cyan title when not.
+pub fn App.panel(app: App, title: str, focused: bool) -> batatui.Block {
+    batatui.Block {
+        title: " $title ", kind: .Rounded,
+        border_style: batatui.fg(if focused { app.p.accent } else { app.p.border }),
+        title_style: bold(if focused { app.p.highlight } else { app.p.info }),
+    }
+}
+
+pub fn line_at(move spans: Vec<batatui.Span>, align: batatui.Alignment) -> batatui.Line {
+    batatui.Line { spans, alignment: .Some(align) }
+}
+
+pub fn App.muted_line(app: App, text: str) -> batatui.Line {
+    line_at([batatui.span(text, batatui.fg(app.p.muted))], .Center)
+}
+
+/// A thin `━` bar in `color` on a surface-colored track, then the percentage.
+pub fn App.bar(app: App, permille: u64, width: u64, color: batatui.Color) -> Vec<batatui.Span> {
+    let label = percent(permille)
+    let track = batatui.sub(width, batatui.width(label) + 1)
+    let filled = batatui.min(track, (permille * track + 500) / 1000)
+    [
+        batatui.span(batatui.repeat("━", filled), batatui.fg(color)),
+        batatui.span(batatui.repeat("━", track - filled), batatui.fg(app.p.surface)),
+        batatui.plain(" $label"),
+    ]
+}
+
+pub fn cell(move spans: Vec<batatui.Span>, right: bool) -> batatui.TableCell {
+    let align: Option<batatui.Alignment> = if right { .Some(.Right) } else { .None }
+    batatui.TableCell { content: batatui.Text { lines: [batatui.Line { spans, alignment: align }] } }
+}
+
+pub fn text_cell(s: str, right: bool) -> batatui.TableCell { cell([batatui.plain(s)], right) }
+
+pub fn App.draw(mut app: App, mut f: batatui.Frame) {
+    let area = f.buffer.area
+    f.buffer.paint(area, batatui.Style { fg: app.p.text, bg: app.p.bg })
+    if area.h < 3 || area.w < 10 {
+        f.render_widget(batatui.span("TRANSFUSION", bold(app.p.accent)), area)
+        return
+    }
+    let rows = batatui.split(area, .Vertical, [.Length(1), .Fill(1), .Length(1)], 0)
+    app.draw_title(mut f, rows[0])
+    let cols = batatui.split(rows[1], .Horizontal, [.Length(batatui.min(SIDEBAR_WIDTH, area.w / 3)), .Fill(1)], 0)
+    app.draw_sidebar(mut f, cols[0])
+    let details = if app.show_details && rows[1].h >= DETAILS_HEIGHT + 6 { DETAILS_HEIGHT } else { 0 }
+    let main = batatui.split(cols[1], .Vertical, [.Fill(1), .Length(details)], 0)
+    app.draw_list(mut f, main[0])
+    app.tabs_area = batatui.Rect {}
+    if details > 0 { app.draw_details(mut f, main[1]) }
+    app.draw_status(mut f, rows[2])
+    match app.dialog {
+        .Add => app.draw_add(mut f, area),
+        .Remove => app.draw_remove(mut f, area),
+        .Help => app.draw_help(mut f, area),
+        .None => {}
+    }
+}
+
+pub fn App.draw_title(app: App, mut f: batatui.Frame, area: batatui.Rect) {
+    f.buffer.paint(area, batatui.Style { bg: app.p.surface })
+    f.render_widget(batatui.rich([
+        batatui.span(" 🩸 TRANSFUSION ", batatui.Style { fg: app.p.bg, bg: app.p.accent, add: batatui.BOLD }),
+        batatui.span(" v${transfusion.VERSION} ", batatui.fg(app.p.muted)),
+    ]), area)
+    let t = app.snap.totals
+    let speeds = line_at([
+        batatui.span("↓ ", batatui.fg(app.p.info)), batatui.plain(speed_or_zero(t.down_rate)),
+        batatui.span("  ↑ ", batatui.fg(app.p.highlight)), batatui.plain(speed_or_zero(t.up_rate)),
+        batatui.plain(" "),
+    ], .Right)
+    if speeds.width() + 22 < area.w { f.render_widget(speeds, area) }
+}
+
+pub fn App.draw_sidebar(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
+    let block = app.panel("Filters", app.focus == .Sidebar)
+    let inner = block.inner(area)
+    f.render_widget(block, area)
+    app.sidebar_area = inner
+    let items = app.side_items()
+    if inner.h == 0 { return }
+    // Keep the cursor in view.
+    let cursor = batatui.min(app.side_cursor, items.len() - 1)
+    if cursor < app.side_offset { app.side_offset = cursor }
+    if cursor >= app.side_offset + inner.h { app.side_offset = cursor + 1 - inner.h }
+    let focused = app.focus == .Sidebar
+    for row in 0..inner.h {
+        let i = app.side_offset + row
+        if i >= items.len() { break }
+        let item = items[i]
+        if item.heading {
+            f.render_widget(batatui.span(" ${item.label}", bold(app.p.emphasis)), inner.row(row))
+            continue
+        }
+        let count = "(${item.count})"
+        let label = fit("${item.icon} ${item.label}", batatui.sub(inner.w, batatui.width(count) + 3))
+        let gap = batatui.sub(inner.w, batatui.width(label) + batatui.width(count) + 2)
+        let text = " $label${batatui.repeat(" ", gap)}$count "
+        let style = if focused && i == cursor {
+            batatui.Style { fg: app.p.text, bg: app.p.selection, add: batatui.BOLD }
+        } else if app.chosen(item) {
+            batatui.Style { fg: app.p.text, bg: app.p.surface, add: batatui.BOLD }
+        } else {
+            batatui.fg(if item.count == 0 { app.p.muted } else { app.p.text })
+        }
+        f.render_widget(batatui.span(text, style), inner.row(row))
+    }
+}
+
+/// "Transfusing", "All · linux · #4k": the filters in force.
+pub fn App.filter_title(app: App) -> str {
+    let out = STATUS_FILTERS[app.status_filter].clone()
+    if app.category is .Some(c) { out.push(if c == "" { " · Uncategorized" } else { " · $c" }) }
+    if app.tag is .Some(t) { out.push(if t == "" { " · Untagged" } else { " · #$t" }) }
+    if app.tracker is .Some(h) { out.push(if h == "" { " · Trackerless" } else { " · @$h" }) }
+    out
+}
+
+pub fn App.cells(app: App, r: transfusion.model.Row, columns: Vec<u64>) -> Vec<batatui.TableCell> {
+    let out: Vec<batatui.TableCell> = []
+    let color = status_color(app.p, r.status)
+    for c in columns {
+        out.push(match c {
+            0 => {
+                let spans: Vec<batatui.Span> = []
+                if app.marked.contains(r.id) { spans.push(batatui.span("● ", bold(app.p.accent))) }
+                spans.push(batatui.plain(r.name))
+                cell(spans, false)
+            }
+            1 => text_cell(if r.size == 0 { "" } else { bytes(r.size) }, true),
+            2 => cell(app.bar(r.permille(), COLUMN_WIDTHS[2], color), false),
+            3 => cell([batatui.span(r.status.label(), batatui.fg(color))], false),
+            4 => text_cell("${r.seeds}", true),
+            5 => text_cell("${r.peers}", true),
+            6 => cell([batatui.span(speed(r.down_rate), batatui.fg(app.p.info))], true),
+            7 => cell([batatui.span(speed(r.up_rate), batatui.fg(app.p.highlight))], true),
+            8 => text_cell(if r.status.wants_data() { eta(r.eta) } else { "" }, true),
+            _ => text_cell(ratio(r.uploaded, r.downloaded), true),
+        })
+    }
+    out
+}
+
+pub fn App.draw_list(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
+    let view = app.view()
+    let block = app.panel("Transfers · ${app.filter_title()} (${view.len()})", app.focus == .List)
+    let inner = block.inner(area)
+    f.render_widget(block, area)
+    app.table_area = inner
+    let columns = visible_columns(inner.w)
+    let head: Vec<batatui.TableCell> = []
+    let widths: Vec<batatui.Constraint> = []
+    for c in columns {
+        let arrow = if c == app.sort { if app.ascending { " ▲" } else { " ▼" } } else { "" }
+        head.push(text_cell("${COLUMNS[c]}$arrow", false))
+        widths.push(if COLUMN_WIDTHS[c] == 0 { .Fill(1) } else { .Length(COLUMN_WIDTHS[c]) })
+    }
+    // Where each column landed, for header clicks.
+    let spans = batatui.split(inner, .Horizontal, widths.clone(), 1)
+    app.column_spans = []
+    for k in 0..columns.len() { if k < spans.len() { app.column_spans.push((columns[k], spans[k].x, spans[k].x + spans[k].w)) } }
+    let rows: Vec<batatui.Row> = []
+    for i in view {
+        let r = app.snap.rows[i]
+        let style = if app.marked.contains(r.id) { batatui.Style { bg: app.p.surface } } else { batatui.Style {} }
+        rows.push(batatui.Row { cells: app.cells(r, columns), style })
+    }
+    let table = batatui.Table {
+        rows, header: .Some(batatui.Row { cells: head, style: bold(app.p.emphasis) }), widths,
+        row_highlight: batatui.Style { bg: if app.focus == .List { app.p.selection } else { app.p.surface }, add: batatui.BOLD },
+        spacing: .Never,
+    }
+    app.table.selected = app.selected_pos(view)
+    f.render_stateful_widget(table, inner, mut app.table)
+    if view.len() == 0 && inner.h > 4 {
+        f.render_widget(app.muted_line("No torrents here"), inner.row(2))
+        f.render_widget(line_at([batatui.span("F2", bold(app.p.accent)), batatui.span(" or paste a magnet link to add one", batatui.fg(app.p.muted))], .Center), inner.row(3))
+    }
+}
+
+pub fn App.field(app: App, name: str, value: str) -> batatui.Line {
+    batatui.rich([batatui.span(pad_right(name, 12), batatui.fg(app.p.muted)), batatui.plain(value)])
+}
+
+pub fn App.draw_details(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
+    // The tab strip is the panel's title.
+    let spans: Vec<batatui.Span> = []
+    for k in 0..transfusion.model.TABS.len() {
+        if k > 0 { spans.push(batatui.span("│", batatui.fg(app.p.border))) }
+        let t = transfusion.model.TABS[k]
+        spans.push(batatui.span(" ${t.label()} ", if t == app.tab { bold(app.p.highlight) } else { batatui.fg(app.p.info) }))
+    }
+    let block = batatui.Block { titles: [batatui.rich(spans)], kind: .Rounded, border_style: batatui.fg(app.p.border) }
+    let inner = block.inner(area)
+    f.render_widget(block, area)
+    app.tabs_area = batatui.rect(area.x + 1, area.y, batatui.sub(area.w, 2), 1)
+    if inner.h == 0 { return }
+    let current = app.current()
+    if current is .None {
+        f.render_widget(app.muted_line("Nothing selected"), inner.row(inner.h / 2))
+        return
+    }
+    let r = current ?? transfusion.model.Row { id: 0, name: "" }
+    if app.tab == .General { app.draw_general(mut f, inner, r); return }
+    // Other tabs need the engine's detail, for this torrent and this tab.
+    let d = app.snap.detail
+    if !(d is .Some(x) && x.id == r.id && x.tab == app.tab) {
+        f.render_widget(app.muted_line("Loading…"), inner.row(inner.h / 2))
+        return
+    }
+    let detail = d ?? transfusion.model.Detail { id: 0, tab: .General }
+    match app.tab {
+        .Trackers => app.draw_trackers(mut f, inner, detail),
+        .Peers => app.draw_peers(mut f, inner, detail),
+        .Content => app.draw_content(mut f, inner, detail),
+        .Pieces => app.draw_pieces(mut f, inner, detail, r),
+        _ => app.draw_vitals(mut f, inner, detail, r),
+    }
+}
+
+pub fn App.draw_general(app: App, mut f: batatui.Frame, inner: batatui.Rect, r: transfusion.model.Row) {
+    f.render_widget(batatui.rich(app.bar(r.permille(), inner.w, status_color(app.p, r.status))), inner.row(0))
+    if inner.h < 3 { return }
+    let parts = batatui.split(batatui.rect(inner.x, inner.y + 2, inner.w, inner.h - 2), .Horizontal, [.Percentage(45), .Percentage(55)], 2)
+    let status = batatui.rich([
+        batatui.span(pad_right("Status", 12), batatui.fg(app.p.muted)),
+        batatui.span(r.status.label(), batatui.fg(status_color(app.p, r.status))),
+        batatui.span(" (${r.status.plain()})", batatui.fg(app.p.muted)),
+    ])
+    let left = [
+        status,
+        app.field("Transfused", "${bytes(r.done)} of ${bytes(r.size)}"),
+        app.field("Donated", "${bytes(r.uploaded)}   ratio ${ratio(r.uploaded, r.downloaded)}"),
+        app.field("Speed", "↓ ${speed_or_zero(r.down_rate)}   ↑ ${speed_or_zero(r.up_rate)}"),
+        app.field("ETA", if r.status.wants_data() { eta(r.eta) } else { "-" }),
+        app.field("Peers", "${r.seeds} donors, ${r.peers} connected"),
+    ]
+    let tags = ""
+    for t in r.tags { tags.push(if tags == "" { "#$t" } else { " #$t" }) }
+    let right: Vec<batatui.Line> = [
+        app.field("Name", r.name),
+        app.field("Save path", if r.save_path == "" { "-" } else { r.save_path.clone() }),
+        app.field("Info hash", if r.info_hash == "" { "-" } else { r.info_hash.clone() }),
+        app.field("Category", if r.category == "" { "-" } else { r.category.clone() }),
+        app.field("Tags", if tags == "" { "-" } else { tags }),
+    ]
+    if r.error != "" {
+        right.push(batatui.rich([batatui.span(pad_right("Error", 12), batatui.fg(app.p.muted)), batatui.span(r.error, batatui.fg(app.p.error))]))
+    }
+    for k in 0..left.len() { if k < parts[0].h { f.render_widget(left[k].clone(), parts[0].row(k)) } }
+    for k in 0..right.len() { if k < parts[1].h { f.render_widget(right[k].clone(), parts[1].row(k)) } }
+}
+
+/// A plain table for a details tab: bold emphasis header, no selection.
+pub fn App.small_table(app: App, mut f: batatui.Frame, area: batatui.Rect, titles: Vec<str>, move widths: Vec<batatui.Constraint>, move rows: Vec<batatui.Row>) {
+    let head: Vec<batatui.TableCell> = []
+    for t in titles { head.push(text_cell(t, false)) }
+    let table = batatui.Table { rows, header: .Some(batatui.Row { cells: head, style: bold(app.p.emphasis) }), widths, spacing: .Never }
+    let sel = batatui.Selection {}
+    f.render_stateful_widget(table, area, mut sel)
+}
+
+pub fn App.draw_trackers(app: App, mut f: batatui.Frame, area: batatui.Rect, d: transfusion.model.Detail) {
+    let rows: Vec<batatui.Row> = []
+    for t in d.trackers {
+        let color = if t.status == "Working" { app.p.ok } else if t.status == "Not working" { app.p.error } else { app.p.muted }
+        rows.push(batatui.Row { cells: [
+            text_cell(t.url, false), text_cell("${t.tier}", true), cell([batatui.span(t.status, batatui.fg(color))], false),
+            text_cell("${t.seeds}", true), text_cell("${t.peers}", true), cell([batatui.span(t.message, batatui.fg(app.p.muted))], false),
+        ] })
+    }
+    app.small_table(mut f, area, ["URL", "Tier", "Status", "Seeds", "Peers", "Message"],
+        [.Fill(3), .Length(4), .Length(13), .Length(6), .Length(6), .Fill(1)], rows)
+}
+
+pub fn App.draw_peers(app: App, mut f: batatui.Frame, area: batatui.Rect, d: transfusion.model.Detail) {
+    if d.peers.len() == 0 { f.render_widget(app.muted_line("No peers connected"), area.row(area.h / 2)); return }
+    let rows: Vec<batatui.Row> = []
+    for p in d.peers {
+        rows.push(batatui.Row { cells: [
+            text_cell(p.address, false), text_cell(p.client, false), text_cell(p.flags, false),
+            text_cell(percent(p.permille), true),
+            cell([batatui.span(speed(p.down_rate), batatui.fg(app.p.info))], true),
+            cell([batatui.span(speed(p.up_rate), batatui.fg(app.p.highlight))], true),
+        ] })
+    }
+    app.small_table(mut f, area, ["Address", "Client", "Flags", "Progress", "Down", "Up"],
+        [.Length(22), .Fill(1), .Length(6), .Length(8), .Length(12), .Length(12)], rows)
+}
+
+pub fn App.draw_content(app: App, mut f: batatui.Frame, area: batatui.Rect, d: transfusion.model.Detail) {
+    let rows: Vec<batatui.Row> = []
+    for x in d.files {
+        let permille = if x.size == 0 { 0 } else { (x.done * 10000 / x.size + 5) / 10 }
+        let pcolor = match x.priority { .Skip => app.p.muted, .High => app.p.emphasis, _ => app.p.text }
+        rows.push(batatui.Row { cells: [
+            text_cell(x.path, false), text_cell(bytes(x.size), true),
+            cell(app.bar(permille, 18, app.p.info), false),
+            cell([batatui.span(x.priority.label(), batatui.fg(pcolor))], false),
+        ] })
+    }
+    app.small_table(mut f, area, ["Path", "Size", "Progress", "Priority"], [.Fill(1), .Length(10), .Length(18), .Length(8)], rows)
+}
+
+pub fn App.draw_pieces(app: App, mut f: batatui.Frame, area: batatui.Rect, d: transfusion.model.Detail, r: transfusion.model.Row) {
+    let n = d.pieces.len()
+    let have: u64 = 0
+    for s in d.pieces { if s == transfusion.model.PIECE_HAVE { have += 1 } }
+    f.render_widget(batatui.rich([
+        batatui.span("$n pieces", batatui.fg(app.p.text)),
+        batatui.span("   have $have   ", batatui.fg(app.p.info)),
+        batatui.span("█ have  ▓ partial  ░ missing", batatui.fg(app.p.muted)),
+    ]), area.row(0))
+    if n == 0 || area.h < 2 { return }
+    // One cell per group of pieces: the group's worst state wins.
+    let cells = area.w * (area.h - 1)
+    let per = (n + cells - 1) / cells
+    for c in 0..cells {
+        let from = c * per
+        if from >= n { break }
+        let to = batatui.min(n, from + per)
+        let state = transfusion.model.PIECE_HAVE
+        let rare = false
+        for i in from..to {
+            if d.pieces[i] < state { state = d.pieces[i] }
+            if d.pieces[i] != transfusion.model.PIECE_HAVE && i < d.availability.len() && d.availability[i] == 0 { rare = true }
+        }
+        let (glyph, color) = if state == transfusion.model.PIECE_HAVE { ("█", app.p.info) }
+            else if state == transfusion.model.PIECE_PARTIAL { ("▓", app.p.emphasis) }
+            else if rare { ("░", app.p.error) }
+            else { ("░", app.p.border) }
+        f.buffer.set(area.x + c % area.w, area.y + 1 + c / area.w, glyph, batatui.fg(color))
+    }
+}
+
+pub fn App.draw_vitals(app: App, mut f: batatui.Frame, area: batatui.Rect, d: transfusion.model.Detail, r: transfusion.model.Row) {
+    f.render_widget(batatui.rich([
+        batatui.span("↓ ${speed_or_zero(r.down_rate)}", batatui.fg(app.p.info)),
+        batatui.span("   ↑ ${speed_or_zero(r.up_rate)}", batatui.fg(app.p.highlight)),
+        batatui.span("   last ${d.history.len()} s", batatui.fg(app.p.muted)),
+    ]), area.row(0))
+    if area.h < 2 { return }
+    let bars: Vec<batatui.SparklineBar> = []
+    for v in d.history { bars.push(batatui.SparklineBar { value: .Some(v) }) }
+    f.render_widget(batatui.Sparkline { data: bars, style: batatui.fg(app.p.info), rtl: true }, batatui.rect(area.x, area.y + 1, area.w, area.h - 1))
+}
+
+pub const HINTS: [str; 18] = ["F1", "Help", "F2", "Add", "F4", "Pause", "F5", "Resume", "F6", "Recheck", "F8", "Delete", "Space", "Mark", "Tab", "Focus", "F10", "Quit"]
+
+pub fn App.draw_status(app: App, mut f: batatui.Frame, area: batatui.Rect) {
+    f.buffer.paint(area, batatui.Style { bg: app.p.surface })
+    let t = app.snap.totals
+    let dht = match t.dht_nodes { .Some(n) => "DHT: $n nodes", .None => "DHT: off" }
+    let right = line_at([
+        batatui.span(dht, batatui.fg(app.p.muted)),
+        batatui.span(" │ ", batatui.fg(app.p.border)),
+        batatui.span("↓ ${speed_or_zero(t.down_rate)} (${bytes(t.downloaded)})", batatui.fg(app.p.info)),
+        batatui.span(" │ ", batatui.fg(app.p.border)),
+        batatui.span("↑ ${speed_or_zero(t.up_rate)} (${bytes(t.uploaded)}) ", batatui.fg(app.p.highlight)),
+    ], .Right)
+    let room = if right.width() + 2 < area.w { area.w - right.width() - 1 } else { area.w }
+    if app.notice != "" {
+        // A notice replaces the hints.
+        f.render_widget(batatui.span(fit(" ${app.notice}", room), batatui.fg(if app.notice_error { app.p.error } else { app.p.emphasis })), area)
+    } else {
+        let hints: Vec<batatui.Span> = [batatui.plain(" ")]
+        let used: u64 = 1
+        for k in 0..HINTS.len() / 2 {
+            let what = " ${HINTS[2 * k + 1]}  "
+            let wide = batatui.width(HINTS[2 * k]) + batatui.width(what)
+            if used + wide > room { break }
+            used += wide
+            hints.push(batatui.span(HINTS[2 * k], bold(app.p.accent)))
+            hints.push(batatui.span(what, batatui.fg(app.p.text)))
+        }
+        f.render_widget(batatui.rich(hints), area)
+    }
+    if room < area.w { f.render_widget(right, area) }
+}
+
+// ---------------------------------------------------------------- dialogs
+
+pub fn centered(area: batatui.Rect, w: u64, h: u64) -> batatui.Rect {
+    let ww = batatui.min(w, batatui.sub(area.w, 4))
+    let hh = batatui.min(h, batatui.sub(area.h, 2))
+    batatui.rect(area.x + (area.w - ww) / 2, area.y + (area.h - hh) / 2, ww, hh)
+}
+
+/// A cleared, centered panel with the focused look; returns its inside.
+pub fn App.dialog_box(app: App, mut f: batatui.Frame, title: str, area: batatui.Rect) -> batatui.Rect {
+    f.buffer.clear(area)
+    f.buffer.paint(area, batatui.Style { fg: app.p.text, bg: app.p.bg })
+    let block = app.panel(title, true)
+    let inner = block.inner(area)
+    f.render_widget(block, area)
+    inner
+}
+
+priv fn App.checkbox(app: App, on: bool, label: str, focused: bool) -> batatui.Line {
+    batatui.rich([
+        batatui.span(if on { "[x] " } else { "[ ] " }, bold(app.p.accent)),
+        batatui.span(label, if focused { bold(app.p.highlight) } else { batatui.fg(app.p.text) }),
+    ])
+}
+
+pub fn App.keys_line(app: App, pairs: Vec<str>) -> batatui.Line {
+    let spans: Vec<batatui.Span> = []
+    for k in 0..pairs.len() / 2 {
+        spans.push(batatui.span(pairs[2 * k], bold(app.p.accent)))
+        spans.push(batatui.span(" ${pairs[2 * k + 1]}   ", batatui.fg(app.p.muted)))
+    }
+    line_at(spans, .Center)
+}
+
+/// A one-line text field on surface; the end of what fits, and a cursor when focused.
+pub fn App.input(app: App, mut f: batatui.Frame, area: batatui.Rect, value: str, placeholder: str, focused: bool) {
+    f.buffer.paint(area, batatui.Style { bg: app.p.surface })
+    if value == "" && !focused {
+        f.render_widget(batatui.span(placeholder, batatui.Style { fg: app.p.muted, bg: app.p.surface }), area)
+        return
+    }
+    // Show the tail, so what is being typed stays in view.
+    let room = batatui.sub(area.w, 1)
+    let shown = value.clone()
+    while batatui.width(shown) > room {
+        shown = shown[std.text.next_grapheme(shown, 0)..shown.len()].clone()
+    }
+    let spans: Vec<batatui.Span> = [batatui.span(shown, batatui.Style { fg: app.p.text, bg: app.p.surface })]
+    if focused { spans.push(batatui.span("▏", batatui.Style { fg: app.p.accent, bg: app.p.surface, add: batatui.BOLD })) }
+    f.render_widget(batatui.rich(spans), area)
+}
+
+/// A dialog field's label: bold pink while the field has focus.
+pub fn App.field_label(app: App, n: u64, text: str) -> batatui.Span {
+    batatui.span(text, if app.add_field == n { bold(app.p.highlight) } else { batatui.fg(app.p.info) })
+}
+
+pub fn App.draw_add(app: App, mut f: batatui.Frame, area: batatui.Rect) {
+    let inner = app.dialog_box(mut f, "Add Torrent", centered(area, 76, 11))
+    if inner.h < 8 { return }
+    f.render_widget(app.field_label(0, "Magnet link, URL, info hash or .torrent file:"), inner.row(0))
+    app.input(mut f, inner.row(1), app.add_source, "", app.add_field == 0)
+    f.render_widget(app.field_label(1, "Save to:"), inner.row(3))
+    app.input(mut f, inner.row(4), app.add_path, "~/Downloads", app.add_field == 1)
+    f.render_widget(app.checkbox(app.add_paused, "Add on ice (paused)", app.add_field == 2), inner.row(6))
+    f.render_widget(app.keys_line(["Enter", "Add", "Tab", "Next field", "Esc", "Cancel"]), inner.row(inner.h - 1))
+}
+
+pub fn App.draw_remove(app: App, mut f: batatui.Frame, area: batatui.Rect) {
+    let inner = app.dialog_box(mut f, "Remove Torrent", centered(area, 64, 9))
+    if inner.h < 6 { return }
+    let n = app.remove_ids.len()
+    f.render_widget(batatui.plain("Remove ${if n == 1 { "this torrent" } else { "these $n torrents" }} from the list?"), inner.row(0))
+    let names = ""
+    let shown: u64 = 0
+    for id in app.remove_ids {
+        if app.row_index(id) is .Some(i) && shown < 2 {
+            names.push(if names == "" { app.snap.rows[i].name.clone() } else { ", ${app.snap.rows[i].name}" })
+            shown += 1
+        }
+    }
+    if n > shown { names.push(" and ${n - shown} more") }
+    f.render_widget(batatui.span(fit(names, inner.w), bold(app.p.emphasis)), inner.row(1))
+    f.render_widget(app.checkbox(app.remove_files, "Also delete the files", false), inner.row(3))
+    f.render_widget(app.keys_line(["Enter", "Remove", "Tab", "Toggle files", "Esc", "Cancel"]), inner.row(inner.h - 1))
+}
+
+pub const HELP_KEYS: [str; 34] = [
+    "F2  a  paste", "Add a torrent (or just paste a magnet)",
+    "F4  p", "Pause (on ice)",
+    "F5  s", "Resume",
+    "F6  c", "Recheck (blood test)",
+    "F8  Del  d", "Remove (D or Shift+Del: with files)",
+    "Space  Ins", "Mark rows for a batch action; Esc clears",
+    "↑↓  j k  PgUp PgDn", "Move",
+    "Home End  g G", "First / last",
+    "Tab", "Switch between filters and transfers",
+    "f / F", "Next / previous status filter",
+    "< >  , .", "Sort by previous / next column",
+    "r", "Reverse the sort",
+    "← →  [ ]", "Previous / next details tab",
+    "i  Enter", "Show or hide details",
+    "Mouse", "Click filters, rows, headers and tabs; scroll",
+    "F1  ?", "This help",
+    "q  F10", "Quit",
+]
+
+pub fn App.draw_help(app: App, mut f: batatui.Frame, area: batatui.Rect) {
+    let n = HELP_KEYS.len() / 2
+    let inner = app.dialog_box(mut f, "Keys", centered(area, 68, n + 4))
+    for k in 0..n {
+        if k >= inner.h { break }
+        f.render_widget(batatui.rich([batatui.span(pad_right(HELP_KEYS[2 * k], 22), bold(app.p.accent)), batatui.plain(HELP_KEYS[2 * k + 1])]), inner.row(k))
+    }
+    if inner.h > n + 1 { f.render_widget(app.muted_line("Any key closes this"), inner.row(inner.h - 1)) }
+}

@@ -1,0 +1,307 @@
+namespace transfusion.ui
+
+/// Draw the runner's UI into a `w` x `h` frame.
+pub fn frame_of(mut r: transfusion.Runner, w: u64, h: u64) -> batatui.Frame {
+    let f = batatui.Terminal {}.frame(batatui.rect(0, 0, w, h))
+    r.app.draw(mut f)
+    f
+}
+
+pub fn screen(mut r: transfusion.Runner, w: u64, h: u64) -> str { frame_of(mut r, w, h).buffer.plain() }
+
+pub fn style_at(f: batatui.Frame, x: u64, y: u64) -> batatui.Style { f.buffer.cells[f.buffer.index(x, y)].style }
+
+pub fn press(mut r: transfusion.Runner, keys: Vec<str>) {
+    for k in keys { let _ = r.handle(.Key(k.clone())) }
+}
+
+/// The row with this name, from the engine's latest snapshot.
+pub fn row_named(r: transfusion.Runner, name: str) -> transfusion.model.Row {
+    for x in r.app.snap.rows { if x.name == name { return x.clone() } }
+    transfusion.model.Row { id: 0, name: "missing" }
+}
+
+pub fn selected_name(r: transfusion.Runner) -> str {
+    match r.app.current() { .Some(x) => x.name.clone(), .None => "" }
+}
+
+test "the main screen shows every region" {
+    let r = transfusion.Runner.new()
+    for _ in 0..4 { let _ = r.handle(.Tick) }
+    let s = screen(mut r, 140, 36)
+    for want in ["🩸 TRANSFUSION", "v0.0.1", "╭ Filters ", " Status", "≡ All            (7)", " Categories", "• linux          (4)",
+                 " Tags", "# 4k             (2)", " Trackers", "Transfers · All (7)", "Name ▲", "debian-13.2-amd64-netinst",
+                 "754.00 MiB", "Transfusing", "General │ Trackers │ Peers │ Content │ Pieces │ Vitals", "Donating (Seeding)",
+                 "F1 Help", "DHT: 31"] {
+        assert s.contains(want)
+    }
+}
+
+test "formats are qBittorrent's" {
+    assert bytes(1023) == "1023 B"
+    assert bytes(1536) == "1.50 KiB"
+    assert bytes(5 * 1024 * 1024 * 1024) == "5.00 GiB"
+    assert speed(0) == ""
+    assert speed_or_zero(0) == "0 B/s"
+    assert eta(.Some(61)) == "1m 1s"
+    assert eta(.Some(3 * 86400 + 4 * 3600)) == "3d 4h"
+    assert eta(.None) == "∞"
+    assert ratio(96, 611) == "0.16"
+    assert ratio(5, 0) == "∞"
+    assert percent(818) == " 81.8%"
+    assert fit("tracker.example.org", 10) == "tracker.e…"
+    assert fit("short", 10) == "short"
+}
+
+test "the sidebar filters by status, category, tag and tracker" {
+    let r = transfusion.Runner.new()
+    press(mut r, ["f"])
+    assert r.app.status_filter == 1
+    // Downloading and Clotted; Fedora waits in Triage until the first tick.
+    assert r.app.view().len() == 2
+    assert screen(mut r, 140, 36).contains("Transfers · Transfusing (2)")
+    press(mut r, ["F"])
+    // Into the sidebar, down to Categories → linux.
+    press(mut r, ["\t"])
+    assert r.app.focus == .Sidebar
+    press(mut r, ["\x1b[B", "\x1b[B", "\x1b[B", "\x1b[B", "\x1b[B", "\x1b[B", "\x1b[B", "\x1b[B", "\x1b[B", "\x1b[B", "\x1b[B", "\x1b[B", "\x1b[B"])
+    assert r.app.status_filter == 10
+    assert r.app.category is .Some(c) && c == "linux"
+    // Hemorrhage and linux: nothing; the list says so.
+    assert r.app.view().len() == 0
+    let s = screen(mut r, 140, 36)
+    assert s.contains("Transfers · Hemorrhage · linux (0)")
+    assert s.contains("No torrents here")
+    assert s.contains("Nothing selected")
+    press(mut r, ["\x1b[H"])
+    assert r.app.status_filter == 0
+    r.app.tag = .Some("4k")
+    r.app.category = .None
+    r.app.settle()
+    assert r.app.view().len() == 2
+    r.app.tag = .None
+    r.app.tracker = .Some("archlinux.org")
+    r.app.settle()
+    assert r.app.view().len() == 1
+}
+
+test "sorting by keys and by header clicks keeps the cursor on its torrent" {
+    let r = transfusion.Runner.new()
+    let _ = screen(mut r, 140, 36)
+    assert selected_name(r) == "archlinux-2026.12.01-x86_64.iso"
+    press(mut r, ["\x1b[B", "\x1b[B"])
+    assert selected_name(r) == "debian-13.2-amd64-netinst.iso"
+    press(mut r, [">"])
+    assert r.app.sort == 1
+    assert selected_name(r) == "debian-13.2-amd64-netinst.iso"
+    let first = r.app.snap.rows[r.app.view()[0]].name.clone()
+    assert first == "big-buck-bunny-1080p"
+    press(mut r, ["r"])
+    assert r.app.snap.rows[r.app.view()[0]].name == "tears-of-steel-4k"
+    // Click the "Status" header.
+    let _ = screen(mut r, 140, 36)
+    let at = r.app.column_spans[3]
+    assert at.0 == 3
+    let _ = r.handle(.Mouse { button: 0, x: at.1 + 1, y: r.app.table_area.y, released: false })
+    assert r.app.sort == 3
+    assert r.app.ascending
+    assert screen(mut r, 140, 36).contains("Status ▲")
+    let _ = r.handle(.Mouse { button: 0, x: at.1 + 1, y: r.app.table_area.y, released: false })
+    assert !r.app.ascending
+}
+
+test "pause, resume and recheck reach the engine" {
+    let r = transfusion.Runner.new()
+    press(mut r, ["\x1b[B", "\x1b[B"])
+    let id = row_named(r, "debian-13.2-amd64-netinst.iso").id
+    press(mut r, ["\x1b[S"])
+    assert row_named(r, "debian-13.2-amd64-netinst.iso").status == .OnIce
+    assert screen(mut r, 140, 36).contains("On ice: 1 torrent")
+    press(mut r, ["\x1b[15~"])
+    assert row_named(r, "debian-13.2-amd64-netinst.iso").status == .Triage
+    press(mut r, ["\x1b[17~"])
+    assert row_named(r, "debian-13.2-amd64-netinst.iso").status == .BloodTest
+    assert r.app.selected is .Some(s) && s == id
+    // The notice fades after six seconds.
+    for _ in 0..25 { let _ = r.handle(.Tick) }
+    assert r.app.notice == ""
+}
+
+test "marked rows act together" {
+    let r = transfusion.Runner.new()
+    press(mut r, ["\x1b[2~", "\x1b[2~"])
+    assert r.app.marked.len() == 2
+    let s = screen(mut r, 140, 36)
+    assert s.contains("● archlinux")
+    assert s.contains("● big-buck-bunny")
+    press(mut r, ["p"])
+    assert row_named(r, "archlinux-2026.12.01-x86_64.iso").status == .OnIce
+    assert row_named(r, "big-buck-bunny-1080p").status == .OnIce
+    assert row_named(r, "debian-13.2-amd64-netinst.iso").status == .Transfusing
+    press(mut r, ["\x1b"])
+    assert r.app.marked.len() == 0
+}
+
+test "the remove dialog asks, toggles files and removes" {
+    let r = transfusion.Runner.new()
+    press(mut r, ["\x1b[19~"])
+    assert r.app.dialog == .Remove
+    let s = screen(mut r, 140, 36)
+    assert s.contains("Remove Torrent")
+    assert s.contains("[ ] Also delete the files")
+    press(mut r, ["\t"])
+    assert screen(mut r, 140, 36).contains("[x] Also delete the files")
+    press(mut r, ["\r"])
+    assert r.app.dialog == .None
+    assert r.app.snap.rows.len() == 6
+    assert screen(mut r, 140, 36).contains("Removed 1 torrent and their files")
+    press(mut r, ["D", "\x1b"])
+    assert r.app.snap.rows.len() == 6
+}
+
+test "the add dialog takes typing, paste and the paused box" {
+    let r = transfusion.Runner.new()
+    press(mut r, ["a"])
+    assert r.app.dialog == .Add
+    press(mut r, ["/", "x", "/", "s", "i", "n", "t", "e", "l", ".", "t", "o", "r", "r", "e", "n", "t", "\x7f", "t"])
+    assert r.app.add_source == "/x/sintel.torrent"
+    press(mut r, ["\t", "/", "d", "\t", " "])
+    assert r.app.add_path == "/d"
+    assert r.app.add_paused
+    let s = screen(mut r, 140, 36)
+    assert s.contains("Add Torrent")
+    assert s.contains("[x] Add on ice (paused)")
+    press(mut r, ["\r"])
+    let added = row_named(r, "sintel.torrent")
+    assert added.status == .OnIce
+    assert added.save_path == "/d"
+    // A pasted magnet opens the dialog with it; Enter adds it.
+    let _ = r.handle(.Paste("magnet:?xt=urn:btih:abc&dn=Night+of+the+Living+Dead"))
+    assert r.app.dialog == .Add
+    press(mut r, ["\r"])
+    assert row_named(r, "Night of the Living Dead").status == .Metadata
+    // An empty source is refused with a notice.
+    press(mut r, ["a", "\r"])
+    assert r.app.dialog == .Add
+    assert r.app.notice_error
+}
+
+test "help opens with F1 and any key closes it" {
+    let r = transfusion.Runner.new()
+    press(mut r, ["\x1b[P"])
+    assert r.app.dialog == .Help
+    let s = screen(mut r, 140, 36)
+    assert s.contains("╭ Keys ")
+    assert s.contains("Any key closes this")
+    press(mut r, ["x"])
+    assert r.app.dialog == .None
+    assert r.handle(.Key("q")) == batatui.Action.Quit
+}
+
+test "details tabs ask the engine and show its answer" {
+    let r = transfusion.Runner.new()
+    press(mut r, ["\x1b[B", "\x1b[B"])
+    for _ in 0..8 { let _ = r.handle(.Tick) }
+    press(mut r, ["\x1b[C"])
+    assert r.app.tab == .Trackers
+    assert r.app.watching is .Some(w) && w.1 == .Trackers
+    let s = screen(mut r, 140, 36)
+    assert s.contains("https://bttracker.debian.org/announce")
+    assert s.contains("Working")
+    press(mut r, ["\x1b[C"])
+    assert screen(mut r, 140, 36).contains("203.0.113.")
+    press(mut r, ["\x1b[C"])
+    assert screen(mut r, 140, 36).contains("debian-13.2-amd64-netinst.iso")
+    assert screen(mut r, 140, 36).contains("Normal")
+    press(mut r, ["\x1b[C"])
+    assert screen(mut r, 140, 36).contains("3016 pieces")
+    press(mut r, ["\x1b[C"])
+    assert screen(mut r, 140, 36).contains("last 2 s")
+    press(mut r, ["\x1b[C"])
+    assert r.app.tab == .General
+    // Without an answer yet, a tab says it is loading.
+    let app = App.new()
+    app.update(transfusion.demo.Demo.new().snapshot())
+    app.tab = .Peers
+    let f = batatui.Terminal {}.frame(batatui.rect(0, 0, 140, 36))
+    app.draw(mut f)
+    assert f.buffer.plain().contains("Loading…")
+    // Hiding details stops the watching.
+    press(mut r, ["i"])
+    assert r.app.watching is .None
+    assert !screen(mut r, 140, 36).contains("│ Trackers │")
+}
+
+test "the mouse picks filters, rows and tabs, and the wheel scrolls" {
+    let r = transfusion.Runner.new()
+    let _ = screen(mut r, 140, 36)
+    // The third status filter is Donating.
+    let _ = r.handle(.Mouse { button: 0, x: 3, y: r.app.sidebar_area.y + 3, released: false })
+    assert r.app.focus == .Sidebar
+    assert r.app.status_filter == 2
+    let _ = r.handle(.Mouse { button: 0, x: 3, y: r.app.sidebar_area.y + 1, released: false })
+    assert r.app.status_filter == 0
+    let ta = r.app.table_area
+    let _ = r.handle(.Mouse { button: 0, x: ta.x + 4, y: ta.y + 4, released: false })
+    assert r.app.focus == .List
+    assert selected_name(r) == "fedora-workstation-43.iso"
+    let _ = r.handle(.Mouse { button: 65, x: ta.x + 4, y: ta.y + 4, released: false })
+    assert selected_name(r) == "ubuntu-26.04-desktop-amd64.iso"
+    let _ = r.handle(.Mouse { button: 64, x: ta.x + 4, y: ta.y + 4, released: false })
+    assert selected_name(r) == "fedora-workstation-43.iso"
+    // Click "Content" where it was drawn.
+    let s = screen(mut r, 140, 36)
+    let line = s.lines()[r.app.tabs_area.y].clone()
+    let at = line.find("Content")?
+    let _ = r.handle(.Mouse { button: 0, x: batatui.width(line[0..at].clone()) + 2, y: r.app.tabs_area.y, released: false })
+    assert r.app.tab == .Content
+}
+
+test "colors: badge, focus, selection and marks" {
+    let r = transfusion.Runner.new()
+    let p = default_palette()
+    let f = frame_of(mut r, 140, 36)
+    assert style_at(f, 3, 0).bg == p.accent
+    assert style_at(f, 3, 0).fg == p.bg
+    assert style_at(f, 60, 0).bg == p.surface
+    assert style_at(f, 2, 35).fg == p.accent
+    let ta = r.app.table_area
+    assert style_at(f, ta.x - 1, ta.y + 3).fg == p.accent
+    assert style_at(f, 0, 3).fg == p.border
+    assert style_at(f, ta.x + 2, ta.y + 1).bg == p.selection
+    assert style_at(f, ta.x, ta.y).fg == p.emphasis
+    assert style_at(f, 3, r.app.sidebar_area.y + 1).bg == p.surface
+    press(mut r, ["\t"])
+    let g = frame_of(mut r, 140, 36)
+    assert style_at(g, 0, 3).fg == p.accent
+    assert style_at(g, 3, r.app.sidebar_area.y + 1).bg == p.selection
+    assert style_at(g, ta.x + 2, ta.y + 1).bg == p.surface
+    press(mut r, ["\t", " ", "\x1b[B"])
+    let h = frame_of(mut r, 140, 36)
+    assert style_at(h, ta.x + 30, ta.y + 1).bg == p.surface
+    assert style_at(h, ta.x, ta.y + 1).fg == p.accent
+    assert status_color(p, .Transfusing) == p.info
+    assert status_color(p, .Hemorrhage) == p.error
+}
+
+test "narrow lists drop columns by priority, never the name" {
+    assert visible_columns(200).len() == 10
+    let mid = visible_columns(100)
+    assert mid[0] == 0
+    assert !mid.contains(9)
+    assert mid.contains(1)
+    assert visible_columns(10).len() == 1
+}
+
+test "small terminals draw without trapping" {
+    let r = transfusion.Runner.new()
+    assert screen(mut r, 60, 14).contains("TRANSFUSION")
+    // Too short for details: the list keeps the room.
+    assert !screen(mut r, 100, 16).contains("│ Trackers │")
+    let sizes: Vec<(u64, u64)> = [(30, 8), (12, 4), (9, 2), (1, 1)]
+    for size in sizes { let _ = screen(mut r, size.0, size.1) }
+    press(mut r, ["a"])
+    let _ = screen(mut r, 30, 8)
+    press(mut r, ["\x1b", "\x1b[P"])
+    let _ = screen(mut r, 20, 6)
+}
