@@ -11,7 +11,7 @@ pub enum Focus { Sidebar, List, Details }
 pub enum Section { Status, Category, Tag, Tracker }
 
 @derive(Copy, Eq)
-pub enum DialogKind { None, Add, Remove, Help, Limits }
+pub enum DialogKind { None, Add, Remove, Help, Limits, Palette }
 
 /// Status filters. As in qBittorrent they overlap: Full bag counts every
 /// complete torrent, so it includes Donating.
@@ -115,6 +115,12 @@ pub struct App {
     /// Type-ahead name filter (Ctrl+S or /); `searching` while typing it.
     pub search: str = "",
     pub searching: bool = false,
+    /// The command palette (Ctrl+P): what is typed, the cursor in the matches,
+    /// the first match shown, and where the matches were drawn.
+    pub palette_query: str = "",
+    pub palette_cursor: u64 = 0,
+    pub palette_offset: u64 = 0,
+    pub palette_area: batatui.Rect = batatui.Rect {},
     /// The Content tab's cursor, an index into the watched files.
     pub file_cursor: u64 = 0,
     pub content_area: batatui.Rect = batatui.Rect {},
@@ -432,12 +438,19 @@ pub fn key_name(k: str) -> str {
         "\x1b" => "Esc",
         "\x7f" | "\x08" => "Backspace",
         "\x15" => "C-U",
+        "\x10" => "C-P",
+        "\x01" => "C-A",
         _ => k.clone(),
     }
 }
 
 /// Typed text, as opposed to a control key.
-pub fn printable(k: str) -> bool { k.len() > 0 && k.byte(0) >= 32 && k.byte(0) != 127 }
+/// A key that types itself: one ASCII character, or a non-ASCII one; not a
+/// named key such as "Up" or "C-U".
+pub fn printable(k: str) -> bool {
+    if k.len() == 0 || k.byte(0) < 32 || k.byte(0) == 127 { return false }
+    k.len() == 1 || k.byte(0) >= 128
+}
 
 /// `s` without its last character.
 pub fn drop_last(s: str) -> str {
@@ -457,6 +470,7 @@ pub fn App.key(mut app: App, raw: str) -> batatui.Action {
         .Add => { app.add_key(k); return .Redraw }
         .Remove => { app.remove_key(k); return .Redraw }
         .Limits => { app.limits_key(k); return .Redraw }
+        .Palette => return app.palette_key(k),
         .None => {}
     }
     if app.searching {
@@ -496,6 +510,8 @@ pub fn App.key(mut app: App, raw: str) -> batatui.Action {
         "BackTab" => app.focus = match app.focus { .Sidebar => if app.show_details { .Details } else { .List }, .List => .Sidebar, .Details => .List },
         "\x13" | "/" => app.searching = true,
         "F9" => app.open_limits(),
+        "C-P" => app.open_palette(),
+        "C-A" => { app.marked = []; for i in app.view() { app.marked.push(app.snap.rows[i].id) } },
         "t" => app.toggle_alt(),
         "Down" | "j" => if list { app.move_list(1) } else { app.move_side(1) },
         "Up" | "k" => if list { app.move_list(-1) } else { app.move_side(-1) },
@@ -665,12 +681,181 @@ pub fn App.toggle_alt(mut app: App) {
     app.say(if on { "Alternative limits on: ↓ ${limit_text(t.alt_down_limit)}  ↑ ${limit_text(t.alt_up_limit)}" } else { "Alternative limits off" }, false)
 }
 
+// ---------------------------------------------------------------- palette
+
+/// What a palette entry does: replay a key through `App.key`, pick a sidebar
+/// item (an index into `side_items`), show a details tab, or sort by a column.
+pub enum PaletteAct { Key(str), Side(u64), Tab(u64), Sort(u64) }
+
+pub struct PaletteItem {
+    pub label: str,
+    /// Shown on the right: the item's key, a count, or the sort arrow.
+    pub hint: str = "",
+    pub act: PaletteAct,
+}
+
+/// Label, the key shown, and the key replayed.
+pub const PALETTE_COMMANDS: [str; 45] = [
+    "Add a torrent", "F2", "F2",
+    "Pause (on ice)", "F4", "F4",
+    "Resume", "F5", "F5",
+    "Recheck (blood test)", "F6", "F6",
+    "Remove", "F8", "F8",
+    "Remove with files", "Shift+Del", "D",
+    "Find by name", "Ctrl+S", "\x13",
+    "Speed limits", "F9", "F9",
+    "Alternative limits on or off", "t", "t",
+    "Mark all shown", "Ctrl+A", "C-A",
+    "Clear marks or the name filter", "Esc", "Esc",
+    "Show or hide details", "i", "i",
+    "Reverse the sort", "r", "r",
+    "Help", "F1", "F1",
+    "Quit", "q", "q",
+]
+
+/// Every entry, in the order shown when nothing is typed.
+pub fn App.palette_items(app: App) -> Vec<PaletteItem> {
+    let out: Vec<PaletteItem> = []
+    for k in 0..PALETTE_COMMANDS.len() / 3 {
+        out.push(PaletteItem { label: PALETTE_COMMANDS[3 * k].clone(), hint: PALETTE_COMMANDS[3 * k + 1].clone(), act: .Key(PALETTE_COMMANDS[3 * k + 2].clone()) })
+    }
+    let side = app.side_items()
+    for i in 0..side.len() {
+        let it = side[i].clone()
+        if it.heading { continue }
+        let label = match it.section {
+            .Status => "Status: ${it.label}",
+            .Category => "Category: ${it.label}",
+            .Tag => if it.value is .Some(v) && v != "" { "Tag: #${it.label}" } else { "Tag: ${it.label}" },
+            .Tracker => if it.value is .Some(v) && v != "" { "Tracker: @${it.label}" } else { "Tracker: ${it.label}" },
+        }
+        out.push(PaletteItem { label, hint: "(${it.count})", act: .Side(i) })
+    }
+    for k in 0..transfusion.model.TABS.len() {
+        out.push(PaletteItem { label: "Details: ${transfusion.model.TABS[k].label()}", act: .Tab(k) })
+    }
+    for c in 0..COLUMNS.len() {
+        let hint = if c == app.sort { if app.ascending { "▲" } else { "▼" } } else { "" }
+        out.push(PaletteItem { label: "Sort by ${COLUMNS[c]}", hint, act: .Sort(c) })
+    }
+    out
+}
+
+/// Where `query` matches `text`, ignoring ASCII case: byte offsets of the
+/// matched characters, a run where it appears whole, else the letters in
+/// order. `None` when it does not match.
+pub fn match_positions(text: str, query: str) -> Option<Vec<u64>> {
+    let t = std.text.ascii_lower_str(text)
+    let q = std.text.ascii_lower_str(query)
+    let out: Vec<u64> = []
+    if q.len() == 0 { return .Some(out) }
+    if std.text.find_sub_in(t, 0, t.len(), q) is .Some(p) {
+        for i in p..p + q.len() { out.push(i) }
+        return .Some(out)
+    }
+    let j: u64 = 0
+    for i in 0..t.len() {
+        if j < q.len() && t.byte(i) == q.byte(j) {
+            out.push(i)
+            j += 1
+        }
+    }
+    if j == q.len() { .Some(out) } else { .None }
+}
+
+/// Lower is better: early matches first, and runs before scattered letters.
+pub fn match_score(positions: Vec<u64>) -> u64 {
+    let n = positions.len()
+    if n == 0 { return 0 }
+    let first = positions[0]
+    let gaps = positions[n - 1] - first + 1 - n
+    first + 10 * gaps
+}
+
+/// The entries matching what is typed, best first; ties keep their order.
+pub fn App.palette_view(app: App) -> Vec<PaletteItem> {
+    let items = app.palette_items()
+    let keyed: Vec<(u64, u64)> = []
+    for i in 0..items.len() {
+        if match_positions(items[i].label, app.palette_query) is .Some(at) { keyed.push((match_score(at) * 10000 + i, i)) }
+    }
+    keyed.sort_by_key(|x| x.0)
+    let out: Vec<PaletteItem> = []
+    for x in keyed { out.push(items[x.1].clone()) }
+    out
+}
+
+pub fn App.open_palette(mut app: App) {
+    app.palette_query = ""
+    app.palette_cursor = 0
+    app.palette_offset = 0
+    app.dialog = .Palette
+}
+
+pub fn App.move_palette(mut app: App, delta: i64) {
+    let n = app.palette_view().len()
+    if n == 0 { app.palette_cursor = 0; return }
+    let pos = app.palette_cursor.to_i64() + delta
+    app.palette_cursor = if pos < 0 { 0 } else if pos >= n.to_i64() { n - 1 } else { pos.to_u64() }
+}
+
+/// Close the palette and do what the entry at `pos` says.
+pub fn App.run_palette(mut app: App, pos: u64) -> batatui.Action {
+    let view = app.palette_view()
+    app.dialog = .None
+    if pos >= view.len() { return .Redraw }
+    match view[pos].act {
+        .Key(k) => return app.key(k),
+        .Side(i) => {
+            let side = app.side_items()
+            if i < side.len() { app.choose(side[i].clone()) }
+        }
+        .Tab(k) => { app.show_details = true; app.set_tab(k) }
+        .Sort(c) => {
+            if app.sort == c { app.ascending = !app.ascending } else { app.sort = c; app.ascending = true }
+            app.settle()
+        }
+    }
+    .Redraw
+}
+
+pub fn App.palette_key(mut app: App, k: str) -> batatui.Action {
+    match k {
+        "Esc" | "C-P" => app.dialog = .None,
+        "Enter" => return app.run_palette(app.palette_cursor),
+        "Down" | "Tab" => app.move_palette(1),
+        "Up" | "BackTab" => app.move_palette(-1),
+        "PgDn" => app.move_palette(10),
+        "PgUp" => app.move_palette(-10),
+        "Backspace" => { app.palette_query = drop_last(app.palette_query); app.palette_cursor = 0 }
+        "C-U" => { app.palette_query = ""; app.palette_cursor = 0 }
+        _ => if printable(k) { app.palette_query.push(k); app.palette_cursor = 0 },
+    }
+    .Redraw
+}
+
+/// A click on an entry runs it, the wheel scrolls, a click elsewhere closes.
+pub fn App.palette_mouse(mut app: App, button: u64, x: u64, y: u64) -> batatui.Action {
+    if button == 64 || button == 65 {
+        app.move_palette(if button == 64 { -3 } else { 3 })
+        return .Redraw
+    }
+    if button != 0 { return .Continue }
+    let a = app.palette_area
+    if a.contains(x, y) { return app.run_palette(app.palette_offset + y - a.y) }
+    app.dialog = .None
+    .Redraw
+}
+
 /// Pasted text: into the add dialog when it is open, else a magnet or URL
 /// opens it.
 pub fn App.paste(mut app: App, text: str) -> batatui.Action {
     let t = std.text.trim(text)
     if app.dialog == .Add {
         app.type_text(t)
+    } else if app.dialog == .Palette {
+        app.palette_query.push(t)
+        app.palette_cursor = 0
     } else if app.dialog == .None && (t.starts_with("magnet:") || t.starts_with("http://") || t.starts_with("https://") || t.ends_with(".torrent")) {
         app.open_add(t)
     } else {
@@ -682,6 +867,7 @@ pub fn App.paste(mut app: App, text: str) -> batatui.Action {
 /// Button 0 is a left click, 64 and 65 the wheel.
 pub fn App.mouse(mut app: App, button: u64, x: u64, y: u64, released: bool) -> batatui.Action {
     if released { return .Continue }
+    if app.dialog == .Palette { return app.palette_mouse(button, x, y) }
     if app.dialog != .None {
         if app.dialog == .Help { app.dialog = .None; return .Redraw }
         return .Continue

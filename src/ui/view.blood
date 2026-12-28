@@ -61,6 +61,7 @@ pub fn App.draw(mut app: App, mut f: batatui.Frame) {
         .Remove => app.draw_remove(mut f, area),
         .Help => app.draw_help(mut f, area),
         .Limits => app.draw_limits(mut f, area),
+        .Palette => app.draw_palette(mut f, area),
         .None => {}
     }
 }
@@ -373,7 +374,7 @@ pub fn App.draw_vitals(app: App, mut f: batatui.Frame, area: batatui.Rect, d: tr
     f.render_widget(batatui.Sparkline { data: bars, style: batatui.fg(app.p.info), rtl: true }, batatui.rect(area.x, area.y + 1, area.w, area.h - 1))
 }
 
-pub const HINTS: [str; 22] = ["F1", "Help", "F2", "Add", "F4", "Pause", "F5", "Resume", "F6", "Recheck", "F8", "Delete", "F9", "Limits", "^S", "Find", "Space", "Mark", "Tab", "Focus", "F10", "Quit"]
+pub const HINTS: [str; 24] = ["F1", "Help", "^P", "Commands", "F2", "Add", "F4", "Pause", "F5", "Resume", "F6", "Recheck", "F8", "Delete", "F9", "Limits", "^S", "Find", "Space", "Mark", "Tab", "Focus", "F10", "Quit"]
 
 /// "1.03 MiB/s" with " [500.00 KiB/s]" when a limit is in force.
 pub fn speed_with_limit(rate: u64, limit: u64) -> str {
@@ -498,7 +499,8 @@ pub fn App.draw_remove(app: App, mut f: batatui.Frame, area: batatui.Rect) {
     f.render_widget(app.keys_line(["Enter", "Remove", "Tab", "Toggle files", "Esc", "Cancel"]), inner.row(inner.h - 1))
 }
 
-pub const HELP_KEYS: [str; 42] = [
+pub const HELP_KEYS: [str; 44] = [
+    "Ctrl+P", "Commands: every action, filter, tab and sort",
     "F2  a  paste", "Add a torrent (or just paste a magnet)",
     "F4  p", "Pause (on ice)",
     "F5  s", "Resume",
@@ -539,6 +541,62 @@ pub fn App.draw_limits(app: App, mut f: batatui.Frame, area: batatui.Rect) {
     }
     f.render_widget(app.checkbox(app.limits_alt, "Use the alternative limits now", app.limits_field == 4), inner.row(7))
     f.render_widget(app.keys_line(["Enter", "Apply", "Tab", "Next", "Esc", "Cancel"]), inner.row(inner.h - 1))
+}
+
+/// `text` with the bytes at `at` (match positions) in bold accent.
+pub fn App.marked_spans(app: App, text: str, at: Vec<u64>, base: batatui.Style) -> Vec<batatui.Span> {
+    let out: Vec<batatui.Span> = []
+    let i: u64 = 0
+    while i < text.len() {
+        let j = std.text.next_grapheme(text, i)
+        let hit = at.contains(i)
+        out.push(batatui.span(text[i..j].clone(), if hit { batatui.Style { fg: app.p.accent, bg: base.bg, add: batatui.BOLD } } else { base }))
+        i = j
+    }
+    out
+}
+
+pub const PALETTE_ROWS: u64 = 14
+
+pub fn App.draw_palette(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
+    let view = app.palette_view()
+    let c = centered(area, 72, PALETTE_ROWS + 5)
+    // Near the top, so the list under it stays in sight.
+    let top = if area.h > c.h + 4 { area.y + 2 } else { c.y }
+    let inner = app.dialog_box(mut f, "Commands", batatui.rect(c.x, top, c.w, c.h))
+    app.palette_area = batatui.Rect {}
+    if inner.h < 4 || inner.w < 10 { return }
+    let prompt = inner.row(0)
+    f.render_widget(batatui.span("❯ ", bold(app.p.accent)), prompt)
+    app.input(mut f, batatui.rect(prompt.x + 2, prompt.y, prompt.w - 2, 1), app.palette_query, "", true)
+    f.render_widget(line_at([batatui.span("${view.len()} ", batatui.Style { fg: app.p.muted, bg: app.p.surface })], .Right), prompt)
+    let list = batatui.rect(inner.x, inner.y + 1, inner.w, inner.h - 2)
+    app.palette_area = list
+    if view.len() == 0 {
+        f.render_widget(app.muted_line("No matches"), list.row(list.h / 2))
+    }
+    // Keep the cursor in sight.
+    if app.palette_cursor >= view.len() { app.palette_cursor = if view.len() == 0 { 0 } else { view.len() - 1 } }
+    if app.palette_cursor < app.palette_offset { app.palette_offset = app.palette_cursor }
+    if app.palette_cursor >= app.palette_offset + list.h { app.palette_offset = app.palette_cursor + 1 - list.h }
+    for k in 0..list.h {
+        let pos = app.palette_offset + k
+        if pos >= view.len() { break }
+        let it = view[pos].clone()
+        let y = list.row(k)
+        let selected = pos == app.palette_cursor
+        let base = if selected { batatui.Style { fg: app.p.text, bg: app.p.selection, add: batatui.BOLD } } else { batatui.fg(app.p.text) }
+        if selected { f.buffer.paint(y, base) }
+        let at = match_positions(it.label, app.palette_query) ?? []
+        let spans: Vec<batatui.Span> = [batatui.span(" ", base)]
+        for sp in app.marked_spans(fit(it.label, batatui.sub(y.w, 14)), at, base) { spans.push(sp.clone()) }
+        f.render_widget(batatui.rich(spans), y)
+        if it.hint != "" {
+            let hint_style = if selected { base } else { batatui.fg(app.p.info) }
+            f.render_widget(line_at([batatui.span("${it.hint} ", hint_style)], .Right), y)
+        }
+    }
+    f.render_widget(app.keys_line(["Enter", "Run", "↑↓", "Move", "Esc", "Close"]), inner.row(inner.h - 1))
 }
 
 pub fn App.draw_help(app: App, mut f: batatui.Frame, area: batatui.Rect) {
