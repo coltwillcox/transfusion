@@ -33,40 +33,31 @@
 
 ---
 
-```text
- 🩸 TRANSFUSION  v0.0.1                                                                      ↓ 8.70 MiB/s  ↑ 1.04 MiB/s 
-╭ Filters ─────────────╮╭ Transfers · All (7) ─────────────────────────────────────────────────────────────────────────╮
-│ Status               ││Name ▲                     Size       Progress           Status      Down         Up          │
-│ ≡ All            (7) ││archlinux-2026.12.01-x86_6   1.30 GiB ━━━━━━━━━━━ 100.0% Donating                 320.69 KiB/s│
-│ ↓ Transfusing    (3) ││big-buck-bunny-1080p       276.00 MiB ━━━━━━━━━━━  30.1% Clotted                              │
-│ ↑ Donating       (1) ││debian-13.2-amd64-netinst. 754.00 MiB ━━━━━━━━━━━  82.3% Transfusing   3.35 MiB/s 285.99 KiB/s│
-│ ✓ Full bag       (1) ││fedora-workstation-43.iso    2.10 GiB ━━━━━━━━━━━   0.7% Transfusing   5.35 MiB/s 456.75 KiB/s│
-│ ⇅ Active         (3) ││sintel-4k                    4.00 GiB ━━━━━━━━━━━  29.5% On ice                               │
-│ · Inactive       (4) ││tears-of-steel-4k            6.54 GiB ━━━━━━━━━━━   1.8% Hemorrhage                           │
-│ ⧗ Clotted        (1) ││ubuntu-26.04-desktop-amd64   5.88 GiB ━━━━━━━━━━━  49.0% Blood test                           │
-│ ⟳ Blood test     (1) ││                                                                                              │
-│ … Triage         (0) ││                                                                                              │
-│ ■ On ice         (1) ││                                                                                              │
-│ ✗ Hemorrhage     (1) ││                                                                                              │
-│ Categories           ││                                                                                              │
-│ ≡ All            (7) ││                                                                                              │
-│ - Uncategorized  (0) │╰──────────────────────────────────────────────────────────────────────────────────────────────╯
-│ • linux          (4) │╭ General │ Trackers │ Peers │ Content │ Pieces │ Vitals ──────────────────────────────────────╮
-│ • movies         (3) ││━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  82.3%│
-│ Tags                 ││                                                                                              │
-│ ≡ All            (7) ││Status      Transfusing (Downloading)       Name        debian-13.2-amd64-netinst.iso         │
-│ - Untagged       (4) ││Transfused  620.17 MiB of 754.00 MiB        Save path   ~/Downloads                           │
-│ # 4k             (2) ││Donated     96.76 MiB   ratio 0.16          Info hash   aad967c7f345053ebd2b5e8045923f9730c767│
-│ # iso            (1) ││Speed       ↓ 3.35 MiB/s   ↑ 285.99 KiB/s   Category    linux                                 │
-│ # open-movie     (1) ││ETA         39s                             Tags        -                                     │
-│ Trackers             ││Peers       14 donors, 36 connected                                                           │
-│ ≡ All            (7) ││                                                                                              │
-│ - Trackerless    (0) ││                                                                                              │
-╰──────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────────────╯
- F1 Help  ^P Commands  F2 Add  F4 Pause             DHT: 315 nodes │ ↓ 8.70 MiB/s (23.96 MiB) │ ↑ 1.04 MiB/s (3.12 MiB) 
-```
+<table align="center">
+<tr>
+<td colspan="2" align="center" valign="top"><img src="images/screen-main.png" width="776"><br><sub><b>The ward</b><br>Filters on the left, the transfer list, and the details of the torrent under the cursor: Debian downloading, its General tab below. Seven demo torrents, one in every state.</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><img src="images/screen-palette.png" width="380"><br><sub><b>Ctrl+P - Commands</b><br>Every action, filter, tab, sort and theme, found by typing. The matched letters light up.</sub></td>
+<td align="center" valign="top" width="50%"><img src="images/screen-options.png" width="380"><br><sub><b>F11 - Options</b><br>Theme, background, key hints and removal, each changed in place with <code>&larr;</code>/<code>&rarr;</code>.</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><img src="images/screen-content.png" width="380"><br><sub><b>Content</b><br>Big Buck Bunny's files, the poster skipped with Space, so its size leaves the torrent's.</sub></td>
+<td align="center" valign="top" width="50%"><img src="images/screen-pieces.png" width="380"><br><sub><b>Pieces</b><br>Debian's piece map: what it has, what is on the way, what is missing, and what nobody has.</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><img src="images/screen-vitals.png" width="380"><br><sub><b>Vitals</b><br>A minute and a half of Debian: the download, then the drop to seeding once it is done.</sub></td>
+<td align="center" valign="top" width="50%"><img src="images/screen-add.png" width="380"><br><sub><b>Paste a magnet</b><br>Anywhere: the Add dialog opens with it, the save path and a start-paused box below.</sub></td>
+</tr>
+</table>
 
-<div align="center"><sub><b>The ward</b><br>Filters on the left, the transfer list, and the details of the torrent under the cursor. Seven demo torrents, one in every state.</sub></div>
+<table align="center">
+<tr>
+<td align="center" valign="top" width="33%"><img src="images/screen-outrun.png" width="250"><br><sub><b>Outrun</b><br>Hot pink and amber on near-black.</sub></td>
+<td align="center" valign="top" width="33%"><img src="images/screen-nord.png" width="250"><br><sub><b>Nord</b><br>The muted blue-grey end of the range.</sub></td>
+<td align="center" valign="top" width="34%"><img src="images/screen-latte.png" width="250"><br><sub><b>Catppuccin Latte</b><br>Light themes too: 19 in all, changed in F11 or Ctrl+P.</sub></td>
+</tr>
+</table>
 
 ---
 
