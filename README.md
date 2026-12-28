@@ -105,6 +105,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 - **Speed limits** (F9), normal and alternative, switched with `t`
 - **Command palette** (Ctrl+P): every action, filter, tab, sort and theme, found by typing
 - **Options** (F11): 19 themes, the terminal's own background, key hints, confirmation
+- **Settings kept** in `config.toml` - options, columns, sort and the details panel - in `~/.config/transfusion/` on Linux, `~/Library/Application Support/transfusion/` on macOS, `%APPDATA%\transfusion\` on Windows
 
 ### 🖱️ Everywhere
 - F-keys, vim keys and the mouse, with the wheel
@@ -175,6 +176,7 @@ but have not been run yet.
 | `src/model/` | The contract between interface and engine: snapshots in, commands out |
 | `src/demo/` | The demo engine the interface runs on for now |
 | `src/ui/` | The interface: state, keys, drawing, themes |
+| `src/config/` | Settings in `config.toml`, in each platform's folder |
 | `spikes/` | Phase 0 experiments: network, disk, hashing, HTTP |
 | `vendor/batatui/` | Batatui, vendored with a Windows console fix ([VENDORED.md](vendor/batatui/VENDORED.md)) |
 

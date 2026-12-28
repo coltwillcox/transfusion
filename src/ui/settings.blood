@@ -1,0 +1,87 @@
+namespace transfusion.ui
+
+// Between the App and config.toml: the file's names (theme and column keys)
+// to the App's indexes and back.
+
+/// `THEMES` as config.toml names them: lowercase, spaces as dashes.
+pub const THEME_KEYS: [str; 19] = [
+    "transfusion", "synthwave", "outrun", "vaporwave", "high-contrast", "military", "picard", "pacman",
+    "dracula", "monokai", "nord", "gruvbox-dark", "solarized-dark", "tokyo-night", "catppuccin-mocha",
+    "solarized-light", "gruvbox-light", "catppuccin-latte", "github-light",
+]
+
+/// `COLUMNS` as config.toml names them.
+pub const COLUMN_KEYS: [str; 10] = ["name", "size", "progress", "status", "seeds", "peers", "down", "up", "eta", "ratio"]
+
+pub fn index_of_key(keys: Vec<str>, key: str) -> Option<u64> {
+    for i in 0..keys.len() { if keys[i] == key { return .Some(i) } }
+    .None
+}
+
+/// What the App would keep between runs, in the file's words.
+pub fn App.settings(app: App) -> transfusion.config.Settings {
+    let columns: Vec<str> = []
+    for c in app.col_order { columns.push(COLUMN_KEYS[c].clone()) }
+    let hidden: Vec<str> = []
+    for c in app.col_order { if app.col_hidden[c] { hidden.push(COLUMN_KEYS[c].clone()) } }
+    transfusion.config.Settings {
+        theme: THEME_KEYS[app.theme].clone(),
+        terminal_background: !app.paint_bg,
+        key_hints: app.show_hints,
+        confirm_remove: app.confirm_remove,
+        details: app.show_details,
+        sort: COLUMN_KEYS[app.sort].clone(),
+        sort_descending: !app.ascending,
+        columns,
+        hidden_columns: hidden,
+    }
+}
+
+/// Take settings read from config.toml; returns what could not be used.
+/// Columns the file leaves out come after the ones it lists, in the default
+/// order; the name always goes first and always shows.
+pub fn App.apply_settings(mut app: App, s: transfusion.config.Settings) -> Vec<str> {
+    let problems: Vec<str> = []
+    let themes: Vec<str> = []
+    for k in THEME_KEYS { themes.push(k.clone()) }
+    let keys: Vec<str> = []
+    for k in COLUMN_KEYS { keys.push(k.clone()) }
+    match index_of_key(themes, s.theme) {
+        .Some(t) => app.set_theme(t),
+        .None => problems.push("no theme \"${s.theme}\""),
+    }
+    app.paint_bg = !s.terminal_background
+    app.show_hints = s.key_hints
+    app.confirm_remove = s.confirm_remove
+    app.show_details = s.details
+    if !app.show_details && app.focus == .Details { app.focus = .List }
+    match index_of_key(keys, s.sort) {
+        .Some(c) => { app.sort = c; app.ascending = !s.sort_descending }
+        .None => problems.push("no column \"${s.sort}\" to sort by"),
+    }
+    let order: Vec<u64> = [0]
+    for name in s.columns {
+        match index_of_key(keys, name) {
+            .Some(c) => if !order.contains(c) { order.push(c) },
+            .None => problems.push("no column \"$name\""),
+        }
+    }
+    for c in 1..COLUMNS.len() { if !order.contains(c) { order.push(c) } }
+    app.col_order = order
+    app.col_hidden = [false, false, false, false, false, false, false, false, false, false]
+    for name in s.hidden_columns {
+        match index_of_key(keys, name) {
+            .Some(c) => if c != 0 { app.col_hidden[c] = true },
+            .None => problems.push("no column \"$name\" to hide"),
+        }
+    }
+    app.settle()
+    problems
+}
+
+/// Say what went wrong reading config.toml, in the status bar.
+pub fn App.report_settings(mut app: App, problems: Vec<str>) {
+    if problems.len() == 0 { return }
+    let more = if problems.len() > 1 { " (and ${problems.len() - 1} more)" } else { "" }
+    app.say("config.toml: ${problems[0]}$more", true)
+}

@@ -734,3 +734,62 @@ test "the General tab keeps the speed line whole at 110 columns" {
     assert screen(mut r, 110, 30).contains("Info hash   aad967c7f345")
     assert screen(mut r, 110, 30).contains("…")
 }
+
+test "settings map both ways between the App and the file's names" {
+    let app = App.new()
+    app.update(transfusion.demo.Demo.new().snapshot())
+    let problems = app.apply_settings(transfusion.config.Settings {
+        theme: "nord", terminal_background: true, key_hints: false, confirm_remove: false, details: false,
+        sort: "eta", sort_descending: true, columns: ["status", "name", "size"], hidden_columns: ["seeds", "name"],
+    })
+    assert problems.len() == 0
+    assert THEMES[app.theme] == "Nord"
+    assert app.p == theme_palette(10)
+    assert !app.paint_bg
+    assert !app.show_hints
+    assert !app.confirm_remove
+    assert !app.show_details
+    assert app.sort == 8
+    assert !app.ascending
+    // The name first whatever the file says; the rest as listed, then the
+    // ones it left out in the default order. The name cannot hide.
+    assert app.col_order == [0, 3, 1, 2, 4, 5, 6, 7, 8, 9]
+    assert app.col_hidden[4]
+    assert !app.col_hidden[0]
+    let back = app.settings()
+    assert back.theme == "nord"
+    assert back.columns[1] == "status"
+    assert back.hidden_columns == ["seeds"]
+    assert back.sort == "eta"
+    assert back.sort_descending
+}
+
+test "unknown names in the file are reported and leave the defaults" {
+    let app = App.new()
+    let problems = app.apply_settings(transfusion.config.Settings {
+        theme: "plaid", sort: "colour", columns: ["name", "size", "mood"], hidden_columns: ["vibes"],
+    })
+    assert problems == ["no theme \"plaid\"", "no column \"colour\" to sort by", "no column \"mood\"", "no column \"vibes\" to hide"]
+    assert app.theme == 0
+    assert app.sort == 0
+    assert app.col_order == [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    app.report_settings(problems)
+    assert app.notice_error
+    assert app.notice == "config.toml: no theme \"plaid\" (and 3 more)"
+    // Every theme and column has a key, and the keys are unique.
+    assert THEME_KEYS.len() == THEMES.len()
+    assert COLUMN_KEYS.len() == COLUMNS.len()
+}
+
+test "long paths are cut from the left, so the file name shows" {
+    assert fit_tail("/a/b/config.toml", 40) == "/a/b/config.toml"
+    assert fit_tail("/very/long/path/to/transfusion/config.toml", 20) == "…sfusion/config.toml"
+    assert batatui.width(fit_tail("/very/long/path/to/transfusion/config.toml", 20)) == 20
+    let r = transfusion.Runner.new()
+    r.app.config_note = "Saved on quit to"
+    r.app.config_file = "/tmp/some/very/deep/folder/that/goes/on/and/on/transfusion/config.toml"
+    press(mut r, ["\x1b[23~"])
+    let s = screen(mut r, 140, 36)
+    assert s.contains("Saved on quit to …")
+    assert s.contains("/transfusion/config.toml")
+}

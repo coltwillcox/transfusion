@@ -1,0 +1,101 @@
+namespace transfusion.config
+
+test "settings survive a round trip through the file's text" {
+    let s = Settings {
+        theme: "catppuccin-latte", terminal_background: true, key_hints: false, confirm_remove: false,
+        details: false, sort: "eta", sort_descending: true,
+        columns: ["name", "status", "size", "progress", "seeds", "peers", "down", "up", "eta", "ratio"],
+        hidden_columns: ["seeds", "ratio"],
+    }
+    let back = decode(encode(s))
+    assert back.problems.len() == 0
+    assert back.writable
+    let t = back.settings
+    assert t.theme == "catppuccin-latte"
+    assert t.terminal_background
+    assert !t.key_hints
+    assert !t.confirm_remove
+    assert !t.details
+    assert t.sort == "eta"
+    assert t.sort_descending
+    assert t.columns[1] == "status"
+    assert t.hidden_columns == ["seeds", "ratio"]
+}
+
+test "the file explains itself" {
+    let text = encode(Settings {})
+    assert text.starts_with("# Transfusion's settings.")
+    assert text.contains("[ui]\n")
+    assert text.contains("theme = \"transfusion\"\n")
+    assert text.contains("background = \"theme\"\n")
+    assert text.contains("hidden_columns = []\n")
+}
+
+test "missing keys keep their defaults; wrong ones are reported and skipped" {
+    assert decode("").settings.theme == "transfusion"
+    assert decode("").problems.len() == 0
+    let l = decode("[ui]\ntheme = 7\nbackground = \"plaid\"\nkey_hints = \"yes\"\ncolumns = [\"name\", 3]\ndetails = false\n")
+    assert l.writable
+    assert l.settings.theme == "transfusion"
+    assert !l.settings.terminal_background
+    assert l.settings.key_hints
+    assert l.settings.columns.len() == 10
+    assert !l.settings.details
+    assert l.problems.len() == 4
+    assert l.problems[0] == "ui.theme must be text"
+    assert decode("ui = 3\n").problems == ["ui must be a table"]
+}
+
+test "a file that does not parse gives the defaults and is not written over" {
+    let l = decode("[ui]\ntheme = \"nord\nkey_hints = true\n")
+    assert !l.writable
+    assert l.settings.theme == "transfusion"
+    assert l.problems.len() == 1
+    assert l.problems[0].starts_with("line ")
+}
+
+test "quoting escapes what TOML needs" {
+    assert quote("a\"b\\c") == "\"a\\\"b\\\\c\""
+    assert quote("é") == "\"é\""
+    assert quote_list(["a", "b"]) == "[\"a\", \"b\"]"
+    assert quote_list([]) == "[]"
+    assert decode("[ui]\ntheme = ${quote("we\"ird\\")}\n").settings.theme == "we\"ird\\"
+}
+
+test "the folder follows each platform's convention" {
+    provide { std.sys.Env.Test } {
+        std.sys.Env.Test.set("HOME", "/home/ada")
+        assert dir_on(.Linux) is .Some(a) && a == "/home/ada/.config/transfusion"
+        assert dir_on(.MacOs) is .Some(b) && b == "/home/ada/Library/Application Support/transfusion"
+        std.sys.Env.Test.set("XDG_CONFIG_HOME", "/cfg")
+        assert dir_on(.Linux) is .Some(c) && c == "/cfg/transfusion"
+        assert dir_on(.MacOs) is .Some(d) && d == "/cfg/transfusion"
+        std.sys.Env.Test.set("APPDATA", "C:\\Users\\ada\\AppData\\Roaming")
+        assert dir_on(.Windows) is .Some(e) && e == "C:\\Users\\ada\\AppData\\Roaming\\transfusion"
+        assert tilde("/home/ada/.config/transfusion/config.toml") == "~/.config/transfusion/config.toml"
+        assert tilde("/etc/x") == "/etc/x"
+    }
+    provide { std.sys.Env.Test } {
+        // No home and nothing set: nowhere to keep settings.
+        assert dir_on(.Linux) is .None
+    }
+}
+
+test "save makes the folders, load reads it back, no file is the defaults" {
+    provide { std.sys.MemFs } {
+        let p = "/home/ada/.config/transfusion/config.toml"
+        let none = load(p)
+        assert none.writable
+        assert none.problems.len() == 0
+        assert none.settings.theme == "transfusion"
+        save(p, Settings { theme: "nord", hidden_columns: ["eta"] })?
+        assert std.sys.Fs.exists("/home/ada/.config/transfusion")?
+        let back = load(p)
+        assert back.settings.theme == "nord"
+        assert back.settings.hidden_columns == ["eta"]
+        // Saving again replaces the file whole.
+        save(p, Settings { theme: "outrun" })?
+        assert load(p).settings.theme == "outrun"
+        assert load(p).settings.hidden_columns.len() == 0
+    }
+}

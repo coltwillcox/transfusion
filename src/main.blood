@@ -53,6 +53,44 @@ pub fn Runner.handle(mut r: Runner, event: batatui.Event) -> batatui.Action {
     action
 }
 
+/// Read config.toml into the UI and say where settings will go. Returns the
+/// file to write on the way out, or `None` when there is no folder for it or
+/// it did not parse (writing would lose what is in it).
+pub fn Runner.load_settings(mut r: Runner) -> Option<str> needs { std.sys.Env, std.sys.Fs } {
+    let file = match transfusion.config.path() {
+        .Some(p) => p,
+        .None => {
+            r.app.config_note = "Not saved: no folder for settings (is HOME set?)"
+            return .None
+        }
+    }
+    let loaded = transfusion.config.load(file)
+    let problems = loaded.problems.clone()
+    for p in r.app.apply_settings(loaded.settings) { problems.push(p.clone()) }
+    r.app.report_settings(problems)
+    r.flush()
+    let shown = transfusion.config.tilde(file)
+    r.app.config_file = shown
+    if !loaded.writable {
+        r.app.config_note = "Not saved: fix or remove"
+        return .None
+    }
+    r.app.config_note = "Saved on quit to"
+    .Some(file)
+}
+
+/// Write the settings to `file` if they changed from `before` (config.toml's
+/// text at the start). A failure goes to stderr: the terminal is back by then.
+pub fn save_settings(file: Option<str>, before: str, s: transfusion.config.Settings) needs { std.sys.Fs, std.sys.Stdio } {
+    let p = match file { .Some(p) => p, .None => return }
+    if transfusion.config.encode(s) == before { return }
+    transfusion.config.save(p, s) catch {
+        std.sys.IoError { kind, .. } => {
+            std.sys.Stdio.write_err_bytes(std.bytes.of_str("transfusion: could not save settings to $p: ${kind.message()}\n")) ?? ()
+        }
+    }
+}
+
 impl batatui.Application for Runner {
     fn wants_mouse(r: Runner) -> bool { true }
     fn tick_interval(r: Runner, fallback: i32) -> i32 { TICK_MS.to_i32() }
@@ -72,6 +110,10 @@ pub fn main() fails { std.sys.IoError } {
             return
         }
         let r = Runner.new()
+        let file = r.load_settings()
+        let before = transfusion.config.encode(r.app.settings())
+        // On the way out, even when the terminal fails.
+        defer { save_settings(file, before, r.app.settings()) }
         batatui.run_app(mut r, batatui.Options { tick_ms: TICK_MS.to_i32(), mouse: true, paste: true })?
     }
 }

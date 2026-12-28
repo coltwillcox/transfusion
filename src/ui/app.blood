@@ -91,6 +91,10 @@ pub struct App {
     pub confirm_remove: bool = true,
     pub options_cursor: u64 = 0,
     pub options_area: batatui.Rect = batatui.Rect {},
+    /// Where the settings go, or why they do not, for the Options dialog:
+    /// the words, then the file (shown cut from the left when long).
+    pub config_note: str = "For this session only",
+    pub config_file: str = "",
     /// The transfer list's columns (indexes into `COLUMNS`): their order, the
     /// name always first, and which are hidden. The picker's cursor and rows.
     pub col_order: Vec<u64> = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],

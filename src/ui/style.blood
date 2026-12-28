@@ -20,6 +20,16 @@ pub struct Palette {
     pub error: batatui.Color,
 }
 
+/// `s` cut from the left to fit `w` columns, with a leading "…": for paths,
+/// whose end is the part that matters.
+pub fn fit_tail(s: str, w: u64) -> str {
+    if batatui.width(s) <= w { return s.clone() }
+    if w == 0 { return "" }
+    let out = s.clone()
+    while batatui.width(out) > w - 1 { out = out[std.text.next_grapheme(out, 0)..out.len()].clone() }
+    "…$out"
+}
+
 /// `0xRRGGBB` as a color.
 pub fn rgb(hex: u64) -> batatui.Color {
     .Rgb((hex / 65536 % 256).to_u8(), (hex / 256 % 256).to_u8(), (hex % 256).to_u8())

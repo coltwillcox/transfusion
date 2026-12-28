@@ -1,0 +1,224 @@
+namespace transfusion.config
+
+// Transfusion's settings file: config.toml in the per-platform folder
+// (`dir_on`). Plain data in the file's own words, theme and column names as
+// keys, so this module knows nothing of the UI; the UI maps them.
+
+/// What Transfusion keeps between runs.
+pub struct Settings {
+    /// A theme's key: its name in lowercase, spaces as dashes.
+    pub theme: str = "transfusion",
+    /// Keep the terminal's own background instead of the theme's.
+    pub terminal_background: bool = false,
+    pub key_hints: bool = true,
+    /// Ask before removing torrents; removing their files always asks.
+    pub confirm_remove: bool = true,
+    pub details: bool = true,
+    /// A column's key: its name in lowercase.
+    pub sort: str = "name",
+    pub sort_descending: bool = false,
+    /// Every column, in order.
+    pub columns: Vec<str> = ["name", "size", "progress", "status", "seeds", "peers", "down", "up", "eta", "ratio"],
+    pub hidden_columns: Vec<str> = [],
+}
+
+/// Settings as read, and what could not be used.
+pub struct Loaded {
+    pub settings: Settings = Settings {},
+    /// One line each, for a notice: "line 3: ...", "ui.theme must be text".
+    pub problems: Vec<str> = [],
+    /// False when the file could not be read or parsed: saving over it would
+    /// lose whatever is in it.
+    pub writable: bool = true,
+}
+
+// ---------------------------------------------------------------- where
+
+/// The folder settings live in on `os`: `$XDG_CONFIG_HOME` or `~/.config` on
+/// Linux, `~/Library/Application Support` on macOS (or `$XDG_CONFIG_HOME` if
+/// set), `%APPDATA%` on Windows; each with `transfusion` under it.
+pub fn dir_on(os: std.os.Os) -> Option<str> needs { std.sys.Env } {
+    let flavor: std.path.PathFlavor = if os is .Windows { .Windows } else { .Posix }
+    let base: Option<str> = match os {
+        .Windows => std.sys.config_dir_for(.Windows),
+        .MacOs => match std.sys.Env.var_non_empty("XDG_CONFIG_HOME") {
+            .Some(x) => .Some(x),
+            .None => match std.sys.home_dir_for(.Posix) {
+                .Some(h) => .Some(std.path.join_in(.Posix, h, "Library/Application Support")),
+                .None => .None,
+            },
+        },
+        _ => std.sys.config_dir_for(.Posix),
+    }
+    match base {
+        .Some(b) => .Some(std.path.join_in(flavor, b, "transfusion")),
+        .None => .None,
+    }
+}
+
+/// config.toml on this machine, if there is a folder for it.
+pub fn path() -> Option<str> needs { std.sys.Env } {
+    match dir_on(std.os.target()) {
+        .Some(d) => .Some(std.path.join(d, "config.toml")),
+        .None => .None,
+    }
+}
+
+/// `p` with the home folder written as `~`, for showing.
+pub fn tilde(p: str) -> str needs { std.sys.Env } {
+    if std.sys.home_dir() is .Some(h) && h != "" && p.starts_with(h) { return "~${p[h.len()..p.len()]}" }
+    p.clone()
+}
+
+// ---------------------------------------------------------------- reading
+
+/// Settings from config.toml's text. A key that is missing, of the wrong
+/// type or unknown to the UI keeps its default; a file that does not parse
+/// gives all the defaults and is not to be written over.
+pub fn decode(text: str) -> Loaded {
+    let doc = toml.parse(text) catch {
+        toml.Error { line, msg, .. } => return Loaded { problems: ["line $line: $msg"], writable: false },
+    }
+    let out = Loaded {}
+    let ui = match doc.get("ui") {
+        .None => return out,
+        .Some(t) => t,
+    }
+    if !(ui is .Table { .. }) {
+        out.problems.push("ui must be a table")
+        return out
+    }
+    if read_str(ui, "theme", mut out.problems) is .Some(v) { out.settings.theme = v }
+    if read_str(ui, "background", mut out.problems) is .Some(v) {
+        if v == "theme" || v == "terminal" { out.settings.terminal_background = v == "terminal" }
+        else { out.problems.push("ui.background must be \"theme\" or \"terminal\"") }
+    }
+    if read_bool(ui, "key_hints", mut out.problems) is .Some(v) { out.settings.key_hints = v }
+    if read_bool(ui, "confirm_remove", mut out.problems) is .Some(v) { out.settings.confirm_remove = v }
+    if read_bool(ui, "details", mut out.problems) is .Some(v) { out.settings.details = v }
+    if read_str(ui, "sort", mut out.problems) is .Some(v) { out.settings.sort = v }
+    if read_bool(ui, "sort_descending", mut out.problems) is .Some(v) { out.settings.sort_descending = v }
+    if read_strs(ui, "columns", mut out.problems) is .Some(v) { out.settings.columns = v }
+    if read_strs(ui, "hidden_columns", mut out.problems) is .Some(v) { out.settings.hidden_columns = v }
+    out
+}
+
+priv fn read_str(t: toml.Value, key: str, mut problems: Vec<str>) -> Option<str> {
+    match t.get(key) {
+        .None => .None,
+        .Some(v) => match v {
+            .Str { v } => .Some(v.clone()),
+            _ => { problems.push("ui.$key must be text"); .None }
+        },
+    }
+}
+
+priv fn read_bool(t: toml.Value, key: str, mut problems: Vec<str>) -> Option<bool> {
+    match t.get(key) {
+        .None => .None,
+        .Some(v) => match v {
+            .Bool { v } => .Some(v),
+            _ => { problems.push("ui.$key must be true or false"); .None }
+        },
+    }
+}
+
+priv fn read_strs(t: toml.Value, key: str, mut problems: Vec<str>) -> Option<Vec<str>> {
+    let items = match t.get(key) {
+        .None => return .None,
+        .Some(v) => match v {
+            .Array { items } => items.clone(),
+            _ => { problems.push("ui.$key must be a list of names"); return .None }
+        },
+    }
+    let out: Vec<str> = []
+    for x in items {
+        match x {
+            .Str { v } => out.push(v.clone()),
+            _ => { problems.push("ui.$key must be a list of names"); return .None }
+        }
+    }
+    .Some(out)
+}
+
+/// The settings in config.toml at `path`. No file is no problem: the
+/// defaults, writable.
+pub fn load(path: str) -> Loaded needs { std.sys.Fs } {
+    let there = std.sys.Fs.exists(path) catch {
+        std.sys.IoError { kind, .. } => return Loaded { problems: ["cannot look at it: ${kind.message()}"], writable: false },
+    }
+    if !there { return Loaded {} }
+    let text = std.sys.Fs.read_text(path) catch {
+        std.sys.IoError { kind, .. } => return Loaded { problems: ["cannot read it: ${kind.message()}"], writable: false },
+        std.Malformed { .. } => return Loaded { problems: ["it is not UTF-8 text"], writable: false },
+    }
+    decode(text)
+}
+
+// ---------------------------------------------------------------- writing
+
+/// config.toml's text for `s`, with a comment on each setting.
+pub fn encode(s: Settings) -> str {
+    let out = "# Transfusion's settings. Transfusion rewrites this file when it quits, if\n"
+    out.push("# F11, the columns, the sort or the details panel changed: edits made by\n")
+    out.push("# hand while it runs are lost then. Keys it does not know are dropped.\n\n")
+    out.push("[ui]\n")
+    out.push("# One of the themes in F11: its name in lowercase, spaces as dashes.\n")
+    out.push("theme = ${quote(s.theme)}\n")
+    out.push("# \"theme\" paints the theme's background; \"terminal\" keeps the terminal's.\n")
+    out.push("background = ${if s.terminal_background { "\"terminal\"" } else { "\"theme\"" }}\n")
+    out.push("key_hints = ${s.key_hints}\n")
+    out.push("# Ask before removing torrents; removing their files always asks.\n")
+    out.push("confirm_remove = ${s.confirm_remove}\n")
+    out.push("details = ${s.details}\n")
+    out.push("sort = ${quote(s.sort)}\n")
+    out.push("sort_descending = ${s.sort_descending}\n")
+    out.push("# Every column, in order; the name always shows and stays first.\n")
+    out.push("columns = ${quote_list(s.columns)}\n")
+    out.push("hidden_columns = ${quote_list(s.hidden_columns)}\n")
+    out
+}
+
+/// A TOML basic string.
+pub fn quote(s: str) -> str {
+    let out = "\""
+    let i: u64 = 0
+    while i < s.len() {
+        let j = std.text.next_grapheme(s, i)
+        let c = s[i..j].clone()
+        out.push(if c == "\"" { "\\\"" } else if c == "\\" { "\\\\" } else if c == "\n" { "\\n" } else if c == "\t" { "\\t" } else { c })
+        i = j
+    }
+    out.push("\"")
+    out
+}
+
+pub fn quote_list(items: Vec<str>) -> str {
+    let out = "["
+    for k in 0..items.len() {
+        if k > 0 { out.push(", ") }
+        out.push(quote(items[k]))
+    }
+    out.push("]")
+    out
+}
+
+/// Write `s` to `path`, making its folder first; all or nothing.
+pub fn save(path: str, s: Settings) needs { std.sys.Fs } fails { std.sys.IoError } {
+    if std.path.parent_view(path) is .Some(dir) { make_dirs(dir.clone())? }
+    std.sys.Fs.write_atomic(path, std.bytes.of_str(encode(s)))?
+}
+
+/// `dir` and any of its parents that are missing.
+priv fn make_dirs(dir: str) needs { std.sys.Fs } fails { std.sys.IoError } {
+    if dir == "" || std.sys.Fs.exists(dir)? { return }
+    // A folder with no parent is a root: there is nothing above to make.
+    let up = std.path.parent(dir) catch {
+        std.NotFound { .. } => {
+            std.sys.Fs.create_dir(dir)?
+            return
+        }
+    }
+    if up != dir { make_dirs(up)? }
+    std.sys.Fs.create_dir(dir)?
+}
