@@ -91,6 +91,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 ### 🗂️ The ward
 - **Sidebar filters** by status, category, tag and tracker, combined as in qBittorrent, with counts
 - **Transfer list** sorted by any column, by key or header click; columns drop as the window narrows, the name never
+- **Columns** shown, hidden and reordered with `C` or a right-click on the header
 - **Marks** with Space or Insert, so pause, resume, recheck and remove act on many at once; Ctrl+A marks all
 - **Find by name** with Ctrl+S or `/`
 
@@ -138,6 +139,7 @@ F1 lists them all inside Transfusion.
 | `F8` / `Del` / `d` | Remove (`D` or `Shift+Del`: with files) |
 | `F9` / `t` | Speed limits / alternative limits on or off |
 | `F11` | Options |
+| `C` | Columns |
 | `Ctrl+S` / `/` | Find by name |
 | `Space` / `Insert` | Mark rows; `Esc` clears |
 | `Tab` / `Shift+Tab` | Filters, transfers, details |

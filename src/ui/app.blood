@@ -11,7 +11,7 @@ pub enum Focus { Sidebar, List, Details }
 pub enum Section { Status, Category, Tag, Tracker }
 
 @derive(Copy, Eq)
-pub enum DialogKind { None, Add, Remove, Help, Limits, Palette, Options }
+pub enum DialogKind { None, Add, Remove, Help, Limits, Palette, Options, Columns }
 
 /// Status filters. As in qBittorrent they overlap: Full bag counts every
 /// complete torrent, so it includes Donating.
@@ -56,9 +56,11 @@ pub const COLUMN_WIDTHS: [u64; 10] = [0, 10, 18, 11, 5, 5, 12, 12, 7, 5]
 pub const DROP_ORDER: [u64; 9] = [9, 8, 5, 4, 7, 6, 1, 3, 2]
 pub const NAME_MIN: u64 = 24
 
-/// The columns that fit in `width` with a name at least `NAME_MIN` wide.
-pub fn visible_columns(width: u64) -> Vec<u64> {
-    let shown: Vec<bool> = [true, true, true, true, true, true, true, true, true, true]
+/// The columns of `order` not `hidden` that fit in `width` with a name at
+/// least `NAME_MIN` wide, dropping by `DROP_ORDER`; the name always stays.
+pub fn fit_columns(order: Vec<u64>, hidden: Vec<bool>, width: u64) -> Vec<u64> {
+    let shown: Vec<bool> = []
+    for c in 0..COLUMNS.len() { shown.push(c == 0 || !hidden[c]) }
     for d in DROP_ORDER {
         let used: u64 = NAME_MIN
         for c in 1..10 { if shown[c] { used += COLUMN_WIDTHS[c] + 1 } }
@@ -66,7 +68,7 @@ pub fn visible_columns(width: u64) -> Vec<u64> {
         shown[d] = false
     }
     let out: Vec<u64> = []
-    for c in 0..10 { if shown[c] { out.push(c) } }
+    for c in order { if shown[c] { out.push(c) } }
     out
 }
 
@@ -89,6 +91,12 @@ pub struct App {
     pub confirm_remove: bool = true,
     pub options_cursor: u64 = 0,
     pub options_area: batatui.Rect = batatui.Rect {},
+    /// The transfer list's columns (indexes into `COLUMNS`): their order, the
+    /// name always first, and which are hidden. The picker's cursor and rows.
+    pub col_order: Vec<u64> = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    pub col_hidden: Vec<bool> = [false, false, false, false, false, false, false, false, false, false],
+    pub col_cursor: u64 = 1,
+    pub columns_area: batatui.Rect = batatui.Rect {},
     pub focus: Focus = .List,
     pub status_filter: u64 = 0,
     pub category: Option<str> = .None,
@@ -445,6 +453,8 @@ pub fn key_name(k: str) -> str {
         "\x1b[3~" => "Del",
         "\x1b[3;2~" => "S-Del",
         "\x1b[Z" => "BackTab",
+        "\x1b[1;2A" => "S-Up",
+        "\x1b[1;2B" => "S-Down",
         "\r" | "\n" => "Enter",
         "\t" => "Tab",
         "\x1b" => "Esc",
@@ -484,6 +494,7 @@ pub fn App.key(mut app: App, raw: str) -> batatui.Action {
         .Limits => { app.limits_key(k); return .Redraw }
         .Palette => return app.palette_key(k),
         .Options => { app.options_key(k); return .Redraw }
+        .Columns => { app.columns_key(k); return .Redraw }
         .None => {}
     }
     if app.searching {
@@ -525,6 +536,7 @@ pub fn App.key(mut app: App, raw: str) -> batatui.Action {
         "F9" => app.open_limits(),
         "C-P" => app.open_palette(),
         "F11" => { app.options_cursor = 0; app.dialog = .Options },
+        "C" => app.open_columns(),
         "C-A" => { app.marked = []; for i in app.view() { app.marked.push(app.snap.rows[i].id) } },
         "t" => app.toggle_alt(),
         "Down" | "j" => if list { app.move_list(1) } else { app.move_side(1) },
@@ -699,7 +711,7 @@ pub fn App.toggle_alt(mut app: App) {
 
 /// What a palette entry does: replay a key through `App.key`, pick a sidebar
 /// item (an index into `side_items`), show a details tab, or sort by a column.
-pub enum PaletteAct { Key(str), Side(u64), Tab(u64), Sort(u64), Theme(u64) }
+pub enum PaletteAct { Key(str), Side(u64), Tab(u64), Sort(u64), Theme(u64), Column(u64) }
 
 pub struct PaletteItem {
     pub label: str,
@@ -709,7 +721,7 @@ pub struct PaletteItem {
 }
 
 /// Label, the key shown, and the key replayed.
-pub const PALETTE_COMMANDS: [str; 48] = [
+pub const PALETTE_COMMANDS: [str; 51] = [
     "Add a torrent", "F2", "F2",
     "Pause (on ice)", "F4", "F4",
     "Resume", "F5", "F5",
@@ -719,6 +731,7 @@ pub const PALETTE_COMMANDS: [str; 48] = [
     "Find by name", "Ctrl+S", "\x13",
     "Speed limits", "F9", "F9",
     "Options", "F11", "F11",
+    "Columns", "C", "C",
     "Alternative limits on or off", "t", "t",
     "Mark all shown", "Ctrl+A", "C-A",
     "Clear marks or the name filter", "Esc", "Esc",
@@ -752,6 +765,9 @@ pub fn App.palette_items(app: App) -> Vec<PaletteItem> {
     for c in 0..COLUMNS.len() {
         let hint = if c == app.sort { if app.ascending { "▲" } else { "▼" } } else { "" }
         out.push(PaletteItem { label: "Sort by ${COLUMNS[c]}", hint, act: .Sort(c) })
+    }
+    for c in 1..COLUMNS.len() {
+        out.push(PaletteItem { label: "${if app.col_hidden[c] { "Show" } else { "Hide" }} column: ${COLUMNS[c]}", act: .Column(c) })
     }
     for t in 0..THEMES.len() {
         out.push(PaletteItem { label: "Theme: ${THEMES[t]}", hint: if t == app.theme { "●" } else { "" }, act: .Theme(t) })
@@ -834,6 +850,7 @@ pub fn App.run_palette(mut app: App, pos: u64) -> batatui.Action {
             app.settle()
         }
         .Theme(t) => app.set_theme(t),
+        .Column(c) => app.toggle_column(c),
     }
     .Redraw
 }
@@ -929,6 +946,74 @@ pub fn App.options_mouse(mut app: App, button: u64, x: u64, y: u64) -> batatui.A
     .Redraw
 }
 
+// ---------------------------------------------------------------- columns
+
+/// The list's columns that fit in `width`, as the user ordered and chose them.
+pub fn App.list_columns(app: App, width: u64) -> Vec<u64> { fit_columns(app.col_order, app.col_hidden, width) }
+
+pub fn App.open_columns(mut app: App) {
+    app.col_cursor = 1
+    app.dialog = .Columns
+}
+
+/// Show or hide column `c`; the name always shows.
+pub fn App.toggle_column(mut app: App, c: u64) {
+    if c == 0 || c >= COLUMNS.len() { app.say("The name always shows", true); return }
+    app.col_hidden[c] = !app.col_hidden[c]
+    app.say("${COLUMNS[c]} ${if app.col_hidden[c] { "hidden" } else { "shown" }}", false)
+}
+
+/// Move the column under the picker's cursor up or down one place; the name
+/// stays first.
+pub fn App.move_column(mut app: App, up: bool) {
+    let k = app.col_cursor
+    if k == 0 { return }
+    let other = if up { k - 1 } else { k + 1 }
+    if other == 0 || other >= app.col_order.len() { return }
+    let a = app.col_order[k]
+    app.col_order[k] = app.col_order[other]
+    app.col_order[other] = a
+    app.col_cursor = other
+}
+
+pub fn App.columns_key(mut app: App, k: str) {
+    let n = app.col_order.len()
+    match k {
+        "Esc" | "q" | "C" => app.dialog = .None,
+        "Down" | "j" | "Tab" => app.col_cursor = (app.col_cursor + 1) % n,
+        "Up" | "k" | "BackTab" => app.col_cursor = (app.col_cursor + n - 1) % n,
+        "S-Up" | "K" => app.move_column(true),
+        "S-Down" | "J" => app.move_column(false),
+        " " | "Enter" => app.toggle_column(app.col_order[app.col_cursor]),
+        "R" => {
+            app.col_order = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+            app.col_hidden = [false, false, false, false, false, false, false, false, false, false]
+            app.say("Columns back to the defaults", false)
+        }
+        _ => {}
+    }
+}
+
+/// A click on a row toggles it; the wheel moves; a click outside closes.
+pub fn App.columns_mouse(mut app: App, button: u64, x: u64, y: u64) -> batatui.Action {
+    if button == 64 || button == 65 {
+        app.columns_key(if button == 64 { "Up" } else { "Down" })
+        return .Redraw
+    }
+    if button != 0 { return .Continue }
+    let a = app.columns_area
+    if a.contains(x, y) {
+        let k = y - a.y
+        if k < app.col_order.len() {
+            app.col_cursor = k
+            app.toggle_column(app.col_order[k])
+        }
+        return .Redraw
+    }
+    app.dialog = .None
+    .Redraw
+}
+
 /// Pasted text: into the add dialog when it is open, else a magnet or URL
 /// opens it.
 pub fn App.paste(mut app: App, text: str) -> batatui.Action {
@@ -951,6 +1036,7 @@ pub fn App.mouse(mut app: App, button: u64, x: u64, y: u64, released: bool) -> b
     if released { return .Continue }
     if app.dialog == .Palette { return app.palette_mouse(button, x, y) }
     if app.dialog == .Options { return app.options_mouse(button, x, y) }
+    if app.dialog == .Columns { return app.columns_mouse(button, x, y) }
     if app.dialog != .None {
         if app.dialog == .Help { app.dialog = .None; return .Redraw }
         return .Continue
@@ -960,6 +1046,8 @@ pub fn App.mouse(mut app: App, button: u64, x: u64, y: u64, released: bool) -> b
         if app.sidebar_area.contains(x, y) { app.move_side(delta) } else { app.move_list(delta) }
         return .Redraw
     }
+    // A right click on the list's header picks columns, as in qBittorrent.
+    if button == 2 && app.table_area.contains(x, y) && y == app.table_area.y { app.open_columns(); return .Redraw }
     if button != 0 { return .Continue }
     let sa = app.sidebar_area
     if sa.contains(x, y) {

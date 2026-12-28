@@ -285,12 +285,13 @@ test "colors: badge, focus, selection and marks" {
 }
 
 test "narrow lists drop columns by priority, never the name" {
-    assert visible_columns(200).len() == 10
-    let mid = visible_columns(100)
+    let app = App.new()
+    assert app.list_columns(200).len() == 10
+    let mid = app.list_columns(100)
     assert mid[0] == 0
     assert !mid.contains(9)
     assert mid.contains(1)
-    assert visible_columns(10).len() == 1
+    assert app.list_columns(10).len() == 1
 }
 
 test "small terminals draw without trapping" {
@@ -646,4 +647,90 @@ test "the vitals graph runs left to right, now on the right edge" {
     let right = app.tabs_area.x + app.tabs_area.w - 1
     assert f.buffer.cells[f.buffer.index(right, bottom)].symbol == " "
     assert f.buffer.cells[f.buffer.index(right - 2, bottom)].symbol == "█"
+}
+
+test "hidden columns leave the list, and room goes to the ones still shown" {
+    let order: Vec<u64> = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    let none: Vec<bool> = [false, false, false, false, false, false, false, false, false, false]
+    assert fit_columns(order, none, 200) == order
+    // Hiding the name does nothing; hiding Size gives its room to Seeds.
+    let hide: Vec<bool> = [true, true, false, false, false, false, false, false, false, false]
+    let narrow = fit_columns(order, hide, 100)
+    assert narrow[0] == 0
+    assert !narrow.contains(1)
+    assert narrow.len() >= fit_columns(order, none, 100).len()
+    // The order is the user's.
+    let moved: Vec<u64> = [0, 3, 1, 2, 4, 5, 6, 7, 8, 9]
+    assert fit_columns(moved, none, 200)[1] == 3
+}
+
+test "the column picker shows, hides and moves columns, and resets" {
+    let r = transfusion.Runner.new()
+    press(mut r, ["C"])
+    assert r.app.dialog == .Columns
+    let s = screen(mut r, 140, 36)
+    assert s.contains("╭ Columns ")
+    assert s.contains("always")
+    // Cursor on Size: hide it.
+    press(mut r, [" "])
+    assert r.app.col_hidden[1]
+    assert !screen(mut r, 140, 36).lines()[r.app.table_area.y].contains("Size")
+    // Status (row 3) up two places, past Progress and Size; never past Name.
+    press(mut r, ["j", "j", "\x1b[1;2A", "K", "K"])
+    assert r.app.col_order[1] == 3
+    assert r.app.col_cursor == 1
+    press(mut r, ["\x1b"])
+    let cols = r.app.list_columns(200)
+    assert cols[0] == 0
+    assert cols[1] == 3
+    assert !cols.contains(1)
+    let header = screen(mut r, 140, 36).lines()[r.app.table_area.y].clone()
+    assert header.find("Status")? < header.find("Progress")?
+    // The name cannot go; R brings everything back.
+    press(mut r, ["C", "k", " "])
+    assert r.app.notice_error
+    press(mut r, ["R", "\x1b"])
+    assert r.app.col_order == [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    assert !r.app.col_hidden[1]
+}
+
+test "a narrow list marks shown columns it has no room for" {
+    let r = transfusion.Runner.new()
+    let _ = screen(mut r, 100, 30)
+    press(mut r, ["C"])
+    let s = screen(mut r, 100, 30)
+    assert s.contains("no room")
+}
+
+test "right-click on the header and the palette open the picker; palette toggles a column" {
+    let r = transfusion.Runner.new()
+    let _ = screen(mut r, 140, 36)
+    let ta = r.app.table_area
+    let _ = r.handle(.Mouse { button: 2, x: ta.x + 3, y: ta.y, released: false })
+    assert r.app.dialog == .Columns
+    // A click on the Seeds row (5th) hides it; a click outside closes.
+    let _ = screen(mut r, 140, 36)
+    let a = r.app.columns_area
+    let _ = r.handle(.Mouse { button: 0, x: a.x + 3, y: a.y + 4, released: false })
+    assert r.app.col_hidden[4]
+    let _ = r.handle(.Mouse { button: 0, x: 0, y: 0, released: false })
+    assert r.app.dialog == .None
+    press(mut r, ["\x10", "s", "h", "o", "w", " ", "c", "o", "l", "\r"])
+    assert !r.app.col_hidden[4]
+    press(mut r, ["\x10", "h", "i", "d", "e", " ", "c", "o", "l", "u", "m", "n", ":", " ", "e", "t", "a", "\r"])
+    assert r.app.col_hidden[8]
+}
+
+test "the General tab keeps the speed line whole at 110 columns" {
+    let r = transfusion.Runner.new()
+    for _ in 0..4 { let _ = r.handle(.Tick) }
+    press(mut r, ["j", "j"])
+    let s = screen(mut r, 110, 30)
+    let line = s.lines()[r.app.tabs_area.y + 6].clone()
+    assert line.contains("Speed")
+    assert line.contains("KiB/s") || line.contains("MiB/s   ↑ 0 B/s")
+    assert std.text.find_sub_in(line, line.find("↑")?, line.len(), "/s") is .Some(_)
+    // Long values on the right end in "…" instead of running off.
+    assert screen(mut r, 110, 30).contains("Info hash   aad967c7f345")
+    assert screen(mut r, 110, 30).contains("…")
 }

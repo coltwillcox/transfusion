@@ -66,6 +66,7 @@ pub fn App.draw(mut app: App, mut f: batatui.Frame) {
         .Limits => app.draw_limits(mut f, area),
         .Palette => app.draw_palette(mut f, area),
         .Options => app.draw_options(mut f, area),
+        .Columns => app.draw_columns(mut f, area),
         .None => {}
     }
 }
@@ -175,7 +176,7 @@ pub fn App.draw_list(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
     let inner = block.inner(area)
     f.render_widget(block, area)
     app.table_area = inner
-    let columns = visible_columns(inner.w)
+    let columns = app.list_columns(inner.w)
     let head: Vec<batatui.TableCell> = []
     let widths: Vec<batatui.Constraint> = []
     for c in columns {
@@ -248,10 +249,18 @@ pub fn App.draw_details(mut app: App, mut f: batatui.Frame, area: batatui.Rect) 
     }
 }
 
+/// The General tab's left half: "Speed" and its two widest speeds.
+pub const GENERAL_LEFT: u64 = 45
+
 pub fn App.draw_general(app: App, mut f: batatui.Frame, inner: batatui.Rect, r: transfusion.model.Row) {
     f.render_widget(batatui.rich(app.bar(r.permille(), inner.w, status_color(app.p, r.status))), inner.row(0))
     if inner.h < 3 { return }
-    let parts = batatui.split(batatui.rect(inner.x, inner.y + 2, inner.w, inner.h - 2), .Horizontal, [.Percentage(45), .Percentage(55)], 2)
+    // The left half holds the speed line whole (up to 45 columns) when there
+    // is room; the right half's long values end in "…" where they are cut.
+    let room = batatui.rect(inner.x, inner.y + 2, inner.w, inner.h - 2)
+    let split: Vec<batatui.Constraint> = if inner.w >= GENERAL_LEFT + 2 + 30 { [.Length(GENERAL_LEFT), .Fill(1)] } else { [.Percentage(50), .Percentage(50)] }
+    let parts = batatui.split(room, .Horizontal, split, 2)
+    let value_w = batatui.sub(parts[1].w, 12)
     let status = batatui.rich([
         batatui.span(pad_right("Status", 12), batatui.fg(app.p.muted)),
         batatui.span(r.status.label(), batatui.fg(status_color(app.p, r.status))),
@@ -268,11 +277,11 @@ pub fn App.draw_general(app: App, mut f: batatui.Frame, inner: batatui.Rect, r: 
     let tags = ""
     for t in r.tags { tags.push(if tags == "" { "#$t" } else { " #$t" }) }
     let right: Vec<batatui.Line> = [
-        app.field("Name", r.name),
-        app.field("Save path", if r.save_path == "" { "-" } else { r.save_path.clone() }),
-        app.field("Info hash", if r.info_hash == "" { "-" } else { r.info_hash.clone() }),
-        app.field("Category", if r.category == "" { "-" } else { r.category.clone() }),
-        app.field("Tags", if tags == "" { "-" } else { tags }),
+        app.field("Name", fit(r.name, value_w)),
+        app.field("Save path", fit(if r.save_path == "" { "-" } else { r.save_path.clone() }, value_w)),
+        app.field("Info hash", fit(if r.info_hash == "" { "-" } else { r.info_hash.clone() }, value_w)),
+        app.field("Category", fit(if r.category == "" { "-" } else { r.category.clone() }, value_w)),
+        app.field("Tags", fit(if tags == "" { "-" } else { tags }, value_w)),
     ]
     if r.error != "" {
         right.push(batatui.rich([batatui.span(pad_right("Error", 12), batatui.fg(app.p.muted)), batatui.span(r.error, batatui.fg(app.p.error))]))
@@ -524,7 +533,7 @@ pub fn App.draw_remove(app: App, mut f: batatui.Frame, area: batatui.Rect) {
     f.render_widget(app.keys_line(["Enter", "Remove", "Tab", "Toggle files", "Esc", "Cancel"]), inner.row(inner.h - 1))
 }
 
-pub const HELP_KEYS: [str; 46] = [
+pub const HELP_KEYS: [str; 48] = [
     "Ctrl+P", "Commands: every action, filter, tab and sort",
     "F2  a  paste", "Add a torrent (or just paste a magnet)",
     "F4  p", "Pause (on ice)",
@@ -538,6 +547,7 @@ pub const HELP_KEYS: [str; 46] = [
     "Ctrl+S  /", "Find by name; Enter keeps it, Esc clears",
     "F9", "Speed limits (normal and alternative)",
     "F11", "Options: theme, background, hints, removing",
+    "C  right-click header", "Columns: show, hide and order",
     "t", "Alternative limits on or off",
     "+ -  Space", "In Content: file priority up, down, skip",
     "f / F", "Next / previous status filter",
@@ -661,6 +671,33 @@ pub fn App.draw_options(mut app: App, mut f: batatui.Frame, area: batatui.Rect) 
     }
     if inner.h > 9 { f.render_widget(app.muted_line("For this session; saving comes with the config file"), inner.row(inner.h - 3)) }
     f.render_widget(app.keys_line(["↑↓", "Move", "←→ Enter", "Change", "Esc", "Close"]), inner.row(inner.h - 1))
+}
+
+pub fn App.draw_columns(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
+    let n = app.col_order.len()
+    let inner = app.dialog_box(mut f, "Columns", centered(area, 46, n + 5))
+    app.columns_area = batatui.Rect {}
+    if inner.h < n + 2 || inner.w < 30 { return }
+    app.columns_area = batatui.rect(inner.x, inner.y, inner.w, n)
+    // What the list has room for now, to tell "hidden" from "no room".
+    let fitted = app.list_columns(app.table_area.w)
+    for k in 0..n {
+        let c = app.col_order[k]
+        let y = inner.row(k)
+        let on = k == app.col_cursor
+        let base = if on { batatui.Style { fg: app.p.selected_text, bg: app.p.selection, add: batatui.BOLD } } else { batatui.fg(app.p.text) }
+        if on { f.buffer.paint(y, base) }
+        let shown = c == 0 || !app.col_hidden[c]
+        let mark = if shown { "[x] " } else { "[ ] " }
+        f.render_widget(batatui.rich([
+            batatui.span(" ", base),
+            batatui.span(mark, if on { base } else { bold(app.p.accent) }),
+            batatui.span(COLUMNS[c], if on || shown { base } else { batatui.fg(app.p.muted) }),
+        ]), y)
+        let note = if c == 0 { "always" } else if shown && !fitted.contains(c) { "no room" } else { "" }
+        if note != "" { f.render_widget(line_at([batatui.span("$note ", if on { base } else { batatui.fg(app.p.muted) })], .Right), y) }
+    }
+    f.render_widget(app.keys_line(["Space", "Show", "⇧↑↓", "Move", "R", "Reset", "Esc", "Close"]), inner.row(inner.h - 1))
 }
 
 pub fn App.draw_help(app: App, mut f: batatui.Frame, area: batatui.Rect) {
