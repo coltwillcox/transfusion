@@ -475,12 +475,16 @@ test "the palette moves, scrolls, edits, takes clicks and pastes, and closes" {
     let r = transfusion.Runner.new()
     press(mut r, ["\x10", "\x1b[B", "\x1b[B", "\t"])
     assert r.app.palette_cursor == 3
-    press(mut r, ["\x1b[A", "\x1b[6~", "\x1b[6~", "\x1b[6~", "\x1b[6~", "\x1b[6~", "\x1b[6~"])
+    press(mut r, ["\x1b[A", "\x1b[6~"])
+    assert r.app.palette_cursor == 12
+    press(mut r, ["\x1b[F"])
     let n = r.app.palette_view().len()
     assert r.app.palette_cursor == n - 1
     let s = screen(mut r, 140, 36)
-    assert s.contains("Sort by Ratio")
+    assert s.contains("Theme: GitHub Light")
     assert r.app.palette_offset > 0
+    press(mut r, ["\x1b[H"])
+    assert r.app.palette_cursor == 0
     // Editing goes back to the top match; Ctrl+U clears.
     press(mut r, ["z", "z", "z"])
     assert r.app.palette_cursor == 0
@@ -508,4 +512,81 @@ test "the palette moves, scrolls, edits, takes clicks and pastes, and closes" {
     press(mut r, ["\x10"])
     let _ = screen(mut r, 30, 8)
     let _ = screen(mut r, 12, 5)
+}
+
+test "there are nineteen themes, each its own, light ones with dark text" {
+    assert THEMES.len() == 19
+    assert theme_palette(0) == default_palette()
+    assert theme_palette(99) == default_palette()
+    for i in 1..THEMES.len() {
+        assert theme_palette(i) != theme_palette(i - 1)
+    }
+    // GitHub Light: a light background under dark text.
+    let light = theme_palette(18)
+    assert light.bg == rgb(0xffffff)
+    assert light.text == rgb(0x1f2328)
+    assert theme_palette(1).accent == rgb(0xf222ff)
+}
+
+test "F11 options change in place: the theme repaints at once" {
+    let r = transfusion.Runner.new()
+    press(mut r, ["\x1b[23~"])
+    assert r.app.dialog == .Options
+    let s = screen(mut r, 140, 36)
+    assert s.contains("╭ Options ")
+    assert s.contains("◂ Transfusion ▸")
+    assert s.contains("1/19")
+    press(mut r, ["\x1b[C"])
+    assert r.app.theme == 1
+    assert r.app.p == theme_palette(1)
+    assert screen(mut r, 140, 36).contains("◂ Synthwave ▸")
+    press(mut r, ["\x1b[D", "\x1b[D"])
+    assert r.app.theme == 18
+    let f = frame_of(mut r, 140, 36)
+    assert style_at(f, 3, 0).bg == theme_palette(18).accent
+    assert style_at(f, 0, 3).bg == rgb(0xffffff)
+    press(mut r, ["\x1b"])
+    assert r.app.dialog == .None
+    assert r.app.theme == 18
+}
+
+test "options keep the terminal background, hide hints and skip the remove question" {
+    let r = transfusion.Runner.new()
+    press(mut r, ["\x1b[23~", "j", " ", "j", "\r", "j", "l"])
+    assert !r.app.paint_bg
+    assert !r.app.show_hints
+    assert !r.app.confirm_remove
+    let s = screen(mut r, 140, 36)
+    assert s.contains("Terminal's own")
+    assert s.contains("Hidden")
+    assert s.contains("Only for files")
+    press(mut r, ["\x1b"])
+    let f = frame_of(mut r, 140, 36)
+    assert style_at(f, 60, 20).bg == batatui.Color.Reset
+    assert !f.buffer.plain().contains("F1 Help")
+    // Removing goes at once; removing with files still asks.
+    press(mut r, ["d"])
+    assert r.app.dialog == .None
+    assert r.app.snap.rows.len() == 6
+    press(mut r, ["D"])
+    assert r.app.dialog == .Remove
+    press(mut r, ["\x1b"])
+    // Up from the top wraps to the last row; a click changes a row; outside closes.
+    press(mut r, ["\x1b[23~", "k"])
+    assert r.app.options_cursor == 3
+    let _ = screen(mut r, 140, 36)
+    let a = r.app.options_area
+    let _ = r.handle(.Mouse { button: 0, x: a.x + 3, y: a.y + 1, released: false })
+    assert r.app.paint_bg
+    let _ = r.handle(.Mouse { button: 0, x: 0, y: 0, released: false })
+    assert r.app.dialog == .None
+}
+
+test "the palette offers options and every theme" {
+    let r = transfusion.Runner.new()
+    press(mut r, ["\x10", "n", "o", "r", "d", "\r"])
+    assert r.app.theme == 10
+    assert THEMES[r.app.theme] == "Nord"
+    press(mut r, ["\x10", "o", "p", "t", "i", "o", "n", "s", "\r"])
+    assert r.app.dialog == .Options
 }

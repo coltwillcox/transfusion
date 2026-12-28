@@ -2,7 +2,7 @@
 /// `Palette` names, so a theme only swaps their values.
 namespace transfusion.ui
 
-@derive(Copy)
+@derive(Copy, Eq)
 pub struct Palette {
     pub bg: batatui.Color,
     pub surface: batatui.Color,
@@ -14,6 +14,8 @@ pub struct Palette {
     pub emphasis: batatui.Color,
     pub muted: batatui.Color,
     pub selection: batatui.Color,
+    /// Text on the selection color, where a row draws in one color.
+    pub selected_text: batatui.Color,
     pub ok: batatui.Color,
     pub error: batatui.Color,
 }
@@ -28,7 +30,7 @@ pub fn default_palette() -> Palette {
     Palette {
         bg: rgb(0x000000), surface: rgb(0x3d0b43), text: rgb(0xffffff), border: rgb(0x743ad5),
         accent: rgb(0xf222ff), highlight: rgb(0xfc28a8), info: rgb(0x03edf9), emphasis: rgb(0xffd318),
-        muted: rgb(0x8c8c8c), selection: rgb(0xff008d), ok: rgb(0x73c991), error: rgb(0xe4676b),
+        muted: rgb(0x8c8c8c), selection: rgb(0xff008d), selected_text: rgb(0xffffff), ok: rgb(0x73c991), error: rgb(0xe4676b),
     }
 }
 

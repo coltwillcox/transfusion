@@ -41,7 +41,7 @@ pub fn text_cell(s: str, right: bool) -> batatui.TableCell { cell([batatui.plain
 
 pub fn App.draw(mut app: App, mut f: batatui.Frame) {
     let area = f.buffer.area
-    f.buffer.paint(area, batatui.Style { fg: app.p.text, bg: app.p.bg })
+    f.buffer.paint(area, batatui.Style { fg: app.p.text, bg: app.back() })
     if area.h < 3 || area.w < 10 {
         f.render_widget(batatui.span("TRANSFUSION", bold(app.p.accent)), area)
         return
@@ -62,6 +62,7 @@ pub fn App.draw(mut app: App, mut f: batatui.Frame) {
         .Help => app.draw_help(mut f, area),
         .Limits => app.draw_limits(mut f, area),
         .Palette => app.draw_palette(mut f, area),
+        .Options => app.draw_options(mut f, area),
         .None => {}
     }
 }
@@ -109,7 +110,7 @@ pub fn App.draw_sidebar(mut app: App, mut f: batatui.Frame, area: batatui.Rect) 
         let gap = batatui.sub(inner.w, batatui.width(label) + batatui.width(count) + 2)
         let text = " $label${batatui.repeat(" ", gap)}$count "
         let style = if focused && i == cursor {
-            batatui.Style { fg: app.p.text, bg: app.p.selection, add: batatui.BOLD }
+            batatui.Style { fg: app.p.selected_text, bg: app.p.selection, add: batatui.BOLD }
         } else if app.chosen(item) {
             batatui.Style { fg: app.p.text, bg: app.p.surface, add: batatui.BOLD }
         } else {
@@ -374,7 +375,7 @@ pub fn App.draw_vitals(app: App, mut f: batatui.Frame, area: batatui.Rect, d: tr
     f.render_widget(batatui.Sparkline { data: bars, style: batatui.fg(app.p.info), rtl: true }, batatui.rect(area.x, area.y + 1, area.w, area.h - 1))
 }
 
-pub const HINTS: [str; 24] = ["F1", "Help", "^P", "Commands", "F2", "Add", "F4", "Pause", "F5", "Resume", "F6", "Recheck", "F8", "Delete", "F9", "Limits", "^S", "Find", "Space", "Mark", "Tab", "Focus", "F10", "Quit"]
+pub const HINTS: [str; 26] = ["F1", "Help", "^P", "Commands", "F2", "Add", "F4", "Pause", "F5", "Resume", "F6", "Recheck", "F8", "Delete", "F9", "Limits", "^S", "Find", "Space", "Mark", "Tab", "Focus", "F11", "Options", "F10", "Quit"]
 
 /// "1.03 MiB/s" with " [500.00 KiB/s]" when a limit is in force.
 pub fn speed_with_limit(rate: u64, limit: u64) -> str {
@@ -396,7 +397,7 @@ pub fn App.draw_status(app: App, mut f: batatui.Frame, area: batatui.Rect) {
     if app.notice != "" {
         // A notice replaces the hints.
         f.render_widget(batatui.span(fit(" ${app.notice}", room), batatui.fg(if app.notice_error { app.p.error } else { app.p.emphasis })), area)
-    } else {
+    } else if app.show_hints {
         let hints: Vec<batatui.Span> = [batatui.plain(" ")]
         let used: u64 = 1
         for k in 0..HINTS.len() / 2 {
@@ -423,7 +424,7 @@ pub fn centered(area: batatui.Rect, w: u64, h: u64) -> batatui.Rect {
 /// A cleared, centered panel with the focused look; returns its inside.
 pub fn App.dialog_box(app: App, mut f: batatui.Frame, title: str, area: batatui.Rect) -> batatui.Rect {
     f.buffer.clear(area)
-    f.buffer.paint(area, batatui.Style { fg: app.p.text, bg: app.p.bg })
+    f.buffer.paint(area, batatui.Style { fg: app.p.text, bg: app.back() })
     let block = app.panel(title, true)
     let inner = block.inner(area)
     f.render_widget(block, area)
@@ -499,7 +500,7 @@ pub fn App.draw_remove(app: App, mut f: batatui.Frame, area: batatui.Rect) {
     f.render_widget(app.keys_line(["Enter", "Remove", "Tab", "Toggle files", "Esc", "Cancel"]), inner.row(inner.h - 1))
 }
 
-pub const HELP_KEYS: [str; 44] = [
+pub const HELP_KEYS: [str; 46] = [
     "Ctrl+P", "Commands: every action, filter, tab and sort",
     "F2  a  paste", "Add a torrent (or just paste a magnet)",
     "F4  p", "Pause (on ice)",
@@ -512,6 +513,7 @@ pub const HELP_KEYS: [str; 44] = [
     "Tab  Shift+Tab", "Switch between filters, transfers and details",
     "Ctrl+S  /", "Find by name; Enter keeps it, Esc clears",
     "F9", "Speed limits (normal and alternative)",
+    "F11", "Options: theme, background, hints, removing",
     "t", "Alternative limits on or off",
     "+ -  Space", "In Content: file priority up, down, skip",
     "f / F", "Next / previous status filter",
@@ -585,7 +587,7 @@ pub fn App.draw_palette(mut app: App, mut f: batatui.Frame, area: batatui.Rect) 
         let it = view[pos].clone()
         let y = list.row(k)
         let selected = pos == app.palette_cursor
-        let base = if selected { batatui.Style { fg: app.p.text, bg: app.p.selection, add: batatui.BOLD } } else { batatui.fg(app.p.text) }
+        let base = if selected { batatui.Style { fg: app.p.selected_text, bg: app.p.selection, add: batatui.BOLD } } else { batatui.fg(app.p.text) }
         if selected { f.buffer.paint(y, base) }
         let at = match_positions(it.label, app.palette_query) ?? []
         let spans: Vec<batatui.Span> = [batatui.span(" ", base)]
@@ -597,6 +599,42 @@ pub fn App.draw_palette(mut app: App, mut f: batatui.Frame, area: batatui.Rect) 
         }
     }
     f.render_widget(app.keys_line(["Enter", "Run", "↑↓", "Move", "Esc", "Close"]), inner.row(inner.h - 1))
+}
+
+/// The background to paint: the theme's, or the terminal's own.
+pub fn App.back(app: App) -> batatui.Color { if app.paint_bg { app.p.bg } else { .Reset } }
+
+pub const OPTION_LABELS: [str; 4] = ["Theme", "Background", "Key hints", "Before removing"]
+
+pub fn App.draw_options(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
+    let inner = app.dialog_box(mut f, "Options", centered(area, 60, 13))
+    app.options_area = batatui.Rect {}
+    if inner.h < 6 || inner.w < 30 { return }
+    app.options_area = batatui.rect(inner.x, inner.y, inner.w, OPTION_ROWS)
+    for k in 0..OPTION_ROWS {
+        let y = inner.row(k)
+        let on = k == app.options_cursor
+        let base = if on { batatui.Style { fg: app.p.selected_text, bg: app.p.selection, add: batatui.BOLD } } else { batatui.fg(app.p.text) }
+        if on { f.buffer.paint(y, base) }
+        let label = if on { base } else { batatui.fg(app.p.info) }
+        let arrows = if on { base } else { batatui.fg(app.p.muted) }
+        f.render_widget(batatui.rich([
+            batatui.span(" ${pad_right(OPTION_LABELS[k], 18)}", label),
+            batatui.span("◂ ", arrows), batatui.span(app.option_value(k), base), batatui.span(" ▸", arrows),
+        ]), y)
+        if k == 0 { f.render_widget(line_at([batatui.span("${app.theme + 1}/${THEMES.len()} ", arrows)], .Right), y) }
+    }
+    // The theme's twelve colors.
+    if inner.h > 7 {
+        let p = app.p
+        let swatches: Vec<batatui.Span> = [batatui.span(" ${pad_right("Colors", 18)}", batatui.fg(app.p.info))]
+        for c in [p.bg, p.surface, p.text, p.border, p.accent, p.highlight, p.info, p.emphasis, p.muted, p.selection, p.ok, p.error] {
+            swatches.push(batatui.span("██", batatui.fg(c)))
+        }
+        f.render_widget(batatui.rich(swatches), inner.row(OPTION_ROWS + 1))
+    }
+    if inner.h > 9 { f.render_widget(app.muted_line("For this session; saving comes with the config file"), inner.row(inner.h - 3)) }
+    f.render_widget(app.keys_line(["↑↓", "Move", "←→ Enter", "Change", "Esc", "Close"]), inner.row(inner.h - 1))
 }
 
 pub fn App.draw_help(app: App, mut f: batatui.Frame, area: batatui.Rect) {

@@ -11,7 +11,7 @@ pub enum Focus { Sidebar, List, Details }
 pub enum Section { Status, Category, Tag, Tracker }
 
 @derive(Copy, Eq)
-pub enum DialogKind { None, Add, Remove, Help, Limits, Palette }
+pub enum DialogKind { None, Add, Remove, Help, Limits, Palette, Options }
 
 /// Status filters. As in qBittorrent they overlap: Full bag counts every
 /// complete torrent, so it includes Donating.
@@ -80,6 +80,15 @@ pub const NOTICE_MS: u64 = 6000
 pub struct App {
     pub snap: transfusion.model.Snapshot = transfusion.model.Snapshot {},
     pub p: Palette = default_palette(),
+    /// Options (F11): the theme (an index into `THEMES`), whether to paint
+    /// the background or keep the terminal's, key hints in the status bar,
+    /// and asking before a removal (removing files always asks).
+    pub theme: u64 = 0,
+    pub paint_bg: bool = true,
+    pub show_hints: bool = true,
+    pub confirm_remove: bool = true,
+    pub options_cursor: u64 = 0,
+    pub options_area: batatui.Rect = batatui.Rect {},
     pub focus: Focus = .List,
     pub status_filter: u64 = 0,
     pub category: Option<str> = .None,
@@ -390,9 +399,11 @@ pub fn App.open_add(mut app: App, source: str) {
 pub fn App.open_remove(mut app: App, with_files: bool) {
     let ids = app.targets()
     if ids.len() == 0 { app.say("Nothing selected", true); return }
-    app.dialog = .Remove
     app.remove_ids = ids
     app.remove_files = with_files
+    // Without confirmation only the torrents go at once; files always ask.
+    if !app.confirm_remove && !with_files { app.remove_key("Enter"); return }
+    app.dialog = .Remove
 }
 
 pub fn App.toggle_mark(mut app: App) {
@@ -421,6 +432,7 @@ pub fn key_name(k: str) -> str {
         "\x1b[19~" => "F8",
         "\x1b[20~" => "F9",
         "\x1b[21~" => "F10",
+        "\x1b[23~" => "F11",
         "\x1b[A" => "Up",
         "\x1b[B" => "Down",
         "\x1b[C" => "Right",
@@ -471,6 +483,7 @@ pub fn App.key(mut app: App, raw: str) -> batatui.Action {
         .Remove => { app.remove_key(k); return .Redraw }
         .Limits => { app.limits_key(k); return .Redraw }
         .Palette => return app.palette_key(k),
+        .Options => { app.options_key(k); return .Redraw }
         .None => {}
     }
     if app.searching {
@@ -511,6 +524,7 @@ pub fn App.key(mut app: App, raw: str) -> batatui.Action {
         "\x13" | "/" => app.searching = true,
         "F9" => app.open_limits(),
         "C-P" => app.open_palette(),
+        "F11" => { app.options_cursor = 0; app.dialog = .Options },
         "C-A" => { app.marked = []; for i in app.view() { app.marked.push(app.snap.rows[i].id) } },
         "t" => app.toggle_alt(),
         "Down" | "j" => if list { app.move_list(1) } else { app.move_side(1) },
@@ -685,7 +699,7 @@ pub fn App.toggle_alt(mut app: App) {
 
 /// What a palette entry does: replay a key through `App.key`, pick a sidebar
 /// item (an index into `side_items`), show a details tab, or sort by a column.
-pub enum PaletteAct { Key(str), Side(u64), Tab(u64), Sort(u64) }
+pub enum PaletteAct { Key(str), Side(u64), Tab(u64), Sort(u64), Theme(u64) }
 
 pub struct PaletteItem {
     pub label: str,
@@ -695,7 +709,7 @@ pub struct PaletteItem {
 }
 
 /// Label, the key shown, and the key replayed.
-pub const PALETTE_COMMANDS: [str; 45] = [
+pub const PALETTE_COMMANDS: [str; 48] = [
     "Add a torrent", "F2", "F2",
     "Pause (on ice)", "F4", "F4",
     "Resume", "F5", "F5",
@@ -704,6 +718,7 @@ pub const PALETTE_COMMANDS: [str; 45] = [
     "Remove with files", "Shift+Del", "D",
     "Find by name", "Ctrl+S", "\x13",
     "Speed limits", "F9", "F9",
+    "Options", "F11", "F11",
     "Alternative limits on or off", "t", "t",
     "Mark all shown", "Ctrl+A", "C-A",
     "Clear marks or the name filter", "Esc", "Esc",
@@ -737,6 +752,9 @@ pub fn App.palette_items(app: App) -> Vec<PaletteItem> {
     for c in 0..COLUMNS.len() {
         let hint = if c == app.sort { if app.ascending { "▲" } else { "▼" } } else { "" }
         out.push(PaletteItem { label: "Sort by ${COLUMNS[c]}", hint, act: .Sort(c) })
+    }
+    for t in 0..THEMES.len() {
+        out.push(PaletteItem { label: "Theme: ${THEMES[t]}", hint: if t == app.theme { "●" } else { "" }, act: .Theme(t) })
     }
     out
 }
@@ -815,6 +833,7 @@ pub fn App.run_palette(mut app: App, pos: u64) -> batatui.Action {
             if app.sort == c { app.ascending = !app.ascending } else { app.sort = c; app.ascending = true }
             app.settle()
         }
+        .Theme(t) => app.set_theme(t),
     }
     .Redraw
 }
@@ -827,6 +846,8 @@ pub fn App.palette_key(mut app: App, k: str) -> batatui.Action {
         "Up" | "BackTab" => app.move_palette(-1),
         "PgDn" => app.move_palette(10),
         "PgUp" => app.move_palette(-10),
+        "Home" => app.palette_cursor = 0,
+        "End" => app.move_palette(1000000),
         "Backspace" => { app.palette_query = drop_last(app.palette_query); app.palette_cursor = 0 }
         "C-U" => { app.palette_query = ""; app.palette_cursor = 0 }
         _ => if printable(k) { app.palette_query.push(k); app.palette_cursor = 0 },
@@ -843,6 +864,67 @@ pub fn App.palette_mouse(mut app: App, button: u64, x: u64, y: u64) -> batatui.A
     if button != 0 { return .Continue }
     let a = app.palette_area
     if a.contains(x, y) { return app.run_palette(app.palette_offset + y - a.y) }
+    app.dialog = .None
+    .Redraw
+}
+
+// ---------------------------------------------------------------- options
+
+pub const OPTION_ROWS: u64 = 4
+
+pub fn App.set_theme(mut app: App, t: u64) {
+    app.theme = t % THEMES.len()
+    app.p = theme_palette(app.theme)
+}
+
+/// The value of option row `k`, as shown.
+pub fn App.option_value(app: App, k: u64) -> str {
+    match k {
+        0 => THEMES[app.theme].clone(),
+        1 => if app.paint_bg { "Painted" } else { "Terminal's own" },
+        2 => if app.show_hints { "Shown" } else { "Hidden" },
+        _ => if app.confirm_remove { "Ask" } else { "Only for files" },
+    }
+}
+
+/// Change option row `k` one step; themes go back with a negative step.
+pub fn App.change_option(mut app: App, k: u64, step: i64) {
+    match k {
+        0 => app.set_theme(if step < 0 { app.theme + THEMES.len() - 1 } else { app.theme + 1 }),
+        1 => app.paint_bg = !app.paint_bg,
+        2 => app.show_hints = !app.show_hints,
+        _ => app.confirm_remove = !app.confirm_remove,
+    }
+}
+
+pub fn App.options_key(mut app: App, k: str) {
+    let c = app.options_cursor
+    match k {
+        "Esc" | "F11" | "q" => app.dialog = .None,
+        "Down" | "j" | "Tab" => app.options_cursor = (c + 1) % OPTION_ROWS,
+        "Up" | "k" | "BackTab" => app.options_cursor = (c + OPTION_ROWS - 1) % OPTION_ROWS,
+        "Right" | "l" | "Enter" | " " => app.change_option(c, 1),
+        "Left" | "h" => app.change_option(c, -1),
+        _ => {}
+    }
+}
+
+/// A click on a row changes it; the wheel moves; a click outside closes.
+pub fn App.options_mouse(mut app: App, button: u64, x: u64, y: u64) -> batatui.Action {
+    let a = app.options_area
+    if button == 64 || button == 65 {
+        app.options_key(if button == 64 { "Up" } else { "Down" })
+        return .Redraw
+    }
+    if button != 0 { return .Continue }
+    if a.contains(x, y) {
+        let k = y - a.y
+        if k < OPTION_ROWS {
+            app.options_cursor = k
+            app.change_option(k, 1)
+        }
+        return .Redraw
+    }
     app.dialog = .None
     .Redraw
 }
@@ -868,6 +950,7 @@ pub fn App.paste(mut app: App, text: str) -> batatui.Action {
 pub fn App.mouse(mut app: App, button: u64, x: u64, y: u64, released: bool) -> batatui.Action {
     if released { return .Continue }
     if app.dialog == .Palette { return app.palette_mouse(button, x, y) }
+    if app.dialog == .Options { return app.options_mouse(button, x, y) }
     if app.dialog != .None {
         if app.dialog == .Help { app.dialog = .None; return .Redraw }
         return .Continue

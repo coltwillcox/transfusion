@@ -1,0 +1,114 @@
+namespace transfusion.ui
+
+/// The themes in the order F11 shows them: Transfusion's own, then fm84's
+/// (its own, then well-known dark schemes, then light ones).
+pub const THEMES: [str; 19] = [
+    "Transfusion", "Synthwave", "Outrun", "Vaporwave", "High contrast", "Military", "Picard", "Pacman",
+    "Dracula", "Monokai", "Nord", "Gruvbox Dark", "Solarized Dark", "Tokyo Night", "Catppuccin Mocha",
+    "Solarized Light", "Gruvbox Light", "Catppuccin Latte", "GitHub Light",
+]
+
+/// Theme `i` of `THEMES`; anything past the end is the default.
+pub fn theme_palette(i: u64) -> Palette {
+    if i == 0 || i >= THEMES.len() { default_palette() } else { fm84_palette(i - 1) }
+}
+
+/// fm84's 18 themes, in its order, mapped onto the twelve colors:
+/// highlight is fm84's directory color, emphasis its marker, info its
+/// columns, selection its cursor; text colors under 3:1 against the
+/// background were moved toward the text color.
+pub fn fm84_palette(i: u64) -> Palette {
+    match i {
+        0 => Palette { // Synthwave
+            bg: rgb(0x000000), surface: rgb(0x2d004b), text: rgb(0xebebeb), border: rgb(0x743ad5),
+            accent: rgb(0xf222ff), highlight: rgb(0xff00ff), info: rgb(0x00ffff), emphasis: rgb(0xffd700),
+            muted: rgb(0x818181), selection: rgb(0x9400d3), selected_text: rgb(0x00ffff), ok: rgb(0x73c991), error: rgb(0xe4676b),
+        },
+        1 => Palette { // Outrun
+            bg: rgb(0x180a1e), surface: rgb(0x3c0a28), text: rgb(0xebebeb), border: rgb(0xff3c78),
+            accent: rgb(0xff6e3c), highlight: rgb(0xff7828), info: rgb(0xffbe00), emphasis: rgb(0x00ffc8),
+            muted: rgb(0x8c868f), selection: rgb(0xc81e5a), selected_text: rgb(0xffe678), ok: rgb(0x73c991), error: rgb(0xe4676b),
+        },
+        2 => Palette { // Vaporwave
+            bg: rgb(0x201a34), surface: rgb(0x281e46), text: rgb(0xebebeb), border: rgb(0x9678ff),
+            accent: rgb(0xffa0e6), highlight: rgb(0xff82dc), info: rgb(0x78ffe6), emphasis: rgb(0xffe678),
+            muted: rgb(0x908d99), selection: rgb(0x6e50c8), selected_text: rgb(0xfff0fa), ok: rgb(0x73c991), error: rgb(0xe4676b),
+        },
+        3 => Palette { // High contrast
+            bg: rgb(0x000000), surface: rgb(0x464646), text: rgb(0xebebeb), border: rgb(0xffffff),
+            accent: rgb(0xffffff), highlight: rgb(0x00ffff), info: rgb(0xffff00), emphasis: rgb(0xffff00),
+            muted: rgb(0x818181), selection: rgb(0x0050dc), selected_text: rgb(0xffffff), ok: rgb(0x73c991), error: rgb(0xe4676b),
+        },
+        4 => Palette { // Military
+            bg: rgb(0x14180e), surface: rgb(0x28301a), text: rgb(0xebebeb), border: rgb(0x708048),
+            accent: rgb(0xd4ba68), highlight: rgb(0xa0c258), info: rgb(0xc4b27a), emphasis: rgb(0xffbe00),
+            muted: rgb(0x8a8c88), selection: rgb(0x4a582c), selected_text: rgb(0xeee4b8), ok: rgb(0x73c991), error: rgb(0xe4676b),
+        },
+        5 => Palette { // Picard
+            bg: rgb(0x000000), surface: rgb(0x221e40), text: rgb(0xebebeb), border: rgb(0xff9900),
+            accent: rgb(0xff9900), highlight: rgb(0x9999ff), info: rgb(0xcc99cc), emphasis: rgb(0xff5555),
+            muted: rgb(0x818181), selection: rgb(0x333399), selected_text: rgb(0xffcc99), ok: rgb(0x73c991), error: rgb(0xe4676b),
+        },
+        6 => Palette { // Pacman
+            bg: rgb(0x000000), surface: rgb(0x101060), text: rgb(0xebebeb), border: rgb(0x2121de),
+            accent: rgb(0xff0000), highlight: rgb(0xffff00), info: rgb(0x00ffff), emphasis: rgb(0xffb852),
+            muted: rgb(0x818181), selection: rgb(0x2121de), selected_text: rgb(0xffff00), ok: rgb(0x73c991), error: rgb(0xe4676b),
+        },
+        7 => Palette { // Dracula
+            bg: rgb(0x282a36), surface: rgb(0x44475a), text: rgb(0xebebeb), border: rgb(0x6272a4),
+            accent: rgb(0xff79c6), highlight: rgb(0xbd93f9), info: rgb(0x8be9fd), emphasis: rgb(0xf1fa8c),
+            muted: rgb(0x93949a), selection: rgb(0x6272a4), selected_text: rgb(0xf8f8f2), ok: rgb(0x73c991), error: rgb(0xe4676b),
+        },
+        8 => Palette { // Monokai
+            bg: rgb(0x272822), surface: rgb(0x3e3d32), text: rgb(0xebebeb), border: rgb(0x75715e),
+            accent: rgb(0xf92672), highlight: rgb(0xa6e22e), info: rgb(0x66d9ef), emphasis: rgb(0xfd971f),
+            muted: rgb(0x939391), selection: rgb(0x5a5848), selected_text: rgb(0xe6db74), ok: rgb(0x73c991), error: rgb(0xe4676b),
+        },
+        9 => Palette { // Nord
+            bg: rgb(0x2e3440), surface: rgb(0x3b4252), text: rgb(0xebebeb), border: rgb(0x4c566a),
+            accent: rgb(0x8fbcbb), highlight: rgb(0x81a1c1), info: rgb(0x88c0d0), emphasis: rgb(0xebcb8b),
+            muted: rgb(0x96999e), selection: rgb(0x5e81ac), selected_text: rgb(0xeceff4), ok: rgb(0x73c991), error: rgb(0xe4676b),
+        },
+        10 => Palette { // Gruvbox Dark
+            bg: rgb(0x282828), surface: rgb(0x3c3836), text: rgb(0xebebeb), border: rgb(0x928374),
+            accent: rgb(0xfe8019), highlight: rgb(0xfabd2f), info: rgb(0x8ec07c), emphasis: rgb(0xb8bb26),
+            muted: rgb(0x939393), selection: rgb(0x665c54), selected_text: rgb(0xfbf1c7), ok: rgb(0x73c991), error: rgb(0xe4676b),
+        },
+        11 => Palette { // Solarized Dark
+            bg: rgb(0x002b36), surface: rgb(0x073642), text: rgb(0xebebeb), border: rgb(0x586e75),
+            accent: rgb(0xd33682), highlight: rgb(0x268bd2), info: rgb(0x2aa198), emphasis: rgb(0xb58900),
+            muted: rgb(0x81959a), selection: rgb(0x586e75), selected_text: rgb(0xfdf6e3), ok: rgb(0x73c991), error: rgb(0xe4676b),
+        },
+        12 => Palette { // Tokyo Night
+            bg: rgb(0x1a1b26), surface: rgb(0x292e42), text: rgb(0xebebeb), border: rgb(0x565f89),
+            accent: rgb(0xbb9af7), highlight: rgb(0x7aa2f7), info: rgb(0x7dcfff), emphasis: rgb(0xe0af68),
+            muted: rgb(0x8d8d92), selection: rgb(0x33467c), selected_text: rgb(0xc0caf5), ok: rgb(0x73c991), error: rgb(0xe4676b),
+        },
+        13 => Palette { // Catppuccin Mocha
+            bg: rgb(0x1e1e2e), surface: rgb(0x313244), text: rgb(0xebebeb), border: rgb(0x6c7086),
+            accent: rgb(0xcba6f7), highlight: rgb(0x89b4fa), info: rgb(0x94e2d5), emphasis: rgb(0xf9e2af),
+            muted: rgb(0x8f8f96), selection: rgb(0x585b70), selected_text: rgb(0xcdd6f4), ok: rgb(0x73c991), error: rgb(0xe4676b),
+        },
+        14 => Palette { // Solarized Light
+            bg: rgb(0xfdf6e3), surface: rgb(0xeee8d5), text: rgb(0x1f2328), border: rgb(0x93a1a1),
+            accent: rgb(0xd33682), highlight: rgb(0x268bd2), info: rgb(0x1e7d76), emphasis: rgb(0xcb4b16),
+            muted: rgb(0x83827c), selection: rgb(0xc5def0), selected_text: rgb(0x073642), ok: rgb(0x1a7f37), error: rgb(0xcf222e),
+        },
+        15 => Palette { // Gruvbox Light
+            bg: rgb(0xfbf1c7), surface: rgb(0xebdbb2), text: rgb(0x1f2328), border: rgb(0x928374),
+            accent: rgb(0xaf3a03), highlight: rgb(0x076678), info: rgb(0x427b58), emphasis: rgb(0x8f3f71),
+            muted: rgb(0x828070), selection: rgb(0xd5c4a1), selected_text: rgb(0x282828), ok: rgb(0x1a7f37), error: rgb(0xcf222e),
+        },
+        16 => Palette { // Catppuccin Latte
+            bg: rgb(0xeff1f5), surface: rgb(0xdce0e8), text: rgb(0x1f2328), border: rgb(0x9ca0b0),
+            accent: rgb(0x8839ef), highlight: rgb(0x1e66f5), info: rgb(0x179299), emphasis: rgb(0x1f2328),
+            muted: rgb(0x7d8084), selection: rgb(0xbcc0cc), selected_text: rgb(0x4c4f69), ok: rgb(0x1a7f37), error: rgb(0xcf222e),
+        },
+        17 => Palette { // GitHub Light
+            bg: rgb(0xffffff), surface: rgb(0xeaeef2), text: rgb(0x1f2328), border: rgb(0xafb8c1),
+            accent: rgb(0x8250df), highlight: rgb(0x0969da), info: rgb(0x1a7f37), emphasis: rgb(0xbc4c00),
+            muted: rgb(0x848689), selection: rgb(0xc8e1ff), selected_text: rgb(0x1f2328), ok: rgb(0x1a7f37), error: rgb(0xcf222e),
+        },
+        _ => default_palette(),
+    }
+}
