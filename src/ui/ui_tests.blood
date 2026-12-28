@@ -590,3 +590,60 @@ test "the palette offers options and every theme" {
     press(mut r, ["\x10", "o", "p", "t", "i", "o", "n", "s", "\r"])
     assert r.app.dialog == .Options
 }
+
+test "the cursor's row is one color on the selection, so nothing sinks into it" {
+    let r = transfusion.Runner.new()
+    press(mut r, ["j", "j"])
+    for _ in 0..4 { let _ = r.handle(.Tick) }
+    let p = default_palette()
+    let f = frame_of(mut r, 140, 36)
+    let ta = r.app.table_area
+    let up = r.app.column_spans[7]
+    assert up.0 == 7
+    // Debian's upload speed: pink on pink before; now the selection's text.
+    assert style_at(f, up.2 - 2, ta.y + 3).bg == p.selection
+    assert style_at(f, up.2 - 2, ta.y + 3).fg == p.selected_text
+    // The other rows keep their colors.
+    assert style_at(f, up.2 - 2, ta.y + 4).fg == p.highlight
+    // Not focused: the colors stay, on the quieter surface.
+    press(mut r, ["\x1b[Z"])
+    let g = frame_of(mut r, 140, 36)
+    assert style_at(g, up.2 - 2, ta.y + 3).fg == p.highlight
+    assert style_at(g, up.2 - 2, ta.y + 3).bg == p.surface
+}
+
+test "the palette underlines matches on its selected entry, and the pieces legend wears the map's colors" {
+    let r = transfusion.Runner.new()
+    let p = default_palette()
+    press(mut r, ["\x10", "s", "o", "r", "t"])
+    let f = frame_of(mut r, 140, 36)
+    let a = r.app.palette_area
+    let first = style_at(f, a.x + 1, a.y)
+    assert first.fg == p.selected_text
+    assert first.add & batatui.UNDERLINED != 0
+    assert style_at(f, a.x + 1, a.y + 1).fg == p.accent
+    press(mut r, ["\x1b", "j", "j", "\x1b[C", "\x1b[C", "\x1b[C", "\x1b[C"])
+    let g = frame_of(mut r, 140, 36)
+    let line = g.buffer.plain().lines()[r.app.tabs_area.y + 1].clone()
+    let at = batatui.width(line[0..line.find("█")?].clone())
+    assert style_at(g, at, r.app.tabs_area.y + 1).fg == p.info
+    assert line.contains("nobody has it")
+}
+
+test "the vitals graph runs left to right, now on the right edge" {
+    let app = App.new()
+    let snap = transfusion.demo.Demo.new().snapshot()
+    let id = snap.rows[0].id
+    app.update(snap)
+    app.tab = .Vitals
+    app.selected = .Some(id)
+    // Busy long ago, idle now: the right edge must be the idle end.
+    let history: Vec<u64> = [100, 100, 100, 100, 0, 0]
+    app.snap.detail = .Some(transfusion.model.Detail { id, tab: .Vitals, history })
+    let f = batatui.Terminal {}.frame(batatui.rect(0, 0, 140, 36))
+    app.draw(mut f)
+    let bottom = app.tabs_area.y + 10
+    let right = app.tabs_area.x + app.tabs_area.w - 1
+    assert f.buffer.cells[f.buffer.index(right, bottom)].symbol == " "
+    assert f.buffer.cells[f.buffer.index(right - 2, bottom)].symbol == "█"
+}

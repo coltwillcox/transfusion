@@ -21,13 +21,16 @@ pub fn App.muted_line(app: App, text: str) -> batatui.Line {
 }
 
 /// A thin `━` bar in `color` on a surface-colored track, then the percentage.
-pub fn App.bar(app: App, permille: u64, width: u64, color: batatui.Color) -> Vec<batatui.Span> {
+pub fn App.bar(app: App, permille: u64, width: u64, color: batatui.Color) -> Vec<batatui.Span> { app.bar_on(permille, width, color, app.p.surface) }
+
+/// A bar with its own track color: on the selection, the surface would vanish.
+pub fn App.bar_on(app: App, permille: u64, width: u64, color: batatui.Color, track_color: batatui.Color) -> Vec<batatui.Span> {
     let label = percent(permille)
     let track = batatui.sub(width, batatui.width(label) + 1)
     let filled = batatui.min(track, (permille * track + 500) / 1000)
     [
         batatui.span(batatui.repeat("━", filled), batatui.fg(color)),
-        batatui.span(batatui.repeat("━", track - filled), batatui.fg(app.p.surface)),
+        batatui.span(batatui.repeat("━", track - filled), batatui.fg(track_color)),
         batatui.plain(" $label"),
     ]
 }
@@ -131,28 +134,39 @@ pub fn App.filter_title(app: App) -> str {
 }
 
 pub fn App.cells(app: App, r: transfusion.model.Row, columns: Vec<u64>) -> Vec<batatui.TableCell> {
+    // The cursor's row, while the list has focus, is drawn in one color on
+    // the selection, as fm84 draws its cursor: colored text would sink into it.
+    let lit = app.focus == .List && app.selected is .Some(id) && id == r.id
     let out: Vec<batatui.TableCell> = []
     let color = status_color(app.p, r.status)
     for c in columns {
         out.push(match c {
             0 => {
                 let spans: Vec<batatui.Span> = []
-                if app.marked.contains(r.id) { spans.push(batatui.span("● ", bold(app.p.accent))) }
-                spans.push(batatui.plain(r.name))
+                if app.marked.contains(r.id) { spans.push(batatui.span("● ", bold(app.ink(lit, app.p.accent)))) }
+                spans.push(batatui.span(r.name, batatui.fg(app.ink(lit, app.p.text))))
                 cell(spans, false)
             }
-            1 => text_cell(if r.size == 0 { "" } else { bytes(r.size) }, true),
-            2 => cell(app.bar(r.permille(), COLUMN_WIDTHS[2], color), false),
-            3 => cell([batatui.span(r.status.label(), batatui.fg(color))], false),
-            4 => text_cell("${r.seeds}", true),
-            5 => text_cell("${r.peers}", true),
-            6 => cell([batatui.span(speed(r.down_rate), batatui.fg(app.p.info))], true),
-            7 => cell([batatui.span(speed(r.up_rate), batatui.fg(app.p.highlight))], true),
-            8 => text_cell(if r.status.wants_data() { eta(r.eta) } else { "" }, true),
-            _ => text_cell(ratio(r.uploaded, r.downloaded), true),
+            1 => app.ink_cell(if r.size == 0 { "" } else { bytes(r.size) }, lit),
+            2 => cell(if lit { app.bar_on(r.permille(), COLUMN_WIDTHS[2], app.p.selected_text, app.p.bg) } else { app.bar(r.permille(), COLUMN_WIDTHS[2], color) }, false),
+            3 => cell([batatui.span(r.status.label(), batatui.fg(app.ink(lit, color)))], false),
+            4 => app.ink_cell("${r.seeds}", lit),
+            5 => app.ink_cell("${r.peers}", lit),
+            6 => cell([batatui.span(speed(r.down_rate), batatui.fg(app.ink(lit, app.p.info)))], true),
+            7 => cell([batatui.span(speed(r.up_rate), batatui.fg(app.ink(lit, app.p.highlight)))], true),
+            8 => app.ink_cell(if r.status.wants_data() { eta(r.eta) } else { "" }, lit),
+            _ => app.ink_cell(ratio(r.uploaded, r.downloaded), lit),
         })
     }
     out
+}
+
+/// `c`, or the selection's text color on the cursor's row.
+pub fn App.ink(app: App, lit: bool, c: batatui.Color) -> batatui.Color { if lit { app.p.selected_text } else { c } }
+
+/// A right-aligned number cell, in the selection's text color when `lit`.
+pub fn App.ink_cell(app: App, s: str, lit: bool) -> batatui.TableCell {
+    cell([batatui.span(s, batatui.fg(if lit { app.p.selected_text } else { app.p.text }))], true)
 }
 
 pub fn App.draw_list(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
@@ -306,14 +320,18 @@ pub fn App.draw_peers(app: App, mut f: batatui.Frame, area: batatui.Rect, d: tra
 
 pub fn App.draw_content(mut app: App, mut f: batatui.Frame, area: batatui.Rect, d: transfusion.model.Detail) {
     let rows: Vec<batatui.Row> = []
-    for x in d.files {
+    let focused_here = app.focus == .Details
+    for k in 0..d.files.len() {
+        let x = d.files[k]
         let permille = if x.size == 0 { 0 } else { (x.done * 10000 / x.size + 5) / 10 }
         let skip = x.priority == .Skip
-        let pcolor = match x.priority { .Skip => app.p.muted, .High => app.p.emphasis, .Low => app.p.info, _ => app.p.text }
+        // The cursor's file, while focused, in one color, as in the list.
+        let lit = focused_here && k == app.file_cursor
+            let pcolor = match x.priority { .Skip => app.p.muted, .High => app.p.emphasis, .Low => app.p.info, _ => app.p.text }
         rows.push(batatui.Row { cells: [
-            cell([batatui.span(x.path, batatui.fg(if skip { app.p.muted } else { app.p.text }))], false), text_cell(bytes(x.size), true),
-            cell(app.bar(permille, 18, if skip { app.p.muted } else { app.p.info }), false),
-            cell([batatui.span(x.priority.label(), batatui.fg(pcolor))], false),
+            cell([batatui.span(x.path, batatui.fg(app.ink(lit, if skip { app.p.muted } else { app.p.text })))], false), app.ink_cell(bytes(x.size), lit),
+            cell(if lit { app.bar_on(permille, 18, app.p.selected_text, app.p.bg) } else { app.bar(permille, 18, if skip { app.p.muted } else { app.p.info }) }, false),
+            cell([batatui.span(x.priority.label(), batatui.fg(app.ink(lit, pcolor)))], false),
         ] })
     }
     let head: Vec<batatui.TableCell> = []
@@ -339,7 +357,10 @@ pub fn App.draw_pieces(app: App, mut f: batatui.Frame, area: batatui.Rect, d: tr
     f.render_widget(batatui.rich([
         batatui.span("$n pieces", batatui.fg(app.p.text)),
         batatui.span("   have $have   ", batatui.fg(app.p.info)),
-        batatui.span("█ have  ▓ partial  ░ missing", batatui.fg(app.p.muted)),
+        batatui.span("█", batatui.fg(app.p.info)), batatui.span(" have  ", batatui.fg(app.p.muted)),
+        batatui.span("▓", batatui.fg(app.p.emphasis)), batatui.span(" partial  ", batatui.fg(app.p.muted)),
+        batatui.span("░", batatui.fg(app.p.border)), batatui.span(" missing  ", batatui.fg(app.p.muted)),
+        batatui.span("░", batatui.fg(app.p.error)), batatui.span(" nobody has it", batatui.fg(app.p.muted)),
     ]), area.row(0))
     if n == 0 || area.h < 2 { return }
     // One cell per group of pieces: the group's worst state wins.
@@ -371,7 +392,10 @@ pub fn App.draw_vitals(app: App, mut f: batatui.Frame, area: batatui.Rect, d: tr
     ]), area.row(0))
     if area.h < 2 { return }
     let bars: Vec<batatui.SparklineBar> = []
-    for v in d.history { bars.push(batatui.SparklineBar { value: .Some(v) }) }
+    // Newest first: `rtl` puts the first bar at the right edge, so now is on
+    // the right, and a history wider than the panel loses its oldest end.
+    let n = d.history.len()
+    for k in 0..n { bars.push(batatui.SparklineBar { value: .Some(d.history[n - 1 - k]) }) }
     f.render_widget(batatui.Sparkline { data: bars, style: batatui.fg(app.p.info), rtl: true }, batatui.rect(area.x, area.y + 1, area.w, area.h - 1))
 }
 
@@ -552,7 +576,9 @@ pub fn App.marked_spans(app: App, text: str, at: Vec<u64>, base: batatui.Style) 
     while i < text.len() {
         let j = std.text.next_grapheme(text, i)
         let hit = at.contains(i)
-        out.push(batatui.span(text[i..j].clone(), if hit { batatui.Style { fg: app.p.accent, bg: base.bg, add: batatui.BOLD } } else { base }))
+        // On the selection the accent would sink: underline the letters there.
+        let lit = if base.bg == app.p.selection { batatui.Style { fg: app.p.selected_text, bg: base.bg, add: batatui.BOLD | batatui.UNDERLINED } } else { batatui.Style { fg: app.p.accent, bg: base.bg, add: batatui.BOLD } }
+        out.push(batatui.span(text[i..j].clone(), if hit { lit } else { base }))
         i = j
     }
     out
