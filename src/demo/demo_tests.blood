@@ -1,0 +1,100 @@
+namespace transfusion.demo
+
+pub fn row_of(s: transfusion.model.Snapshot, id: u64) -> transfusion.model.Row {
+    for r in s.rows { if r.id == id { return r.clone() } }
+    transfusion.model.Row { id: 0, name: "missing" }
+}
+
+test "the demo starts with seven torrents in every state" {
+    let d = Demo.new()
+    let s = d.snapshot()
+    assert s.rows.len() == 7
+    assert row_of(s, 1).status == .Transfusing
+    assert row_of(s, 2).complete()
+    assert row_of(s, 7).error == "disk full: ~/Downloads"
+    assert row_of(s, 1).info_hash.len() == 40
+}
+
+test "time moves downloads on and finished downloads start donating" {
+    let d = Demo.new()
+    let before = row_of(d.snapshot(), 1).done
+    for _ in 0..4 { d.tick(250) }
+    let r = row_of(d.snapshot(), 1)
+    assert r.done > before
+    assert r.down_rate > 0
+    assert r.eta is .Some(_)
+    // Triage gets a download slot: Transfusing, Clotted and this one make three.
+    assert row_of(d.snapshot(), 4).status == .Transfusing
+    for _ in 0..400 { d.tick(250) }
+    assert row_of(d.snapshot(), 1).status == .Donating
+    assert row_of(d.snapshot(), 1).done == row_of(d.snapshot(), 1).size
+}
+
+test "commands pause, resume, recheck and remove" {
+    let d = Demo.new()
+    d.apply(.Pause([1]))
+    d.tick(250)
+    assert row_of(d.snapshot(), 1).status == .OnIce
+    assert row_of(d.snapshot(), 1).down_rate == 0
+    d.apply(.Resume([1, 7]))
+    assert row_of(d.snapshot(), 1).status == .Triage
+    assert row_of(d.snapshot(), 7).error == ""
+    d.apply(.Recheck([2]))
+    assert row_of(d.snapshot(), 2).status == .BloodTest
+    for _ in 0..17 { d.tick(250) }
+    assert row_of(d.snapshot(), 2).status == .Donating
+    d.apply(.Remove { ids: [3, 4], with_files: false })
+    assert d.snapshot().rows.len() == 5
+}
+
+test "an added magnet fetches metadata, then waits for a slot" {
+    let d = Demo.new()
+    d.apply(.Add { source: "magnet:?xt=urn:btih:abc&dn=Night+of+the%20Living+Dead&tr=x", save_path: "", paused: false })
+    let r = row_of(d.snapshot(), 8)
+    assert r.name == "Night of the Living Dead"
+    assert r.status == .Metadata
+    assert r.size == 0
+    for _ in 0..12 { d.tick(250) }
+    let r2 = row_of(d.snapshot(), 8)
+    assert r2.size > 0
+    assert r2.status != .Metadata
+    d.apply(.Add { source: "/home/x/Downloads/sintel.torrent", save_path: "/data", paused: true })
+    assert row_of(d.snapshot(), 9).name == "sintel.torrent"
+    assert row_of(d.snapshot(), 9).status == .OnIce
+    assert row_of(d.snapshot(), 9).save_path == "/data"
+}
+
+test "details come only for the watched torrent and tab" {
+    let d = Demo.new()
+    assert d.snapshot().detail is .None
+    d.apply(.Watch { id: 3, tab: .Content })
+    let s = d.snapshot()
+    assert s.detail is .Some(x) && x.id == 3 && x.files.len() == 3 && x.peers.len() == 0
+    d.apply(.Watch { id: 1, tab: .Pieces })
+    assert d.snapshot().detail is .Some(p) && p.pieces.len() == 3016
+    d.apply(.Watch { id: 1, tab: .Peers })
+    d.tick(250)
+    assert d.snapshot().detail is .Some(q) && q.peers.len() > 0
+    for _ in 0..8 { d.tick(250) }
+    d.apply(.Watch { id: 1, tab: .Vitals })
+    assert d.snapshot().detail is .Some(v) && v.history.len() == 2
+    d.apply(.SetPriority { id: 3, file: 2, priority: .Skip })
+    d.apply(.Watch { id: 3, tab: .Content })
+    assert d.snapshot().detail is .Some(c) && c.files[2].priority == .Skip
+}
+
+test "the same commands and ticks give the same snapshots" {
+    let a = Demo.new()
+    let b = Demo.new()
+    for _ in 0..20 { a.tick(250); b.tick(250) }
+    assert row_of(a.snapshot(), 1).done == row_of(b.snapshot(), 1).done
+    assert row_of(a.snapshot(), 1).down_rate == row_of(b.snapshot(), 1).down_rate
+}
+
+test "names come from magnets and paths" {
+    assert name_of("magnet:?xt=urn:btih:abc&dn=a%2Fb") == "a/b"
+    assert name_of("magnet:?xt=urn:btih:abc").starts_with("magnet ")
+    assert name_of("https://example.org/x/debian.torrent") == "debian.torrent"
+    assert name_of("abcdef") == "abcdef"
+    assert percent_decode("100%25+sure%zz") == "100% sure%zz"
+}

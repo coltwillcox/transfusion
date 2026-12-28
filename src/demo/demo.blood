@@ -1,0 +1,395 @@
+/// A pretend engine: a small session of fake torrents that moves on in time
+/// and obeys `Command`s, so the UI can be built and tested before the real
+/// engine exists. Deterministic: the same commands and ticks give the same
+/// snapshots.
+namespace transfusion.demo
+
+
+pub const MIB: u64 = 1048576
+pub const PIECE: u64 = 262144
+/// Rate samples kept for the Vitals graph, one per second.
+pub const HISTORY: u64 = 300
+/// How long a recheck takes, and a magnet's metadata fetch, in milliseconds.
+pub const CHECK_MS: u64 = 4000
+pub const METADATA_MS: u64 = 3000
+/// Torrents allowed to download at once; the rest wait in Triage.
+pub const ACTIVE_DOWNLOADS: u64 = 3
+
+/// A torrent as the demo keeps it.
+pub struct Fake {
+    row: transfusion.model.Row,
+    /// Download speed it settles around while Transfusing, bytes per second.
+    pace: u64 = 0,
+    /// Status to return to after a recheck.
+    resume_to: transfusion.model.Status = .OnIce,
+    /// Milliseconds left in Metadata or Blood test.
+    timer: u64 = 0,
+    files: Vec<transfusion.model.FileRow> = [],
+    trackers: Vec<transfusion.model.TrackerRow> = [],
+    history: Vec<u64> = [],
+}
+
+pub struct Demo {
+    torrents: Vec<Fake>,
+    next_id: u64,
+    /// Milliseconds since start, and since the last history sample.
+    clock_ms: u64 = 0,
+    sample_ms: u64 = 0,
+    rng: u64 = 0x9e3779b97f4a7c15,
+    watch: Option<(u64, transfusion.model.Tab)> = .None,
+    downloaded: u64 = 0,
+    uploaded: u64 = 0,
+    /// Unix seconds the demo pretends it is.
+    now: u64 = 1798761600,
+}
+
+/// xorshift64*: deterministic noise for wobbling speeds and fake peers.
+@overflow(wrap)
+pub fn mix(x: u64) -> u64 {
+    let a = x ^ (x >> 12)
+    let b = a ^ (a << 25)
+    let c = b ^ (b >> 27)
+    c * 0x2545f4914f6cdd1d
+}
+
+pub fn Demo.next(mut d: Demo) -> u64 {
+    d.rng = mix(d.rng)
+    d.rng
+}
+
+pub fn file(path: str, mib: u64) -> transfusion.model.FileRow { transfusion.model.FileRow { path: path.clone(), size: mib * MIB } }
+
+pub fn trackers(host: str, working: bool) -> Vec<transfusion.model.TrackerRow> {
+    [
+        transfusion.model.TrackerRow { url: "https://$host/announce", status: if working { "Working" } else { "Not working" }, seeds: if working { 40 } else { 0 }, peers: if working { 112 } else { 0 }, message: if working { "" } else { "timed out" } },
+        transfusion.model.TrackerRow { url: "udp://tracker.example.org:6969/announce", tier: 1, status: "Not contacted" },
+    ]
+}
+
+/// A fake with one file per entry of `files` (MiB); the first sets the name.
+pub fn fake(id: u64, name: str, files: Vec<(str, u64)>, done_mib: u64, status: transfusion.model.Status, host: str) -> Fake {
+    let size: u64 = 0
+    let rows: Vec<transfusion.model.FileRow> = []
+    for f in files {
+        size += f.1 * MIB
+        rows.push(file(f.0, f.1))
+    }
+    // Spread what is done over the files in order.
+    let left = done_mib * MIB
+    for i in 0..rows.len() {
+        let take = if left > rows[i].size { rows[i].size } else { left }
+        rows[i].done = take
+        left -= take
+    }
+    let done = done_mib * MIB
+    Fake {
+        row: transfusion.model.Row {
+            id, name: name.clone(), size, done, status, downloaded: done, tracker: host.clone(),
+            save_path: "~/Downloads", info_hash: hash_hex(id), added: 1798761600 - id * 86400,
+        },
+        files: rows,
+        trackers: trackers(host, status != .Hemorrhage),
+    }
+}
+
+pub fn hash_hex(id: u64) -> str {
+    let digits = "0123456789abcdef"
+    let out = ""
+    let x: u64 = id + 1
+    for _ in 0..40 {
+        x = mix(x)
+        let n = x % 16
+        out.push(digits[n..n + 1].clone())
+    }
+    out
+}
+
+pub fn Demo.new() -> Demo {
+    let t: Vec<Fake> = [
+        fake(1, "debian-13.2-amd64-netinst.iso", [("debian-13.2-amd64-netinst.iso", 754)], 611, .Transfusing, "bttracker.debian.org"),
+        fake(2, "archlinux-2026.12.01-x86_64.iso", [("archlinux-2026.12.01-x86_64.iso", 1331)], 1331, .Donating, "archlinux.org"),
+        fake(3, "big-buck-bunny-1080p", [("big-buck-bunny-1080p/bbb_1080p.mp4", 263), ("big-buck-bunny-1080p/bbb.srt", 1), ("big-buck-bunny-1080p/poster.jpg", 12)], 83, .Clotted, "tracker.example.org"),
+        fake(4, "fedora-workstation-43.iso", [("fedora-workstation-43.iso", 2150)], 0, .Triage, "torrent.fedoraproject.org"),
+        fake(5, "sintel-4k", [("sintel-4k/sintel-4k.mkv", 4090), ("sintel-4k/sintel.en.srt", 1), ("sintel-4k/README.txt", 5)], 1210, .OnIce, "tracker.example.org"),
+        fake(6, "ubuntu-26.04-desktop-amd64.iso", [("ubuntu-26.04-desktop-amd64.iso", 6020)], 2950, .BloodTest, "torrent.ubuntu.com"),
+        fake(7, "tears-of-steel-4k", [("tears-of-steel-4k/tos-4k.mkv", 6700)], 120, .Hemorrhage, "tracker.example.org"),
+    ]
+    t[0].pace = 3 * MIB
+    t[0].row.uploaded = 96 * MIB
+    t[0].row.category = "linux"
+    t[1].row.uploaded = 2870 * MIB
+    t[1].row.category = "linux"
+    t[1].row.tags = ["iso"]
+    t[2].pace = 400 * 1024
+    t[2].row.category = "movies"
+    t[3].pace = 5 * MIB
+    t[3].row.category = "linux"
+    t[4].pace = 2 * MIB
+    t[4].row.uploaded = 300 * MIB
+    t[4].row.category = "movies"
+    t[4].row.tags = ["4k", "open-movie"]
+    t[5].resume_to = .OnIce
+    t[5].timer = CHECK_MS
+    t[5].row.category = "linux"
+    t[6].row.error = "disk full: ~/Downloads"
+    t[6].row.category = "movies"
+    t[6].row.tags = ["4k"]
+    Demo { torrents: t, next_id: 8 }
+}
+
+pub fn Demo.find(d: Demo, id: u64) -> Option<u64> {
+    for i in 0..d.torrents.len() { if d.torrents[i].row.id == id { return .Some(i) } }
+    .None
+}
+
+/// Where `needle` first occurs in `s`.
+pub fn index_of(s: str, needle: str) -> Option<u64> { std.text.find_sub_in(s, 0, s.len(), needle) }
+
+/// The name a source would get: a magnet's `dn`, a path's last part, or the
+/// source itself.
+pub fn name_of(source: str) -> str {
+    if source.starts_with("magnet:") {
+        if index_of(source, "dn=") is .Some(i) {
+            let rest = source[i + 3..source.len()].clone()
+            let end = index_of(rest, "&") ?? rest.len()
+            return percent_decode(rest[0..end].clone())
+        }
+        return "magnet ${source[0..batatui.min(source.len(), 30)].clone()}"
+    }
+    let slash = std.text.rfind(source, "/") catch { std.NotFound { .. } => return source.clone() }
+    source[slash + 1..source.len()].clone()
+}
+
+pub fn hex_value(b: u8) -> Option<u8> {
+    if b >= 48 && b <= 57 { .Some(b - 48) }
+    else if b >= 97 && b <= 102 { .Some(b - 87) }
+    else if b >= 65 && b <= 70 { .Some(b - 55) }
+    else { .None }
+}
+
+/// `%XX` and `+` as in a URL query.
+pub fn percent_decode(s: str) -> str {
+    let bytes = std.bytes.of_str(s)
+    let out: Vec<u8> = []
+    let i: u64 = 0
+    while i < bytes.len() {
+        let b = bytes[i]
+        if b == 43 { out.push(32u8); i += 1; continue }
+        if b == 37 && i + 2 < bytes.len() {
+            let hi = hex_value(bytes[i + 1])
+            let lo = hex_value(bytes[i + 2])
+            if hi is .Some(h) && lo is .Some(l) {
+                out.push(h * 16 + l)
+                i += 3
+                continue
+            }
+        }
+        out.push(b)
+        i += 1
+    }
+    std.text.from_utf8_lossy(out)
+}
+
+pub fn Demo.apply(mut d: Demo, cmd: transfusion.model.Command) {
+    match cmd {
+        .Add { source, save_path, paused } => {
+            let id = d.next_id
+            d.next_id += 1
+            let t = fake(id, name_of(source), [], 0, if paused { .OnIce } else { .Metadata }, "tracker.example.org")
+            t.row.save_path = if save_path == "" { "~/Downloads" } else { save_path.clone() }
+            t.row.added = d.now
+            t.timer = METADATA_MS
+            t.pace = (1 + d.next() % 6) * MIB
+            d.torrents.push(move t)
+        }
+        .Pause(ids) => for id in ids {
+            if d.find(id) is .Some(i) {
+                d.torrents[i].row.status = .OnIce
+                d.torrents[i].row.down_rate = 0
+                d.torrents[i].row.up_rate = 0
+            }
+        },
+        .Resume(ids) => for id in ids {
+            if d.find(id) is .Some(i) {
+                let r = d.torrents[i].row.clone()
+                if r.status == .OnIce || r.status == .Hemorrhage {
+                    d.torrents[i].row.error = ""
+                    d.torrents[i].row.status = if r.size == 0 { .Metadata } else if r.complete() { .Donating } else { .Triage }
+                }
+            }
+        },
+        .Remove { ids, .. } => {
+            let keep: Vec<Fake> = []
+            for t in d.torrents { if !ids.contains(t.row.id) { keep.push(t.clone()) } }
+            d.torrents = keep
+        }
+        .Recheck(ids) => for id in ids {
+            if d.find(id) is .Some(i) {
+                let s = d.torrents[i].row.status
+                if s != .BloodTest && s != .Metadata {
+                    d.torrents[i].resume_to = if s == .Hemorrhage { .OnIce } else { s }
+                    d.torrents[i].row.status = .BloodTest
+                    d.torrents[i].row.down_rate = 0
+                    d.torrents[i].row.up_rate = 0
+                    d.torrents[i].timer = CHECK_MS
+                }
+            }
+        },
+        .Watch { id, tab } => d.watch = .Some((id, tab)),
+        .SetPriority { id, file, priority } => {
+            if d.find(id) is .Some(i) {
+                if file < d.torrents[i].files.len() { d.torrents[i].files[file].priority = priority }
+            }
+        }
+    }
+}
+
+/// Speed around `pace`, wobbling by up to a fifth either way.
+pub fn Demo.wobble(mut d: Demo, pace: u64) -> u64 {
+    if pace == 0 { return 0 }
+    let spread = pace / 5 + 1
+    pace - spread + d.next() % (2 * spread)
+}
+
+/// Let `ms` milliseconds pass.
+pub fn Demo.tick(mut d: Demo, ms: u64) {
+    d.clock_ms += ms
+    d.sample_ms += ms
+    let downloading: u64 = 0
+    for t in d.torrents { if t.row.status == .Transfusing || t.row.status == .Clotted { downloading += 1 } }
+    for i in 0..d.torrents.len() {
+        let r = d.torrents[i].row.clone()
+        match r.status {
+            .Transfusing => {
+                let rate = d.wobble(d.torrents[i].pace)
+                let got = batatui.min(r.size - r.done, rate * ms / 1000)
+                d.torrents[i].row.down_rate = rate
+                d.torrents[i].row.up_rate = rate / 12
+                d.torrents[i].row.done = r.done + got
+                d.torrents[i].row.downloaded = r.downloaded + got
+                d.torrents[i].row.uploaded = r.uploaded + rate / 12 * ms / 1000
+                d.torrents[i].row.seeds = 8 + d.next() % 8
+                d.torrents[i].row.peers = 20 + d.next() % 20
+                d.downloaded += got
+                d.uploaded += rate / 12 * ms / 1000
+                d.torrents[i].spread_done()
+                if r.done + got >= r.size {
+                    d.torrents[i].row.status = .Donating
+                    d.torrents[i].row.down_rate = 0
+                }
+            }
+            .Donating => {
+                let rate = d.wobble(400 * 1024)
+                d.torrents[i].row.up_rate = rate
+                d.torrents[i].row.uploaded = r.uploaded + rate * ms / 1000
+                d.torrents[i].row.peers = 3 + d.next() % 4
+                d.uploaded += rate * ms / 1000
+            }
+            .Triage => {
+                if downloading < ACTIVE_DOWNLOADS {
+                    d.torrents[i].row.status = .Transfusing
+                    downloading += 1
+                }
+            }
+            .Metadata | .BloodTest => {
+                let left = batatui.sub(d.torrents[i].timer, ms)
+                d.torrents[i].timer = left
+                if left == 0 {
+                    if r.status == .Metadata {
+                        // The info dictionary arrived: now it has a size and a file.
+                        let mib = 200 + d.next() % 3000
+                        d.torrents[i].files = [file(r.name, mib)]
+                        d.torrents[i].row.size = mib * MIB
+                        d.torrents[i].row.status = .Triage
+                    } else {
+                        let back = d.torrents[i].resume_to
+                        d.torrents[i].row.status = if back == .Transfusing && r.complete() { .Donating } else { back }
+                    }
+                }
+            }
+            _ => {
+                d.torrents[i].row.down_rate = 0
+                d.torrents[i].row.up_rate = 0
+            }
+        }
+    }
+    if d.sample_ms >= 1000 {
+        d.sample_ms = d.sample_ms % 1000
+        for i in 0..d.torrents.len() {
+            let r = d.torrents[i].row.clone()
+            d.torrents[i].history.push(r.down_rate + r.up_rate)
+            let n = d.torrents[i].history.len()
+            if n > HISTORY { d.torrents[i].history = d.torrents[i].history.slice(n - HISTORY, n) }
+        }
+    }
+}
+
+/// Keep the files' `done` in step with the torrent's, in file order.
+pub fn Fake.spread_done(mut t: Fake) {
+    let left = t.row.done
+    for i in 0..t.files.len() {
+        let take = if left > t.files[i].size { t.files[i].size } else { left }
+        t.files[i].done = take
+        left -= take
+    }
+}
+
+pub fn eta(r: transfusion.model.Row) -> Option<u64> {
+    if !r.status.wants_data() || r.down_rate == 0 || r.size == 0 { return .None }
+    .Some((r.size - r.done) / r.down_rate)
+}
+
+pub const CLIENTS: [str; 6] = ["qBittorrent/5.1.2", "Transmission 4.0.6", "Deluge 2.1.1", "libtorrent/2.0.11", "rTorrent 0.15.1", "Transfusion 0.0.1"]
+
+pub fn Demo.detail(d: Demo, t: Fake, tab: transfusion.model.Tab) -> transfusion.model.Detail {
+    let out = transfusion.model.Detail { id: t.row.id, tab }
+    match tab {
+        .Trackers => out.trackers = t.trackers.clone(),
+        .Peers => {
+            let x: u64 = t.row.id * 7919
+            for i in 0..t.row.peers {
+                x = mix(x + i)
+                let rate = if t.row.down_rate > 0 && t.row.peers > 0 { t.row.down_rate / t.row.peers * (x % 3) } else { 0 }
+                out.peers.push(transfusion.model.PeerRow {
+                    address: "203.0.113.${x % 250 + 1}:${6881 + x % 1000}",
+                    client: CLIENTS[x % 6].clone(),
+                    flags: if rate > 0 { "D I" } else { "d I" },
+                    permille: x % 1001,
+                    down_rate: rate,
+                    up_rate: if t.row.up_rate > 0 && x % 2 == 0 { t.row.up_rate / batatui.max(1, t.row.peers) } else { 0 },
+                })
+            }
+        }
+        .Content => out.files = t.files.clone(),
+        .Pieces => {
+            let n = (t.row.size + PIECE - 1) / PIECE
+            let p = t.row.permille()
+            for i in 0..n {
+                // Rarest-first looks scattered: a piece is here when its noise is under the progress.
+                let noise = mix(i * 2654435761 + t.row.id) % 1000
+                out.pieces.push(if noise < p { transfusion.model.PIECE_HAVE } else if noise < p + 8 && t.row.status == .Transfusing { transfusion.model.PIECE_PARTIAL } else { transfusion.model.PIECE_MISSING })
+                out.availability.push(mix(i + t.row.id * 31) % 12)
+            }
+        }
+        .Vitals => out.history = t.history.clone(),
+        .General => {}
+    }
+    out
+}
+
+pub fn Demo.snapshot(d: Demo) -> transfusion.model.Snapshot {
+    let rows: Vec<transfusion.model.Row> = []
+    let totals = transfusion.model.Totals { downloaded: d.downloaded, uploaded: d.uploaded, dht_nodes: .Some(312 + d.clock_ms / 1000 % 40), free_space: 412 * 1024 * MIB }
+    for t in d.torrents {
+        let r = t.row.clone()
+        r.eta = eta(r)
+        totals.down_rate += r.down_rate
+        totals.up_rate += r.up_rate
+        rows.push(move r)
+    }
+    let detail: Option<transfusion.model.Detail> = .None
+    if d.watch is .Some(w) {
+        if d.find(w.0) is .Some(i) { detail = .Some(d.detail(d.torrents[i], w.1)) }
+    }
+    transfusion.model.Snapshot { rows, totals, detail }
+}
