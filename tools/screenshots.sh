@@ -1,0 +1,296 @@
+#!/usr/bin/env bash
+# Takes the screenshots in images/: Transfusion in a kitty window of its own,
+# captured with grim. Needs Hyprland (to float the window and find where it
+# is), kitty, grim, python3 and the Blood toolchain. Run by hand when a
+# release is cut.
+#
+#   tools/screenshots.sh                  every shot
+#   tools/screenshots.sh main nord        only those
+#   COLS=140 ROWS=36 tools/screenshots.sh (default 120 x 32 cells)
+#   OUT=/tmp/shots tools/screenshots.sh   try a run without touching images/
+#
+#   main     images/screen-main.png     the ward: Debian downloading, General
+#   palette  images/screen-palette.png  Ctrl+P, "sort" typed, matches lit
+#   options  images/screen-options.png  F11 over the ward
+#   content  images/screen-content.png  Content focused, the poster skipped
+#   pieces   images/screen-pieces.png   Debian's piece map
+#   vitals   images/screen-vitals.png   Debian's speed graph, 90 s in
+#   add      images/screen-add.png      a magnet pasted, the Add dialog
+#   outrun   images/screen-outrun.png   the main scene in Outrun
+#   nord     images/screen-nord.png     the main scene in Nord
+#   latte    images/screen-latte.png    the main scene in Catppuccin Latte
+#
+# Every shot is of the demo engine: seven pretend torrents, no network, no
+# files written. The demo is deterministic, but runs on the clock, so the
+# numbers differ a little from run to run.
+#
+# The window must fit on the screen, below any bar: kitty sizes it in cells,
+# so how many pixels that is depends on your kitty font.
+#
+# Nothing of yours goes into a shot or comes out of one. Each runs with a
+# throwaway XDG_CONFIG_HOME, XDG_DATA_HOME and XDG_STATE_HOME, for when
+# Transfusion has settings and resume data to keep. It runs without
+# WAYLAND_DISPLAY and DISPLAY, and kitty refuses OSC 52, so it cannot reach
+# your clipboard. The binary is built into the throwaway directory too.
+#
+# It opens and closes windows on your desktop: leave the machine alone
+# while it runs.
+
+set -euo pipefail
+
+cols=${COLS:-120}
+rows=${ROWS:-32}
+root=$(cd "$(dirname "$0")/.." && pwd)
+out=${OUT:-$root/images}
+class="transfusion-screenshot"
+socket="${XDG_RUNTIME_DIR:-/tmp}/$class.sock"
+
+all=(main palette options content pieces vitals add outrun nord latte)
+wanted=("$@")
+[[ ${#wanted[@]} -eq 0 ]] && wanted=("${all[@]}")
+for shot in "${wanted[@]}"; do
+    [[ " ${all[*]} " == *" $shot "* ]] || {
+        echo "screenshots: no shot $shot (there are: ${all[*]})" >&2
+        exit 1
+    }
+done
+
+for tool in blood kitty kitten hyprctl grim python3; do
+    command -v "$tool" >/dev/null || { echo "screenshots: $tool not found" >&2; exit 1; }
+done
+
+scratch=$(mktemp -d)
+bin="$scratch/transfusion"
+
+echo "Building..."
+(cd "$root" && blood build transfusion.main -o "$bin" >/dev/null)
+
+remote() { kitten @ --to "unix:$socket" "$@"; }
+# A key as kitty sends it (`ctrl+p`, `down`, `f11`...), then a pause for
+# Transfusion to draw it.
+key() { remote send-key "$1" >/dev/null; sleep "${2:-0.15}"; }
+keys() { local n=$1; shift; for _ in $(seq "$n"); do key "$@" 0.05; done; }
+type_() { remote send-text -- "$1" >/dev/null; sleep 0.3; }
+paste() { remote send-text --bracketed-paste=enable -- "$1" >/dev/null; sleep 0.3; }
+screen_text() { remote get-text 2>/dev/null || true; }
+
+# Waits for `text` to show in the window, up to `seconds`; false if it
+# never does.
+wait_for() {
+    local text=$1 seconds=${2:-10}
+    for _ in $(seq $((seconds * 5))); do
+        screen_text | grep -qF -- "$text" && return 0
+        sleep 0.2
+    done
+    return 1
+}
+
+# The window's place on screen, once Hyprland has it ("x,y wxh" for grim).
+geometry() {
+    hyprctl clients -j | python3 -c '
+import json, sys
+for c in json.load(sys.stdin):
+    if c["class"] == sys.argv[1]:
+        (x, y), (w, h) = c["at"], c["size"]
+        print(f"{x},{y} {w}x{h}")
+' "$class"
+}
+
+close() {
+    remote close-window --match all >/dev/null 2>&1 || true
+    for _ in $(seq 25); do
+        [[ -z $(geometry) ]] && break
+        sleep 0.2
+    done
+    rm -f "$socket"
+}
+
+cleanup() {
+    close
+    rm -rf "$scratch"
+}
+trap cleanup EXIT
+
+# Hyprland 0.50+ takes Lua: a rule for the class, set once (floating, no
+# rounding or border to capture, no animation to wait out), then each
+# command; a new floating window is centered, and a `center` key would void
+# the rule. Older ones take the rules in front of the command.
+lua=false
+if hyprctl eval "hl.window_rule({ match = { class = \"^($class)\$\" }, float = true, decorate = false, no_anim = true })" \
+    2>/dev/null | grep -q '^ok'; then
+    lua=true
+fi
+
+# --- driving the window ------------------------------------------------------
+
+# Transfusion in a floating window sized in cells, a solid background and no
+# padding, so the capture is Transfusion and nothing else. Returns once the
+# title bar shows and the demo has run `settle` seconds.
+start() {
+    local settle=${1:-6}
+    rm -rf "$scratch/xdg"
+    mkdir -p "$scratch/xdg/config" "$scratch/xdg/data" "$scratch/xdg/state"
+    rm -f "$socket"
+    local command
+    command=$(printf '%q ' kitty \
+        --class "$class" \
+        --listen-on "unix:$socket" \
+        -o allow_remote_control=socket-only \
+        -o remember_window_size=no \
+        -o "initial_window_width=${cols}c" \
+        -o "initial_window_height=${rows}c" \
+        -o window_padding_width=0 \
+        -o background_opacity=1 \
+        -o confirm_os_window_close=0 \
+        -o clipboard_control=no-append \
+        --directory "$scratch" \
+        env -u WAYLAND_DISPLAY -u DISPLAY \
+        "XDG_CONFIG_HOME=$scratch/xdg/config" \
+        "XDG_DATA_HOME=$scratch/xdg/data" \
+        "XDG_STATE_HOME=$scratch/xdg/state" \
+        "$bin")
+    if $lua; then
+        hyprctl dispatch "hl.dsp.exec_cmd([[$command]])" >/dev/null
+    else
+        hyprctl dispatch exec "[float; center] $command" >/dev/null
+    fi
+    for _ in $(seq 50); do
+        [[ -S $socket && -n $(geometry) ]] && break
+        sleep 0.2
+    done
+    [[ -S $socket ]] || { echo "screenshots: kitty did not start" >&2; exit 1; }
+    wait_for "TRANSFUSION" 10 || { echo "screenshots: Transfusion did not draw" >&2; exit 1; }
+    check_size
+    # Let the demo move: speeds, peers, progress and the graph fill in.
+    sleep "$settle"
+}
+
+# Once, on the first window: did it come out the size asked for? A tiling
+# rule that won over ours would give images of some other shape.
+checked=false
+check_size() {
+    $checked && return
+    checked=true
+    local got
+    got=$(remote ls | python3 -c '
+import json, sys
+w = json.load(sys.stdin)[0]["tabs"][0]["windows"][0]
+print(w["columns"], w["lines"])
+')
+    if [[ $got != "$cols $rows" ]]; then
+        echo "  the window came out ${got/ /x} cells, not ${cols}x${rows}: is it floating?" >&2
+    fi
+}
+
+# Puts the cursor on the torrent whose name holds `text`: Ctrl+S finds it,
+# Esc drops the filter and leaves the cursor where it landed, whatever the
+# sort order.
+find_torrent() {
+    key ctrl+s
+    type_ "$1"
+    key escape
+}
+
+# Runs the command palette entry whose name holds `text` (a theme, a tab...).
+run() {
+    key ctrl+p
+    type_ "$1"
+    key enter 0.4
+}
+
+capture() {
+    local name=$1 geo
+    sleep 1   # the last key drawn, and one more tick of the demo
+    geo=$(geometry)
+    # Kept aside till the end, so a run that fails halfway leaves images/
+    # as it was.
+    mkdir -p "$scratch/shots"
+    grim -g "$geo" "$scratch/shots/screen-$name.png"
+    printf '  %-22s %s\n' "screen-$name.png" "$geo"
+}
+
+# --- the shots ---------------------------------------------------------------
+
+# The scene most shots start from: Debian under the cursor, downloading, its
+# General tab below the list.
+ward() {
+    start "${1:-6}"
+    find_torrent debian
+}
+
+shot_main() { # the ward, in the default theme
+    ward
+    capture main
+}
+
+shot_palette() { # Ctrl+P over the ward, the matched letters lit
+    ward
+    key ctrl+p
+    type_ "sort"
+    capture palette
+}
+
+shot_options() { # F11 over the ward, the cursor on Theme
+    ward
+    key f11
+    capture options
+}
+
+shot_content() { # Big Buck Bunny's files, the details focused, the poster
+                 # skipped, so its size leaves the torrent's
+    start
+    find_torrent bunny
+    run "details: content"
+    key tab
+    key down
+    key down
+    key space
+    capture content
+}
+
+shot_pieces() { # Debian's piece map: have, partial, missing
+    ward
+    run "details: pieces"
+    capture pieces
+}
+
+shot_vitals() { # Debian's speed graph, with a minute and a half of history
+    ward 90
+    run "details: vitals"
+    capture vitals
+}
+
+shot_add() { # a magnet pasted anywhere opens Add with it
+    ward
+    paste "magnet:?xt=urn:btih:5a8062c076fa85e8056451c0d9aa04349ae27909&dn=Night+of+the+Living+Dead"
+    capture add
+}
+
+shot_outrun() { # the main scene in another of the dark themes
+    ward
+    run "theme: outrun"
+    capture outrun
+}
+
+shot_nord() { # the muted blue-grey end of the range
+    ward
+    run "theme: nord"
+    capture nord
+}
+
+shot_latte() { # and a light one
+    ward
+    run "theme: catppuccin latte"
+    capture latte
+}
+
+# --- run ---------------------------------------------------------------------
+
+echo "Writing to $out/ - leave the machine alone until it finishes"
+for shot in "${wanted[@]}"; do
+    "shot_$shot"
+    close
+done
+mkdir -p "$out"
+mv "$scratch"/shots/*.png "$out/"
+echo "Done"
