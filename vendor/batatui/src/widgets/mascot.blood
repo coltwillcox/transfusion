@@ -1,0 +1,101 @@
+namespace batatui
+
+// Left half of the 32×32 sprite. One terminal row holds two rows of pixels.
+// The outer wing fingers, ears and fangs mirror along the center of the face.
+priv fn bat_pixels() -> Vec<str> {
+    [
+        "                ",
+        "        ##      ",
+        "       #ss#     ",
+        "       #spg#    ",
+        "       #sprg#   ",
+        "       #grprg#  ",
+        "       #grrrg###",
+        "       #gdrgssss",
+        "  ###   #ggsgggg",
+        " #ssd#  #ggggggg",
+        " #grrd##gggggggg",
+        " #grpr#gggddgggg",
+        "#gsrpr#gg#we#ggg",
+        "#ggrrr#gd#ee#dgg",
+        "#grdrr#gd####dgp",
+        "#grdrd#dgrrgggdd",
+        "#grdrrd#dggg#ddd",
+        "#grrdrd#ddd#ww##",
+        "#grrdrdr##dd#wdd",
+        "#gddrdrrdd##dddd",
+        "#d  #drdrd#dgggg",
+        "#    #ddrd#dggss",
+        "      #drd#dgggs",
+        "      #d#d#ddggg",
+        "      #  ##ddggg",
+        "           #dddd",
+        "            #ddd",
+        "           #pp##",
+        "           #p#  ",
+        "            #   ",
+        "                ",
+        "                ",
+    ]
+}
+@derive(Copy)
+pub struct BatatuiMascot { pub blink: bool = false }
+priv fn bat_pixel(ch: u8,blink: bool) -> Color {
+    match ch {
+        35 => mascot_rgb(0x160d1b)  // outline
+        100 => mascot_rgb(0x352438)
+        103 => mascot_rgb(0x59415b)
+        115 => mascot_rgb(0x99718a)
+        114 => mascot_rgb(0xbe193f)
+        112 => mascot_rgb(0xff6171)
+        119 => mascot_rgb(0xfff0d7)
+        101 => if blink { mascot_rgb(0xff2447) } else { mascot_rgb(0xffcf80) }
+        _ => .Inherit
+    }
+}
+pub fn BatatuiMascot.render(m: BatatuiMascot, area: Rect, mut b: Buffer) {
+    let rows = bat_pixels()
+    for y in 0..min(area.h,16) {
+        for x in 0..min(area.w,32) {
+            let i = min(x,31-x)
+            let u = bat_pixel(rows[2*y].byte(i),m.blink)
+            let l = bat_pixel(rows[2*y+1].byte(i),m.blink)
+            let px = area.x+x
+            let py = area.y+y
+            if !b.area.contains(px,py) || (u == .Inherit && l == .Inherit) { continue }
+            // Preserve a gradient behind a partially transparent half block.
+            let cell = b.cells[b.index(px,py)]
+            let upper = if cell.symbol == "▀" { cell.style.fg } else { cell.style.bg }
+            if u == .Inherit { b.set(px,py,"▄",Style { fg: l,bg: upper }) }
+            else { b.set(px,py,"▀",Style { fg: u,bg: l }) }
+        }
+    }
+}
+/// The Batatui wordmark: three rows when `small`, else the bat and name on two rows.
+pub fn logo(small: bool) -> Text {
+    if small {
+        text("█▀▀▄ ▄▀▀▄ ▀█▀ ▄▀▀▄ ▀█▀ █  █ █\n█▀▀▄ █▀▀█  █  █▀▀█  █  █  █ █\n▀▀▀  ▀  ▀  ▀  ▀  ▀  ▀  ▀▀▀▀ ▀")
+    } else { text("▄▀▄▗▖▗▖▄▀▄\n▀ ▀▜██▛▀ ▀  BATATUI") }
+}
+@derive(Copy)
+pub struct BatatuiLogo { pub small: bool = false }
+pub fn BatatuiLogo.render(widget: BatatuiLogo, area: Rect, mut b: Buffer) {
+    logo(widget.small).draw(area,mut b)
+}
+test "bat wings mirror and both eyes glow inside the allocated rectangle" {
+    let a = rect(1,1,32,16)
+    let b = Buffer.new(rect(0,0,34,18))
+    BatatuiMascot {}.render(a,mut b)
+    for y in 1..17 {
+        for x in 1..17 { assert b.cells[b.index(x,y)] == b.cells[b.index(33-x,y)] }
+    }
+    let before = b.clone()
+    BatatuiMascot { blink: true }.render(a,mut b)
+    assert before.diff(b).len() == 4
+    let tiny = Buffer.new(rect(11,7,3,2))
+    BatatuiMascot {}.render(a,mut tiny)
+    assert tiny.cells[0] == b.cells[b.index(11,7)] || tiny.cells[0] == before.cells[before.index(11,7)]
+}
+
+/// `0xRRGGBB` as a colour.
+priv fn mascot_rgb(v: u64) -> Color { .Rgb((v/65536%256).to_u8(),(v/256%256).to_u8(),(v%256).to_u8()) }

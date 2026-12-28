@@ -1,0 +1,343 @@
+diff -ruN a/package.blood b/package.blood
+--- a/package.blood
++++ b/package.blood
+@@ -2,6 +2,5 @@
+     name: "batatui"
+     version: "0.1.0"
+     src: "src"
+-    entry: "batatui.main"
+-    ffi: Ffi {}
++    ffi: Ffi { symbols: ["WaitForSingleObject", "GetTickCount64", "PeekConsoleInputW", "ReadConsoleInputW"] }
+ }
+diff -ruN a/src/event.blood b/src/event.blood
+--- a/src/event.blood
++++ b/src/event.blood
+@@ -39,8 +39,8 @@
+     }
+     events
+ }
+-priv fn read_events(wait: i32) -> Vec<Event> needs { std.sys.Stdio, std.os.Libc } fails { std.sys.IoError } {
+-    let status = std.os.term_poll(0,std.os.POLLIN,wait)
++priv fn read_events(wait: i32) -> Vec<Event> needs { std.sys.Stdio, std.os.Libc, WinConsoleSys } fails { std.sys.IoError } {
++    let status = input_ready(wait)
+     if status == 0 || status == -std.os.EINTR { return [.Tick] }
+     if status < 0 { return [.Key("\x04")] }
+     let bytes = std.bytes.Bytes.new()
+@@ -49,7 +49,7 @@
+         let input = bytes.to_str() ?? ""
+         let incomplete = input.is_empty() || input.ends_with("\x1b") || input.ends_with("\x1b[") ||
+             input.ends_with("\x1bO") || (input.contains("\x1b[200~") && !input.contains("\x1b[201~"))
+-        if !incomplete || bytes.len() > 1048576 || std.os.term_poll(0,std.os.POLLIN,25) <= 0 {
++        if !incomplete || bytes.len() > 1048576 || input_ready(25) <= 0 {
+             return decode_events(input)
+         }
+     }
+@@ -91,10 +91,12 @@
+ }
+ /// Drive a terminal application. The original line discipline and cursor are
+ /// restored on every structured exit, including a failed draw or read.
+-pub fn run_app<A: Application + ?Discard>(mut app: A, opts: Options) needs { std.sys.Tty, std.sys.Stdio, std.os.Libc, std.sys.Clock } fails { std.sys.IoError } {
++pub fn run_app<A: Application + ?Discard>(mut app: A, opts: Options) needs { std.sys.Tty, std.sys.Stdio, std.os.Libc, WinConsoleSys, std.sys.Clock } fails { std.sys.IoError } {
+     let fd = std.os.from_raw(0)
+     defer { let _ = std.os.into_raw(move fd) }
+     let saved = std.sys.Tty.raw_mode(fd)?
++    // Windows consoles need VT output switched on; a no-op elsewhere.
++    let _ = std.sys.enable_vt_out()
+     defer { std.sys.Tty.restore(fd,saved) ?? () }
+     let size = std.sys.Tty.winsize(fd)?
+     let enter = "\x1b[?25l"
+@@ -140,7 +142,7 @@
+                 for message in app.take_history() {
+                     let up = sub(min(height,screen.h),1)
+                     let row = Buffer.new(rect(0,0,screen.w,1))
+-                    put(mut row,rect(0,0,screen.w,1),message)
++                    let _ = row.write(rect(0,0,screen.w,1),message,Style {})
+                     let back = if up == 0 { "" } else { "\x1b[${up}A" }
+                     let rendered = row.plain()
+                     std.sys.Stdio.write_out("\x1b[u\r${rendered[0..sub(rendered.len(),1)].clone()}${repeat("\r\n",up+1)}$back\r\x1b[s")?
+diff -ruN a/src/widgets/barchart.blood b/src/widgets/barchart.blood
+--- a/src/widgets/barchart.blood
++++ b/src/widgets/barchart.blood
+@@ -104,48 +104,12 @@
+         pos += chart.group_gap
+     }
+ }
+-priv fn revenue() -> Vec<BarGroup> {
+-    let periods = ["Jan","Feb","Mar","Apr"]
+-    let labels = ["BITE","TART","BAKE"]
+-    let colors: Vec<Color> = [.Blue,.White,.LightRed]
+-    let values: Vec<u64> = [8500,6500,7000,9000,7500,8500,9500,4500,8200,6300,4000,5000]
+-    let groups: Vec<BarGroup> = []
+-    for i in 0..4 {
+-        let g = BarGroup { label: periods[i].clone(), alignment: .Center }
+-        for j in 0..3 {
+-            let v = values[i*3+j]
+-            g.bars.push(Bar { label: labels[j].clone(), value: v, display: .Some("${v/1000}.${v%1000/100}M"),
+-                style: fg(colors[j]), value_style: Style { fg: .Black, bg: colors[j] } })
+-        }
+-        groups.push(move g)
+-    }
+-    groups
+-}
+-priv fn example_bars(mut b: Buffer, grouped: bool) {
+-    let area = body(mut b,if grouped { "BarChart Widget (Grouped)" } else { "BarChart Widget" })
+-    let first = if grouped { Constraint.Fill(1) } else { Constraint.Length(28) }
+-    let a = split(area,.Horizontal,[first,.Fill(1)],1)
+-    let chart = BarChart { bar_width: 6 }
+-    if grouped {
+-        chart.groups = revenue()
+-        chart.bar_gap = 0
+-        chart.group_gap = 2
+-    } else {
+-        chart.groups.push(BarGroup { bars: [
+-            Bar { label: "Red", value: 30, style: fg(.Red) },
+-            Bar { label: "Blue", value: 20, style: fg(.Blue) },
+-            Bar { label: "Green", value: 15, style: fg(.Green) },
+-            Bar { label: "Yellow", value: 10, style: fg(.Yellow) }
+-        ] })
+-    }
+-    chart.render(a[0],mut b)
+-    chart.direction = .Horizontal
+-    chart.bar_width = if grouped { 1 } else { 3 }
+-    chart.render(a[1],mut b)
+-}
+ test "grouped charts fit only complete bars" {
+     let a = rect(0,0,5,3)
+     let b = Buffer.new(a)
+-    BarChart { groups: revenue(), bar_width: 6 }.render(a,mut b)
++    let g = BarGroup { label: "Jan", alignment: .Center }
++    g.bars.push(Bar { label: "A", value: 8500 })
++    g.bars.push(Bar { label: "B", value: 6500 })
++    BarChart { groups: [g], bar_width: 6 }.render(a,mut b)
+     assert b.plain() == repeat("     \n",3)
+ }
+diff -ruN a/src/widgets/calendar.blood b/src/widgets/calendar.blood
+--- a/src/widgets/calendar.blood
++++ b/src/widgets/calendar.blood
+@@ -55,20 +55,6 @@
+         l.render(a.row(i),mut b)
+     }
+ }
+-priv fn example_calendar(mut b: Buffer, today: std.time.Date) {
+-    let a = body(mut b,"Calendar Widget")
+-    let cols = split(a,.Horizontal,[.Percentage(50),.Percentage(50)],1)
+-    let store = CalendarEventStore {}
+-    store.add(today,Style { fg: .Red, add: BOLD })
+-    let left = Block { borders: 0, padding: Padding { top: 2 } }.inner(cols[0])
+-    Monthly { date: today, events: store.clone(), month_header: .Some(mods(BOLD)),
+-        weekdays: .Some(mods(ITALIC)) }.render(left,mut b)
+-    let date = std.time.date(2007,6,29) ?? today
+-    store.add(date,Style { fg: .Blue, add: ITALIC })
+-    Monthly { date, events: store, month_header: .Some(mods(BOLD)), surrounding: .Some(mods(DIM)),
+-        weekdays: .Some(Style { fg: .Green, add: BOLD }), style: Style { add: BOLD, bg: .Rgb(50,50,50) }
+-    }.render(cols[1],mut b)
+-}
+ test "leap month begins on Thursday and includes day 29" {
+     let m = Monthly { date: std.time.date(2024,2,1)? }
+     assert m.height() == 5
+diff -ruN a/src/widgets/canvas.blood b/src/widgets/canvas.blood
+--- a/src/widgets/canvas.blood
++++ b/src/widgets/canvas.blood
+@@ -247,23 +247,6 @@
+ impl Shape for WorldMap {
+     fn paint_shape(shape: Self, mut c: Canvas, mut b: Buffer) { c.world(shape.high,shape.color) }
+ }
+-@derive(Copy)
+-priv struct MapExample {}
+-impl Shape for MapExample {
+-    fn paint_shape(shape: Self, mut c: Canvas, mut b: Buffer) {
+-        c.draw(WorldMap { high: true },mut b)
+-        c.layer(mut b)
+-        c.draw(Segment { from: point(0.0,10.0), to: point(10.0,10.0), color: .Blue },mut b)
+-        c.draw(Rectangle { origin: point(10.0,20.0), w: 10.0, h: 10.0, color: .Green },mut b)
+-        c.draw(Points { color: .Red, points: [point(2.3522,48.8566),point(-122.3321,47.6062),
+-            point(-79.3837,43.6511),point(32.8597,39.9334)] },mut b)
+-    }
+-}
+-priv fn example_canvas(mut b: Buffer) {
+-    let a = body(mut b,"Canvas Widget")
+-    let bounds = Bounds { left: -180.0, right: 180.0, bottom: -90.0, top: 90.0 }
+-    CanvasWidget { bounds, shape: MapExample {} }.draw(a,mut b)
+-}
+ test "a canvas scene can be composed inside another widget" {
+     let a = rect(0,0,7,5)
+     let f = Terminal {}.frame(a)
+diff -ruN a/src/widgets/chart.blood b/src/widgets/chart.blood
+--- a/src/widgets/chart.blood
++++ b/src/widgets/chart.blood
+@@ -167,23 +167,6 @@
+     }
+     c.render_legend(g,mut b,xt,yt,original)
+ }
+-priv fn series(values: Vec<f64>) -> Vec<Point> {
+-    let out: Vec<Point> = []
+-    for i in 0..values.len() { out.push(point(i.to_f64(),values[i])) }
+-    out
+-}
+-priv fn example_chart(mut b: Buffer) {
+-    let a = body(mut b,"Chart Widget")
+-    let up = Dataset { name: .Some(line("Stonks")), marker: .Braille, graph: .Line, style: fg(.Blue),
+-        data: series([10.0,14.0,12.0,15.0,12.5,16.0,13.0,18.0,17.0,19.0,20.0]) }
+-    let down = Dataset { name: .Some(line("Not stonks")), marker: .Braille, graph: .Area, style: fg(.Red),
+-        data: series([10.0,8.0,8.5,6.0,7.0,5.0,5.5,4.0,3.5,1.5,2.5]) }
+-    Chart {
+-        datasets: [down,up]
+-        x: Axis { max: 10.0, title: rich([span("Hustle",fg(.Blue))]), labels: [line("0%"),line("50%"),line("100%")] }
+-        y: Axis { max: 20.0, title: rich([span("Profit",fg(.Blue))]), labels: [line("0"),line("10"),line("20")] }
+-    }.render(a,mut b)
+-}
+ test "chart supports a bar dataset with axes hidden" {
+     let a = rect(0,0,3,3)
+     let b = Buffer.new(a)
+diff -ruN a/src/widgets/mascot.blood b/src/widgets/mascot.blood
+--- a/src/widgets/mascot.blood
++++ b/src/widgets/mascot.blood
+@@ -42,14 +42,14 @@
+ pub struct BatatuiMascot { pub blink: bool = false }
+ priv fn bat_pixel(ch: u8,blink: bool) -> Color {
+     match ch {
+-        35 => rgb(0x160d1b)  // outline
+-        100 => rgb(0x352438)
+-        103 => rgb(0x59415b)
+-        115 => rgb(0x99718a)
+-        114 => rgb(0xbe193f)
+-        112 => rgb(0xff6171)
+-        119 => rgb(0xfff0d7)
+-        101 => if blink { rgb(0xff2447) } else { rgb(0xffcf80) }
++        35 => mascot_rgb(0x160d1b)  // outline
++        100 => mascot_rgb(0x352438)
++        103 => mascot_rgb(0x59415b)
++        115 => mascot_rgb(0x99718a)
++        114 => mascot_rgb(0xbe193f)
++        112 => mascot_rgb(0xff6171)
++        119 => mascot_rgb(0xfff0d7)
++        101 => if blink { mascot_rgb(0xff2447) } else { mascot_rgb(0xffcf80) }
+         _ => .Inherit
+     }
+ }
+@@ -71,6 +71,12 @@
+         }
+     }
+ }
++/// The Batatui wordmark: three rows when `small`, else the bat and name on two rows.
++pub fn logo(small: bool) -> Text {
++    if small {
++        text("█▀▀▄ ▄▀▀▄ ▀█▀ ▄▀▀▄ ▀█▀ █  █ █\n█▀▀▄ █▀▀█  █  █▀▀█  █  █  █ █\n▀▀▀  ▀  ▀  ▀  ▀  ▀  ▀  ▀▀▀▀ ▀")
++    } else { text("▄▀▄▗▖▗▖▄▀▄\n▀ ▀▜██▛▀ ▀  BATATUI") }
++}
+ @derive(Copy)
+ pub struct BatatuiLogo { pub small: bool = false }
+ pub fn BatatuiLogo.render(widget: BatatuiLogo, area: Rect, mut b: Buffer) {
+@@ -90,3 +96,6 @@
+     BatatuiMascot {}.render(a,mut tiny)
+     assert tiny.cells[0] == b.cells[b.index(11,7)] || tiny.cells[0] == before.cells[before.index(11,7)]
+ }
++
++/// `0xRRGGBB` as a colour.
++priv fn mascot_rgb(v: u64) -> Color { .Rgb((v/65536%256).to_u8(),(v/256%256).to_u8(),(v%256).to_u8()) }
+diff -ruN a/src/win_console.blood b/src/win_console.blood
+--- a/src/win_console.blood
++++ b/src/win_console.blood
+@@ -0,0 +1,102 @@
++namespace batatui
++
++/// Win32 calls for waiting on console input. Pruned on every other target.
++/// `WaitForSingleObject` and `GetTickCount64` use exactly the shapes of std's
++/// own declarations (`std.rt.WinKernelSys`, not reachable from packages), so
++/// the two never conflict at link time. `PeekConsoleInputW` and
++/// `ReadConsoleInputW` take a `PINPUT_RECORD` array and an `LPDWORD` count.
++@target(os: "windows")
++pub shareable extern service WinConsoleSys {
++    fn wait_for_single_object(handle: u64, timeout_ms: u32) -> u32 = "WaitForSingleObject";
++    fn get_tick_count64() -> u64 = "GetTickCount64";
++    fn peek_console_input_w(handle: u64, @ptr mut records: [std.sys.WinInputRecord], len: u32, mut read: u32) -> i32 = "PeekConsoleInputW";
++    fn read_console_input_w(handle: u64, @ptr mut records: [std.sys.WinInputRecord], len: u32, mut read: u32) -> i32 = "ReadConsoleInputW";
++}
++
++priv const WIN_WAIT_OBJECT_0: u32 = 0u32
++priv const WIN_WAIT_TIMEOUT: u32 = 258u32
++priv const WIN_FOREVER: u32 = 0xFFFF_FFFFu32
++/// Records looked at per peek. Key-up and focus records come in small runs.
++priv const WIN_PEEK_BATCH: u64 = 16
++
++/// Whether a console input record makes `ReadConsole`/`ReadFile` return text.
++/// With `ENABLE_VIRTUAL_TERMINAL_INPUT` (set by `std.sys.Tty.raw_mode`), keys,
++/// mouse reports and pastes all arrive as key-down records carrying a UTF-16
++/// unit; key-up, focus, menu, mouse and buffer-size records carry no text, and
++/// a read that meets only those blocks.
++pub fn win_record_has_text(r: std.sys.WinInputRecord) -> bool {
++    r.event_type == std.sys.WIN_KEY_EVENT && r.d0 != 0u32 && (r.d2 >> 16) != 0u32
++}
++
++/// How many leading records in `records[0..n]` carry no text: these are safe
++/// to discard before a blocking read.
++pub fn win_leading_textless(records: [std.sys.WinInputRecord], n: u64) -> u64 {
++    loop (i: u64 = 0) {
++        if i >= n || win_record_has_text(records[i]) { break i }
++        continue(i + 1)
++    }
++}
++
++/// Waits up to `wait_ms` (negative: no limit) until reading the console
++/// input handle `h` would return text. Returns `1` when it would, `0` on
++/// timeout, and `-1` on failure. Text-less records at the front of the queue
++/// are discarded, so the key-up after every key press cannot wake the caller
++/// into a blocking read.
++pub fn win_wait_text(h: u64, wait_ms: i32) -> i32 needs { WinConsoleSys } {
++    // Tested directly on `std.os.target()` so other targets prune the body.
++    if !(std.os.target() is .Windows) { return -1i32 }
++    let deadline: u64 = if wait_ms < 0i32 { 0u64 } else { WinConsoleSys.get_tick_count64() + wait_ms.to_u64() }
++    let records: Vec<std.sys.WinInputRecord> = Vec.filled(WIN_PEEK_BATCH, std.sys.WinInputRecord { event_type: 0u16, pad: 0u16, d0: 0u32, d1: 0u32, d2: 0u32, d3: 0u32 })
++    loop {
++        let ms: u32 = if wait_ms < 0i32 {
++            WIN_FOREVER
++        } else {
++            let now = WinConsoleSys.get_tick_count64()
++            if now >= deadline { 0u32 } else { (deadline - now).to_u32() }
++        }
++        let waited = WinConsoleSys.wait_for_single_object(h, ms)
++        if waited == WIN_WAIT_TIMEOUT { return 0i32 }
++        if waited != WIN_WAIT_OBJECT_0 { return -1i32 }
++        let seen: u32 = 0u32
++        if WinConsoleSys.peek_console_input_w(h, mut records.view_of_mut(), WIN_PEEK_BATCH.to_u32(), mut seen) == 0i32 { return -1i32 }
++        let n = seen.to_u64()
++        if n == 0 { continue }
++        let skip = win_leading_textless(records.view_of(), n)
++        if skip < n { return 1i32 }
++        // Only text-less records: drop them and wait again for what is left of the time.
++        let dropped: u32 = 0u32
++        if WinConsoleSys.read_console_input_w(h, mut records.view_of_mut(), skip.to_u32(), mut dropped) == 0i32 { return -1i32 }
++        if wait_ms >= 0i32 && WinConsoleSys.get_tick_count64() >= deadline { return 0i32 }
++    }
++}
++
++/// Waits up to `wait_ms` (negative: no limit) for terminal input on standard
++/// input. Returns a positive count when input is ready, `0` on timeout, and a
++/// negative value (`-errno` on POSIX) on failure. POSIX `poll` on Linux and
++/// macOS, the Win32 console queue on Windows.
++pub fn input_ready(wait_ms: i32) -> i32 needs { std.os.Libc, WinConsoleSys } {
++    if std.os.target() is .Windows {
++        let fd = std.os.from_raw(0i32)
++        defer { let _ = std.os.into_raw(move fd) }
++        return std.os.with_win32_handle(fd.borrow(), { h => win_wait_text(h, wait_ms) }) ?? -1i32
++    }
++    std.os.term_poll(0, std.os.POLLIN, wait_ms)
++}
++
++test "console records with text are key-downs carrying a character" {
++    let down_a = std.sys.WinInputRecord { event_type: std.sys.WIN_KEY_EVENT, pad: 0u16, d0: 1u32, d1: 1u32, d2: 0x0061_001Eu32, d3: 0u32 }
++    let up_a = std.sys.WinInputRecord { event_type: std.sys.WIN_KEY_EVENT, pad: 0u16, d0: 0u32, d1: 1u32, d2: 0x0061_001Eu32, d3: 0u32 }
++    let shift = std.sys.WinInputRecord { event_type: std.sys.WIN_KEY_EVENT, pad: 0u16, d0: 1u32, d1: 0x0010_0001u32, d2: 0x0000_002Au32, d3: 0x10u32 }
++    let focus = std.sys.WinInputRecord { event_type: std.sys.WIN_FOCUS_EVENT, pad: 0u16, d0: 1u32, d1: 0u32, d2: 0u32, d3: 0u32 }
++    let resize = std.sys.WinInputRecord { event_type: std.sys.WIN_WINDOW_BUFFER_SIZE_EVENT, pad: 0u16, d0: 0x0018_0050u32, d1: 0u32, d2: 0u32, d3: 0u32 }
++    assert win_record_has_text(down_a)
++    assert !win_record_has_text(up_a)
++    assert !win_record_has_text(shift)
++    assert !win_record_has_text(focus)
++    assert !win_record_has_text(resize)
++    let queue: Vec<std.sys.WinInputRecord> = [up_a, focus, shift, down_a, up_a]
++    assert win_leading_textless(queue, 5) == 3
++    assert win_leading_textless(queue, 2) == 2
++    let empty: Vec<std.sys.WinInputRecord> = []
++    assert win_leading_textless(empty, 0) == 0
++}

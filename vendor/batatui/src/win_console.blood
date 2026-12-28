@@ -1,0 +1,102 @@
+namespace batatui
+
+/// Win32 calls for waiting on console input. Pruned on every other target.
+/// `WaitForSingleObject` and `GetTickCount64` use exactly the shapes of std's
+/// own declarations (`std.rt.WinKernelSys`, not reachable from packages), so
+/// the two never conflict at link time. `PeekConsoleInputW` and
+/// `ReadConsoleInputW` take a `PINPUT_RECORD` array and an `LPDWORD` count.
+@target(os: "windows")
+pub shareable extern service WinConsoleSys {
+    fn wait_for_single_object(handle: u64, timeout_ms: u32) -> u32 = "WaitForSingleObject";
+    fn get_tick_count64() -> u64 = "GetTickCount64";
+    fn peek_console_input_w(handle: u64, @ptr mut records: [std.sys.WinInputRecord], len: u32, mut read: u32) -> i32 = "PeekConsoleInputW";
+    fn read_console_input_w(handle: u64, @ptr mut records: [std.sys.WinInputRecord], len: u32, mut read: u32) -> i32 = "ReadConsoleInputW";
+}
+
+priv const WIN_WAIT_OBJECT_0: u32 = 0u32
+priv const WIN_WAIT_TIMEOUT: u32 = 258u32
+priv const WIN_FOREVER: u32 = 0xFFFF_FFFFu32
+/// Records looked at per peek. Key-up and focus records come in small runs.
+priv const WIN_PEEK_BATCH: u64 = 16
+
+/// Whether a console input record makes `ReadConsole`/`ReadFile` return text.
+/// With `ENABLE_VIRTUAL_TERMINAL_INPUT` (set by `std.sys.Tty.raw_mode`), keys,
+/// mouse reports and pastes all arrive as key-down records carrying a UTF-16
+/// unit; key-up, focus, menu, mouse and buffer-size records carry no text, and
+/// a read that meets only those blocks.
+pub fn win_record_has_text(r: std.sys.WinInputRecord) -> bool {
+    r.event_type == std.sys.WIN_KEY_EVENT && r.d0 != 0u32 && (r.d2 >> 16) != 0u32
+}
+
+/// How many leading records in `records[0..n]` carry no text: these are safe
+/// to discard before a blocking read.
+pub fn win_leading_textless(records: [std.sys.WinInputRecord], n: u64) -> u64 {
+    loop (i: u64 = 0) {
+        if i >= n || win_record_has_text(records[i]) { break i }
+        continue(i + 1)
+    }
+}
+
+/// Waits up to `wait_ms` (negative: no limit) until reading the console
+/// input handle `h` would return text. Returns `1` when it would, `0` on
+/// timeout, and `-1` on failure. Text-less records at the front of the queue
+/// are discarded, so the key-up after every key press cannot wake the caller
+/// into a blocking read.
+pub fn win_wait_text(h: u64, wait_ms: i32) -> i32 needs { WinConsoleSys } {
+    // Tested directly on `std.os.target()` so other targets prune the body.
+    if !(std.os.target() is .Windows) { return -1i32 }
+    let deadline: u64 = if wait_ms < 0i32 { 0u64 } else { WinConsoleSys.get_tick_count64() + wait_ms.to_u64() }
+    let records: Vec<std.sys.WinInputRecord> = Vec.filled(WIN_PEEK_BATCH, std.sys.WinInputRecord { event_type: 0u16, pad: 0u16, d0: 0u32, d1: 0u32, d2: 0u32, d3: 0u32 })
+    loop {
+        let ms: u32 = if wait_ms < 0i32 {
+            WIN_FOREVER
+        } else {
+            let now = WinConsoleSys.get_tick_count64()
+            if now >= deadline { 0u32 } else { (deadline - now).to_u32() }
+        }
+        let waited = WinConsoleSys.wait_for_single_object(h, ms)
+        if waited == WIN_WAIT_TIMEOUT { return 0i32 }
+        if waited != WIN_WAIT_OBJECT_0 { return -1i32 }
+        let seen: u32 = 0u32
+        if WinConsoleSys.peek_console_input_w(h, mut records.view_of_mut(), WIN_PEEK_BATCH.to_u32(), mut seen) == 0i32 { return -1i32 }
+        let n = seen.to_u64()
+        if n == 0 { continue }
+        let skip = win_leading_textless(records.view_of(), n)
+        if skip < n { return 1i32 }
+        // Only text-less records: drop them and wait again for what is left of the time.
+        let dropped: u32 = 0u32
+        if WinConsoleSys.read_console_input_w(h, mut records.view_of_mut(), skip.to_u32(), mut dropped) == 0i32 { return -1i32 }
+        if wait_ms >= 0i32 && WinConsoleSys.get_tick_count64() >= deadline { return 0i32 }
+    }
+}
+
+/// Waits up to `wait_ms` (negative: no limit) for terminal input on standard
+/// input. Returns a positive count when input is ready, `0` on timeout, and a
+/// negative value (`-errno` on POSIX) on failure. POSIX `poll` on Linux and
+/// macOS, the Win32 console queue on Windows.
+pub fn input_ready(wait_ms: i32) -> i32 needs { std.os.Libc, WinConsoleSys } {
+    if std.os.target() is .Windows {
+        let fd = std.os.from_raw(0i32)
+        defer { let _ = std.os.into_raw(move fd) }
+        return std.os.with_win32_handle(fd.borrow(), { h => win_wait_text(h, wait_ms) }) ?? -1i32
+    }
+    std.os.term_poll(0, std.os.POLLIN, wait_ms)
+}
+
+test "console records with text are key-downs carrying a character" {
+    let down_a = std.sys.WinInputRecord { event_type: std.sys.WIN_KEY_EVENT, pad: 0u16, d0: 1u32, d1: 1u32, d2: 0x0061_001Eu32, d3: 0u32 }
+    let up_a = std.sys.WinInputRecord { event_type: std.sys.WIN_KEY_EVENT, pad: 0u16, d0: 0u32, d1: 1u32, d2: 0x0061_001Eu32, d3: 0u32 }
+    let shift = std.sys.WinInputRecord { event_type: std.sys.WIN_KEY_EVENT, pad: 0u16, d0: 1u32, d1: 0x0010_0001u32, d2: 0x0000_002Au32, d3: 0x10u32 }
+    let focus = std.sys.WinInputRecord { event_type: std.sys.WIN_FOCUS_EVENT, pad: 0u16, d0: 1u32, d1: 0u32, d2: 0u32, d3: 0u32 }
+    let resize = std.sys.WinInputRecord { event_type: std.sys.WIN_WINDOW_BUFFER_SIZE_EVENT, pad: 0u16, d0: 0x0018_0050u32, d1: 0u32, d2: 0u32, d3: 0u32 }
+    assert win_record_has_text(down_a)
+    assert !win_record_has_text(up_a)
+    assert !win_record_has_text(shift)
+    assert !win_record_has_text(focus)
+    assert !win_record_has_text(resize)
+    let queue: Vec<std.sys.WinInputRecord> = [up_a, focus, shift, down_a, up_a]
+    assert win_leading_textless(queue, 5) == 3
+    assert win_leading_textless(queue, 2) == 2
+    let empty: Vec<std.sys.WinInputRecord> = []
+    assert win_leading_textless(empty, 0) == 0
+}

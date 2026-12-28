@@ -1,0 +1,6 @@
+Package {
+    name: "batatui"
+    version: "0.1.0"
+    src: "src"
+    ffi: Ffi { symbols: ["WaitForSingleObject", "GetTickCount64", "PeekConsoleInputW", "ReadConsoleInputW"] }
+}
