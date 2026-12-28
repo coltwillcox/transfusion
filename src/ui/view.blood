@@ -60,6 +60,7 @@ pub fn App.draw(mut app: App, mut f: batatui.Frame) {
         .Add => app.draw_add(mut f, area),
         .Remove => app.draw_remove(mut f, area),
         .Help => app.draw_help(mut f, area),
+        .Limits => app.draw_limits(mut f, area),
         .None => {}
     }
 }
@@ -71,11 +72,14 @@ pub fn App.draw_title(app: App, mut f: batatui.Frame, area: batatui.Rect) {
         batatui.span(" v${transfusion.VERSION} ", batatui.fg(app.p.muted)),
     ]), area)
     let t = app.snap.totals
-    let speeds = line_at([
-        batatui.span("↓ ", batatui.fg(app.p.info)), batatui.plain(speed_or_zero(t.down_rate)),
-        batatui.span("  ↑ ", batatui.fg(app.p.highlight)), batatui.plain(speed_or_zero(t.up_rate)),
-        batatui.plain(" "),
-    ], .Right)
+    let spans: Vec<batatui.Span> = []
+    if t.alt_speed { spans.push(batatui.span(" ALT LIMITS ", batatui.Style { fg: app.p.bg, bg: app.p.emphasis, add: batatui.BOLD })); spans.push(batatui.plain("  ")) }
+    spans.push(batatui.span("↓ ", batatui.fg(app.p.info)))
+    spans.push(batatui.plain(speed_or_zero(t.down_rate)))
+    spans.push(batatui.span("  ↑ ", batatui.fg(app.p.highlight)))
+    spans.push(batatui.plain(speed_or_zero(t.up_rate)))
+    spans.push(batatui.plain(" "))
+    let speeds = line_at(spans, .Right)
     if speeds.width() + 22 < area.w { f.render_widget(speeds, area) }
 }
 
@@ -120,6 +124,7 @@ pub fn App.filter_title(app: App) -> str {
     if app.category is .Some(c) { out.push(if c == "" { " · Uncategorized" } else { " · $c" }) }
     if app.tag is .Some(t) { out.push(if t == "" { " · Untagged" } else { " · #$t" }) }
     if app.tracker is .Some(h) { out.push(if h == "" { " · Trackerless" } else { " · @$h" }) }
+    if app.search != "" || app.searching { out.push(" · /${app.search}${if app.searching { "▏" } else { "" }}") }
     out
 }
 
@@ -197,10 +202,12 @@ pub fn App.draw_details(mut app: App, mut f: batatui.Frame, area: batatui.Rect) 
         let t = transfusion.model.TABS[k]
         spans.push(batatui.span(" ${t.label()} ", if t == app.tab { bold(app.p.highlight) } else { batatui.fg(app.p.info) }))
     }
-    let block = batatui.Block { titles: [batatui.rich(spans)], kind: .Rounded, border_style: batatui.fg(app.p.border) }
+    let focused = app.focus == .Details
+    let block = batatui.Block { titles: [batatui.rich(spans)], kind: .Rounded, border_style: batatui.fg(if focused { app.p.accent } else { app.p.border }) }
     let inner = block.inner(area)
     f.render_widget(block, area)
     app.tabs_area = batatui.rect(area.x + 1, area.y, batatui.sub(area.w, 2), 1)
+    app.content_area = batatui.Rect {}
     if inner.h == 0 { return }
     let current = app.current()
     if current is .None {
@@ -295,18 +302,32 @@ pub fn App.draw_peers(app: App, mut f: batatui.Frame, area: batatui.Rect, d: tra
         [.Length(22), .Fill(1), .Length(6), .Length(8), .Length(12), .Length(12)], rows)
 }
 
-pub fn App.draw_content(app: App, mut f: batatui.Frame, area: batatui.Rect, d: transfusion.model.Detail) {
+pub fn App.draw_content(mut app: App, mut f: batatui.Frame, area: batatui.Rect, d: transfusion.model.Detail) {
     let rows: Vec<batatui.Row> = []
     for x in d.files {
         let permille = if x.size == 0 { 0 } else { (x.done * 10000 / x.size + 5) / 10 }
-        let pcolor = match x.priority { .Skip => app.p.muted, .High => app.p.emphasis, _ => app.p.text }
+        let skip = x.priority == .Skip
+        let pcolor = match x.priority { .Skip => app.p.muted, .High => app.p.emphasis, .Low => app.p.info, _ => app.p.text }
         rows.push(batatui.Row { cells: [
-            text_cell(x.path, false), text_cell(bytes(x.size), true),
-            cell(app.bar(permille, 18, app.p.info), false),
+            cell([batatui.span(x.path, batatui.fg(if skip { app.p.muted } else { app.p.text }))], false), text_cell(bytes(x.size), true),
+            cell(app.bar(permille, 18, if skip { app.p.muted } else { app.p.info }), false),
             cell([batatui.span(x.priority.label(), batatui.fg(pcolor))], false),
         ] })
     }
-    app.small_table(mut f, area, ["Path", "Size", "Progress", "Priority"], [.Fill(1), .Length(10), .Length(18), .Length(8)], rows)
+    let head: Vec<batatui.TableCell> = []
+    for t in ["Path", "Size", "Progress", "Priority"] { head.push(text_cell(t, false)) }
+    let focused = app.focus == .Details
+    let table = batatui.Table {
+        rows, header: .Some(batatui.Row { cells: head, style: bold(app.p.emphasis) }),
+        widths: [.Fill(1), .Length(10), .Length(18), .Length(8)], spacing: .Never,
+        row_highlight: batatui.Style { bg: if focused { app.p.selection } else { app.p.surface }, add: if focused { batatui.BOLD } else { batatui.Style {}.add } },
+    }
+    let n = d.files.len()
+    if app.file_cursor >= n && n > 0 { app.file_cursor = n - 1 }
+    let sel = batatui.Selection { selected: if n == 0 { .None } else { .Some(app.file_cursor) }, offset: app.content_offset }
+    f.render_stateful_widget(table, area, mut sel)
+    app.content_offset = sel.offset
+    app.content_area = area
 }
 
 pub fn App.draw_pieces(app: App, mut f: batatui.Frame, area: batatui.Rect, d: transfusion.model.Detail, r: transfusion.model.Row) {
@@ -352,7 +373,12 @@ pub fn App.draw_vitals(app: App, mut f: batatui.Frame, area: batatui.Rect, d: tr
     f.render_widget(batatui.Sparkline { data: bars, style: batatui.fg(app.p.info), rtl: true }, batatui.rect(area.x, area.y + 1, area.w, area.h - 1))
 }
 
-pub const HINTS: [str; 18] = ["F1", "Help", "F2", "Add", "F4", "Pause", "F5", "Resume", "F6", "Recheck", "F8", "Delete", "Space", "Mark", "Tab", "Focus", "F10", "Quit"]
+pub const HINTS: [str; 22] = ["F1", "Help", "F2", "Add", "F4", "Pause", "F5", "Resume", "F6", "Recheck", "F8", "Delete", "F9", "Limits", "^S", "Find", "Space", "Mark", "Tab", "Focus", "F10", "Quit"]
+
+/// "1.03 MiB/s" with " [500.00 KiB/s]" when a limit is in force.
+pub fn speed_with_limit(rate: u64, limit: u64) -> str {
+    if limit == 0 { speed_or_zero(rate) } else { "${speed_or_zero(rate)} [${bytes(limit)}/s]" }
+}
 
 pub fn App.draw_status(app: App, mut f: batatui.Frame, area: batatui.Rect) {
     f.buffer.paint(area, batatui.Style { bg: app.p.surface })
@@ -361,9 +387,9 @@ pub fn App.draw_status(app: App, mut f: batatui.Frame, area: batatui.Rect) {
     let right = line_at([
         batatui.span(dht, batatui.fg(app.p.muted)),
         batatui.span(" │ ", batatui.fg(app.p.border)),
-        batatui.span("↓ ${speed_or_zero(t.down_rate)} (${bytes(t.downloaded)})", batatui.fg(app.p.info)),
+        batatui.span("↓ ${speed_with_limit(t.down_rate, t.limits().0)} (${bytes(t.downloaded)})", batatui.fg(app.p.info)),
         batatui.span(" │ ", batatui.fg(app.p.border)),
-        batatui.span("↑ ${speed_or_zero(t.up_rate)} (${bytes(t.uploaded)}) ", batatui.fg(app.p.highlight)),
+        batatui.span("↑ ${speed_with_limit(t.up_rate, t.limits().1)} (${bytes(t.uploaded)}) ", batatui.fg(app.p.highlight)),
     ], .Right)
     let room = if right.width() + 2 < area.w { area.w - right.width() - 1 } else { area.w }
     if app.notice != "" {
@@ -472,7 +498,7 @@ pub fn App.draw_remove(app: App, mut f: batatui.Frame, area: batatui.Rect) {
     f.render_widget(app.keys_line(["Enter", "Remove", "Tab", "Toggle files", "Esc", "Cancel"]), inner.row(inner.h - 1))
 }
 
-pub const HELP_KEYS: [str; 34] = [
+pub const HELP_KEYS: [str; 42] = [
     "F2  a  paste", "Add a torrent (or just paste a magnet)",
     "F4  p", "Pause (on ice)",
     "F5  s", "Resume",
@@ -481,7 +507,11 @@ pub const HELP_KEYS: [str; 34] = [
     "Space  Ins", "Mark rows for a batch action; Esc clears",
     "↑↓  j k  PgUp PgDn", "Move",
     "Home End  g G", "First / last",
-    "Tab", "Switch between filters and transfers",
+    "Tab  Shift+Tab", "Switch between filters, transfers and details",
+    "Ctrl+S  /", "Find by name; Enter keeps it, Esc clears",
+    "F9", "Speed limits (normal and alternative)",
+    "t", "Alternative limits on or off",
+    "+ -  Space", "In Content: file priority up, down, skip",
     "f / F", "Next / previous status filter",
     "< >  , .", "Sort by previous / next column",
     "r", "Reverse the sort",
@@ -491,6 +521,25 @@ pub const HELP_KEYS: [str; 34] = [
     "F1  ?", "This help",
     "q  F10", "Quit",
 ]
+
+pub fn App.limits_label(app: App, n: u64, text: str) -> batatui.Span {
+    batatui.span(text, if app.limits_field == n { bold(app.p.highlight) } else { batatui.fg(app.p.info) })
+}
+
+pub fn App.draw_limits(app: App, mut f: batatui.Frame, area: batatui.Rect) {
+    let inner = app.dialog_box(mut f, "Speed Limits", centered(area, 56, 12))
+    if inner.h < 9 { return }
+    f.render_widget(app.muted_line("KiB/s; empty is unlimited"), inner.row(0))
+    let labels = ["Download", "Upload", "Alternative download", "Alternative upload"]
+    for k in 0..4 {
+        let y = inner.row(2 + k)
+        f.render_widget(app.limits_label(k, labels[k]), y)
+        let box = batatui.rect(y.x + 24, y.y, batatui.min(14, batatui.sub(y.w, 24)), 1)
+        app.input(mut f, box, app.limit_inputs[k], "unlimited", app.limits_field == k)
+    }
+    f.render_widget(app.checkbox(app.limits_alt, "Use the alternative limits now", app.limits_field == 4), inner.row(7))
+    f.render_widget(app.keys_line(["Enter", "Apply", "Tab", "Next", "Esc", "Cancel"]), inner.row(inner.h - 1))
+}
 
 pub fn App.draw_help(app: App, mut f: batatui.Frame, area: batatui.Rect) {
     let n = HELP_KEYS.len() / 2

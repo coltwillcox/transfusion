@@ -61,8 +61,8 @@ test "the sidebar filters by status, category, tag and tracker" {
     assert r.app.view().len() == 2
     assert screen(mut r, 140, 36).contains("Transfers · Transfusing (2)")
     press(mut r, ["F"])
-    // Into the sidebar, down to Categories → linux.
-    press(mut r, ["\t"])
+    // Back into the sidebar, down to Categories → linux.
+    press(mut r, ["\x1b[Z"])
     assert r.app.focus == .Sidebar
     press(mut r, ["\x1b[B", "\x1b[B", "\x1b[B", "\x1b[B", "\x1b[B", "\x1b[B", "\x1b[B", "\x1b[B", "\x1b[B", "\x1b[B", "\x1b[B", "\x1b[B", "\x1b[B"])
     assert r.app.status_filter == 10
@@ -271,7 +271,7 @@ test "colors: badge, focus, selection and marks" {
     assert style_at(f, ta.x + 2, ta.y + 1).bg == p.selection
     assert style_at(f, ta.x, ta.y).fg == p.emphasis
     assert style_at(f, 3, r.app.sidebar_area.y + 1).bg == p.surface
-    press(mut r, ["\t"])
+    press(mut r, ["\x1b[Z"])
     let g = frame_of(mut r, 140, 36)
     assert style_at(g, 0, 3).fg == p.accent
     assert style_at(g, 3, r.app.sidebar_area.y + 1).bg == p.selection
@@ -304,4 +304,108 @@ test "small terminals draw without trapping" {
     let _ = screen(mut r, 30, 8)
     press(mut r, ["\x1b", "\x1b[P"])
     let _ = screen(mut r, 20, 6)
+}
+
+test "Tab cycles filters, transfers and details; details focus lights its border" {
+    let r = transfusion.Runner.new()
+    press(mut r, ["\t"])
+    assert r.app.focus == .Details
+    let p = default_palette()
+    let f = frame_of(mut r, 140, 36)
+    assert style_at(f, r.app.tabs_area.x - 1, r.app.tabs_area.y + 2).fg == p.accent
+    press(mut r, ["\t"])
+    assert r.app.focus == .Sidebar
+    press(mut r, ["\t", "i"])
+    assert r.app.focus == .List
+    press(mut r, ["\t"])
+    assert r.app.focus == .Sidebar
+}
+
+test "typing after Ctrl+S filters by name, Enter keeps it, Esc clears it" {
+    let r = transfusion.Runner.new()
+    press(mut r, ["\x13", "D", "e", "b"])
+    assert r.app.searching
+    assert r.app.view().len() == 1
+    assert selected_name(r) == "debian-13.2-amd64-netinst.iso"
+    assert screen(mut r, 140, 36).contains("Transfers · All · /Deb▏ (1)")
+    press(mut r, ["\x7f", "\x7f", "\x7f", "4", "k"])
+    assert r.app.view().len() == 2
+    press(mut r, ["\r"])
+    assert !r.app.searching
+    // Keys act again, and the filter stays.
+    press(mut r, ["j"])
+    assert selected_name(r) == "tears-of-steel-4k"
+    assert screen(mut r, 140, 36).contains("Transfers · All · /4k (2)")
+    press(mut r, ["\x1b"])
+    assert r.app.view().len() == 7
+    press(mut r, ["/", "z", "z", "z"])
+    assert screen(mut r, 140, 36).contains("No torrents here")
+    press(mut r, ["\x1b"])
+    assert r.app.search == ""
+}
+
+test "file priorities change from the Content tab, by key and by click" {
+    let r = transfusion.Runner.new()
+    press(mut r, ["j"])
+    let id = row_named(r, "big-buck-bunny-1080p").id
+    let size = row_named(r, "big-buck-bunny-1080p").size
+    press(mut r, ["]", "]", "]", "\t"])
+    assert r.app.tab == .Content
+    assert r.app.focus == .Details
+    let s = screen(mut r, 140, 36)
+    assert s.contains("big-buck-bunny-1080p/bbb_1080p.mp4")
+    // Down to the poster, then skip it.
+    press(mut r, ["j", "j", " "])
+    assert r.app.file_cursor == 2
+    assert r.app.files()[2].priority == .Skip
+    assert row_named(r, "big-buck-bunny-1080p").size < size
+    assert screen(mut r, 140, 36).contains("Skip")
+    press(mut r, ["+", "+", "+"])
+    assert r.app.files()[2].priority == .High
+    press(mut r, ["+", "-"])
+    assert r.app.files()[2].priority == .Normal
+    assert r.app.selected is .Some(x) && x == id
+    // A click on the first file's priority steps it round: Normal → High.
+    let ca = r.app.content_area
+    let _ = r.handle(.Mouse { button: 0, x: ca.x + ca.w - 3, y: ca.y + 1, released: false })
+    assert r.app.file_cursor == 0
+    assert r.app.files()[0].priority == .High
+    // Up and down move files, not torrents, while details have focus.
+    press(mut r, ["k"])
+    assert selected_name(r) == "big-buck-bunny-1080p"
+}
+
+test "the limits dialog sets limits, and t toggles the alternative ones" {
+    let r = transfusion.Runner.new()
+    press(mut r, ["\x1b[20~"])
+    assert r.app.dialog == .Limits
+    let s = screen(mut r, 140, 36)
+    assert s.contains("Speed Limits")
+    assert s.contains("Alternative download")
+    press(mut r, ["1", "0", "2", "4", "\t", "5", "x", "0", "\t", "2", "5", "6", "\t", "\t", " "])
+    assert r.app.limit_inputs[1] == "50"
+    assert r.app.limits_alt
+    press(mut r, ["\r"])
+    assert r.app.dialog == .None
+    let t = r.app.snap.totals
+    assert t.down_limit == 1024 * 1024
+    assert t.up_limit == 50 * 1024
+    assert t.alt_down_limit == 256 * 1024
+    assert t.alt_up_limit == 0
+    assert t.alt_speed
+    let _ = r.handle(.Tick)
+    assert r.app.snap.totals.down_rate <= 256 * 1024
+    let s2 = screen(mut r, 140, 36)
+    assert s2.contains("ALT LIMITS")
+    assert s2.contains("[256.00 KiB/s]")
+    press(mut r, ["t"])
+    assert !r.app.snap.totals.alt_speed
+    assert screen(mut r, 140, 36).contains("Alternative limits off")
+    let _ = r.handle(.Tick)
+    assert screen(mut r, 140, 36).contains("[1.00 MiB/s]")
+    // The dialog opens with what is in force, and Esc changes nothing.
+    press(mut r, ["\x1b[20~"])
+    assert r.app.limit_inputs[0] == "1024"
+    press(mut r, ["\x15", "\x1b"])
+    assert r.app.snap.totals.down_limit == 1024 * 1024
 }

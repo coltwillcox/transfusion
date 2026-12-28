@@ -98,3 +98,41 @@ test "names come from magnets and paths" {
     assert name_of("abcdef") == "abcdef"
     assert percent_decode("100%25+sure%zz") == "100% sure%zz"
 }
+
+test "global limits cap the speeds, and the alternative set takes over when on" {
+    let d = Demo.new()
+    for _ in 0..4 { d.tick(250) }
+    assert d.snapshot().totals.down_rate > 2 * MIB
+    d.apply(.SetLimits { down: MIB, up: 100 * 1024, alt_down: 200 * 1024, alt_up: 0 })
+    d.tick(250)
+    let t = d.snapshot().totals
+    assert t.down_rate <= MIB
+    assert t.up_rate <= 100 * 1024
+    assert t.down_limit == MIB
+    assert t.limits() == (MIB, 100 * 1024)
+    d.apply(.SetAltSpeed(true))
+    d.tick(250)
+    let a = d.snapshot().totals
+    assert a.alt_speed
+    assert a.down_rate <= 200 * 1024
+    assert a.limits() == (200 * 1024, 0)
+}
+
+test "skipped files leave the size and progress, and are not downloaded" {
+    let d = Demo.new()
+    let before = row_of(d.snapshot(), 3)
+    d.apply(.SetPriority { id: 3, file: 2, priority: .Skip })
+    let after = row_of(d.snapshot(), 3)
+    assert after.size == before.size - 12 * MIB
+    // Big Buck Bunny is clotted; resume it and let it run until done (~400 KiB/s).
+    d.apply(.Pause([3]))
+    d.apply(.Resume([3]))
+    for _ in 0..2400 { d.tick(250) }
+    d.apply(.Watch { id: 3, tab: .Content })
+    let s = d.snapshot()
+    assert row_of(s, 3).status == .Donating
+    assert s.detail is .Some(x) && x.files[2].done == 0 && x.files[0].done == x.files[0].size
+    // Wanting the skipped file again makes it a download once more.
+    d.apply(.SetPriority { id: 3, file: 2, priority: .High })
+    assert row_of(d.snapshot(), 3).status == .Triage
+}

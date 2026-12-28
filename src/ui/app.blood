@@ -5,13 +5,13 @@
 namespace transfusion.ui
 
 @derive(Copy, Eq)
-pub enum Focus { Sidebar, List }
+pub enum Focus { Sidebar, List, Details }
 
 @derive(Copy, Eq)
 pub enum Section { Status, Category, Tag, Tracker }
 
 @derive(Copy, Eq)
-pub enum DialogKind { None, Add, Remove, Help }
+pub enum DialogKind { None, Add, Remove, Help, Limits }
 
 /// Status filters. As in qBittorrent they overlap: Full bag counts every
 /// complete torrent, so it includes Donating.
@@ -107,6 +107,18 @@ pub struct App {
     pub add_field: u64 = 0,
     pub remove_ids: Vec<u64> = [],
     pub remove_files: bool = false,
+    /// The limits dialog: download, upload, alternative download, alternative
+    /// upload (KiB/s as typed), then the "use alternative" box.
+    pub limit_inputs: Vec<str> = ["", "", "", ""],
+    pub limits_field: u64 = 0,
+    pub limits_alt: bool = false,
+    /// Type-ahead name filter (Ctrl+S or /); `searching` while typing it.
+    pub search: str = "",
+    pub searching: bool = false,
+    /// The Content tab's cursor, an index into the watched files.
+    pub file_cursor: u64 = 0,
+    pub content_area: batatui.Rect = batatui.Rect {},
+    pub content_offset: u64 = 0,
     pub notice: str = "",
     pub notice_error: bool = false,
     pub notice_ms: u64 = 0,
@@ -150,6 +162,7 @@ pub fn App.passes(app: App, r: transfusion.model.Row) -> bool {
         else if !r.tags.contains(t) { return false }
     }
     if app.tracker is .Some(h) && r.tracker != h { return false }
+    if app.search != "" && std.text.find_sub_in(std.text.ascii_lower_str(r.name), 0, r.name.len(), std.text.ascii_lower_str(app.search)) is .None { return false }
     true
 }
 
@@ -209,6 +222,7 @@ pub fn App.settle(mut app: App) {
         let want = (id, app.tab)
         let fresh = match app.watching { .Some(w) => w.0 != id || w.1 != app.tab, .None => true }
         if fresh {
+            if !(app.watching is .Some(w) && w.0 == id) { app.file_cursor = 0 }
             app.outbox.push(.Watch { id, tab: app.tab })
             app.watching = .Some(want)
         }
@@ -442,10 +456,33 @@ pub fn App.key(mut app: App, raw: str) -> batatui.Action {
         .Help => { app.dialog = .None; return .Redraw }
         .Add => { app.add_key(k); return .Redraw }
         .Remove => { app.remove_key(k); return .Redraw }
+        .Limits => { app.limits_key(k); return .Redraw }
         .None => {}
     }
+    if app.searching {
+        match k {
+            "Esc" => { app.search = ""; app.searching = false; app.settle(); return .Redraw }
+            "Enter" => { app.searching = false; return .Redraw }
+            "Backspace" => {
+                if app.search == "" { app.searching = false } else { app.search = drop_last(app.search) }
+                app.settle()
+                return .Redraw
+            }
+            _ => if printable(k) { app.search.push(k); app.settle(); return .Redraw },
+        }
+    }
+    if app.focus == .Details && app.tab == .Content {
+        match k {
+            "Down" | "j" => { app.move_file(1); return .Redraw }
+            "Up" | "k" => { app.move_file(-1); return .Redraw }
+            "+" | "=" => { app.file_step(1); return .Redraw }
+            "-" => { app.file_step(-1); return .Redraw }
+            " " => { app.file_toggle_skip(); return .Redraw }
+            _ => {}
+        }
+    }
     let page: i64 = batatui.max(1, batatui.sub(app.table_area.h, 2)).to_i64()
-    let list = app.focus == .List
+    let list = app.focus != .Sidebar
     match k {
         "q" | "F10" => return .Quit,
         "F1" | "?" => app.dialog = .Help,
@@ -455,7 +492,11 @@ pub fn App.key(mut app: App, raw: str) -> batatui.Action {
         "F6" | "c" => app.act("recheck"),
         "F8" | "Del" | "d" => app.open_remove(false),
         "S-Del" | "D" => app.open_remove(true),
-        "Tab" | "BackTab" => app.focus = if list { .Sidebar } else { .List },
+        "Tab" => app.focus = match app.focus { .Sidebar => .List, .List => if app.show_details { .Details } else { .Sidebar }, .Details => .Sidebar },
+        "BackTab" => app.focus = match app.focus { .Sidebar => if app.show_details { .Details } else { .List }, .List => .Sidebar, .Details => .List },
+        "\x13" | "/" => app.searching = true,
+        "F9" => app.open_limits(),
+        "t" => app.toggle_alt(),
         "Down" | "j" => if list { app.move_list(1) } else { app.move_side(1) },
         "Up" | "k" => if list { app.move_list(-1) } else { app.move_side(-1) },
         "PgDn" => if list { app.move_list(page) } else { app.move_side(page) },
@@ -469,10 +510,14 @@ pub fn App.key(mut app: App, raw: str) -> batatui.Action {
         ">" | "." => { app.sort = (app.sort + 1) % COLUMNS.len(); app.settle() }
         "<" | "," => { app.sort = (app.sort + COLUMNS.len() - 1) % COLUMNS.len(); app.settle() }
         "r" => { app.ascending = !app.ascending; app.settle() }
-        "i" | "Enter" => { app.show_details = !app.show_details; if !app.show_details { app.watching = .None }; app.settle() }
+        "i" | "Enter" => {
+            app.show_details = !app.show_details
+            if !app.show_details { app.watching = .None; if app.focus == .Details { app.focus = .List } }
+            app.settle()
+        }
         " " => app.toggle_mark(),
         "Ins" => { app.toggle_mark(); app.move_list(1) }
-        "Esc" => app.marked = [],
+        "Esc" => if app.search != "" { app.search = ""; app.settle() } else { app.marked = [] },
         _ => return .Continue,
     }
     .Redraw
@@ -520,6 +565,104 @@ pub fn App.remove_key(mut app: App, k: str) {
         }
         _ => {}
     }
+}
+
+// ---------------------------------------------------------------- files
+
+/// The watched torrent's files, when the engine's detail is for the Content tab.
+pub fn App.files(app: App) -> Vec<transfusion.model.FileRow> {
+    if app.selected is .Some(id) && app.snap.detail is .Some(d) && d.id == id && d.tab == .Content { return d.files.clone() }
+    []
+}
+
+pub fn App.move_file(mut app: App, delta: i64) {
+    let n = app.files().len()
+    if n == 0 { return }
+    let pos = app.file_cursor.to_i64() + delta
+    app.file_cursor = if pos < 0 { 0 } else if pos >= n.to_i64() { n - 1 } else { pos.to_u64() }
+}
+
+pub const PRIORITIES: [transfusion.model.Priority; 4] = [transfusion.model.Priority.Skip, transfusion.model.Priority.Low, transfusion.model.Priority.Normal, transfusion.model.Priority.High]
+
+pub fn priority_rank(p: transfusion.model.Priority) -> u64 {
+    match p { .Skip => 0, .Low => 1, .Normal => 2, .High => 3 }
+}
+
+pub fn App.set_file_priority(mut app: App, priority: transfusion.model.Priority) {
+    let files = app.files()
+    if app.file_cursor >= files.len() { return }
+    if app.selected is .Some(id) {
+        app.outbox.push(.SetPriority { id, file: app.file_cursor, priority })
+        app.say("${fit(files[app.file_cursor].path, 40)}: ${priority.label()}", false)
+    }
+}
+
+/// One step up or down Skip < Low < Normal < High.
+pub fn App.file_step(mut app: App, delta: i64) {
+    let files = app.files()
+    if app.file_cursor >= files.len() { return }
+    let rank = priority_rank(files[app.file_cursor].priority).to_i64() + delta
+    if rank < 0 || rank > 3 { return }
+    app.set_file_priority(PRIORITIES[rank.to_u64()])
+}
+
+pub fn App.file_toggle_skip(mut app: App) {
+    let files = app.files()
+    if app.file_cursor >= files.len() { return }
+    app.set_file_priority(if files[app.file_cursor].priority == .Skip { .Normal } else { .Skip })
+}
+
+// ---------------------------------------------------------------- limits
+
+/// KiB/s as the dialog shows it; "" for none.
+pub fn kib_text(rate: u64) -> str { if rate == 0 { "" } else { "${rate / 1024}" } }
+
+/// What was typed, as bytes per second; empty or not a number is none.
+pub fn kib_value(s: str) -> u64 {
+    let n = std.text.parse_u64(std.text.trim(s)) catch { std.Malformed { .. } => return 0, std.Overflow { .. } => return 0 }
+    n * 1024
+}
+
+/// "5.00 MiB/s" or "none".
+pub fn limit_text(rate: u64) -> str { if rate == 0 { "none" } else { "${bytes(rate)}/s" } }
+
+pub fn App.open_limits(mut app: App) {
+    let t = app.snap.totals
+    app.limit_inputs = [kib_text(t.down_limit), kib_text(t.up_limit), kib_text(t.alt_down_limit), kib_text(t.alt_up_limit)]
+    app.limits_alt = t.alt_speed
+    app.limits_field = 0
+    app.dialog = .Limits
+}
+
+pub fn App.limits_key(mut app: App, k: str) {
+    let f = app.limits_field
+    match k {
+        "Esc" => app.dialog = .None,
+        "Tab" | "Down" => app.limits_field = (f + 1) % 5,
+        "BackTab" | "Up" => app.limits_field = (f + 4) % 5,
+        "Enter" => {
+            let down = kib_value(app.limit_inputs[0])
+            let up = kib_value(app.limit_inputs[1])
+            app.outbox.push(.SetLimits { down, up, alt_down: kib_value(app.limit_inputs[2]), alt_up: kib_value(app.limit_inputs[3]) })
+            if app.limits_alt != app.snap.totals.alt_speed { app.outbox.push(.SetAltSpeed(app.limits_alt)) }
+            app.say("Limits: ↓ ${limit_text(down)}  ↑ ${limit_text(up)}${if app.limits_alt { "  (alternative on)" } else { "" }}", false)
+            app.dialog = .None
+        }
+        "Backspace" => if f < 4 { app.limit_inputs[f] = drop_last(app.limit_inputs[f]) },
+        "C-U" => if f < 4 { app.limit_inputs[f] = "" },
+        " " => if f == 4 { app.limits_alt = !app.limits_alt },
+        _ => {
+            // Digits only, up to a billion KiB/s.
+            if f < 4 && k.len() == 1 && k.byte(0) >= 48 && k.byte(0) <= 57 && app.limit_inputs[f].len() < 9 { app.limit_inputs[f].push(k) }
+        }
+    }
+}
+
+pub fn App.toggle_alt(mut app: App) {
+    let on = !app.snap.totals.alt_speed
+    app.outbox.push(.SetAltSpeed(on))
+    let t = app.snap.totals
+    app.say(if on { "Alternative limits on: ↓ ${limit_text(t.alt_down_limit)}  ↑ ${limit_text(t.alt_up_limit)}" } else { "Alternative limits off" }, false)
 }
 
 /// Pasted text: into the add dialog when it is open, else a magnet or URL
@@ -577,6 +720,20 @@ pub fn App.mouse(mut app: App, button: u64, x: u64, y: u64, released: bool) -> b
             if i < view.len() {
                 app.selected = .Some(app.snap.rows[view[i]].id)
                 app.settle()
+            }
+        }
+        return .Redraw
+    }
+    let ca = app.content_area
+    if app.show_details && app.tab == .Content && ca.contains(x, y) && y > ca.y {
+        app.focus = .Details
+        let i = y - ca.y - 1 + app.content_offset
+        if i < app.files().len() {
+            app.file_cursor = i
+            // A click on the priority column steps it round.
+            if x + 8 >= ca.x + ca.w {
+                let rank = priority_rank(app.files()[i].priority)
+                app.set_file_priority(PRIORITIES[(rank + 1) % 4])
             }
         }
         return .Redraw

@@ -41,6 +41,12 @@ pub struct Demo {
     uploaded: u64 = 0,
     /// Unix seconds the demo pretends it is.
     now: u64 = 1798761600,
+    /// Global limits in bytes per second (0 is none), and which set is in force.
+    down_limit: u64 = 0,
+    up_limit: u64 = 0,
+    alt_down: u64 = 0,
+    alt_up: u64 = 0,
+    alt: bool = false,
 }
 
 /// xorshift64*: deterministic noise for wobbling speeds and fake peers.
@@ -238,9 +244,23 @@ pub fn Demo.apply(mut d: Demo, cmd: transfusion.model.Command) {
         .Watch { id, tab } => d.watch = .Some((id, tab)),
         .SetPriority { id, file, priority } => {
             if d.find(id) is .Some(i) {
-                if file < d.torrents[i].files.len() { d.torrents[i].files[file].priority = priority }
+                if file < d.torrents[i].files.len() {
+                    d.torrents[i].files[file].priority = priority
+                    d.torrents[i].recount()
+                    // Wanting less can finish a download; wanting more restarts one.
+                    let r = d.torrents[i].row.clone()
+                    if r.status == .Transfusing && r.complete() { d.torrents[i].row.status = .Donating }
+                    if r.status == .Donating && !r.complete() { d.torrents[i].row.status = .Triage }
+                }
             }
         }
+        .SetLimits { down, up, alt_down, alt_up } => {
+            d.down_limit = down
+            d.up_limit = up
+            d.alt_down = alt_down
+            d.alt_up = alt_up
+        }
+        .SetAltSpeed(on) => d.alt = on,
     }
 }
 
@@ -251,39 +271,43 @@ pub fn Demo.wobble(mut d: Demo, pace: u64) -> u64 {
     pace - spread + d.next() % (2 * spread)
 }
 
+/// The limits in force, bytes per second (0 is none).
+pub fn Demo.limits(d: Demo) -> (u64, u64) {
+    if d.alt { (d.alt_down, d.alt_up) } else { (d.down_limit, d.up_limit) }
+}
+
+/// Scale `rates` down so they add up to at most `limit` (0 is none).
+pub fn cap(mut rates: Vec<u64>, limit: u64) {
+    if limit == 0 { return }
+    let sum: u64 = 0
+    for r in rates { sum += r }
+    if sum <= limit { return }
+    for i in 0..rates.len() { rates[i] = rates[i] * limit / sum }
+}
+
 /// Let `ms` milliseconds pass.
 pub fn Demo.tick(mut d: Demo, ms: u64) {
     d.clock_ms += ms
     d.sample_ms += ms
     let downloading: u64 = 0
     for t in d.torrents { if t.row.status == .Transfusing || t.row.status == .Clotted { downloading += 1 } }
+    // First the speeds each torrent would like, and the state changes.
+    let downs: Vec<u64> = []
+    let ups: Vec<u64> = []
     for i in 0..d.torrents.len() {
         let r = d.torrents[i].row.clone()
+        let down: u64 = 0
+        let up: u64 = 0
         match r.status {
             .Transfusing => {
-                let rate = d.wobble(d.torrents[i].pace)
-                let got = batatui.min(r.size - r.done, rate * ms / 1000)
-                d.torrents[i].row.down_rate = rate
-                d.torrents[i].row.up_rate = rate / 12
-                d.torrents[i].row.done = r.done + got
-                d.torrents[i].row.downloaded = r.downloaded + got
-                d.torrents[i].row.uploaded = r.uploaded + rate / 12 * ms / 1000
+                down = d.wobble(d.torrents[i].pace)
+                up = down / 12
                 d.torrents[i].row.seeds = 8 + d.next() % 8
                 d.torrents[i].row.peers = 20 + d.next() % 20
-                d.downloaded += got
-                d.uploaded += rate / 12 * ms / 1000
-                d.torrents[i].spread_done()
-                if r.done + got >= r.size {
-                    d.torrents[i].row.status = .Donating
-                    d.torrents[i].row.down_rate = 0
-                }
             }
             .Donating => {
-                let rate = d.wobble(400 * 1024)
-                d.torrents[i].row.up_rate = rate
-                d.torrents[i].row.uploaded = r.uploaded + rate * ms / 1000
+                up = d.wobble(400 * 1024)
                 d.torrents[i].row.peers = 3 + d.next() % 4
-                d.uploaded += rate * ms / 1000
             }
             .Triage => {
                 if downloading < ACTIVE_DOWNLOADS {
@@ -299,7 +323,7 @@ pub fn Demo.tick(mut d: Demo, ms: u64) {
                         // The info dictionary arrived: now it has a size and a file.
                         let mib = 200 + d.next() % 3000
                         d.torrents[i].files = [file(r.name, mib)]
-                        d.torrents[i].row.size = mib * MIB
+                        d.torrents[i].recount()
                         d.torrents[i].row.status = .Triage
                     } else {
                         let back = d.torrents[i].resume_to
@@ -307,9 +331,29 @@ pub fn Demo.tick(mut d: Demo, ms: u64) {
                     }
                 }
             }
-            _ => {
+            _ => {}
+        }
+        downs.push(down)
+        ups.push(up)
+    }
+    // Then the global limits, shared out in proportion.
+    let (down_limit, up_limit) = d.limits()
+    cap(mut downs, down_limit)
+    cap(mut ups, up_limit)
+    // Then the bytes move.
+    for i in 0..d.torrents.len() {
+        d.torrents[i].row.down_rate = downs[i]
+        d.torrents[i].row.up_rate = ups[i]
+        let sent = ups[i] * ms / 1000
+        d.torrents[i].row.uploaded += sent
+        d.uploaded += sent
+        if d.torrents[i].row.status == .Transfusing {
+            let got = d.torrents[i].fill(downs[i] * ms / 1000)
+            d.torrents[i].row.downloaded += got
+            d.downloaded += got
+            if d.torrents[i].row.complete() || d.torrents[i].row.size == 0 {
+                d.torrents[i].row.status = .Donating
                 d.torrents[i].row.down_rate = 0
-                d.torrents[i].row.up_rate = 0
             }
         }
     }
@@ -324,14 +368,29 @@ pub fn Demo.tick(mut d: Demo, ms: u64) {
     }
 }
 
-/// Keep the files' `done` in step with the torrent's, in file order.
-pub fn Fake.spread_done(mut t: Fake) {
-    let left = t.row.done
+/// Download up to `bytes` into the wanted files, in file order; returns what fit.
+pub fn Fake.fill(mut t: Fake, bytes: u64) -> u64 {
+    let left = bytes
     for i in 0..t.files.len() {
-        let take = if left > t.files[i].size { t.files[i].size } else { left }
-        t.files[i].done = take
+        let f = t.files[i].clone()
+        if f.priority == .Skip || f.done >= f.size { continue }
+        let take = batatui.min(f.size - f.done, left)
+        t.files[i].done = f.done + take
         left -= take
     }
+    t.recount()
+    bytes - left
+}
+
+/// Size and progress count only the files not skipped.
+pub fn Fake.recount(mut t: Fake) {
+    let size: u64 = 0
+    let done: u64 = 0
+    for f in t.files {
+        if f.priority != .Skip { size += f.size; done += f.done }
+    }
+    t.row.size = size
+    t.row.done = done
 }
 
 pub fn eta(r: transfusion.model.Row) -> Option<u64> {
@@ -379,7 +438,10 @@ pub fn Demo.detail(d: Demo, t: Fake, tab: transfusion.model.Tab) -> transfusion.
 
 pub fn Demo.snapshot(d: Demo) -> transfusion.model.Snapshot {
     let rows: Vec<transfusion.model.Row> = []
-    let totals = transfusion.model.Totals { downloaded: d.downloaded, uploaded: d.uploaded, dht_nodes: .Some(312 + d.clock_ms / 1000 % 40), free_space: 412 * 1024 * MIB }
+    let totals = transfusion.model.Totals {
+        downloaded: d.downloaded, uploaded: d.uploaded, dht_nodes: .Some(312 + d.clock_ms / 1000 % 40), free_space: 412 * 1024 * MIB,
+        down_limit: d.down_limit, up_limit: d.up_limit, alt_down_limit: d.alt_down, alt_up_limit: d.alt_up, alt_speed: d.alt,
+    }
     for t in d.torrents {
         let r = t.row.clone()
         r.eta = eta(r)

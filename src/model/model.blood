@@ -96,7 +96,6 @@ pub fn Row.complete(r: Row) -> bool { r.size > 0 && r.done >= r.size }
 pub fn Row.active(r: Row) -> bool { r.down_rate > 0 || r.up_rate > 0 }
 
 /// Session-wide numbers for the title and status bars.
-@derive(Copy)
 pub struct Totals {
     pub down_rate: u64 = 0,
     pub up_rate: u64 = 0,
@@ -106,6 +105,18 @@ pub struct Totals {
     pub dht_nodes: Option<u64> = .None,
     /// Free bytes where new torrents are saved.
     pub free_space: u64 = 0,
+    /// Global speed limits in bytes per second; 0 is none.
+    pub down_limit: u64 = 0,
+    pub up_limit: u64 = 0,
+    /// The alternative limits, and whether they are the ones in force.
+    pub alt_down_limit: u64 = 0,
+    pub alt_up_limit: u64 = 0,
+    pub alt_speed: bool = false,
+}
+
+/// The limits in force: the alternative ones when `alt_speed` is on.
+pub fn Totals.limits(t: Totals) -> (u64, u64) {
+    if t.alt_speed { (t.alt_down_limit, t.alt_up_limit) } else { (t.down_limit, t.up_limit) }
 }
 
 /// The details panel's tabs. The engine fills `Detail` only for the open one.
@@ -199,5 +210,11 @@ pub enum Command {
     /// Fill `Snapshot.detail` for this torrent and tab from now on. Only the
     /// latest request matters: it replaces any that has not been answered.
     Watch { id: u64, tab: Tab },
+    /// A file's priority; skipped files are not downloaded and do not count
+    /// toward the torrent's size and progress.
     SetPriority { id: u64, file: u64, priority: Priority },
+    /// Global limits in bytes per second, normal and alternative; 0 is none.
+    SetLimits { down: u64, up: u64, alt_down: u64, alt_up: u64 },
+    /// Switch between the normal and the alternative limits.
+    SetAltSpeed(bool),
 }
