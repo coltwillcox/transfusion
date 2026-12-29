@@ -113,6 +113,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 
 ### 🧪 The first of the engine
 - **`transfusion info FILE.torrent`** - name, info-hash, size and pieces, privacy, trackers by tier, web seeds and files
+- **`transfusion check FILE.torrent DIR`** - the Blood test: which pieces are already in `DIR`, file by file, hashed on every core; exits 0 if all are there, 3 if some are missing
 - Reads what real torrents get wrong (unsorted keys, odd numbers, old non-UTF-8 names) and says so
 - The info-hash is taken of the `info` bytes exactly as written, never of a tidied copy
 - File names from strangers are made safe: `..` is refused, `/` and, on Windows, `<>:"\|?*`, `CON`, `NUL.txt` and friends are rewritten, and files that would land on each other are kept apart
@@ -121,7 +122,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 
 ## 🛣️ The road ahead
 
-1. **Plasma** - ~~bencode, .torrent parsing, the info-hash~~ done; rechecking data on disk, network groundwork
+1. **Plasma** - ~~bencode, .torrent parsing, the info-hash, rechecking data on disk~~ done; network groundwork
 2. **First donation** - trackers, the peer wire, downloading and seeding a real torrent
 3. **The ward on the real engine** - this interface, with resume data
 4. **Magnets and the swarm** - magnet links, UDP trackers, DHT, peer exchange
@@ -185,7 +186,8 @@ but have not been run yet.
 | `src/config/` | Settings in `config.toml`, in each platform's folder |
 | `src/bencode/` | Bencode: a lenient reader that keeps every value's bytes, a canonical writer |
 | `src/meta/` | .torrent files: pieces, files, trackers, safe names, the info-hash |
-| `src/cli.blood` | The command line: `info`, `--help`, `--version` |
+| `src/storage/` | Data on disk: recheck so far |
+| `src/cli.blood` | The command line: `info`, `check`, `--help`, `--version` |
 | `spikes/` | Phase 0 experiments: network, disk, hashing, HTTP |
 | `vendor/batatui/` | Batatui, vendored with a Windows console fix ([VENDORED.md](vendor/batatui/VENDORED.md)) |
 

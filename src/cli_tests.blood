@@ -9,6 +9,8 @@ test "arguments pick a command" {
     assert command_of(["info"]) is .Wrong { msg } && msg.starts_with("info takes one file")
     assert command_of(["info", "a", "b"]) is .Wrong { .. }
     assert command_of(["seed"]) is .Wrong { msg: m } && m == "no command \"seed\""
+    assert command_of(["check", "a.torrent", "/dl"]) is .Check { path: p, dir } && p == "a.torrent" && dir == "/dl"
+    assert command_of(["check", "a.torrent"]) is .Wrong { msg: c } && c.starts_with("check takes a torrent and a folder")
 }
 
 test "dates are UTC days; nonsense shows as the number" {
@@ -73,5 +75,36 @@ test "info reads the file and reports failures on stderr" {
         assert run_info("/bad.torrent") == 1
         assert std.sys.Stdio.CaptureControl.stderr_text()? == "transfusion: /bad.torrent: no info dictionary\n"
         assert std.sys.Stdio.CaptureControl.stdout_text()? == ""
+    }
+}
+
+test "percentages round down, so 100% means all of it" {
+    assert percent(0, 10) == "0%"
+    assert percent(1, 8) == "12.5%"
+    assert percent(999, 1000) == "99.9%"
+    assert percent(9999, 10000) == "99.9%"
+    assert percent(10, 10) == "100%"
+    assert percent(0, 0) == "100%"
+}
+
+test "check reports pieces and files, and exits by what it found" {
+    provide { std.sys.MemFs, std.sys.Stdio.Capture, std.tasks.Tasks.Deterministic } {
+        std.sys.Fs.write("/t.torrent", sample())?
+        std.sys.Fs.create_dir("/dl")?
+        // Nothing there yet.
+        assert run_check("/t.torrent", "/dl") == 3
+        assert std.sys.Stdio.CaptureControl.stdout_text()? == "0 of 2 pieces, 0 B of 2.93 KiB (0%)
+
+     missing  2.93 KiB  sample/big.bin
+     missing       5 B  sample/docs/a.txt
+"
+        std.sys.Stdio.CaptureControl.clear_stdout()
+        // The sample's hashes are made up, so data is there but never right.
+        std.sys.Fs.create_dir("/dl/sample")?
+        std.sys.Fs.write("/dl/sample/big.bin", std.bytes.of_str("short"))?
+        assert run_check("/t.torrent", "/dl") == 3
+        assert std.sys.Stdio.CaptureControl.stdout_text()?.contains("          0%  2.93 KiB  sample/big.bin  (only 5 B on disk)\n")
+        assert run_check("/t.torrent", "/nowhere") == 1
+        assert std.sys.Stdio.CaptureControl.stderr_text()?.ends_with("transfusion: /nowhere: no such folder\n")
     }
 }

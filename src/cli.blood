@@ -9,6 +9,8 @@ pub enum Command {
     Help,
     /// Describe a .torrent file.
     Info { path: str },
+    /// Recheck a torrent's data in a folder.
+    Check { path: str, dir: str },
     /// The arguments make no sense: what to say about them.
     Wrong { msg: str },
 }
@@ -17,6 +19,9 @@ pub const USAGE: str = "usage: transfusion [command]
 
   (none)              open the interface
   info FILE.torrent   describe a torrent: name, info-hash, pieces, files, trackers
+  check FILE.torrent DIR
+                      check which pieces of it are in DIR, the folder it is
+                      saved in; exits 0 if all, 3 if some are missing
   -V, --version       print the version
   -h, --help          print this
 "
@@ -30,6 +35,10 @@ pub fn command_of(args: Vec<str>) -> Command {
     if first == "info" {
         if args.len() != 2 { return .Wrong { msg: "info takes one file: transfusion info FILE.torrent" } }
         return .Info { path: args[1].clone() }
+    }
+    if first == "check" {
+        if args.len() != 3 { return .Wrong { msg: "check takes a torrent and a folder: transfusion check FILE.torrent DIR" } }
+        return .Check { path: args[1].clone(), dir: args[2].clone() }
     }
     .Wrong { msg: "no command \"$first\"" }
 }
@@ -100,14 +109,77 @@ pub fn date_of(secs: i64) -> str {
 
 /// Print `info` for the torrent at `path`; the exit code.
 pub fn run_info(path: str) -> u8 needs { std.sys.Fs, std.sys.Stdio } {
-    let data = std.sys.Fs.read(path) catch {
-        std.sys.IoError { kind, .. } => return complain("$path: ${kind.message()}"),
-    }
-    let t = transfusion.meta.parse(data, transfusion.meta.Rules.host()) catch {
-        transfusion.meta.Error { msg } => return complain("$path: $msg"),
-    }
+    let t = match load_torrent(path) { .Some(t) => t, .None => return 1 }
     std.sys.Stdio.write_out(std.bytes.of_str(info_text(t))) catch { std.sys.IoError { .. } => return 1 }
     0
+}
+
+/// The torrent at `path`, or a complaint.
+priv fn load_torrent(path: str) -> Option<transfusion.meta.Torrent> needs { std.sys.Fs, std.sys.Stdio } {
+    let data = std.sys.Fs.read(path) catch {
+        std.sys.IoError { kind, .. } => { let _ = complain("$path: ${kind.message()}"); return .None },
+    }
+    let t = transfusion.meta.parse(data, transfusion.meta.Rules.host()) catch {
+        transfusion.meta.Error { msg } => { let _ = complain("$path: $msg"); return .None },
+    }
+    .Some(t)
+}
+
+/// "100%", "37.5%", "0%".
+pub fn percent(part: u64, whole: u64) -> str {
+    if whole == 0 || part >= whole { return "100%" }
+    let tenths = part * 1000 / whole
+    if tenths % 10 == 0 { "${tenths / 10}%" } else { "${tenths / 10}.${tenths % 10}%" }
+}
+
+/// `check`'s report once `c` is done.
+pub fn check_text(t: transfusion.meta.Torrent, c: transfusion.storage.Check) -> str {
+    let total: u64 = 0
+    for f in t.files { if !f.pad { total = total + f.size } }
+    let done = c.done_bytes(t)
+    let out = "${c.have_count()} of ${t.piece_count()} pieces, ${transfusion.ui.bytes(done)} of ${transfusion.ui.bytes(total)} (${percent(done, total)})\n\n"
+    let w: u64 = 0
+    for f in t.files { if !f.pad && transfusion.ui.bytes(f.size).len() > w { w = transfusion.ui.bytes(f.size).len() } }
+    for k in 0..t.files.len() {
+        if t.files[k].pad { continue }
+        let st = c.files[k]
+        let state = match st.found {
+            .Missing => "missing",
+            .Unreadable => "unreadable",
+            _ => percent(c.file_done(t, k), t.files[k].size),
+        }
+        let note = match st.found {
+            .Short => "  (only ${transfusion.ui.bytes(st.size)} on disk)",
+            .Long => "  (${transfusion.ui.bytes(st.size)} on disk, more than it should be)",
+            .Unreadable => "  (${st.reason})",
+            _ => "",
+        }
+        let size = transfusion.ui.bytes(t.files[k].size)
+        let path = ""
+        for p in 0..t.files[k].path.len() {
+            if p > 0 { path.push("/") }
+            path.push(t.files[k].path[p])
+        }
+        out.push("  ${spaces(batatui.sub(10, state.len()))}$state  ${spaces(w - size.len())}$size  $path$note\n")
+    }
+    out
+}
+
+/// Recheck the torrent at `path` against `dir`; the exit code.
+pub fn run_check(path: str, dir: str) -> u8 needs { std.sys.Fs, std.sys.Stdio, std.tasks.Tasks } {
+    let t = match load_torrent(path) { .Some(t) => t, .None => return 1 }
+    if !(std.sys.Fs.exists(dir) ?? false) { return complain("$dir: no such folder") }
+    let c = transfusion.storage.Check.start(dir, t)
+    let live = std.sys.Stdio.is_tty(2)
+    while !c.done() {
+        c.step(t, transfusion.storage.STEP)
+        if live {
+            std.sys.Stdio.write_err_bytes(std.bytes.of_str("\rChecking ${t.name}: ${percent(c.checked, t.size)} ")) catch { std.sys.IoError { .. } => {} }
+        }
+    }
+    if live { std.sys.Stdio.write_err_bytes(std.bytes.of_str("\r\x1b[K")) catch { std.sys.IoError { .. } => {} } }
+    std.sys.Stdio.write_out(std.bytes.of_str(check_text(t, c))) catch { std.sys.IoError { .. } => return 1 }
+    if c.have_count() == t.piece_count() { 0 } else { 3 }
 }
 
 /// Say `msg` on stderr; exit code 1.

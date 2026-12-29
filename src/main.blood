@@ -119,6 +119,11 @@ pub fn main() fails { std.sys.IoError } {
                 if code != 0 { std.os.exit(code) }
                 return
             },
+            .Check { path, dir } => {
+                let code = provide { std.tasks.PoolTasks } { run_check(path, dir) }
+                if code != 0 { std.os.exit(code) }
+                return
+            },
             .Wrong { msg } => {
                 let _ = complain(msg)
                 std.sys.Stdio.write_err_bytes(std.bytes.of_str(USAGE))?

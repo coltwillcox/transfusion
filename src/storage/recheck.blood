@@ -1,0 +1,147 @@
+namespace transfusion.storage
+
+// Recheck ("Blood test"): which pieces of a torrent are already on disk,
+// by reading them back and comparing each with its SHA-1. Done in steps of a
+// bounded size, so a caller can show progress, and the engine can pause or
+// cancel it, between steps.
+
+/// How a torrent's file looks on disk before checking.
+@derive(Copy, Eq)
+pub enum Found {
+    /// There, at its full size.
+    Whole,
+    /// There but shorter: the pieces past its end are missing.
+    Short,
+    /// There and longer than the torrent says: checked anyway.
+    Long,
+    Missing,
+    /// Something else is in the way: a folder, or no permission.
+    Unreadable,
+    /// A padding file: never on disk, all zeros.
+    Pad,
+}
+
+pub struct FileState {
+    pub found: Found,
+    /// The size on disk; 0 when missing.
+    pub size: u64 = 0,
+    /// Why it is unreadable, for showing.
+    pub reason: str = "",
+}
+
+/// A recheck in progress, or done.
+pub struct Check {
+    /// The folder the torrent is saved in: its files are under here.
+    pub dir: str,
+    pub files: Vec<FileState> = [],
+    /// Pieces whose data matched their hash.
+    pub have: Vec<bool> = [],
+    /// The next piece to check; all checked when it reaches the count.
+    pub next: u64 = 0,
+    /// Bytes checked so far, for progress.
+    pub checked: u64 = 0,
+}
+
+/// Bytes hashed per step by default: enough for every core to have pieces.
+pub const STEP: u64 = 64 * 1024 * 1024
+
+/// Where file `f` of `t` is under `dir`.
+pub fn path_of(dir: str, t: transfusion.meta.Torrent, f: u64) -> str {
+    let out = dir.clone()
+    for part in t.files[f].path { out = std.path.join(out, part) }
+    out
+}
+
+/// Look at every file of `t` under `dir`; nothing is hashed yet.
+pub fn Check.start(dir: str, t: transfusion.meta.Torrent) -> Check needs { std.sys.Fs } {
+    let c = Check { dir: dir.clone() }
+    for f in 0..t.files.len() {
+        let want = t.files[f].size
+        if t.files[f].pad {
+            c.files.push(FileState { found: .Pad, size: want })
+            continue
+        }
+        let st = std.sys.Fs.stat(path_of(dir, t, f)) catch {
+            std.sys.IoError { kind, .. } => {
+                if kind == .NotFound || kind == .NotDir { c.files.push(FileState { found: .Missing }) }
+                else { c.files.push(FileState { found: .Unreadable, reason: kind.message() }) }
+                continue
+            },
+        }
+        if st.kind != .File { c.files.push(FileState { found: .Unreadable, reason: "not a file" }); continue }
+        let found: Found = if st.len == want { .Whole } else if st.len < want { .Short } else { .Long }
+        c.files.push(FileState { found, size: st.len })
+    }
+    for _ in 0..t.piece_count() { c.have.push(false) }
+    c
+}
+
+pub fn Check.done(c: Check) -> bool { c.next >= c.have.len() }
+
+/// Check pieces from `next` on, about `budget` bytes of them (at least
+/// one piece). Pieces that cannot be read whole are missing, not errors.
+pub fn Check.step(mut c: Check, t: transfusion.meta.Torrent, budget: u64) needs { std.sys.Fs, std.tasks.Tasks } {
+    let batch: Vec<Vec<u8>> = []
+    let which: Vec<u64> = []
+    let bytes: u64 = 0
+    while c.next < c.have.len() && (bytes == 0 || bytes < budget) {
+        let p = c.next
+        c.next = c.next + 1
+        bytes = bytes + t.piece_size(p)
+        if c.read_piece(t, p) is .Some(data) {
+            batch.push(data)
+            which.push(p)
+        }
+    }
+    c.checked = c.checked + bytes
+    if batch.len() == 0 { return }
+    let idx: Vec<u64> = []
+    for k in 0..batch.len() { idx.push(k) }
+    let sums = std.tasks.par_map(idx) { k => std.crypto.sha1(batch[k]) }
+    for k in 0..which.len() { c.have[which[k]] = sums[k] == t.piece_hash(which[k]) }
+}
+
+/// Piece `p`'s bytes, if every part of it can be read.
+priv fn Check.read_piece(c: Check, t: transfusion.meta.Torrent, p: u64) -> Option<Vec<u8>> needs { std.sys.Fs } {
+    let out = std.bytes.Bytes.with_capacity(t.piece_size(p))
+    for s in t.slices_of(p) {
+        let st = c.files[s.file]
+        match st.found {
+            .Pad => { for _ in 0..s.len { out.push_byte(0u8) } },
+            .Missing | .Unreadable => return .None,
+            _ => {
+                if s.offset + s.len > st.size { return .None }
+                let fd = std.sys.Fs.open(path_of(c.dir, t, s.file), .Read) catch { std.sys.IoError { .. } => return .None }
+                defer std.sys.Fs.close_quiet(move fd)
+                let got = std.sys.Fs.read_at(fd, s.offset, s.len, mut out) catch { std.sys.IoError { .. } => return .None }
+                if got != s.len { return .None }
+            },
+        }
+    }
+    .Some(out.into_vec())
+}
+
+/// Pieces found good.
+pub fn Check.have_count(c: Check) -> u64 {
+    let n: u64 = 0
+    for h in c.have { if h { n = n + 1 } }
+    n
+}
+
+/// Bytes of file `f` that are in good pieces.
+pub fn Check.file_done(c: Check, t: transfusion.meta.Torrent, f: u64) -> u64 {
+    let (first, end) = t.pieces_of(f)
+    let n: u64 = 0
+    for p in first..end {
+        if !c.have[p] { continue }
+        for s in t.slices_of(p) { if s.file == f { n = n + s.len } }
+    }
+    n
+}
+
+/// Bytes in good pieces, padding left out.
+pub fn Check.done_bytes(c: Check, t: transfusion.meta.Torrent) -> u64 {
+    let n: u64 = 0
+    for f in 0..t.files.len() { if !t.files[f].pad { n = n + c.file_done(t, f) } }
+    n
+}
