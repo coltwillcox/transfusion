@@ -395,19 +395,82 @@ pub fn App.draw_pieces(app: App, mut f: batatui.Frame, area: batatui.Rect, d: tr
     }
 }
 
+/// The heart rate the vitals show: 0 (a flatline) with no peers and nothing
+/// moving, 60 at rest, rising with the rate (each doubling over 16 KiB/s
+/// adds 20) to 180.
+pub fn bpm(rate: u64, connected: u64) -> u64 {
+    if connected == 0 && rate == 0 { return 0 }
+    let steps: u64 = if rate < 16_384 { 0 } else { 64 - (rate / 16_384).leading_zeros() }
+    std.num.min(60 + 20 * steps, 180)
+}
+
+/// Columns from one beat to the next: closer as the heart races.
+pub fn beat_cols(bpm: u64) -> u64 { if bpm == 0 { 0 } else { std.num.max(6, 30 - bpm / 8) } }
+
+/// The trace's height at column `x` of a beat starting every `period`
+/// columns, its spike `tall` rows: a small P wave, the tall R, a dip (S),
+/// the T wave, flat between. `phase` slides it all left as time goes.
+pub fn ekg_height(x: u64, phase: u64, period: u64, tall: u64) -> i64 {
+    if period == 0 { return 0 }
+    let at = (x + phase) % period
+    let t = tall.to_i64()
+    match at {
+        1 => if t >= 4 { 1 } else { 0 },
+        3 => t,
+        4 => -(std.num.max(1, t / 3)),
+        6 => if t >= 3 { 1 } else { 0 },
+        _ => 0,
+    }
+}
+
 pub fn App.draw_vitals(app: App, mut f: batatui.Frame, area: batatui.Rect, d: transfusion.model.Detail, r: transfusion.model.Row) {
+    let beats = bpm(r.down_rate + r.up_rate, r.seeds + r.peers)
+    let period = beat_cols(beats)
+    // The heart swells for a moment once a beat.
+    let heart = if beats > 0 && (app.clock_ms / 250 + 3) % std.num.max(period, 1) < 2 { "♥" } else { "♡" }
+    let pulse = if beats == 0 { batatui.span("  FLATLINE: no peers connected", bold(app.p.error)) } else { batatui.span("  $heart $beats BPM", bold(app.p.error)) }
     f.render_widget(batatui.rich([
         batatui.span("↓ ${speed_or_zero(r.down_rate)}", batatui.fg(app.p.info)),
         batatui.span("   ↑ ${speed_or_zero(r.up_rate)}", batatui.fg(app.p.highlight)),
+        pulse,
         batatui.span("   last ${d.history.len()} s", batatui.fg(app.p.muted)),
     ]), area.row(0))
-    if area.h < 2 { return }
-    let bars: Vec<batatui.SparklineBar> = []
-    // Newest first: `rtl` puts the first bar at the right edge, so now is on
-    // the right, and a history wider than the panel loses its oldest end.
+    if area.h < 4 { return }
+    let top = area.y + 1
+    let rows = area.h - 1
+    // The baseline two thirds down: spikes go up further than dips go down.
+    let base = top + rows * 2 / 3
+    let up_room = base - top
     let n = d.history.len()
-    for k in 0..n { bars.push(batatui.SparklineBar { value: .Some(d.history[n - 1 - k]) }) }
-    f.render_widget(batatui.Sparkline { data: bars, style: batatui.fg(app.p.info), rtl: true }, batatui.rect(area.x, area.y + 1, area.w, area.h - 1))
+    let peak: u64 = 1
+    for v in d.history { if v > peak { peak = v } }
+    let color = if beats == 0 { app.p.error } else { app.p.info }
+    let grid = app.p.border
+    for x in 0..area.w {
+        // The graph's faint squares, as on monitor paper.
+        for y in top..area.y + area.h { if x % 8 == 0 && (y - top) % 2 == 0 { f.buffer.set(area.x + x, y, "·", batatui.fg(grid)) } }
+        // Column x (the newest at the right) is about (w - 1 - x) / 4 s ago.
+        let ago = (area.w - 1 - x) / 4
+        let rate = if ago < n { d.history[n - 1 - ago] } else { 0 }
+        let tall = if beats == 0 { 0 } else { std.num.max(1, rate * up_room / peak) }
+        // Before the history begins there is nothing to draw but the line.
+        let h = if ago >= n { 0i64 } else { ekg_height(x, app.clock_ms / 250, period, std.num.min(tall, up_room)) }
+        let px = area.x + x
+        if h == 0 {
+            f.buffer.set(px, base, "─", batatui.fg(color))
+        } else if h > 0 {
+            let hh = h.to_u64()
+            for k in 1..hh { f.buffer.set(px, base - k, "│", batatui.fg(color)) }
+            f.buffer.set(px, base - hh, "╷", batatui.fg(color))
+            f.buffer.set(px, base, "┴", batatui.fg(color))
+        } else {
+            let hh = (-h).to_u64()
+            let down = std.num.min(hh, area.y + area.h - 1 - base)
+            for k in 1..down { f.buffer.set(px, base + k, "│", batatui.fg(color)) }
+            if down > 0 { f.buffer.set(px, base + down, "╵", batatui.fg(color)) }
+            f.buffer.set(px, base, "┬", batatui.fg(color))
+        }
+    }
 }
 
 pub const HINTS: [str; 26] = ["F1", "Help", "^P", "Commands", "F2", "Add", "F4", "Pause", "F5", "Resume", "F6", "Recheck", "F8", "Delete", "F9", "Limits", "^S", "Find", "Space", "Mark", "Tab", "Focus", "F11", "Options", "F10", "Quit"]

@@ -634,22 +634,67 @@ test "the palette underlines matches on its selected entry, and the pieces legen
     assert line.contains("nobody has it")
 }
 
-test "the vitals graph runs left to right, now on the right edge" {
+test "the heart rate follows the rate, and stops with no peers" {
+    assert bpm(0, 0) == 0
+    assert bpm(0, 3) == 60
+    assert bpm(16_384, 1) == 80
+    assert bpm(1_048_576, 1) == 180 && bpm(1u64 << 40, 1) == 180
+    assert beat_cols(0) == 0 && beat_cols(60) == 23 && beat_cols(180) == 8
+    // One beat: P, R, S, T over flat ground.
+    let shape: Vec<i64> = []
+    for x in 0..10 { shape.push(ekg_height(x, 0, 10, 6)) }
+    assert shape == [0, 1, 0, 6, -2, 0, 1, 0, 0, 0]
+    // Time slides it left.
+    assert ekg_height(2, 1, 10, 6) == 6
+    assert ekg_height(5, 0, 0, 6) == 0
+}
+
+/// The vitals panel of `history` for a first row with `connected` peers.
+priv fn vitals(history: Vec<u64>, rate: u64, connected: u64) -> (App, batatui.Frame) {
     let app = App.new()
     let snap = transfusion.demo.Demo.new().snapshot()
     let id = snap.rows[0].id
+    snap.rows[0].down_rate = rate
+    snap.rows[0].up_rate = 0
+    snap.rows[0].seeds = connected
+    snap.rows[0].peers = 0
     app.update(snap)
     app.tab = .Vitals
     app.selected = .Some(id)
-    // Busy long ago, idle now: the right edge must be the idle end.
-    let history: Vec<u64> = [100, 100, 100, 100, 0, 0]
-    app.snap.detail = .Some(transfusion.model.Detail { id, tab: .Vitals, history })
+    app.snap.detail = .Some(transfusion.model.Detail { id, tab: .Vitals, history: history.clone() })
     let f = batatui.Terminal {}.frame(batatui.rect(0, 0, 140, 36))
     app.draw(mut f)
-    let bottom = app.tabs_area.y + 10
-    let right = app.tabs_area.x + app.tabs_area.w - 1
-    assert f.buffer.cells[f.buffer.index(right, bottom)].symbol == " "
-    assert f.buffer.cells[f.buffer.index(right - 2, bottom)].symbol == "█"
+    (app, f)
+}
+
+test "the vitals beat taller where the rate was higher, newest on the right" {
+    // Busy long ago, slow now.
+    let old: Vec<u64> = Vec.filled(30, 1_000_000)
+    for _ in 0..10 { old.push(10_000) }
+    let (app, f) = vitals(old, 10_000, 2)
+    assert f.buffer.plain().contains("♡ 60 BPM") || f.buffer.plain().contains("♥ 60 BPM")
+    let a = app.tabs_area
+    // The highest spike top: its column, from the left.
+    let best_y: u64 = 36
+    let best_x: u64 = 0
+    for y in a.y + 1..36 { for x in a.x..a.x + a.w { if f.buffer.cells[f.buffer.index(x, y)].symbol == "╷" && y < best_y { best_y = y; best_x = x } } }
+    assert best_y < 36
+    // The last 10 s are the right 40 columns; the tall beats are left of them.
+    assert best_x < a.x + a.w - 40
+}
+
+test "with nobody connected and nothing moving, the line goes flat and red" {
+    let (app, f) = vitals([5_000u64, 0, 0], 0, 0)
+    let text = f.buffer.plain()
+    assert text.contains("FLATLINE: no peers connected") && !text.contains("BPM")
+    let a = app.tabs_area
+    let flats: u64 = 0
+    for y in a.y + 1..36 { for x in a.x..a.x + a.w {
+        let c = f.buffer.cells[f.buffer.index(x, y)]
+        assert c.symbol != "╷"
+        if c.symbol == "─" && c.style.fg == app.p.error { flats = flats + 1 }
+    } }
+    assert flats > 60
 }
 
 test "hidden columns leave the list, and room goes to the ones still shown" {

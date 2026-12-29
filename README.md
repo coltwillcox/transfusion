@@ -102,7 +102,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 - **Find by name** with Ctrl+S or `/`
 
 ### 🔬 Details
-- **General**, **Trackers**, **Peers**, **Content**, **Pieces** (a map, with pieces nobody has in red) and **Vitals** (a speed graph)
+- **General**, **Trackers**, **Peers**, **Content**, **Pieces** (a map, with pieces nobody has in red) and **Vitals** (a heart monitor: the beats grow with the speed, the BPM climbs from 60 at rest to 180, and the line flatlines in red when no peer is connected)
 - **File priorities** from the Content tab: skip, low, normal, high
 
 ### 💉 Dialogs
@@ -150,7 +150,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 3. ~~**The ward on the real engine** - this interface, with resume data~~ done
 4. ~~**Magnets and the swarm** - magnet links, peer exchange, DHT, protocol encryption~~ done
 5. **qBittorrent parity** - ~~queueing, sequential download, port mapping, scheduler, creating torrents~~ done
-6. **Synthwave theatrics** - an EKG for vitals, a blood bag for progress, a donor card
+6. **Synthwave theatrics** - ~~an EKG for vitals~~ done; a blood bag for progress, a donor card next
 7. **Release** - languages, binaries for Linux, macOS and Windows
 
 ---

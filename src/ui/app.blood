@@ -158,6 +158,8 @@ pub struct App {
     pub notice: str = "",
     pub notice_error: bool = false,
     pub notice_ms: u64 = 0,
+    /// Time since start, for what moves on its own (the EKG's sweep).
+    pub clock_ms: u64 = 0,
     pub outbox: Vec<transfusion.model.Command> = [],
     pub sidebar_area: batatui.Rect = batatui.Rect {},
     pub table_area: batatui.Rect = batatui.Rect {},
@@ -1213,6 +1215,7 @@ pub fn App.mouse(mut app: App, button: u64, x: u64, y: u64, released: bool) -> b
 
 /// Let `ms` milliseconds pass: notices fade.
 pub fn App.tick(mut app: App, ms: u64) {
+    app.clock_ms = app.clock_ms + ms
     app.notice_ms = batatui.sub(app.notice_ms, ms)
     if app.notice_ms == 0 { app.notice = "" }
 }
