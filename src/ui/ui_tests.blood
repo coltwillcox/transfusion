@@ -942,3 +942,33 @@ test "the limits dialog sets a schedule, and refuses a bad time" {
     let _ = back.apply_settings(s)
     assert back.schedule == app.schedule
 }
+
+test "the progress bar is a blood bag, filled in eighths of a cell" {
+    let app = App.new()
+    let spans = app.bag(562, 18, app.p.info)
+    let text = ""
+    for s in spans { text.push(s.content) }
+    // 18 columns: the tube, the walls, eight cells, the percentage (56.2%
+    // of 64 eighths is 36: four cells and a half).
+    assert text == "╾▕████▌   ▏  56.2%"
+    assert batatui.width(text) == 18
+    let full = ""
+    for s in app.bag(1000, 18, app.p.ok) { full.push(s.content) }
+    assert full == "╾▕████████▏ ${percent(1000)}" && batatui.width(full) == 18
+    // Narrow: no tube.
+    let small = ""
+    for s in app.bag(0, 10, app.p.info) { small.push(s.content) }
+    assert batatui.width(small) == 10 && small.starts_with("▕") && !small.contains("╾")
+}
+
+test "the bag's fill runs magenta to cyan in Synthwave, plain when not downloading" {
+    let app = App.new()
+    assert app.theme == DEFAULT_THEME
+    let spans = app.bag(1000, 18, app.p.info)
+    assert spans[2].style.fg == app.p.accent
+    assert spans[spans.len() - 3].style.fg == app.p.info
+    let seeding = app.bag(1000, 18, app.p.ok)
+    assert seeding[2].style.fg == app.p.ok && seeding[spans.len() - 3].style.fg == app.p.ok
+    assert mix(rgb(0x000000), rgb(0xffffff), 1, 2) == rgb(0x7f7f7f)
+    assert mix(.Red, .Blue, 1, 4) == .Red && mix(.Red, .Blue, 3, 4) == .Blue
+}

@@ -97,6 +97,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 ### 🗂️ The ward
 - **Sidebar filters** by status, category, tag and tracker, combined as in qBittorrent, with counts
 - **Transfer list** sorted by any column, by key or header click; columns drop as the window narrows, the name never
+- **Blood bag progress**: each torrent fills an IV bag in eighths of a cell; while it downloads, the blood runs dark to arterial red in Transfusion, magenta to cyan in the neon themes
 - **Columns** shown, hidden and reordered with `C` or a right-click on the header
 - **Marks** with Space or Insert, so pause, resume, recheck and remove act on many at once; Ctrl+A marks all
 - **Find by name** with Ctrl+S or `/`
@@ -150,7 +151,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 3. ~~**The ward on the real engine** - this interface, with resume data~~ done
 4. ~~**Magnets and the swarm** - magnet links, peer exchange, DHT, protocol encryption~~ done
 5. **qBittorrent parity** - ~~queueing, sequential download, port mapping, scheduler, creating torrents~~ done
-6. **Synthwave theatrics** - ~~an EKG for vitals~~ done; a blood bag for progress, a donor card next
+6. **Synthwave theatrics** - ~~an EKG for vitals, a blood bag for progress~~ done; a donor card next
 7. **Release** - languages, binaries for Linux, macOS and Windows
 
 ---
