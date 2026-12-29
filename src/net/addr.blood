@@ -1,0 +1,97 @@
+namespace transfusion.net
+
+// Where to connect: `host:port` and `[v6]:port` as peers and settings write
+// them, tracker URLs taken apart, and names turned into addresses through
+// `std.sys.Dns` (`Dns.Live` for real, `Dns.Memory` in tests). Literal IPs
+// never touch the resolver.
+
+pub struct HostPort {
+    /// A name, or an IP without brackets.
+    pub host: str,
+    pub port: u16,
+}
+
+pub struct Url {
+    /// Lowercase: "http", "https", "udp"...
+    pub scheme: str,
+    /// Lowercase, an IPv6 one without brackets.
+    pub host: str,
+    pub port: u16,
+    /// From the first "/" on, query included; "/" if none.
+    pub path: str,
+}
+
+priv fn bad(move msg: str) -> NetError { NetError { why: .BadAddress, msg } }
+
+/// A port from text: 1 to 65535.
+pub fn port_of(s: str) -> u16 fails { NetError } {
+    let n = std.text.parse_u64(s) catch { _ => fail bad("\"$s\" is not a port") }
+    if n == 0 || n > 65535 { fail bad("port $n is out of range") }
+    n.to_u16()
+}
+
+/// `host:port`, `[v6]:port`, or, with a default port, a host alone (a bare
+/// IPv6 like `::1` included).
+pub fn split_host_port(s: str, default_port: Option<u16>) -> HostPort fails { NetError } {
+    if s == "" { fail bad("no host") }
+    if s.starts_with("[") {
+        let close = std.text.find_sub_in(s, 0, s.len(), "]") ?? fail bad("\"$s\" has no closing ]")
+        let host = s[1..close].clone()
+        if host == "" { fail bad("no host in \"$s\"") }
+        let rest = s[close + 1..s.len()].clone()
+        if rest == "" {
+            return match default_port { .Some(p) => HostPort { host, port: p }, .None => fail bad("\"$s\" has no port") }
+        }
+        if !rest.starts_with(":") { fail bad("\"$s\" has something after ]") }
+        return HostPort { host, port: port_of(rest[1..rest.len()].clone())? }
+    }
+    let colons: u64 = 0
+    let last: u64 = 0
+    for i in 0..s.len() { if s.byte(i) == ':' { colons = colons + 1; last = i } }
+    if colons == 0 || colons > 1 {
+        // A bare name, or a bare IPv6 address, which has colons of its own.
+        return match default_port { .Some(p) => HostPort { host: s.clone(), port: p }, .None => fail bad("\"$s\" has no port") }
+    }
+    if last == 0 { fail bad("no host in \"$s\"") }
+    HostPort { host: s[0..last].clone(), port: port_of(s[last + 1..s.len()].clone())? }
+}
+
+/// The port a scheme means when a URL gives none.
+pub fn default_port(scheme: str) -> Option<u16> {
+    if scheme == "http" || scheme == "ws" { .Some(80) }
+    else if scheme == "https" || scheme == "wss" { .Some(443) }
+    else { .None }
+}
+
+/// `scheme://host[:port][/path]`. A UDP tracker must give its port.
+pub fn parse_url(s: str) -> Url fails { NetError } {
+    let sep = std.text.find_sub_in(s, 0, s.len(), "://") ?? fail bad("\"$s\" is not a URL")
+    let scheme = std.text.ascii_lower_str(s[0..sep].clone())
+    if scheme == "" { fail bad("\"$s\" has no scheme") }
+    let rest = s[sep + 3..s.len()].clone()
+    let cut = rest.len()
+    for i in 0..rest.len() {
+        let c = rest.byte(i)
+        if c == '/' || c == '?' || c == '#' { cut = i; break }
+    }
+    let authority = rest[0..cut].clone()
+    let path = if cut == rest.len() { "/" } else if rest.byte(cut) == '/' { rest[cut..rest.len()].clone() } else { "/${rest[cut..rest.len()]}" }
+    if std.text.find_sub_in(authority, 0, authority.len(), "@") is .Some(_) { fail bad("\"$s\" has a user name in it") }
+    let hp = split_host_port(authority, default_port(scheme))?
+    Url { scheme, host: std.text.ascii_lower_str(hp.host), port: hp.port, path }
+}
+
+/// The addresses for `hp`, in the resolver's order.
+pub fn resolve(hp: HostPort) -> Vec<std.sys.SocketAddr> needs { std.sys.Dns } fails { NetError } {
+    let literal: Option<std.sys.IpAddr> = try { .Some(std.sys.IpAddr.parse(hp.host)?) } catch { std.Malformed { .. } => .None }
+    if literal is .Some(ip) { return [std.sys.SocketAddr.from_ip(ip, hp.port)] }
+    let found = std.sys.Dns.resolve(hp.host) catch {
+        std.sys.DnsError.NotFound { host } => fail NetError { why: .NoAddress, msg: "no address for $host" },
+        std.sys.DnsError.InvalidHost { host } => fail bad("\"$host\" is not a host name"),
+        std.sys.DnsError.TemporaryFailure { host } => fail NetError { why: .NoAddress, msg: "looking up $host failed for now; try again" },
+        _ => fail NetError { why: .NoAddress, msg: "looking up ${hp.host} failed" },
+    }
+    let out = std.sys.SocketAddr.from_dns(found, hp.port) catch { _ => fail NetError { why: .NoAddress, msg: "the resolver gave a bad address for ${hp.host}" } }
+    if out.len() == 0 { fail NetError { why: .NoAddress, msg: "no address for ${hp.host}" } }
+    out
+}

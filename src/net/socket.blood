@@ -1,0 +1,135 @@
+namespace transfusion.net
+
+// One socket at a time, each call with a deadline: dial, send all, read
+// exactly so many bytes, read a frame. Waits go through `std.sys.Poll`
+// (epoll, kqueue or WSAPoll live; virtual time on `std.sim.SimNet`), so a
+// silent peer costs a timeout, never a hang. The engine's event loop will
+// watch many sockets with one Poll; these serve trackers, tools and tests.
+
+@derive(Copy, Eq)
+pub enum Why {
+    TimedOut,
+    /// The other side closed or reset the connection.
+    Closed,
+    /// Nobody listens there.
+    Refused,
+    /// No route to that network or host.
+    Unreachable,
+    /// A frame longer than allowed.
+    TooLarge,
+    /// The name has no address, or the resolver failed.
+    NoAddress,
+    /// Not a valid host, port or URL.
+    BadAddress,
+    Other,
+}
+
+pub struct NetError { pub why: Why, pub msg: str }
+
+/// Nanoseconds in a millisecond, for timeouts.
+pub const MS: u64 = 1_000_000
+
+/// `ns` from now, on the clock deadlines are measured by.
+pub fn deadline_in(ns: u64) -> u64 needs { std.sys.Clock } { std.sys.Clock.now() + ns }
+
+/// What an I/O failure means here, said as "`doing`: ...".
+pub fn net_error(e: std.sys.IoError, doing: str) -> NetError {
+    let why: Why = match e.kind {
+        .TimedOut => .TimedOut,
+        .UnexpectedEof | .BrokenPipe => .Closed,
+        .Other { code } => if code == std.os.ECONNREFUSED { .Refused }
+            else if code == std.os.ECONNRESET { .Closed }
+            else if code == std.os.ENETUNREACH || code == std.os.EHOSTUNREACH { .Unreachable }
+            else { .Other },
+        _ => .Other,
+    }
+    NetError { why, msg: "$doing: ${e.kind.message()}" }
+}
+
+/// Connect to `addr` within `timeout_ns`; the socket comes back
+/// non-blocking, ready for the calls below.
+pub fn dial(addr: std.sys.SocketAddr, timeout_ns: u64) -> std.os.Fd from {} needs { std.sys.Net } fails { NetError } {
+    let ts = std.os.Timespec { sec: (timeout_ns / 1_000_000_000).to_i64(), nsec: (timeout_ns % 1_000_000_000).to_i64() }
+    let fd = std.sys.Net.connect(addr, .Some(ts)) catch {
+        e => fail net_error(e, "connecting to ${addr.text()}"),
+    }
+    try {
+        std.sys.Net.set_nonblocking(fd, true)?
+    } catch {
+        e => {
+            std.sys.Net.close_quiet(move fd)
+            fail net_error(e, "connecting to ${addr.text()}")
+        },
+    }
+    fd
+}
+
+/// Wait until `fd` is ready for `flag`, or fail TimedOut at `deadline`.
+pub fn wait_for(fd: std.os.Fd, flag: std.sys.InterestFlag, deadline: u64) needs { std.sys.Poll, std.sys.Clock } fails { NetError } {
+    loop {
+        let now = std.sys.Clock.now()
+        if now >= deadline { fail NetError { why: .TimedOut, msg: "no answer in time" } }
+        let ready = try {
+            let p = std.sys.Poll.open()?
+            defer std.sys.Poll.close(mut p) ?? ()
+            std.sys.Poll.register_fd(mut p, fd.borrow(), std.sys.Token { raw: 1 }, std.sys.Interest.of(flag))?
+            let events: Vec<std.sys.PollEvent> = Vec.with_capacity(1)
+            std.sys.Poll.wait(mut p, mut events, .Some(deadline - now))? > 0
+        } catch {
+            e => fail net_error(e, "waiting"),
+        }
+        if ready { return }
+    }
+}
+
+/// Receive what has arrived into `inbox`, waiting for at least one byte.
+pub fn receive(fd: std.os.Fd, mut inbox: Inbox, deadline: u64) needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { NetError } {
+    loop {
+        let got = std.bytes.Bytes.with_capacity(16384)
+        let n = std.sys.Net.recv_upto(fd, mut got, 16384) catch {
+            std.sys.IoError { kind: .WouldBlock, .. } => {
+                wait_for(fd, .Readable, deadline)?
+                continue
+            },
+            e => fail net_error(e, "receiving"),
+        }
+        if n == 0 { fail NetError { why: .Closed, msg: "the other side closed the connection" } }
+        inbox.push(got.view_of())
+        return
+    }
+}
+
+/// The next `n` bytes, from `inbox` and then the socket.
+pub fn read_exact(fd: std.os.Fd, mut inbox: Inbox, n: u64, deadline: u64) -> Vec<u8> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { NetError } {
+    loop {
+        if inbox.take(n) is .Some(data) { return data }
+        receive(fd, mut inbox, deadline)?
+    }
+}
+
+/// The next length-prefixed frame's body (empty for a keep-alive).
+pub fn read_frame(fd: std.os.Fd, mut inbox: Inbox, max: u64, deadline: u64) -> Vec<u8> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { NetError } {
+    loop {
+        match inbox.frame(max) {
+            .Ready { body } => return body,
+            .TooLarge { len } => fail NetError { why: .TooLarge, msg: "a frame of $len bytes, over the limit of $max" },
+            .Waiting => receive(fd, mut inbox, deadline)?,
+        }
+    }
+}
+
+/// Send all of `data`, waiting whenever the socket's buffer is full.
+pub fn send_all(fd: std.os.Fd, data: [u8], deadline: u64) needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { NetError } {
+    let tx = std.bytes.Bytes.from_vec(data.to_vec())
+    let at: u64 = 0
+    while at < tx.len() {
+        let n = std.sys.Net.send_from(fd, tx, at) catch {
+            std.sys.IoError { kind: .WouldBlock, .. } => {
+                wait_for(fd, .Writable, deadline)?
+                continue
+            },
+            e => fail net_error(e, "sending"),
+        }
+        at = at + n
+    }
+}

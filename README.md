@@ -122,7 +122,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 
 ## 🛣️ The road ahead
 
-1. **Plasma** - ~~bencode, .torrent parsing, the info-hash, rechecking data on disk~~ done; network groundwork
+1. ~~**Plasma** - bencode, .torrent parsing, the info-hash, rechecking data on disk, network groundwork~~ done
 2. **First donation** - trackers, the peer wire, downloading and seeding a real torrent
 3. **The ward on the real engine** - this interface, with resume data
 4. **Magnets and the swarm** - magnet links, UDP trackers, DHT, peer exchange
@@ -187,6 +187,7 @@ but have not been run yet.
 | `src/bencode/` | Bencode: a lenient reader that keeps every value's bytes, a canonical writer |
 | `src/meta/` | .torrent files: pieces, files, trackers, safe names, the info-hash |
 | `src/storage/` | Data on disk: recheck so far |
+| `src/net/` | Network groundwork: message framing, socket calls with deadlines, addresses, tracker URLs, DNS |
 | `src/cli.blood` | The command line: `info`, `check`, `--help`, `--version` |
 | `spikes/` | Phase 0 experiments: network, disk, hashing, HTTP |
 | `vendor/batatui/` | Batatui, vendored with a Windows console fix ([VENDORED.md](vendor/batatui/VENDORED.md)) |

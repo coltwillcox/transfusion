@@ -1,0 +1,241 @@
+namespace transfusion.net
+
+// ---------------------------------------------------------------- frames
+
+test "frames come out whole, keep-alives included" {
+    let b = Inbox {}
+    assert b.frame(MAX_FRAME) is .Waiting
+    b.push(framed(b"hello"))
+    b.push(framed(b""))
+    b.push([0u8, 0u8])
+    assert b.frame(MAX_FRAME) is .Ready { body } && body == b"hello"
+    assert b.frame(MAX_FRAME) is .Ready { body: k } && k.len() == 0
+    assert b.frame(MAX_FRAME) is .Waiting
+    b.push([0u8, 1u8, 'x'])
+    assert b.frame(MAX_FRAME) is .Ready { body: x } && x == b"x"
+    assert b.len() == 0
+}
+
+test "a length over the limit is refused before any of it arrives" {
+    let b = Inbox {}
+    b.push([0xffu8, 0xffu8, 0xffu8, 0xffu8])
+    assert b.frame(MAX_FRAME) is .TooLarge { len } && len == 4294967295
+    let small = Inbox {}
+    small.push(framed(b"abcdef"))
+    assert small.frame(5) is .TooLarge { len: n } && n == 6
+    assert small.frame(6) is .Ready { .. }
+}
+
+test "fixed reads and frames share one stream" {
+    let b = Inbox {}
+    b.push(b"HANDSHAKE!")
+    assert b.take(11) is .None
+    b.push(framed(b"after"))
+    assert b.take(10) is .Some(h) && h == b"HANDSHAKE!"
+    assert b.frame(MAX_FRAME) is .Ready { body } && body == b"after"
+    assert be32(framed(Vec.filled(300, 0u8)), 0) == 300
+}
+
+test "the buffer is trimmed as it is read" {
+    let b = Inbox {}
+    let block: Vec<u8> = Vec.filled(16384, 7u8)
+    for _ in 0..200 {
+        b.push(framed(block))
+        b.push(framed(block))
+        assert b.frame(MAX_FRAME) is .Ready { .. }
+        assert b.frame(MAX_FRAME) is .Ready { .. }
+    }
+    assert b.len() == 0
+    assert b.buf.len() == 0
+}
+
+test "however the bytes are split, the same frames come out" (seed: u64, mut t: std.Tape) {
+    let bodies: Vec<Vec<u8>> = []
+    let stream: Vec<u8> = []
+    for _ in 0..t.pick(8) {
+        let body = t.bytes(40)
+        for x in framed(body) { stream.push(x) }
+        bodies.push(body)
+    }
+    let b = Inbox {}
+    let got: Vec<Vec<u8>> = []
+    let at: u64 = 0
+    while at < stream.len() {
+        let n = t.pick(stream.len() - at) + 1
+        b.push(stream[at..at + n])
+        at = at + n
+        loop {
+            match b.frame(MAX_FRAME) {
+                .Ready { body } => got.push(body),
+                _ => break,
+            }
+        }
+    }
+    assert got == bodies
+    assert b.len() == 0
+}
+
+// ---------------------------------------------------------------- addresses
+
+priv fn hp(s: str, d: Option<u16>) -> (str, u16) fails { NetError } {
+    let x = split_host_port(s, d)?
+    (x.host, x.port)
+}
+
+priv fn refusal(s: str, d: Option<u16>) -> str {
+    let _ = split_host_port(s, d) catch { NetError { msg, .. } => return msg }
+    ""
+}
+
+test "host and port, in every way they are written" {
+    assert hp("tracker.example:6969", .None)? == ("tracker.example", 6969)
+    assert hp("10.0.0.1:80", .None)? == ("10.0.0.1", 80)
+    assert hp("[2001:db8::1]:51413", .None)? == ("2001:db8::1", 51413)
+    assert hp("[::1]", .Some(6881))? == ("::1", 6881)
+    assert hp("::1", .Some(6881))? == ("::1", 6881)
+    assert hp("tracker.example", .Some(80))? == ("tracker.example", 80)
+    assert refusal("tracker.example", .None) == "\"tracker.example\" has no port"
+    assert refusal("host:0", .None) == "port 0 is out of range"
+    assert refusal("host:65536", .None) == "port 65536 is out of range"
+    assert refusal("host:http", .None) == "\"http\" is not a port"
+    assert refusal("[::1", .None) == "\"[::1\" has no closing ]"
+    assert refusal("[::1]x", .None) == "\"[::1]x\" has something after ]"
+    assert refusal(":80", .None) == "no host in \":80\""
+    assert refusal("", .Some(1)) == "no host"
+}
+
+priv fn url_refusal(s: str) -> str {
+    let _ = parse_url(s) catch { NetError { msg, .. } => return msg }
+    ""
+}
+
+/// Why resolving `host` failed, and what it said; (Other, "") if it did not.
+priv fn resolve_refusal(host: str) -> (Why, str) needs { std.sys.Dns } {
+    let _ = resolve(HostPort { host: host.clone(), port: 1 }) catch { NetError { why, msg } => return (why, msg) }
+    (.Other, "")
+}
+
+test "tracker URLs are taken apart" {
+    let a = parse_url("http://Tracker.Example/announce?passkey=x")?
+    assert a.scheme == "http" && a.host == "tracker.example" && a.port == 80 && a.path == "/announce?passkey=x"
+    let b = parse_url("HTTPS://t.example:8443/a")?
+    assert b.scheme == "https" && b.port == 8443 && b.path == "/a"
+    let c = parse_url("udp://open.tracker.example:1337")?
+    assert c.scheme == "udp" && c.port == 1337 && c.path == "/"
+    let d = parse_url("udp://[2001:db8::2]:6969/announce")?
+    assert d.host == "2001:db8::2" && d.port == 6969
+    let e = parse_url("http://t.example?x=1")?
+    assert e.path == "/?x=1"
+    assert url_refusal("udp://open.tracker.example/announce") == "\"open.tracker.example\" has no port"
+    assert url_refusal("http://me:pw@t.example/") == "\"http://me:pw@t.example/\" has a user name in it"
+    assert url_refusal("tracker.example:80") == "\"tracker.example:80\" is not a URL"
+}
+
+test "names resolve through the Dns service; IPs do not ask it" {
+    provide { std.sys.Dns.Memory } {
+        std.sys.DnsTable.set("tracker.example", ["192.0.2.7", "2001:db8::7"])
+        let got = resolve(HostPort { host: "tracker.example", port: 6969 })?
+        assert got.len() == 2
+        assert got[0].text() == "192.0.2.7:6969"
+        assert got[1].text() == "[2001:db8::7]:6969"
+        // Not in the table, and never asked for.
+        assert resolve(HostPort { host: "198.51.100.1", port: 80 })?[0].text() == "198.51.100.1:80"
+        assert resolve(HostPort { host: "::1", port: 80 })?[0].text() == "[::1]:80"
+        let (why, msg) = resolve_refusal("nowhere.example")
+        assert why == .NoAddress
+        assert msg.len() > 0
+        std.sys.DnsTable.set_error("flaky.example", std.sys.DnsError.TemporaryFailure { host: "flaky.example" })
+        assert resolve_refusal("flaky.example") == (.NoAddress, "looking up flaky.example failed for now; try again")
+    }
+}
+
+// ---------------------------------------------------------------- sockets
+
+/// A connected pair on loopback: frames one way, then the other.
+priv fn ping_pong(frames: u64, size: u64) -> bool needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { NetError, std.sys.IoError } {
+    let listener = std.sys.Net.listen(std.sys.SocketAddr.localhost(0), std.sys.ListenOptions {})?
+    defer std.sys.Net.close_quiet(move listener)
+    let port = std.sys.Net.local_port(listener)?
+    let client = dial(std.sys.SocketAddr.localhost(port), 2000 * MS)?
+    defer std.sys.Net.close_quiet(move client)
+    let server = std.sys.Net.accept(listener)?
+    defer std.sys.Net.close_quiet(move server)
+    std.sys.Net.set_nonblocking(server, true)?
+    let deadline = deadline_in(5000 * MS)
+    let at_server = Inbox {}
+    let at_client = Inbox {}
+    send_all(client, b"0123456789HANDSHAKE", deadline)?
+    if read_exact(server, mut at_server, 19, deadline)? != b"0123456789HANDSHAKE" { return false }
+    for k in 0..frames {
+        let body: Vec<u8> = Vec.filled(size + k, (k % 256).to_u8())
+        send_all(client, framed(body), deadline)?
+        if read_frame(server, mut at_server, MAX_FRAME, deadline)? != body { return false }
+        send_all(server, framed(body), deadline)?
+        if read_frame(client, mut at_client, MAX_FRAME, deadline)? != body { return false }
+    }
+    true
+}
+
+test "frames over the real loopback" {
+    provide { std.sys.Net.Live, std.sys.Poll.Live, std.sys.Clock.Live } {
+        assert ping_pong(20, 16384)?
+    }
+}
+
+test "frames over SimNet with short reads, delays and EAGAIN" (seed: u64) {
+    provide { std.sim.SimTapeStore(), std.sim.SimClockStore(), std.sim.SimNetStore(), std.sim.NetEnv } {
+        std.sim.Env.seed(seed)
+        std.sim.Env.set_net_faults(std.sim.NetFaults { short_io: true, eagain_one_in: 3, base_delay_ns: 1_000_000, max_jitter_ns: 5_000_000 })
+        assert ping_pong(10, 3000)?
+    }
+}
+
+test "a refused connection says so" {
+    provide { std.sys.Net.Live, std.sys.Poll.Live, std.sys.Clock.Live } {
+        let port = try {
+            let l = std.sys.Net.listen(std.sys.SocketAddr.localhost(0), std.sys.ListenOptions {})?
+            defer std.sys.Net.close_quiet(move l)
+            std.sys.Net.local_port(l)?
+        } catch { std.sys.IoError { .. } => 1 }
+        let why = try {
+            let fd = dial(std.sys.SocketAddr.localhost(port), 1000 * MS)?
+            std.sys.Net.close_quiet(move fd)
+            Why.Other
+        } catch { NetError { why, .. } => why }
+        assert why == .Refused
+    }
+}
+
+test "silence, a closed peer and an oversized frame end reads cleanly" {
+    provide { std.sim.SimTapeStore(), std.sim.SimClockStore(), std.sim.SimNetStore(), std.sim.NetEnv } {
+        let listener = std.sys.Net.listen(std.sys.SocketAddr.localhost(0), std.sys.ListenOptions {})?
+        defer std.sys.Net.close_quiet(move listener)
+        let port = std.sys.Net.local_port(listener)?
+        let client = dial(std.sys.SocketAddr.localhost(port), 2000 * MS)?
+        defer std.sys.Net.close_quiet(move client)
+        let server = std.sys.Net.accept(listener)?
+        defer std.sys.Net.close_quiet(move server)
+        std.sys.Net.set_nonblocking(server, true)?
+        let inbox = Inbox {}
+
+        // Nothing sent: the deadline passes in virtual time, not real time.
+        let started = std.sim.Env.now_ns()
+        let real = std.perf.now_ns()
+        let silent = try { let _ = read_frame(server, mut inbox, MAX_FRAME, deadline_in(30_000 * MS))?; Why.Other } catch { NetError { why, .. } => why }
+        assert silent == .TimedOut
+        assert std.sim.Env.now_ns() - started >= 30_000_000_000
+        assert std.perf.now_ns() - real < 1_000_000_000
+
+        // A length of 4 GiB: refused at once.
+        send_all(client, [0x7fu8, 0xffu8, 0xffu8, 0xffu8], deadline_in(1000 * MS))?
+        let big = try { let _ = read_frame(server, mut inbox, MAX_FRAME, deadline_in(1000 * MS))?; Why.Other } catch { NetError { why, .. } => why }
+        assert big == .TooLarge
+
+        // Half a frame, then the client goes away.
+        let other = Inbox {}
+        send_all(client, [0u8, 0u8, 0u8, 9u8, 'a'], deadline_in(1000 * MS))?
+        std.sys.Net.shutdown_write(client)?
+        let gone = try { let _ = read_frame(server, mut other, MAX_FRAME, deadline_in(1000 * MS))?; Why.Other } catch { NetError { why, .. } => why }
+        assert gone == .Closed
+    }
+}

@@ -1,0 +1,81 @@
+namespace transfusion.net
+
+// Bytes from a socket arrive in whatever pieces the network likes. An
+// `Inbox` collects them and hands out whole messages: a fixed number of
+// bytes (the 68-byte handshake), or a frame of a 4-byte big-endian length
+// and that many bytes (every peer message after it). It does no I/O, so the
+// single-socket helpers here and the engine's event loop later can share it.
+
+/// The largest frame to accept by default: a 16 KiB block plus its header,
+/// with room to spare. Peers that send more are broken or hostile.
+pub const MAX_FRAME: u64 = 1024 * 1024
+
+pub struct Inbox {
+    buf: Vec<u8> = [],
+    /// Where unread bytes start in `buf`; the read part is dropped now and then.
+    start: u64 = 0,
+}
+
+/// What `Inbox.frame` found.
+pub enum Frame {
+    /// A whole frame's body; empty for a keep-alive.
+    Ready { body: Vec<u8> },
+    /// Not all of it is here yet.
+    Waiting,
+    /// The length says more than the limit: drop the connection.
+    TooLarge { len: u64 },
+}
+
+/// Bytes that have arrived and not been taken.
+pub fn Inbox.len(b: Inbox) -> u64 { b.buf.len() - b.start }
+
+pub fn Inbox.push(mut b: Inbox, data: [u8]) {
+    for x in data { b.buf.push(x) }
+}
+
+/// The next `n` bytes, if that many are here.
+pub fn Inbox.take(mut b: Inbox, n: u64) -> Option<Vec<u8>> {
+    if b.len() < n { return .None }
+    let out = b.buf[b.start..b.start + n].to_vec()
+    b.start = b.start + n
+    b.compact()
+    .Some(out)
+}
+
+/// The next length-prefixed frame.
+pub fn Inbox.frame(mut b: Inbox, max: u64) -> Frame {
+    if b.len() < 4 { return .Waiting }
+    let len = be32(b.buf, b.start)
+    if len > max { return .TooLarge { len } }
+    if b.len() < 4 + len { return .Waiting }
+    b.start = b.start + 4
+    match b.take(len) {
+        .Some(body) => .Ready { body },
+        .None => .Waiting,
+    }
+}
+
+/// Drop what was read once it outweighs what is left, so the buffer does
+/// not grow without end and is not shifted on every message.
+priv fn Inbox.compact(mut b: Inbox) {
+    if b.start == b.buf.len() {
+        b.buf.clear()
+        b.start = 0
+    } else if b.start > 65536 && b.start * 2 > b.buf.len() {
+        b.buf = b.buf[b.start..b.buf.len()].to_vec()
+        b.start = 0
+    }
+}
+
+/// The big-endian u32 at `at`.
+pub fn be32(d: [u8], at: u64) -> u64 {
+    (d[at].to_u64() << 24) | (d[at + 1].to_u64() << 16) | (d[at + 2].to_u64() << 8) | d[at + 3].to_u64()
+}
+
+/// `body` with its 4-byte length in front: what `Inbox.frame` reads.
+pub fn framed(body: [u8]) -> Vec<u8> {
+    let n = body.len()
+    let out: Vec<u8> = [((n >> 24) & 255).to_u8(), ((n >> 16) & 255).to_u8(), ((n >> 8) & 255).to_u8(), (n & 255).to_u8()]
+    for x in body { out.push(x) }
+    out
+}
