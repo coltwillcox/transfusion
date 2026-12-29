@@ -132,6 +132,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 - **Sequential download** and **first and last pieces first**, per torrent, from the command palette (Ctrl+P)
 - **File priorities** in the Content tab: skipped files are never fetched and do not count toward size or progress, high ones come first; kept between runs
 - **`transfusion info FILE.torrent`** - name, info-hash, size and pieces, privacy, trackers by tier, web seeds and files
+- **`transfusion create PATH`** - a new `.torrent` of a file or folder: trackers (`-t`, one tier each; none makes it DHT only), web seeds (`-w`), a comment (`-c`), private (`-p`), the piece size (`-s` KiB, else about 1500 pieces); it is read back and described when written
 - **`transfusion check FILE.torrent DIR`** - the Blood test: which pieces are already in `DIR`, file by file, hashed on every core; exits 0 if all are there, 3 if some are missing
 - **`transfusion get FILE.torrent DIR`** - a real download: finds peers through the trackers, takes blocks from many peers at once, rarest piece first with an endgame at the end, checks every piece's hash before it is written, and picks up where it left off; exits 0 when complete, 4 if no one was left to ask
 - **`transfusion announce FILE.torrent`** - asks its HTTP and UDP trackers for peers and shows what they say
@@ -148,7 +149,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 2. ~~**First donation** - trackers (HTTP and UDP), the peer wire, downloading and seeding a real torrent~~ done
 3. ~~**The ward on the real engine** - this interface, with resume data~~ done
 4. ~~**Magnets and the swarm** - magnet links, peer exchange, DHT, protocol encryption~~ done
-5. **qBittorrent parity** - ~~queueing, sequential download, port mapping, scheduler~~ done; creating torrents next
+5. **qBittorrent parity** - ~~queueing, sequential download, port mapping, scheduler, creating torrents~~ done
 6. **Synthwave theatrics** - an EKG for vitals, a blood bag for progress, a donor card
 7. **Release** - languages, binaries for Linux, macOS and Windows
 
@@ -206,7 +207,7 @@ blood lint                                  # check the style
 | `src/ui/` | The interface: state, keys, drawing, themes |
 | `src/config/` | Settings in `config.toml`, in each platform's folder |
 | `src/bencode/` | Bencode: a lenient reader that keeps every value's bytes, a canonical writer |
-| `src/meta/` | .torrent files: pieces, files, trackers, safe names, the info-hash |
+| `src/meta/` | .torrent files: pieces, files, trackers, safe names, the info-hash; magnets; making new ones |
 | `src/storage/` | Data on disk: recheck, and writing checked pieces into their files |
 | `src/net/` | Network groundwork: message framing, socket calls with deadlines, sockets for the event loop, addresses, DNS |
 | `src/tracker/` | Trackers: HTTP and UDP announces, compact peer lists |

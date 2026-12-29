@@ -17,6 +17,8 @@ pub enum Command {
     Peers { path: str },
     /// Download a torrent into a folder.
     Get { path: str, dir: str },
+    /// Make a .torrent of a file or folder.
+    Create { what: Creating },
     /// The arguments make no sense: what to say about them.
     Wrong { msg: str },
 }
@@ -35,6 +37,17 @@ pub const USAGE: str = "usage: transfusion [command]
                       exits 0 when complete, 4 if it could not finish
   peers FILE.torrent  meet some of its peers: their clients, which pieces
                       they have, and whether they would send
+  create PATH [options]
+                      make a .torrent of a file or folder:
+      -o FILE           where to write it (default: NAME.torrent here)
+      -t URL            a tracker, one tier each; none makes it DHT only
+      -w URL            a web seed
+      -c TEXT           a comment
+      -p, --private     its trackers only: no DHT or peer exchange
+      -s KIB            the piece size, a power of two (default: about
+                        1500 pieces)
+      --hidden          take in files whose names start with a dot
+      --no-date         leave the creation date out
   -V, --version       print the version
   -h, --help          print this
 "
@@ -65,7 +78,85 @@ pub fn command_of(args: Vec<str>) -> Command {
         if args.len() != 3 { return .Wrong { msg: "check takes a torrent and a folder: transfusion check FILE.torrent DIR" } }
         return .Check { path: args[1].clone(), dir: args[2].clone() }
     }
+    if first == "create" { return create_of(args) }
     .Wrong { msg: "no command \"$first\"" }
+}
+
+/// What `create` was asked: the path, where to write, and the torrent's
+/// settings.
+pub struct Creating {
+    pub path: str = "",
+    pub out: str = "",
+    pub making: transfusion.meta.Making = transfusion.meta.Making {},
+    pub dated: bool = true,
+}
+
+priv fn create_of(args: Vec<str>) -> Command {
+    let c = Creating {}
+    let i: u64 = 1
+    while i < args.len() {
+        let a = args[i].clone()
+        let takes = a == "-o" || a == "-t" || a == "-w" || a == "-c" || a == "-s"
+        if takes && i + 1 >= args.len() { return .Wrong { msg: "create: $a needs a value" } }
+        let v = if takes { args[i + 1].clone() } else { "" }
+        if a == "-o" { c.out = v } else if a == "-t" { c.making.trackers.push(v) } else if a == "-w" { c.making.web_seeds.push(v) } else if a == "-c" { c.making.comment = v } else if a == "-s" {
+            let kib = std.text.parse_u64(v) ?? 0
+            if !transfusion.meta.good_piece_length(kib * 1024) { return .Wrong { msg: "create: the piece size is KiB, a power of two from 16 to 65536" } }
+            c.making.piece_length = kib * 1024
+        } else if a == "-p" || a == "--private" { c.making.private = true } else if a == "--hidden" { c.making.hidden = true } else if a == "--no-date" { c.dated = false } else if a.starts_with("-") && a != "-" {
+            return .Wrong { msg: "create: no option \"$a\"" }
+        } else if c.path == "" { c.path = a } else {
+            return .Wrong { msg: "create takes one file or folder" }
+        }
+        i = i + if takes { 2 } else { 1 }
+    }
+    if c.path == "" { return .Wrong { msg: "create takes a file or folder: transfusion create PATH" } }
+    .Create { what: c }
+}
+
+/// The name a torrent of `path` gets: its last part.
+pub fn name_of_path(path: str) -> str {
+    let t = path.clone()
+    while t.len() > 1 && (t.ends_with("/") || t.ends_with("\\")) { t = t[0..t.len() - 1].clone() }
+    std.path.file_name(t) ?? t
+}
+
+/// Make the torrent `c` asks for; `created_by` names us. Exits 0 when it is
+/// written, 1 when not.
+pub fn run_create(c: Creating, created_by: str, now: u64) -> u8 needs { std.sys.Fs, std.sys.Stdio } {
+    let name = name_of_path(c.path)
+    let files = transfusion.meta.sources(c.path, c.making.hidden) catch {
+        std.sys.IoError { kind, .. } => return complain("${c.path}: ${kind.message()}"),
+    }
+    let size: u64 = 0
+    for f in files { size = size + f.size }
+    if size == 0 { return complain("${c.path}: nothing to share, no data in it") }
+    let m = c.making.clone()
+    if m.piece_length == 0 { m.piece_length = transfusion.meta.piece_length_for(size) }
+    m.created_by = created_by.clone()
+    if c.dated { m.created = now }
+    let out = if c.out == "" { "$name.torrent" } else { c.out.clone() }
+    if std.sys.Fs.exists(out) ?? false { return complain("$out: already there; pick another with -o") }
+    let live = std.sys.Stdio.is_tty(2)
+    let h = transfusion.meta.Hashing { files: files.clone(), piece_length: m.piece_length }
+    while !h.finished() {
+        h.step(16) catch {
+            std.sys.IoError { kind, path } => return complain("$path: ${kind.message()}"),
+        }
+        if live { std.sys.Stdio.write_err_bytes(std.bytes.of_str("\rHashing $name: ${percent(h.done, size)} ")) catch { std.sys.IoError { .. } => {} } }
+    }
+    let hashes = h.hashes.clone()
+    if live { std.sys.Stdio.write_err_bytes(std.bytes.of_str("\r\x1b[K")) catch { std.sys.IoError { .. } => {} } }
+    let data = transfusion.meta.torrent_bytes(name, files, m.piece_length, hashes, m)
+    std.sys.Fs.write(out, data) catch {
+        std.sys.IoError { kind, .. } => return complain("$out: ${kind.message()}"),
+    }
+    // Read back as any client would, and described.
+    let t = transfusion.meta.parse(data, transfusion.meta.Rules.host()) catch {
+        transfusion.meta.Error { msg } => return complain("$out: $msg"),
+    }
+    std.sys.Stdio.write_out(std.bytes.of_str("Wrote $out\n\n${info_text(t)}")) catch { std.sys.IoError { .. } => return 1 }
+    0
 }
 
 /// `info`'s report on `t`.

@@ -272,6 +272,11 @@ pub fn main() fails { std.sys.IoError } {
                 if code != 0 { std.os.exit(code) }
                 return
             },
+            .Create { what } => {
+                let code = run_create(what, "Transfusion $VERSION", (std.sys.Clock.wall().ns / 1_000_000_000).to_u64())
+                if code != 0 { std.os.exit(code) }
+                return
+            },
             .Wrong { msg } => {
                 let _ = complain(msg)
                 std.sys.Stdio.write_err_bytes(std.bytes.of_str(USAGE))?

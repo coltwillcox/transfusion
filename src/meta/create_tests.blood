@@ -1,0 +1,58 @@
+namespace transfusion.meta
+
+priv fn filled(n: u64, seed: u8) -> Vec<u8> {
+    let out: Vec<u8> = []
+    for i in 0..n { out.push((i % 251).to_u8() ^ seed) }
+    out
+}
+
+test "piece sizes: about 1500 pieces, powers of two, within bounds" {
+    assert piece_length_for(0) == 16_384
+    assert piece_length_for(1_000_000) == 16_384
+    assert piece_length_for(700 * 1024 * 1024) == 524_288
+    assert piece_length_for(1u64 << 50) == 16_777_216
+    assert good_piece_length(16_384) && good_piece_length(4_194_304) && !good_piece_length(16_383) && !good_piece_length(100_000) && !good_piece_length(1u64 << 27)
+}
+
+test "a folder becomes files sorted by path, dot files left out unless asked" {
+    provide { std.sys.MemFs } {
+        std.sys.Fs.make_dir_all("/share/sub")?
+        std.sys.Fs.write("/share/b.bin", filled(10, 1))?
+        std.sys.Fs.write("/share/a.txt", filled(5, 2))?
+        std.sys.Fs.write("/share/sub/c.bin", filled(7, 3))?
+        std.sys.Fs.write("/share/.hidden", filled(3, 4))?
+        let fs = sources("/share", false)?
+        let names: Vec<str> = []
+        for f in fs { names.push(std.text.join(f.parts, "/")) }
+        assert names == ["a.txt", "b.bin", "sub/c.bin"]
+        assert fs[2].size == 7
+        assert sources("/share", true)?.len() == 4
+        let one = sources("/share/a.txt", false)?
+        assert one.len() == 1 && one[0].parts.len() == 0 && one[0].size == 5
+    }
+}
+
+test "a made torrent reads back, and its pieces check against the files" {
+    provide { std.sys.MemFs, std.tasks.PoolTasks } {
+        std.sys.Fs.make_dir_all("/dl/album/disc 2")?
+        std.sys.Fs.write("/dl/album/one.flac", filled(40_000, 7))?
+        std.sys.Fs.write("/dl/album/disc 2/two.flac", filled(30_001, 9))?
+        let fs = sources("/dl/album", false)?
+        let hashes = hash_pieces(fs, 16_384)?
+        // 70001 bytes: four full pieces and a short one.
+        assert hashes.len() == 5 * 20
+        let m = Making { trackers: ["http://t.example/announce", "udp://u.example:1337"], web_seeds: ["http://w.example/"], comment: "hi", private: true, created: 1_700_000_000, created_by: "Transfusion test" }
+        let t = parse(torrent_bytes("album", fs, 16_384, hashes, m), Rules.host())?
+        assert t.name == "album" && t.size == 70_001 && t.piece_length == 16_384 && t.private
+        assert t.trackers == [["http://t.example/announce"], ["udp://u.example:1337"]]
+        assert t.web_seeds == ["http://w.example/"] && t.comment == "hi" && t.created == .Some(1_700_000_000)
+        assert t.files.len() == 2 && t.files[0].path == ["album", "disc 2", "two.flac"]
+        let c = transfusion.storage.Check.start("/dl", t)
+        while !c.done() { c.step(t, transfusion.storage.STEP) }
+        assert c.have_count() == 5
+        // One file alone: a single-file torrent.
+        let solo = sources("/dl/album/one.flac", false)?
+        let s = parse(torrent_bytes("one.flac", solo, 16_384, hash_pieces(solo, 16_384)?, Making {}), Rules.host())?
+        assert s.files.len() == 1 && s.files[0].path == ["one.flac"] && s.size == 40_000 && s.trackers.len() == 0 && !s.private
+    }
+}

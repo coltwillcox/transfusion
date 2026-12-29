@@ -165,3 +165,38 @@ test "the download status line" {
     assert status_text(100 * mib, 400 * mib, 2 * mib, 12, 5) == "  25%  100.00 MiB of 400.00 MiB  2.00 MiB/s  12 peers, 5 sending  2m left"
     assert status_text(0, 400 * mib, 0, 1, 0) == "  0%  0 B of 400.00 MiB  0 B/s  1 peer, 0 sending"
 }
+
+test "create's arguments" {
+    match command_of(["create", "/data/x", "-t", "http://a/ann", "-t", "udp://b:1", "-w", "http://w/", "-c", "note", "-p", "-s", "512", "-o", "x.torrent", "--hidden", "--no-date"]) {
+        .Create { what } => {
+            assert what.path == "/data/x" && what.out == "x.torrent" && !what.dated
+            assert what.making.trackers == ["http://a/ann", "udp://b:1"] && what.making.web_seeds == ["http://w/"]
+            assert what.making.comment == "note" && what.making.private && what.making.hidden && what.making.piece_length == 524_288
+        },
+        _ => assert false,
+    }
+    assert command_of(["create"]) is .Wrong { .. }
+    assert command_of(["create", "a", "b"]) is .Wrong { .. }
+    assert command_of(["create", "a", "-s", "100"]) is .Wrong { msg } && msg.contains("power of two")
+    assert command_of(["create", "a", "-t"]) is .Wrong { msg } && msg == "create: -t needs a value"
+    assert command_of(["create", "a", "--bogus"]) is .Wrong { .. }
+    assert name_of_path("/data/My Album/") == "My Album" && name_of_path("film.mkv") == "film.mkv"
+}
+
+test "create writes the torrent, describes it, and will not overwrite" {
+    provide { std.sys.MemFs, std.sys.Stdio.Capture } {
+        std.sys.Fs.make_dir_all("/w/show")?
+        std.sys.Fs.write("/w/show/ep1.mkv", std.bytes.of_str("some video bytes"))?
+        let c = Creating { path: "/w/show", out: "/w/show.torrent", making: transfusion.meta.Making { trackers: ["http://t/a"] } }
+        assert run_create(c, "Transfusion 9", 1_700_000_000) == 0
+        let said = std.sys.Stdio.CaptureControl.stdout_text()?
+        assert said.starts_with("Wrote /w/show.torrent\n\nName:       show\n")
+        assert run_info("/w/show.torrent") == 0
+        assert run_create(c, "Transfusion 9", 1) == 1
+        assert std.sys.Stdio.CaptureControl.stderr_text()?.contains("already there")
+        std.sys.Stdio.CaptureControl.clear_stderr()
+        std.sys.Fs.make_dir_all("/w/empty")?
+        assert run_create(Creating { path: "/w/empty", out: "/w/e.torrent" }, "T", 1) == 1
+        assert std.sys.Stdio.CaptureControl.stderr_text()?.contains("nothing to share")
+    }
+}

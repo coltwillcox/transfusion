@@ -1,0 +1,154 @@
+namespace transfusion.meta
+
+// Making a .torrent from a file or a folder (BEP 3, with BEP 12 tiers,
+// BEP 19 web seeds and BEP 27's private flag).
+
+/// What the new torrent should say besides its data.
+pub struct Making {
+    /// Trackers, one tier each; empty makes a trackerless torrent (DHT).
+    pub trackers: Vec<str> = [],
+    pub web_seeds: Vec<str> = [],
+    pub comment: str = "",
+    pub private: bool = false,
+    /// Bytes; 0 picks one from the size.
+    pub piece_length: u64 = 0,
+    /// Seconds since 1970; 0 leaves the date out.
+    pub created: u64 = 0,
+    pub created_by: str = "",
+    /// Files and folders whose names start with a dot are left out.
+    pub hidden: bool = false,
+}
+
+/// One file to put in: its path inside the torrent, where it is, its size.
+pub struct Source { pub parts: Vec<str>, pub path: str, pub size: u64 }
+
+/// About 1500 pieces, between 16 KiB and 16 MiB, a power of two.
+pub fn piece_length_for(size: u64) -> u64 {
+    let len: u64 = 16_384
+    while len < 16_777_216 && size / len > 1500 { len = len * 2 }
+    len
+}
+
+/// A piece length someone typed: a power of two from 16 KiB to 64 MiB.
+pub fn good_piece_length(n: u64) -> bool {
+    n >= 16_384 && n <= 67_108_864 && (n & (n - 1)) == 0
+}
+
+/// The files under `root` (or `root` itself, a file), sorted by path so the
+/// same folder always makes the same torrent. Links are not followed.
+pub fn sources(root: str, hidden: bool) -> Vec<Source> needs { std.sys.Fs } fails { std.sys.IoError } {
+    let st = std.sys.Fs.stat(root)?
+    let out: Vec<Source> = []
+    if st.kind == .File {
+        out.push(Source { parts: [], path: root.clone(), size: st.len })
+        return out
+    }
+    walk(root, [], hidden, mut out)?
+    out
+}
+
+priv fn walk(dir: str, parts: Vec<str>, hidden: bool, mut out: Vec<Source>) needs { std.sys.Fs } fails { std.sys.IoError } {
+    let names: Vec<str> = []
+    for e in std.sys.Fs.list(dir)? {
+        if !hidden && e.name.starts_with(".") { continue }
+        if e.kind == .File || e.kind == .Dir { names.push(e.name.clone()) }
+    }
+    names.sort()
+    for n in names {
+        let path = std.path.join_in(std.path.host_flavor(), dir, n)
+        let st = std.sys.Fs.stat(path)?
+        let here = parts.clone()
+        here.push(n.clone())
+        if st.kind == .Dir { walk(path, here, hidden, mut out)? } else if st.kind == .File { out.push(Source { parts: here, path, size: st.len }) }
+    }
+}
+
+/// Hashing the files laid end to end, a few pieces at a time so a caller
+/// can show progress: `step` until `finished`, then `hashes`.
+pub struct Hashing {
+    pub files: Vec<Source>,
+    pub piece_length: u64,
+    pub hashes: Vec<u8> = [],
+    /// Bytes hashed so far, and where reading is: file and offset.
+    pub done: u64 = 0,
+    pub file: u64 = 0,
+    pub at: u64 = 0,
+}
+
+pub fn Hashing.finished(h: Hashing) -> bool { h.file >= h.files.len() }
+
+/// Hash up to `pieces` more pieces (the last one may be short).
+pub fn Hashing.step(mut h: Hashing, pieces: u64) needs { std.sys.Fs } fails { std.sys.IoError } {
+    for _ in 0..pieces {
+        if h.finished() { return }
+        let piece = std.bytes.Bytes.with_capacity(h.piece_length)
+        while piece.len() < h.piece_length && !h.finished() {
+            let f = h.files[h.file]
+            if h.at >= f.size {
+                h.file = h.file + 1
+                h.at = 0
+                continue
+            }
+            let want = std.num.min(h.piece_length - piece.len(), f.size - h.at)
+            let fd = std.sys.Fs.open(f.path, .Read)?
+            defer std.sys.Fs.close_quiet(move fd)
+            let got = std.sys.Fs.read_at(fd, h.at, want, mut piece)?
+            // The file shrank while we read it.
+            if got == 0 { fail std.sys.IoError { kind: .UnexpectedEof, path: f.path.clone() } }
+            h.at = h.at + got
+        }
+        if piece.len() > 0 {
+            h.done = h.done + piece.len()
+            for b in std.crypto.sha1(piece.view_of()) { h.hashes.push(b) }
+        }
+    }
+}
+
+/// All of it at once.
+pub fn hash_pieces(files: Vec<Source>, piece_length: u64) -> Vec<u8> needs { std.sys.Fs } fails { std.sys.IoError } {
+    let h = Hashing { files: files.clone(), piece_length }
+    while !h.finished() { h.step(64)? }
+    h.hashes
+}
+
+/// The .torrent for `files` named `name`, with `hashes` from `hash_pieces`.
+pub fn torrent_bytes(name: str, files: Vec<Source>, piece_length: u64, hashes: Vec<u8>, m: Making) -> Vec<u8> {
+    let info: Vec<(str, transfusion.bencode.Value)> = [
+        ("name", transfusion.bencode.Value.str(name)),
+        ("piece length", transfusion.bencode.Value.Int { v: piece_length.to_i64() }),
+        ("pieces", transfusion.bencode.Value.Bytes { v: hashes.clone() }),
+    ]
+    if files.len() == 1 && files[0].parts.len() == 0 {
+        info.push(("length", transfusion.bencode.Value.Int { v: files[0].size.to_i64() }))
+    } else {
+        let list: Vec<transfusion.bencode.Value> = []
+        for f in files {
+            let path: Vec<transfusion.bencode.Value> = []
+            for p in f.parts { path.push(transfusion.bencode.Value.str(p)) }
+            list.push(transfusion.bencode.Value.dict([
+                ("length", transfusion.bencode.Value.Int { v: f.size.to_i64() }),
+                ("path", transfusion.bencode.Value.List { items: path }),
+            ]))
+        }
+        info.push(("files", transfusion.bencode.Value.List { items: list }))
+    }
+    if m.private { info.push(("private", transfusion.bencode.Value.Int { v: 1 })) }
+    let top: Vec<(str, transfusion.bencode.Value)> = [("info", transfusion.bencode.Value.dict(info))]
+    if m.trackers.len() > 0 {
+        top.push(("announce", transfusion.bencode.Value.str(m.trackers[0])))
+        if m.trackers.len() > 1 {
+            let tiers: Vec<transfusion.bencode.Value> = []
+            for t in m.trackers { tiers.push(transfusion.bencode.Value.List { items: [transfusion.bencode.Value.str(t)] }) }
+            top.push(("announce-list", transfusion.bencode.Value.List { items: tiers }))
+        }
+    }
+    if m.web_seeds.len() > 0 {
+        let seeds: Vec<transfusion.bencode.Value> = []
+        for w in m.web_seeds { seeds.push(transfusion.bencode.Value.str(w)) }
+        top.push(("url-list", transfusion.bencode.Value.List { items: seeds }))
+    }
+    if m.comment != "" { top.push(("comment", transfusion.bencode.Value.str(m.comment))) }
+    if m.created_by != "" { top.push(("created by", transfusion.bencode.Value.str(m.created_by))) }
+    if m.created > 0 { top.push(("creation date", transfusion.bencode.Value.Int { v: m.created.to_i64() })) }
+    transfusion.bencode.encode(transfusion.bencode.Value.dict(top))
+}
