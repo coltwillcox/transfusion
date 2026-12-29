@@ -1,0 +1,77 @@
+namespace transfusion
+
+test "arguments pick a command" {
+    assert command_of([]) is .Ui
+    assert command_of(["-V"]) is .Version
+    assert command_of(["--version"]) is .Version
+    assert command_of(["--help"]) is .Help
+    assert command_of(["info", "a.torrent"]) is .Info { path } && path == "a.torrent"
+    assert command_of(["info"]) is .Wrong { msg } && msg.starts_with("info takes one file")
+    assert command_of(["info", "a", "b"]) is .Wrong { .. }
+    assert command_of(["seed"]) is .Wrong { msg: m } && m == "no command \"seed\""
+}
+
+test "dates are UTC days; nonsense shows as the number" {
+    assert date_of(0) == "1970-01-01"
+    assert date_of(1700000000) == "2023-11-14"
+    assert date_of(-5) == "-5"
+}
+
+/// A two-file torrent, one padding file between them, two tracker tiers.
+priv fn sample() -> Vec<u8> {
+    let v = transfusion.bencode.Value.dict([
+        ("announce-list", transfusion.bencode.Value.List { items: [
+            transfusion.bencode.Value.List { items: [transfusion.bencode.Value.str("http://one.example/announce")] },
+            transfusion.bencode.Value.List { items: [transfusion.bencode.Value.str("udp://two.example:6969")] },
+        ] }),
+        ("comment", transfusion.bencode.Value.str("for testing")),
+        ("created by", transfusion.bencode.Value.str("hand")),
+        ("creation date", transfusion.bencode.Value.Int { v: 1700000000 }),
+        ("info", transfusion.bencode.Value.dict([
+            ("files", transfusion.bencode.Value.List { items: [
+                transfusion.bencode.Value.dict([("length", transfusion.bencode.Value.Int { v: 3000 }), ("path", transfusion.bencode.Value.List { items: [transfusion.bencode.Value.str("big.bin")] })]),
+                transfusion.bencode.Value.dict([("attr", transfusion.bencode.Value.str("p")), ("length", transfusion.bencode.Value.Int { v: 1096 }), ("path", transfusion.bencode.Value.List { items: [transfusion.bencode.Value.str(".pad"), transfusion.bencode.Value.str("1096")] })]),
+                transfusion.bencode.Value.dict([("length", transfusion.bencode.Value.Int { v: 5 }), ("path", transfusion.bencode.Value.List { items: [transfusion.bencode.Value.str("docs"), transfusion.bencode.Value.str("a.txt")] })]),
+            ] }),
+            ("name", transfusion.bencode.Value.str("sample")),
+            ("piece length", transfusion.bencode.Value.Int { v: 4096 }),
+            ("pieces", transfusion.bencode.Value.Bytes { v: std.bytes.of_str("0123456789abcdefghij0123456789abcdefghij") }),
+        ])),
+    ])
+    transfusion.bencode.encode(v)
+}
+
+test "info describes a torrent" {
+    let t = transfusion.meta.parse(sample(), transfusion.meta.Rules {})?
+    let text = info_text(t)
+    let hash = transfusion.meta.hex(t.info_hash)
+    assert text == "Name:       sample
+Info-hash:  $hash
+Size:       4.00 KiB in 2 pieces of 4.00 KiB
+Private:    no
+Created:    2023-11-14 by hand
+Comment:    for testing
+Trackers:   1. http://one.example/announce
+            2. udp://two.example:6969
+
+Files (2, and 1 padding):
+  2.93 KiB  sample/big.bin
+       5 B  sample/docs/a.txt
+"
+}
+
+test "info reads the file and reports failures on stderr" {
+    provide { std.sys.MemFs, std.sys.Stdio.Capture } {
+        std.sys.Fs.write("/t.torrent", sample())?
+        assert run_info("/t.torrent") == 0
+        assert std.sys.Stdio.CaptureControl.stdout_text()?.starts_with("Name:       sample\n")
+        std.sys.Stdio.CaptureControl.clear_stdout()
+        assert run_info("/missing.torrent") == 1
+        assert std.sys.Stdio.CaptureControl.stderr_text()?.starts_with("transfusion: /missing.torrent: ")
+        std.sys.Stdio.CaptureControl.clear_stderr()
+        std.sys.Fs.write("/bad.torrent", std.bytes.of_str("d4:spami1ee"))?
+        assert run_info("/bad.torrent") == 1
+        assert std.sys.Stdio.CaptureControl.stderr_text()? == "transfusion: /bad.torrent: no info dictionary\n"
+        assert std.sys.Stdio.CaptureControl.stdout_text()? == ""
+    }
+}

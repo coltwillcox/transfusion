@@ -1,0 +1,332 @@
+namespace transfusion.bencode
+
+// Bencode (BEP 3): integers `i42e`, byte strings `4:spam`, lists `l...e`,
+// dictionaries `d...e` with byte-string keys.
+//
+// Reading is lenient: what real torrents get wrong (unsorted or repeated
+// keys, `i-0e`, `03:abc`, bytes after the end) is a warning, not a failure.
+// Every value keeps the span of bytes it was read from, because the
+// info-hash is the SHA-1 of the `info` value exactly as it came, never of a
+// copy written out again. Writing is strict: sorted keys, shortest numbers.
+
+/// Deeper than this is refused: no real file nests so far, and a hostile one
+/// would otherwise use up the stack.
+pub const MAX_DEPTH: u64 = 64
+
+/// Why the bytes are not bencode, and where (a byte offset).
+pub struct Error { pub at: u64, pub msg: str }
+
+/// Something legal to read but not written the canonical way.
+pub struct Warning { pub at: u64, pub msg: str }
+
+@derive(Copy, Eq)
+pub enum Kind { Int, Bytes, List, Dict }
+
+/// One value in a `Doc`. Nodes are stored in reading order, so a list's or
+/// dictionary's first child is the next node, and `after` is the node past
+/// the last of its descendants: the next sibling.
+@derive(Copy, Eq)
+pub struct Node {
+    pub kind: Kind,
+    /// The value's bytes in the source, `i42e` or `4:spam` whole.
+    pub start: u64,
+    pub end: u64,
+    /// For Bytes, where the contents start (after the colon).
+    pub body: u64 = 0,
+    pub int: i64 = 0,
+    /// Children: items of a list; keys and values, alternating, of a dictionary.
+    pub count: u64 = 0,
+    pub after: u64 = 0,
+}
+
+/// Bytes read as bencode, with the source kept for spans and contents.
+pub struct Doc {
+    pub data: Vec<u8> = [],
+    pub nodes: Vec<Node> = [],
+    pub warnings: Vec<Warning> = [],
+}
+
+/// An owned value, for building what we write and for comparing.
+@derive(Eq)
+pub enum Value {
+    Int { v: i64 },
+    Bytes { v: Vec<u8> },
+    List { items: Vec<Value> },
+    /// Keys in any order: `encode` sorts them.
+    Dict { keys: Vec<Vec<u8>>, values: Vec<Value> },
+}
+
+// ---------------------------------------------------------------- reading
+
+/// Read `data` as one bencoded value. Fails on what cannot be read at all:
+/// truncation, a stray byte, a number too long, nesting past `MAX_DEPTH`.
+pub fn decode(move data: Vec<u8>) -> Doc fails { Error } {
+    let d = Doc { data }
+    if d.data.len() == 0 { fail Error { at: 0, msg: "empty" } }
+    let end = d.read(0, 0)?
+    if end < d.data.len() { d.warn(end, "${d.data.len() - end} bytes after the end") }
+    d
+}
+
+priv fn Doc.warn(mut d: Doc, at: u64, move msg: str) {
+    // A broken file could repeat one fault endlessly; a few say enough.
+    if d.warnings.len() < 32 { d.warnings.push(Warning { at, msg }) }
+}
+
+/// Read the value at `at`, appending its node (and its children's); returns
+/// where it ends.
+priv fn Doc.read(mut d: Doc, at: u64, depth: u64) -> u64 fails { Error } {
+    if at >= d.data.len() { fail Error { at, msg: "ends too soon" } }
+    if depth >= MAX_DEPTH { fail Error { at, msg: "nested deeper than $MAX_DEPTH" } }
+    let c = d.data[at]
+    if c == 'i' {
+        let (v, end) = d.read_int(at + 1, 'e')?
+        d.nodes.push(Node { kind: .Int, start: at, end, int: v, after: d.nodes.len() + 1 })
+        return end
+    }
+    if c >= '0' && c <= '9' {
+        let (n, colon) = d.read_len(at)?
+        let body = colon + 1
+        if n > d.data.len() - body { fail Error { at, msg: "a string of $n bytes runs past the end" } }
+        d.nodes.push(Node { kind: .Bytes, start: at, end: body + n, body, after: d.nodes.len() + 1 })
+        return body + n
+    }
+    if c == 'l' || c == 'd' {
+        let me = d.nodes.len()
+        d.nodes.push(Node { kind: if c == 'l' { .List } else { .Dict }, start: at, end: at })
+        let p = at + 1
+        let count: u64 = 0
+        // The previous key, to spot unsorted and repeated ones.
+        let prev: u64 = 0
+        loop {
+            if p >= d.data.len() { fail Error { at: p, msg: "a ${if c == 'l' { "list" } else { "dictionary" }} is not closed" } }
+            if d.data[p] == 'e' { break }
+            if c == 'd' && count % 2 == 0 {
+                if d.data[p] < '0' || d.data[p] > '9' { fail Error { at: p, msg: "a dictionary key must be a string" } }
+                let key = d.nodes.len()
+                p = d.read(p, depth + 1)?
+                if count > 0 {
+                    let (a, b) = d.body(prev)
+                    let (x, y) = d.body(key)
+                    match std.bytes.cmp(d.data[a..b], d.data[x..y]) {
+                        .Less => {},
+                        .Equal => d.warn(d.nodes[key].start, "key \"${d.text(key)}\" repeats"),
+                        .Greater => d.warn(d.nodes[key].start, "key \"${d.text(key)}\" is out of order"),
+                    }
+                }
+                prev = key
+            } else {
+                p = d.read(p, depth + 1)?
+            }
+            count = count + 1
+        }
+        if c == 'd' && count % 2 == 1 { fail Error { at: p, msg: "a dictionary key has no value" } }
+        d.nodes[me].end = p + 1
+        d.nodes[me].count = count
+        d.nodes[me].after = d.nodes.len()
+        return p + 1
+    }
+    fail Error { at, msg: "unexpected byte ${c.to_u64()}" }
+}
+
+/// A signed decimal at `at` up to `stop`; returns it and the index past `stop`.
+priv fn Doc.read_int(mut d: Doc, at: u64, stop: u8) -> (i64, u64) fails { Error } {
+    let p = at
+    let negative = p < d.data.len() && d.data[p] == '-'
+    if negative { p = p + 1 }
+    let digits = p
+    let v: u64 = 0
+    while p < d.data.len() && d.data[p] >= '0' && d.data[p] <= '9' {
+        let digit = (d.data[p] - '0').to_u64()
+        // i64's range: up to 2^63 - 1, or 2^63 when negative.
+        let limit: u64 = if negative { 9223372036854775808 } else { 9223372036854775807 }
+        if v > (limit - digit) / 10 { fail Error { at, msg: "number too large" } }
+        v = v * 10 + digit
+        p = p + 1
+    }
+    if p == digits { fail Error { at, msg: "a number has no digits" } }
+    if p >= d.data.len() { fail Error { at, msg: "ends too soon" } }
+    if d.data[p] != stop { fail Error { at: p, msg: "unexpected byte ${d.data[p].to_u64()} in a number" } }
+    if p - digits > 1 && d.data[digits] == '0' { d.warn(at, "number with a leading zero") }
+    if negative && v == 0 { d.warn(at, "negative zero") }
+    let s: i64 = if !negative { v.to_i64() } else if v == 9223372036854775808 { -9223372036854775807 - 1 } else { -(v.to_i64()) }
+    (s, p + 1)
+}
+
+/// A string's length at `at`; returns it and the colon's index.
+priv fn Doc.read_len(mut d: Doc, at: u64) -> (u64, u64) fails { Error } {
+    let p = at
+    let n: u64 = 0
+    while p < d.data.len() && d.data[p] >= '0' && d.data[p] <= '9' {
+        let digit = (d.data[p] - '0').to_u64()
+        if n > (18446744073709551615 - digit) / 10 { fail Error { at, msg: "string length too large" } }
+        n = n * 10 + digit
+        p = p + 1
+    }
+    if p >= d.data.len() { fail Error { at, msg: "ends too soon" } }
+    if d.data[p] != ':' { fail Error { at: p, msg: "a string length is not followed by ':'" } }
+    if p - at > 1 && d.data[at] == '0' { d.warn(at, "string length with a leading zero") }
+    (n, p)
+}
+
+// ---------------------------------------------------------------- looking
+
+/// The top value.
+pub const ROOT: u64 = 0
+
+pub fn Doc.kind(d: Doc, n: u64) -> Kind { d.nodes[n].kind }
+
+/// Where a Bytes node's contents are in `data` (empty for other kinds):
+/// slice `d.data[a..b]` to look without copying.
+pub fn Doc.body(d: Doc, n: u64) -> (u64, u64) {
+    if d.nodes[n].kind != .Bytes { return (0, 0) }
+    (d.nodes[n].body, d.nodes[n].end)
+}
+
+/// Where a value's bytes are in `data`, whole: the info-hash is taken of these.
+pub fn Doc.span(d: Doc, n: u64) -> (u64, u64) { (d.nodes[n].start, d.nodes[n].end) }
+
+/// A Bytes node's contents, copied.
+pub fn Doc.bytes(d: Doc, n: u64) -> Vec<u8> {
+    let (a, b) = d.body(n)
+    d.data[a..b].to_vec()
+}
+
+/// A Bytes node as text, with anything not UTF-8 replaced (U+FFFD); "" for
+/// anything else.
+pub fn Doc.text(d: Doc, n: u64) -> str {
+    if d.nodes[n].kind != .Bytes { return "" }
+    let (a, b) = d.body(n)
+    std.text.from_utf8_lossy(d.data[a..b])
+}
+
+/// Whether a Bytes node is valid UTF-8.
+pub fn Doc.is_utf8(d: Doc, n: u64) -> bool {
+    let (a, b) = d.body(n)
+    std.bytes.is_valid_utf8(d.data[a..b])
+}
+
+/// Children of a list or dictionary (keys and values alternating), in order.
+pub fn Doc.children(d: Doc, n: u64) -> Vec<u64> {
+    let out: Vec<u64> = []
+    if d.nodes[n].kind != .List && d.nodes[n].kind != .Dict { return out }
+    let c = n + 1
+    for _ in 0..d.nodes[n].count {
+        out.push(c)
+        c = d.nodes[c].after
+    }
+    out
+}
+
+/// The value under `key` in dictionary `n`: the first, if it repeats.
+pub fn Doc.get(d: Doc, n: u64, key: str) -> Option<u64> {
+    if d.nodes[n].kind != .Dict { return .None }
+    let want = std.bytes.of_str(key)
+    let c = n + 1
+    let k: u64 = 0
+    while k < d.nodes[n].count {
+        let v = d.nodes[c].after
+        let (a, b) = d.body(c)
+        if std.bytes.eq(d.data[a..b], want) { return .Some(v) }
+        c = d.nodes[v].after
+        k = k + 2
+    }
+    .None
+}
+
+/// An Int node's value.
+pub fn Doc.int_of(d: Doc, n: u64) -> Option<i64> {
+    if d.nodes[n].kind == .Int { .Some(d.nodes[n].int) } else { .None }
+}
+
+/// The value at `n` as an owned `Value`.
+pub fn Doc.value(d: Doc, n: u64) -> Value {
+    let x = d.nodes[n]
+    match x.kind {
+        .Int => Value.Int { v: x.int },
+        .Bytes => Value.Bytes { v: d.bytes(n) },
+        .List => {
+            let items: Vec<Value> = []
+            for c in d.children(n) { items.push(d.value(c)) }
+            Value.List { items }
+        },
+        .Dict => {
+            let keys: Vec<Vec<u8>> = []
+            let values: Vec<Value> = []
+            let cs = d.children(n)
+            let k: u64 = 0
+            while k + 1 < cs.len() {
+                keys.push(d.bytes(cs[k]))
+                values.push(d.value(cs[k + 1]))
+                k = k + 2
+            }
+            Value.Dict { keys, values }
+        },
+    }
+}
+
+// ---------------------------------------------------------------- writing
+
+pub fn Value.str(s: str) -> Value { Value.Bytes { v: std.bytes.of_str(s) } }
+
+/// A dictionary from text keys.
+pub fn Value.dict(pairs: Vec<(str, Value)>) -> Value {
+    let keys: Vec<Vec<u8>> = []
+    let values: Vec<Value> = []
+    for (k, v) in pairs {
+        keys.push(std.bytes.of_str(k))
+        values.push(v.clone())
+    }
+    Value.Dict { keys, values }
+}
+
+/// The canonical encoding of `v`: dictionary keys sorted bytewise (a
+/// repeated key keeps its last value), numbers in shortest form.
+pub fn encode(v: Value) -> Vec<u8> {
+    let out: Vec<u8> = []
+    write(v, mut out)
+    out
+}
+
+priv fn push_str(mut out: Vec<u8>, s: str) {
+    for b in std.bytes.of_str(s) { out.push(b) }
+}
+
+priv fn push_bytes(mut out: Vec<u8>, b: [u8]) {
+    push_str(mut out, "${b.len()}:")
+    for x in b { out.push(x) }
+}
+
+priv fn write(value: Value, mut out: Vec<u8>) {
+    match value {
+        .Int { v } => push_str(mut out, "i${v}e"),
+        .Bytes { v } => push_bytes(mut out, v),
+        .List { items } => {
+            out.push('l')
+            for x in items { write(x, mut out) }
+            out.push('e')
+        },
+        .Dict { keys, values } => {
+            out.push('d')
+            for i in sorted_keys(keys) {
+                push_bytes(mut out, keys[i])
+                write(values[i], mut out)
+            }
+            out.push('e')
+        },
+    }
+}
+
+/// Indexes of `keys` in byte order, the last of each repeated key only.
+priv fn sorted_keys(keys: Vec<Vec<u8>>) -> Vec<u64> {
+    let order: Vec<u64> = []
+    for i in 0..keys.len() { order.push(i) }
+    // Stable, so repeats stay in file order and the last one wins below.
+    order.sort_by { a, b => std.bytes.cmp(keys[a], keys[b]) }
+    let out: Vec<u64> = []
+    for k in 0..order.len() {
+        if k + 1 < order.len() && std.bytes.eq(keys[order[k]], keys[order[k + 1]]) { continue }
+        out.push(order[k])
+    }
+    out
+}

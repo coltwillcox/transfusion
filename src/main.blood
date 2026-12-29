@@ -104,10 +104,26 @@ impl batatui.Application for Runner {
 
 pub fn main() fails { std.sys.IoError } {
     provide { std.sys.Host, std.os.Libc, batatui.WinConsoleSys } {
-        let args = std.os.args()
-        if args.len() > 0 && (args[args.len() - 1] == "--version" || args[args.len() - 1] == "-V") {
-            std.sys.Stdio.write_out(banner())?
-            return
+        match command_of(std.os.args()) {
+            .Ui => {},
+            .Version => {
+                std.sys.Stdio.write_out(banner())?
+                return
+            },
+            .Help => {
+                std.sys.Stdio.write_out(std.bytes.of_str(USAGE))?
+                return
+            },
+            .Info { path } => {
+                let code = run_info(path)
+                if code != 0 { std.os.exit(code) }
+                return
+            },
+            .Wrong { msg } => {
+                let _ = complain(msg)
+                std.sys.Stdio.write_err_bytes(std.bytes.of_str(USAGE))?
+                std.os.exit(2)
+            },
         }
         let r = Runner.new()
         let file = r.load_settings()

@@ -1,0 +1,117 @@
+namespace transfusion
+
+// The command line: no arguments opens the interface; the rest are small
+// tools that print and exit.
+
+pub enum Command {
+    Ui,
+    Version,
+    Help,
+    /// Describe a .torrent file.
+    Info { path: str },
+    /// The arguments make no sense: what to say about them.
+    Wrong { msg: str },
+}
+
+pub const USAGE: str = "usage: transfusion [command]
+
+  (none)              open the interface
+  info FILE.torrent   describe a torrent: name, info-hash, pieces, files, trackers
+  -V, --version       print the version
+  -h, --help          print this
+"
+
+/// What `args` (without the program's name) ask for.
+pub fn command_of(args: Vec<str>) -> Command {
+    if args.len() == 0 { return .Ui }
+    let first = args[0].clone()
+    if first == "-V" || first == "--version" { return .Version }
+    if first == "-h" || first == "--help" || first == "help" { return .Help }
+    if first == "info" {
+        if args.len() != 2 { return .Wrong { msg: "info takes one file: transfusion info FILE.torrent" } }
+        return .Info { path: args[1].clone() }
+    }
+    .Wrong { msg: "no command \"$first\"" }
+}
+
+/// `info`'s report on `t`.
+pub fn info_text(t: transfusion.meta.Torrent) -> str {
+    let out = ""
+    out.push(field("Name:", t.name))
+    out.push(field("Info-hash:", transfusion.meta.hex(t.info_hash)))
+    let pieces = t.piece_count()
+    out.push(field("Size:", "${transfusion.ui.bytes(t.size)} in $pieces piece${if pieces == 1 { "" } else { "s" }} of ${transfusion.ui.bytes(t.piece_length)}"))
+    out.push(field("Private:", if t.private { "yes: its trackers only, no DHT or peer exchange" } else { "no" }))
+    let made = match t.created { .Some(secs) => date_of(secs), .None => "" }
+    if made != "" || t.created_by != "" {
+        let by = if t.created_by == "" { "" } else if made == "" { "by ${t.created_by}" } else { " by ${t.created_by}" }
+        out.push(field("Created:", "$made$by"))
+    }
+    if t.comment != "" { out.push(field("Comment:", t.comment)) }
+    if t.trackers.len() == 0 { out.push(field("Trackers:", "none")) }
+    for k in 0..t.trackers.len() {
+        for u in 0..t.trackers[k].len() {
+            let label = if k == 0 && u == 0 { "Trackers:" } else { "" }
+            let tier = if t.trackers.len() > 1 && u == 0 { "${k + 1}. " } else if t.trackers.len() > 1 { "   " } else { "" }
+            out.push(field(label, "$tier${t.trackers[k][u]}"))
+        }
+    }
+    for k in 0..t.web_seeds.len() { out.push(field(if k == 0 { "Web seeds:" } else { "" }, t.web_seeds[k])) }
+
+    let shown: Vec<u64> = []
+    for k in 0..t.files.len() { if !t.files[k].pad { shown.push(k) } }
+    let pads = t.files.len() - shown.len()
+    out.push("\nFiles (${shown.len()}${if pads > 0 { ", and $pads padding" } else { "" }}):\n")
+    let w: u64 = 0
+    for k in shown { if transfusion.ui.bytes(t.files[k].size).len() > w { w = transfusion.ui.bytes(t.files[k].size).len() } }
+    for k in shown {
+        let size = transfusion.ui.bytes(t.files[k].size)
+        let path = ""
+        for p in 0..t.files[k].path.len() {
+            if p > 0 { path.push("/") }
+            path.push(t.files[k].path[p])
+        }
+        out.push("  ${spaces(w - size.len())}$size  $path\n")
+    }
+    if t.warnings.len() > 0 {
+        out.push("\nWarnings:\n")
+        for x in t.warnings { out.push("  - $x\n") }
+    }
+    out
+}
+
+/// "Label:     value", values lined up.
+priv fn field(label: str, value: str) -> str { "${label}${pad_to(label, 12)}$value\n" }
+
+priv fn spaces(n: u64) -> str {
+    let out = ""
+    for _ in 0..n { out.push(" ") }
+    out
+}
+
+priv fn pad_to(label: str, w: u64) -> str { if label.len() >= w { " " } else { spaces(w - label.len()) } }
+
+/// "2023-11-14", UTC, for seconds since 1970; the number itself if out of
+/// any sane range.
+pub fn date_of(secs: i64) -> str {
+    if secs < 0 || secs > 32503680000 { return "$secs" }
+    std.time.format_date(std.time.utc(std.time.Timestamp { ns: secs * 1000000000 }).date)
+}
+
+/// Print `info` for the torrent at `path`; the exit code.
+pub fn run_info(path: str) -> u8 needs { std.sys.Fs, std.sys.Stdio } {
+    let data = std.sys.Fs.read(path) catch {
+        std.sys.IoError { kind, .. } => return complain("$path: ${kind.message()}"),
+    }
+    let t = transfusion.meta.parse(data, transfusion.meta.Rules.host()) catch {
+        transfusion.meta.Error { msg } => return complain("$path: $msg"),
+    }
+    std.sys.Stdio.write_out(std.bytes.of_str(info_text(t))) catch { std.sys.IoError { .. } => return 1 }
+    0
+}
+
+/// Say `msg` on stderr; exit code 1.
+pub fn complain(msg: str) -> u8 needs { std.sys.Stdio } {
+    std.sys.Stdio.write_err_bytes(std.bytes.of_str("transfusion: $msg\n")) catch { std.sys.IoError { .. } => return 1 }
+    1
+}

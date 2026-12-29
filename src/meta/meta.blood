@@ -1,0 +1,446 @@
+namespace transfusion.meta
+
+// .torrent files (BEP 3, version 1): what to download, how it splits into
+// pieces, and where each file goes. File names come from strangers, so each
+// one is checked and, where the platform needs it, rewritten (`safe_name`).
+
+/// Why a .torrent cannot be used.
+pub struct Error { pub msg: str }
+
+/// What file names must avoid: Windows forbids more, and macOS and Windows
+/// ignore case, so `A.txt` and `a.txt` would be one file there.
+@derive(Copy, Eq)
+pub struct Rules {
+    pub windows: bool = false,
+    pub fold_case: bool = false,
+}
+
+/// The rules of the machine this runs on.
+pub fn Rules.host() -> Rules {
+    match std.os.target() {
+        .Windows => Rules { windows: true, fold_case: true },
+        .MacOs => Rules { fold_case: true },
+        _ => Rules {},
+    }
+}
+
+pub struct File {
+    /// Folders and name, safe on this machine; a multi-file torrent's start
+    /// with the torrent's name, its top folder.
+    pub path: Vec<str>,
+    pub size: u64,
+    /// Where the file starts in the torrent's data, all files end to end.
+    pub offset: u64,
+    /// Filler that aligns the next file to a piece (BEP 47): never shown,
+    /// never written.
+    pub pad: bool = false,
+    /// The path as the torrent gave it, when it had to change; else "".
+    pub original: str = "",
+}
+
+pub struct Torrent {
+    pub name: str,
+    pub info_hash: [u8; 20],
+    pub piece_length: u64,
+    /// Each piece's SHA-1, 20 bytes each, end to end.
+    pub hashes: Vec<u8>,
+    pub files: Vec<File>,
+    /// All files, padding included.
+    pub size: u64,
+    /// One file, named `name`, rather than a folder.
+    pub single: bool,
+    /// Tracker URLs by tier (BEP 12): try a tier's in turn before the next.
+    pub trackers: Vec<Vec<str>> = [],
+    pub web_seeds: Vec<str> = [],
+    pub comment: str = "",
+    pub created_by: str = "",
+    /// Seconds since 1970, if the file says.
+    pub created: Option<i64> = .None,
+    /// Peers only from its trackers: no DHT, no peer exchange (BEP 27).
+    pub private: bool = false,
+    /// Read anyway, but worth knowing; renamed files among them.
+    pub warnings: Vec<str> = [],
+}
+
+/// Longest file name to keep, in bytes: what Linux, macOS and Windows allow.
+pub const MAX_NAME: u64 = 255
+
+// ---------------------------------------------------------------- reading
+
+/// The torrent in `data`, its names made safe under `rules`.
+pub fn parse(move data: Vec<u8>, rules: Rules) -> Torrent fails { Error } {
+    let d = transfusion.bencode.decode(data) catch {
+        transfusion.bencode.Error { at, msg } => fail Error { msg: "not a torrent file: $msg at byte $at" },
+    }
+    let warnings: Vec<str> = []
+    for w in d.warnings { warnings.push("not written canonically: ${w.msg} at byte ${w.at}") }
+    let root = transfusion.bencode.ROOT
+    if d.kind(root) != .Dict { fail Error { msg: "not a torrent file: no dictionary at the top" } }
+    let info = match d.get(root, "info") {
+        .Some(i) => i,
+        .None => fail Error { msg: "no info dictionary" },
+    }
+    if d.kind(info) != .Dict { fail Error { msg: "info is not a dictionary" } }
+    let (s, e) = d.span(info)
+    let info_hash = std.crypto.sha1(d.data[s..e])
+
+    let v2 = d.get(info, "meta version") is .Some(m) && d.int_of(m) is .Some(2)
+    if v2 && d.get(info, "pieces") is .None { fail Error { msg: "a BitTorrent v2-only torrent: not supported yet" } }
+    if v2 { warnings.push("a hybrid v1 and v2 torrent: read as v1") }
+
+    let piece_length = match d.get(info, "piece length") {
+        .Some(n) => match d.int_of(n) {
+            .Some(v) => if v > 0 { v.to_u64() } else { fail Error { msg: "piece length must be above zero" } },
+            .None => fail Error { msg: "piece length is not a number" },
+        },
+        .None => fail Error { msg: "no piece length" },
+    }
+    let hashes = match d.get(info, "pieces") {
+        .Some(p) => if d.kind(p) == .Bytes { d.bytes(p) } else { fail Error { msg: "pieces is not a string" } },
+        .None => fail Error { msg: "no piece hashes" },
+    }
+    if hashes.len() % 20 != 0 { fail Error { msg: "piece hashes are ${hashes.len()} bytes, not a multiple of 20" } }
+
+    let name_node = utf8_variant(d, info, "name")
+    let raw_name = match name_node { .Some(n) => d.text(n), .None => "" }
+    if name_node is .Some(n) && !d.is_utf8(n) { warnings.push("the name is not UTF-8: shown with replacement characters") }
+    let name = if raw_name == "" {
+        warnings.push("no name: named by its info-hash")
+        hex(info_hash)
+    } else {
+        safe_name(raw_name, rules) catch { Error { msg } => fail Error { msg: "the name: $msg" } }
+    }
+    if name != raw_name && raw_name != "" { warnings.push("the name \"$raw_name\" became \"$name\"") }
+
+    let files: Vec<File> = []
+    let single = d.get(info, "files") is .None
+    if single {
+        let size = match d.get(info, "length") {
+            .Some(n) => length_of(d, n)?,
+            .None => fail Error { msg: "neither length nor files: no data" },
+        }
+        files.push(File { path: [name.clone()], size, offset: 0 })
+    } else {
+        if d.get(info, "length") is .Some(_) { fail Error { msg: "both length and files" } }
+        let list = d.get(info, "files") ?? 0
+        if d.kind(list) != .List { fail Error { msg: "files is not a list" } }
+        let offset: u64 = 0
+        let k: u64 = 0
+        for f in d.children(list) {
+            k = k + 1
+            if d.kind(f) != .Dict { fail Error { msg: "file $k is not a dictionary" } }
+            let size = match d.get(f, "length") {
+                .Some(n) => length_of(d, n)?,
+                .None => fail Error { msg: "file $k has no length" },
+            }
+            let segs = match utf8_variant(d, f, "path") {
+                .Some(p) => p,
+                .None => fail Error { msg: "file $k has no path" },
+            }
+            if d.kind(segs) != .List || d.children(segs).len() == 0 { fail Error { msg: "file $k has an empty path" } }
+            let path: Vec<str> = [name.clone()]
+            let given: Vec<str> = []
+            let utf8 = true
+            for seg in d.children(segs) {
+                if d.kind(seg) != .Bytes { fail Error { msg: "file $k has a path part that is not a string" } }
+                if !d.is_utf8(seg) { utf8 = false }
+                let text = d.text(seg)
+                path.push(safe_name(text, rules) catch { Error { msg } => fail Error { msg: "file $k (\"$text\"): $msg" } })
+                given.push(text)
+            }
+            if !utf8 { warnings.push("file $k's path is not UTF-8: shown with replacement characters") }
+            let pad = is_pad(d, f, given[given.len() - 1])
+            let original = "$raw_name/${join(given)}"
+            let file = File { path, size, offset, pad }
+            if join(file.path) != original { file.original = original }
+            files.push(file)
+            if size > 18446744073709551615 - offset { fail Error { msg: "the files add up past 16 EiB" } }
+            offset = offset + size
+        }
+        if files.len() == 0 { fail Error { msg: "files is empty" } }
+    }
+    unclash(mut files, rules)
+    for f in files {
+        if f.original != "" && !f.pad { warnings.push("\"${f.original}\" is saved as \"${join(f.path)}\"") }
+    }
+
+    let size: u64 = 0
+    for f in files { size = size + f.size }
+    if size == 0 { fail Error { msg: "no data: every file is empty" } }
+    let want = (size + piece_length - 1) / piece_length
+    if hashes.len() / 20 != want {
+        fail Error { msg: "${hashes.len() / 20} piece hashes for $size bytes in pieces of $piece_length: want $want" }
+    }
+
+    let t = Torrent { name, info_hash, piece_length, hashes, files, size, single, warnings }
+    t.private = d.get(info, "private") is .Some(p) && d.int_of(p) is .Some(1)
+    t.trackers = trackers_of(d)
+    t.web_seeds = strings_of(d, d.get(root, "url-list"))
+    t.comment = text_of(d, utf8_variant(d, root, "comment"))
+    t.created_by = text_of(d, d.get(root, "created by"))
+    if d.get(root, "creation date") is .Some(c) { t.created = d.int_of(c) }
+    t
+}
+
+/// `key.utf-8` if it is there and valid (old clients wrote both), else `key`.
+priv fn utf8_variant(d: transfusion.bencode.Doc, dict: u64, key: str) -> Option<u64> {
+    if d.get(dict, "$key.utf-8") is .Some(n) {
+        let fine = match d.kind(n) {
+            .Bytes => d.is_utf8(n),
+            .List => {
+                let ok = true
+                for c in d.children(n) { if d.kind(c) != .Bytes || !d.is_utf8(c) { ok = false } }
+                ok
+            },
+            _ => false,
+        }
+        if fine { return .Some(n) }
+    }
+    d.get(dict, key)
+}
+
+priv fn length_of(d: transfusion.bencode.Doc, n: u64) -> u64 fails { Error } {
+    match d.int_of(n) {
+        .Some(v) => if v >= 0 { v.to_u64() } else { fail Error { msg: "a negative length" } },
+        .None => fail Error { msg: "a length is not a number" },
+    }
+}
+
+/// BEP 47 padding: `attr` holds `p`; older tools only named it so.
+priv fn is_pad(d: transfusion.bencode.Doc, f: u64, last: str) -> bool {
+    if d.get(f, "attr") is .Some(a) && d.text(a).contains("p") { return true }
+    last.starts_with("_____padding_file_")
+}
+
+priv fn text_of(d: transfusion.bencode.Doc, n: Option<u64>) -> str {
+    match n { .Some(x) => d.text(x), .None => "" }
+}
+
+/// A string or a list of strings, as `url-list` may be either.
+priv fn strings_of(d: transfusion.bencode.Doc, n: Option<u64>) -> Vec<str> {
+    let out: Vec<str> = []
+    let x = match n { .Some(x) => x, .None => return out }
+    if d.kind(x) == .Bytes {
+        if d.text(x) != "" { out.push(d.text(x)) }
+    } else {
+        for c in d.children(x) { if d.kind(c) == .Bytes && d.text(c) != "" && !out.contains(d.text(c)) { out.push(d.text(c)) } }
+    }
+    out
+}
+
+/// `announce-list` by tier if it has any URL (BEP 12 says to ignore
+/// `announce` then), else `announce` alone. Each URL once.
+priv fn trackers_of(d: transfusion.bencode.Doc) -> Vec<Vec<str>> {
+    let root = transfusion.bencode.ROOT
+    let tiers: Vec<Vec<str>> = []
+    let seen: Vec<str> = []
+    if d.get(root, "announce-list") is .Some(list) {
+        for tier in d.children(list) {
+            let urls: Vec<str> = []
+            for u in strings_of(d, .Some(tier)) {
+                if !seen.contains(u) {
+                    seen.push(u.clone())
+                    urls.push(u.clone())
+                }
+            }
+            if urls.len() > 0 { tiers.push(urls) }
+        }
+    }
+    if tiers.len() == 0 {
+        let one = text_of(d, d.get(root, "announce"))
+        if one != "" { tiers.push([one]) }
+    }
+    tiers
+}
+
+// ---------------------------------------------------------------- names
+
+/// One file or folder name from a torrent, safe to create on a machine
+/// with `rules`. Refused: empty names, `.` and `..`. Rewritten with `_`:
+/// `/` and NUL everywhere; on Windows also `<>:"\|?*`, control characters,
+/// a trailing dot or space, and the reserved device names (`CON`, `NUL.txt`,
+/// `COM1`...). Names longer than `MAX_NAME` bytes are cut, keeping the
+/// extension.
+pub fn safe_name(s: str, rules: Rules) -> str fails { Error } {
+    if s == "" { fail Error { msg: "an empty name" } }
+    if s == "." || s == ".." { fail Error { msg: "\"$s\" would climb out of the download folder" } }
+    let out = ""
+    let i: u64 = 0
+    while i < s.len() {
+        let j = std.text.next_grapheme(s, i)
+        let c = s[i..j].clone()
+        let bad = c == "/" || c == "\u{0}" || rules.windows && (c.len() == 1 && s.byte(i) < 32 || "<>:\"\\|?*".contains(c))
+        out.push(if bad { "_" } else { c })
+        i = j
+    }
+    if rules.windows {
+        if out.ends_with(".") || out.ends_with(" ") { out = "${out[0..out.len() - 1]}_" }
+        if reserved_on_windows(out) {
+            let dot = std.text.find_sub_in(out, 0, out.len(), ".") ?? out.len()
+            out = "${out[0..dot]}_${out[dot..out.len()]}"
+        }
+    }
+    cut_to(out, MAX_NAME)
+}
+
+/// `CON`, `PRN`, `AUX`, `NUL`, `COM1`-`COM9`, `LPT1`-`LPT9`, whatever the
+/// case or extension.
+pub fn reserved_on_windows(name: str) -> bool {
+    let dot = std.text.find_sub_in(name, 0, name.len(), ".") ?? name.len()
+    let base = std.text.ascii_upper_str(name[0..dot].trim_end())
+    if base == "CON" || base == "PRN" || base == "AUX" || base == "NUL" { return true }
+    base.len() == 4 && (base.starts_with("COM") || base.starts_with("LPT")) && base.byte(3) >= '1' && base.byte(3) <= '9'
+}
+
+/// `s` in at most `max` bytes, cut at a character, the extension kept if short.
+priv fn cut_to(s: str, max: u64) -> str {
+    if s.len() <= max { return s.clone() }
+    let ext = ""
+    let k = s.len()
+    while k > 0 && s.len() - k < 16 {
+        k = k - 1
+        if s.byte(k) == '.' {
+            ext = s[k..s.len()].clone()
+            break
+        }
+    }
+    let room = max - ext.len()
+    let end: u64 = 0
+    while end < s.len() {
+        let next = std.text.next_grapheme(s, end)
+        if next > room { break }
+        end = next
+    }
+    "${s[0..end]}$ext"
+}
+
+priv fn join(parts: Vec<str>) -> str {
+    let out = ""
+    for k in 0..parts.len() {
+        if k > 0 { out.push("/") }
+        out.push(parts[k])
+    }
+    out
+}
+
+/// Two files with one path, or one apart from case where case is ignored,
+/// would write over each other: later ones get " (2)", " (3)"... before the
+/// extension.
+priv fn unclash(mut files: Vec<File>, rules: Rules) {
+    let seen: Map<str, bool> = Map.new()
+    for k in 0..files.len() {
+        if files[k].pad { continue }
+        let key = fold(join(files[k].path), rules)
+        if !seen.contains(key) {
+            seen.insert(key, true)
+            continue
+        }
+        let last = files[k].path.len() - 1
+        let name = files[k].path[last].clone()
+        let dot = last_dot(name)
+        let n: u64 = 2
+        loop {
+            files[k].path[last] = cut_to("${name[0..dot]} ($n)${name[dot..name.len()]}", MAX_NAME)
+            let try_key = fold(join(files[k].path), rules)
+            if !seen.contains(try_key) {
+                seen.insert(try_key, true)
+                break
+            }
+            n = n + 1
+        }
+        if files[k].original == "" { files[k].original = "${join(files[k].path[0..last].to_vec())}/$name" }
+    }
+}
+
+priv fn fold(s: str, rules: Rules) -> str { if rules.fold_case { std.text.lower(s) } else { s.clone() } }
+
+/// Where a name's extension starts, or its length if none (a leading dot,
+/// as in `.hidden`, is not one).
+priv fn last_dot(name: str) -> u64 {
+    let k = name.len()
+    while k > 1 {
+        k = k - 1
+        if name.byte(k) == '.' { return k }
+    }
+    name.len()
+}
+
+// ---------------------------------------------------------------- pieces
+
+pub fn Torrent.piece_count(t: Torrent) -> u64 { t.hashes.len() / 20 }
+
+/// Piece `i`'s size: the piece length, the last one what is left.
+pub fn Torrent.piece_size(t: Torrent, i: u64) -> u64 {
+    let start = i * t.piece_length
+    if start + t.piece_length <= t.size { t.piece_length } else { t.size - start }
+}
+
+/// Piece `i`'s SHA-1.
+pub fn Torrent.piece_hash(t: Torrent, i: u64) -> [u8; 20] {
+    let out: [u8; 20] = [0u8; 20]
+    for k in 0..20 { out[k] = t.hashes[i * 20 + k] }
+    out
+}
+
+/// Part of a piece that falls in one file.
+@derive(Copy, Eq)
+pub struct Slice {
+    pub file: u64,
+    /// Where in the file, and how many bytes.
+    pub offset: u64,
+    pub len: u64,
+}
+
+/// Where piece `i`'s bytes are, file by file, in order. Empty files hold
+/// none and are left out.
+pub fn Torrent.slices_of(t: Torrent, i: u64) -> Vec<Slice> {
+    let out: Vec<Slice> = []
+    let at = i * t.piece_length
+    let end = at + t.piece_size(i)
+    let f = t.file_at(at)
+    while at < end && f < t.files.len() {
+        let file = t.files[f]
+        let stop = file.offset + file.size
+        if stop > at {
+            let n = if stop < end { stop - at } else { end - at }
+            out.push(Slice { file: f, offset: at - file.offset, len: n })
+            at = at + n
+        }
+        f = f + 1
+    }
+    out
+}
+
+/// The file holding byte `at` of the torrent's data (the first with size).
+pub fn Torrent.file_at(t: Torrent, at: u64) -> u64 {
+    // The last file starting at or before `at`, then past any empty ones.
+    let lo: u64 = 0
+    let hi = t.files.len()
+    while hi - lo > 1 {
+        let mid = (lo + hi) / 2
+        if t.files[mid].offset <= at { lo = mid } else { hi = mid }
+    }
+    while lo + 1 < t.files.len() && t.files[lo].offset + t.files[lo].size <= at { lo = lo + 1 }
+    lo
+}
+
+/// The pieces that hold some of file `f`: `first..end`, empty for an
+/// empty file.
+pub fn Torrent.pieces_of(t: Torrent, f: u64) -> (u64, u64) {
+    let file = t.files[f]
+    if file.size == 0 { return (file.offset / t.piece_length, file.offset / t.piece_length) }
+    (file.offset / t.piece_length, (file.offset + file.size - 1) / t.piece_length + 1)
+}
+
+// ---------------------------------------------------------------- text
+
+/// Lowercase hex, as info-hashes are written.
+pub fn hex(bytes: [u8]) -> str {
+    let digits = "0123456789abcdef"
+    let out = std.bytes.Bytes.with_capacity(bytes.len() * 2)
+    for b in bytes {
+        out.push_byte(digits.byte((b >> 4).to_u64()))
+        out.push_byte(digits.byte((b & 15u8).to_u64()))
+    }
+    out.to_str() ?? ""
+}

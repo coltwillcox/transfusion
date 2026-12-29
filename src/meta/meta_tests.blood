@@ -1,0 +1,222 @@
+namespace transfusion.meta
+
+priv fn int(v: i64) -> transfusion.bencode.Value { transfusion.bencode.Value.Int { v } }
+priv fn s(v: str) -> transfusion.bencode.Value { transfusion.bencode.Value.str(v) }
+priv fn list(move items: Vec<transfusion.bencode.Value>) -> transfusion.bencode.Value { transfusion.bencode.Value.List { items } }
+priv fn dict(pairs: Vec<(str, transfusion.bencode.Value)>) -> transfusion.bencode.Value { transfusion.bencode.Value.dict(pairs) }
+
+/// `n` fake 20-byte hashes.
+priv fn hashes(n: u64) -> transfusion.bencode.Value {
+    let v: Vec<u8> = []
+    for i in 0..n * 20 { v.push((i % 251).to_u8()) }
+    transfusion.bencode.Value.Bytes { v }
+}
+
+priv fn file(len: i64, path: Vec<str>) -> transfusion.bencode.Value {
+    let parts: Vec<transfusion.bencode.Value> = []
+    for p in path { parts.push(s(p)) }
+    dict([("length", int(len)), ("path", list(parts))])
+}
+
+/// A torrent of `files` in pieces of `plen`, the right number of hashes.
+priv fn multi(name: str, plen: i64, files: Vec<transfusion.bencode.Value>, total: u64) -> Vec<u8> {
+    let n = (total + plen.to_u64() - 1) / plen.to_u64()
+    transfusion.bencode.encode(dict([
+        ("announce", s("http://tracker.example/announce")),
+        ("info", dict([("name", s(name)), ("piece length", int(plen)), ("pieces", hashes(n)), ("files", list(files.clone()))])),
+    ]))
+}
+
+priv fn refusal(data: Vec<u8>, rules: Rules) -> str {
+    let _ = parse(data.clone(), rules) catch { Error { msg } => return msg }
+    ""
+}
+
+test "a single-file torrent" {
+    let info = dict([("length", int(100000)), ("name", s("debian.iso")), ("piece length", int(32768)), ("pieces", hashes(4)), ("private", int(1))])
+    let data = transfusion.bencode.encode(dict([
+        ("announce", s("http://a.example/announce")),
+        ("comment", s("nightly")),
+        ("created by", s("mktorrent 1.1")),
+        ("creation date", int(1700000000)),
+        ("info", info.clone()),
+        ("url-list", s("https://mirror.example/debian.iso")),
+    ]))
+    let t = parse(data, Rules {})?
+    assert t.name == "debian.iso"
+    assert t.single
+    assert t.size == 100000
+    assert t.piece_count() == 4
+    assert t.piece_size(0) == 32768
+    assert t.piece_size(3) == 100000 - 3 * 32768
+    assert t.files.len() == 1
+    assert t.files[0].path == ["debian.iso"]
+    assert t.private
+    assert t.trackers == [["http://a.example/announce"]]
+    assert t.web_seeds == ["https://mirror.example/debian.iso"]
+    assert t.comment == "nightly"
+    assert t.created_by == "mktorrent 1.1"
+    assert t.created is .Some(1700000000)
+    assert t.warnings.len() == 0
+    assert t.info_hash == std.crypto.sha1(transfusion.bencode.encode(info))
+    assert t.piece_hash(1)[0] == 20u8
+}
+
+test "the info-hash is of the info bytes as written, not as rewritten" {
+    // Keys out of order: reading warns, and the hash is still of these bytes.
+    let info = "d4:name1:x6:lengthi3e12:piece lengthi16384e6:pieces20:aaaaaaaaaaaaaaaaaaaae"
+    let data = std.bytes.of_str("d4:info${info}e")
+    let t = parse(data, Rules {})?
+    assert t.info_hash == std.crypto.sha1(std.bytes.of_str(info))
+    assert t.info_hash != std.crypto.sha1(transfusion.bencode.encode(transfusion.bencode.decode(std.bytes.of_str(info))?.value(0)))
+    assert t.warnings == ["not written canonically: key \"length\" is out of order at byte 17"]
+    assert hex(t.info_hash).len() == 40
+}
+
+test "a multi-file torrent maps pieces onto files" {
+    // 10 + 0 + 25 + 5 = 40 bytes in pieces of 16: [0,16) [16,32) [32,40).
+    let data = multi("set", 16, [file(10, ["a.txt"]), file(0, ["empty"]), file(25, ["sub", "b.bin"]), file(5, ["c"])], 40)
+    let t = parse(data, Rules {})?
+    assert !t.single
+    assert t.size == 40
+    assert t.files.len() == 4
+    assert t.files[2].path == ["set", "sub", "b.bin"]
+    assert t.files[2].offset == 10
+    assert t.files[3].offset == 35
+    assert t.slices_of(0) == [Slice { file: 0, offset: 0, len: 10 }, Slice { file: 2, offset: 0, len: 6 }]
+    assert t.slices_of(1) == [Slice { file: 2, offset: 6, len: 16 }]
+    assert t.slices_of(2) == [Slice { file: 2, offset: 22, len: 3 }, Slice { file: 3, offset: 0, len: 5 }]
+    assert t.pieces_of(0) == (0, 1)
+    assert t.pieces_of(1) == (0, 0)
+    assert t.pieces_of(2) == (0, 3)
+    assert t.pieces_of(3) == (2, 3)
+    assert t.file_at(10) == 2
+    assert t.file_at(39) == 3
+}
+
+test "every byte of every piece lands in exactly one file" (seed: u64, mut t: std.Tape) {
+    let files: Vec<transfusion.bencode.Value> = []
+    let total: u64 = 0
+    for k in 0..t.pick(6) + 1 {
+        let n = t.pick(70)
+        total = total + n
+        files.push(file(n.to_i64(), ["f$k"]))
+    }
+    t.assume(total > 0)
+    let plen = (t.pick(40) + 1).to_i64()
+    let tor = parse(multi("x", plen, files, total), Rules {})?
+    let covered: Vec<u64> = []
+    for _ in 0..tor.files.len() { covered.push(0) }
+    let at: u64 = 0
+    for p in 0..tor.piece_count() {
+        let sum: u64 = 0
+        for sl in tor.slices_of(p) {
+            assert sl.len > 0
+            // Slices follow each other through the data with no gap.
+            assert tor.files[sl.file].offset + sl.offset == at
+            assert sl.offset + sl.len <= tor.files[sl.file].size
+            covered[sl.file] = covered[sl.file] + sl.len
+            at = at + sl.len
+            sum = sum + sl.len
+            let (a, z) = tor.pieces_of(sl.file)
+            assert a <= p && p < z
+        }
+        assert sum == tor.piece_size(p)
+    }
+    assert at == total
+    for f in 0..tor.files.len() { assert covered[f] == tor.files[f].size }
+}
+
+test "trackers by tier, each once; announce-list wins over announce" {
+    let data = transfusion.bencode.encode(dict([
+        ("announce", s("http://ignored.example/a")),
+        ("announce-list", list([list([s("http://one.example/a"), s("udp://two.example:80")]), list([]), list([s("http://one.example/a"), s("http://three.example/a")])])),
+        ("info", dict([("length", int(1)), ("name", s("x")), ("piece length", int(16)), ("pieces", hashes(1))])),
+    ]))
+    let t = parse(data, Rules {})?
+    assert t.trackers == [["http://one.example/a", "udp://two.example:80"], ["http://three.example/a"]]
+}
+
+/// A torrent of one 16-byte piece named "x", with `extra` in its info.
+priv fn info_with(extra: Vec<(str, transfusion.bencode.Value)>) -> Vec<u8> {
+    let pairs: Vec<(str, transfusion.bencode.Value)> = [("name", s("x")), ("piece length", int(16)), ("pieces", hashes(1))]
+    for p in extra { pairs.push(p.clone()) }
+    transfusion.bencode.encode(dict([("info", dict(pairs))]))
+}
+
+test "broken torrents say what is wrong" {
+    let r = Rules {}
+    assert refusal(std.bytes.of_str("hello"), r) == "not a torrent file: unexpected byte 104 at byte 0"
+    assert refusal(std.bytes.of_str("le"), r) == "not a torrent file: no dictionary at the top"
+    assert refusal(std.bytes.of_str("de"), r) == "no info dictionary"
+    assert refusal(info_with([]), r) == "neither length nor files: no data"
+    assert refusal(info_with([("length", int(-1))]), r) == "a negative length"
+    assert refusal(info_with([("length", int(0))]), r) == "no data: every file is empty"
+    assert refusal(info_with([("length", int(17))]), r) == "1 piece hashes for 17 bytes in pieces of 16: want 2"
+    assert refusal(info_with([("length", int(1)), ("files", list([]))]), r) == "both length and files"
+    assert refusal(info_with([("files", list([]))]), r) == "files is empty"
+    assert refusal(info_with([("files", list([dict([("length", int(1)), ("path", list([]))])]))]), r) == "file 1 has an empty path"
+    assert refusal(info_with([("files", list([file(1, ["ok", ".."])]))]), r) == "file 1 (\"..\"): \"..\" would climb out of the download folder"
+    assert refusal(info_with([("files", list([file(1, ["a", ""])]))]), r) == "file 1 (\"\"): an empty name"
+    assert refusal(transfusion.bencode.encode(dict([("info", dict([("meta version", int(2)), ("name", s("x")), ("piece length", int(16))]))])), r) == "a BitTorrent v2-only torrent: not supported yet"
+}
+
+test "names are made safe for the platform" {
+    let posix = Rules {}
+    let win = Rules { windows: true, fold_case: true }
+    assert safe_name("a/b", posix)? == "a_b"
+    assert safe_name("/etc/passwd", posix)? == "_etc_passwd"
+    assert safe_name("what?.txt", posix)? == "what?.txt"
+    assert safe_name("what?.txt", win)? == "what_.txt"
+    assert safe_name("C:\\evil", win)? == "C__evil"
+    assert safe_name("a<b>c:d\"e|f*g", win)? == "a_b_c_d_e_f_g"
+    assert safe_name("tab\there", win)? == "tab_here"
+    assert safe_name("ends.", win)? == "ends_"
+    assert safe_name("ends ", win)? == "ends_"
+    assert safe_name("ends.", posix)? == "ends."
+    assert safe_name("CON", win)? == "CON_"
+    assert safe_name("nul.txt", win)? == "nul_.txt"
+    assert safe_name("com7.tar.gz", win)? == "com7_.tar.gz"
+    assert safe_name("CONSOLE", win)? == "CONSOLE"
+    assert safe_name("COM0", win)? == "COM0"
+    assert safe_name("CON", posix)? == "CON"
+    assert safe_name("Ünïcødé ✓", win)? == "Ünïcødé ✓"
+    let long = ""
+    for _ in 0..300 { long.push("é") }
+    let cut = safe_name("$long.mkv", posix)?
+    assert cut.len() <= MAX_NAME
+    assert cut.ends_with("é.mkv")
+}
+
+test "renamed and clashing files are reported, each saved apart" {
+    let files: Vec<transfusion.bencode.Value> = [file(1, ["Read Me.txt"]), file(1, ["read me.txt"]), file(1, ["Read Me.txt"]), file(1, ["aux.c"])]
+    let posix = parse(multi("p", 16, files, 4), Rules {})?
+    assert posix.files[0].path[1] == "Read Me.txt"
+    assert posix.files[1].path[1] == "read me.txt"
+    // The same path twice clashes on every system.
+    assert posix.files[2].path[1] == "Read Me (2).txt"
+    assert posix.files[2].original == "p/Read Me.txt"
+    assert posix.warnings == ["\"p/Read Me.txt\" is saved as \"p/Read Me (2).txt\""]
+    let win = parse(multi("p", 16, files, 4), Rules { windows: true, fold_case: true })?
+    assert win.files[1].path[1] == "read me (2).txt"
+    assert win.files[2].path[1] == "Read Me (3).txt"
+    assert win.files[3].path[1] == "aux_.c"
+    assert win.warnings.len() == 3
+    assert win.warnings[2] == "\"p/aux.c\" is saved as \"p/aux_.c\""
+}
+
+test "padding files are marked and the UTF-8 variants preferred" {
+    let pad = dict([("attr", s("p")), ("length", int(6)), ("path", list([s(".pad"), s("6")]))])
+    let named = dict([("length", int(2)), ("path", list([s("x")])), ("path.utf-8", list([s("ñ")]))])
+    let data = transfusion.bencode.encode(dict([("info", dict([
+        ("files", list([file(10, ["a"]), pad, named])),
+        ("name", s("old")), ("name.utf-8", s("nuevo")), ("piece length", int(16)), ("pieces", hashes(2)),
+    ]))]))
+    let t = parse(data, Rules {})?
+    assert t.name == "nuevo"
+    assert t.files[1].pad
+    assert !t.files[0].pad
+    assert t.files[2].path == ["nuevo", "ñ"]
+    assert t.files[2].offset == 16
+    assert t.warnings.len() == 0
+}

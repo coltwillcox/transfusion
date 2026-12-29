@@ -111,11 +111,17 @@ Built with 💜 in **Blood**, using **Batatui**.
 - F-keys, vim keys and the mouse, with the wheel
 - Resizes down to tiny terminals without falling over
 
+### 🧪 The first of the engine
+- **`transfusion info FILE.torrent`** - name, info-hash, size and pieces, privacy, trackers by tier, web seeds and files
+- Reads what real torrents get wrong (unsorted keys, odd numbers, old non-UTF-8 names) and says so
+- The info-hash is taken of the `info` bytes exactly as written, never of a tidied copy
+- File names from strangers are made safe: `..` is refused, `/` and, on Windows, `<>:"\|?*`, `CON`, `NUL.txt` and friends are rewritten, and files that would land on each other are kept apart
+
 ---
 
 ## 🛣️ The road ahead
 
-1. **Plasma** - bencode, .torrent parsing, the info-hash, rechecking data on disk
+1. **Plasma** - ~~bencode, .torrent parsing, the info-hash~~ done; rechecking data on disk, network groundwork
 2. **First donation** - trackers, the peer wire, downloading and seeding a real torrent
 3. **The ward on the real engine** - this interface, with resume data
 4. **Magnets and the swarm** - magnet links, UDP trackers, DHT, peer exchange
@@ -164,7 +170,7 @@ blood test                                  # run the tests
 blood lint                                  # check the style
 ```
 
-`transfusion --version` prints the version.
+`transfusion --version` prints the version, `transfusion --help` the commands.
 
 Linux is tested. macOS (Apple Silicon) and Windows are targets from the start,
 but have not been run yet.
@@ -177,6 +183,9 @@ but have not been run yet.
 | `src/demo/` | The demo engine the interface runs on for now |
 | `src/ui/` | The interface: state, keys, drawing, themes |
 | `src/config/` | Settings in `config.toml`, in each platform's folder |
+| `src/bencode/` | Bencode: a lenient reader that keeps every value's bytes, a canonical writer |
+| `src/meta/` | .torrent files: pieces, files, trackers, safe names, the info-hash |
+| `src/cli.blood` | The command line: `info`, `--help`, `--version` |
 | `spikes/` | Phase 0 experiments: network, disk, hashing, HTTP |
 | `vendor/batatui/` | Batatui, vendored with a Windows console fix ([VENDORED.md](vendor/batatui/VENDORED.md)) |
 
