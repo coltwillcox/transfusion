@@ -91,7 +91,8 @@ jobs:
           grep "  $archive\$" SHA256SUMS.txt > archive.sha256
           if command -v sha256sum >/dev/null; then sha256sum -c archive.sha256; else shasum -a 256 -c archive.sha256; fi
           case "$archive" in
-            *.zip) unzip -q "$archive" -d "$dir" ;;
+            # Git Bash on the Windows runners has no unzip; 7-Zip is there.
+            *.zip) if command -v unzip >/dev/null; then unzip -q "$archive" -d "$dir"; else 7z x -y -bd "-o$dir" "$archive" >/dev/null; fi ;;
             *) tar -xzf "$archive" -C "$dir" ;;
           esac
           if [ -d "$dir/std-store" ]; then bin="$dir"
@@ -111,6 +112,11 @@ jobs:
 
       - name: Show the toolchain
         run: blood --version
+
+      # The packages package.lock pins (http and what it needs, toml),
+      # downloaded and checked against the lock before anything builds.
+      - name: Fetch packages
+        run: blood pkg fetch
 
       # Runs on the runner's own architecture: a release is only cut when the
       # tests pass on every OS.
