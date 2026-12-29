@@ -76,3 +76,19 @@ test "released blocks go to the next peer; the endgame asks twice" {
     assert dup == a
     assert p.next(all, [a, b]).is_none()
 }
+
+test "skipped pieces are never asked for; high ones come first" {
+    let p = Picker.new(16384, 16384 * 4, [false, false, false, false])
+    p.set_priorities([SKIP, 1u8, 3u8, NORMAL])
+    assert p.missing == 3
+    let all = peer_with(4, [0, 1, 2, 3])
+    // Piece 2 is high, 3 normal, 1 low, 0 never.
+    assert p.next(all, []) is .Some(Req { piece: 2, .. })
+    assert p.next(all, []) is .Some(Req { piece: 3, .. })
+    assert p.next(all, []) is .Some(Req { piece: 1, .. })
+    assert p.next(peer_with(4, [0]), []).is_none()
+    p.done(1)
+    p.done(2)
+    p.done(3)
+    assert p.missing == 0
+}

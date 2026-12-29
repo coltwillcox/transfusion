@@ -4,7 +4,18 @@ namespace transfusion.download
 // connects to more peers if there is room, waits (briefly) for any socket
 // to be ready, reads and writes what is ready, keeps every unchoked peer's
 // request pipeline full, and drops peers that stall. Whole pieces are
-// hashed and written as they complete.
+// hashed and written as they complete, and announced to every peer.
+//
+// It gives as well as takes: peers that came to us join once their
+// handshake is read (`add_incoming`), requests are served from disk to the
+// peers we unchoke, and every ten seconds the best of the interested peers
+// are unchoked (those that give us most while downloading, those we give
+// most once seeding), with one more chosen at random every thirty seconds.
+// Allowances set by the engine each turn keep both directions under the
+// speed limits.
+
+/// No limit.
+pub const UNLIMITED: u64 = 0xffff_ffff_ffff_ffff
 
 @derive(Copy, Eq)
 pub enum Stage {
@@ -38,9 +49,22 @@ pub struct Peer {
     /// `got` at the last `measure`, and the rate since, bytes per second.
     pub got_before: u64 = 0,
     pub rate: u64 = 0,
+    /// It came to us, rather than we to it.
+    pub inbound: bool = false,
+    /// We choke it: its requests are not served.
+    pub choking: bool = true,
+    /// It wants something we have.
+    pub interested: bool = false,
+    /// We told it we are interested.
+    pub told_interest: bool = false,
+    /// Its requests not served yet, oldest first.
+    pub wants: Vec<Req> = [],
+    /// Payload sent to it, and the rate since the last `measure`.
+    pub sent: u64 = 0,
+    pub sent_before: u64 = 0,
+    pub up_rate: u64 = 0,
 }
 
-@derive(Copy)
 pub struct Limits {
     pub max_peers: u64 = 40,
     /// Blocks asked of one peer at a time: 32 * 16 KiB in flight.
@@ -54,6 +78,14 @@ pub struct Limits {
     pub idle_ns: u64 = 60_000_000_000,
     /// How long one turn waits for a socket.
     pub turn_ns: u64 = 200_000_000,
+    /// Peers unchoked at once, the optimistic one included.
+    pub upload_slots: u64 = 4,
+    pub choke_ns: u64 = 10_000_000_000,
+    pub optimistic_ns: u64 = 30_000_000_000,
+    /// The largest block a peer may ask for (BEP 3 says 16 KiB; some ask 32).
+    pub max_request: u64 = 131_072,
+    /// Requests queued per peer before more are refused.
+    pub max_wants: u64 = 250,
 }
 
 pub struct Session {
@@ -74,6 +106,17 @@ pub struct Session {
     pub bad: u64 = 0,
     /// The last write error, if any; the download stops on one.
     pub disk_error: str = "",
+    /// Payload sent, all peers.
+    pub uploaded: u64 = 0,
+    /// Bytes this turn may still read and send: the engine sets them from
+    /// the speed limits.
+    pub down_allow: u64 = UNLIMITED,
+    pub up_allow: u64 = UNLIMITED,
+    pub next_choke: u64 = 0,
+    /// The optimistic unchoke, by peer id; 0 for none.
+    pub optimistic: u64 = 0,
+    pub next_optimistic: u64 = 0,
+    pub rng: u64 = 0x9e37_79b9_7f4a_7c15,
 }
 
 pub fn Session.new(t: transfusion.meta.Torrent, dir: str, peer_id: [u8; 20], have: [bool]) -> Session {
@@ -152,8 +195,9 @@ pub fn Session.turn(mut s: Session) needs { std.sys.Net, std.sys.Poll, std.sys.C
         let _ = transfusion.net.raw_wait([], s.limits.turn_ns) ?? []
         return
     }
-    let socks: Vec<(i32, bool)> = []
-    for p in s.peers { socks.push((p.raw, p.stage is .Connecting || p.out.len() > 0)) }
+    let socks: Vec<(i32, bool, bool)> = []
+    // Over the download allowance, Ready peers are not read this turn.
+    for p in s.peers { socks.push((p.raw, !(p.stage is .Ready) || s.down_allow > 0, p.stage is .Connecting || p.out.len() > 0)) }
     let events = transfusion.net.raw_wait(socks, s.limits.turn_ns) ?? []
     let drops: Vec<(u64, str)> = []
     for ev in events {
@@ -163,6 +207,7 @@ pub fn Session.turn(mut s: Session) needs { std.sys.Net, std.sys.Poll, std.sys.C
         if why != "" { drops.push((k, why)) }
     }
     let now = std.sys.Clock.now()
+    if now >= s.next_choke { s.rechoke(now) }
     for k in 0..s.peers.len() {
         let already = false
         for (d, _) in drops { if d == k { already = true } }
@@ -191,10 +236,11 @@ priv fn Session.serve(mut s: Session, k: u64, readable: bool, writable: bool) ->
     if readable {
         // Read what is there, up to 1 MiB a turn so one fast peer does not
         // starve the rest.
-        let budget: u64 = 1 << 20
-        loop {
-            let got = std.bytes.Bytes.with_capacity(65536)
-            let n = transfusion.net.raw_recv(s.peers[k].raw, mut got, 65536) catch {
+        let budget: u64 = if s.down_allow < (1 << 20) { s.down_allow } else { 1 << 20 }
+        while budget > 0 {
+            let max = if budget < 65536 { budget } else { 65536 }
+            let got = std.bytes.Bytes.with_capacity(max)
+            let n = transfusion.net.raw_recv(s.peers[k].raw, mut got, max) catch {
                 transfusion.net.NetError { msg, .. } => {
                     closed = msg
                     break
@@ -202,6 +248,7 @@ priv fn Session.serve(mut s: Session, k: u64, readable: bool, writable: bool) ->
             }
             if n == 0 { break }
             s.peers[k].inbox.push(got.view_of())
+            if s.down_allow != UNLIMITED { s.down_allow = if n >= s.down_allow { 0 } else { s.down_allow - n } }
             if n >= budget { break }
             budget = budget - n
         }
@@ -209,6 +256,7 @@ priv fn Session.serve(mut s: Session, k: u64, readable: bool, writable: bool) ->
         if why != "" { return why }
     }
     if closed != "" { return closed }
+    s.give(k)
     s.fill(k)
     let sent = try { flush(mut s.peers[k])?; "" } catch { transfusion.net.NetError { msg, .. } => msg }
     sent
@@ -225,7 +273,7 @@ priv fn Session.read_messages(mut s: Session, k: u64) -> str needs { std.sys.Clo
         s.peers[k].stage = .Ready
         s.peers[k].since = std.sys.Clock.now()
         s.peers[k].last_block = std.sys.Clock.now()
-        queue(mut s.peers[k], .Interested)
+        s.greet(k)
     }
     loop {
         let body = match s.peers[k].inbox.frame(transfusion.peer.MAX_MESSAGE) {
@@ -256,6 +304,27 @@ priv fn Session.on_message(mut s: Session, k: u64, m: transfusion.peer.Message) 
             } else {
                 s.picker.add_have(piece)
             }
+        },
+        .Interested => {
+            s.peers[k].interested = true
+            // A free slot is given at once, not at the next round.
+            s.next_choke = 0
+        },
+        .NotInterested => {
+            s.peers[k].interested = false
+            s.peers[k].wants.clear()
+        },
+        .Request { piece, begin, length } => {
+            if s.peers[k].choking { return "" }
+            if length == 0 || length > s.limits.max_request { return "asked for $length bytes at once" }
+            if piece >= s.picker.count() || !s.picker.have[piece] || begin + length > s.picker.piece_size(piece) { return "asked for what we do not have" }
+            if s.peers[k].wants.len() >= s.limits.max_wants { return "" }
+            s.peers[k].wants.push(Req { piece, begin, len: length })
+        },
+        .Cancel { piece, begin, length } => {
+            let keep: Vec<Req> = []
+            for r in s.peers[k].wants { if !(r.piece == piece && r.begin == begin && r.len == length) { keep.push(r) } }
+            s.peers[k].wants = keep
         },
         .Unchoke => {
             s.peers[k].choked = false
@@ -301,7 +370,15 @@ priv fn Session.finish_piece(mut s: Session, piece: u64, data: Vec<u8>) needs { 
         },
     }
     s.picker.done(piece)
+    let finished = s.done()
     for j in 0..s.peers.len() {
+        if s.peers[j].stage is .Ready {
+            queue(mut s.peers[j], .Have { piece })
+            if finished && s.peers[j].told_interest {
+                queue(mut s.peers[j], .NotInterested)
+                s.peers[j].told_interest = false
+            }
+        }
         let keep: Vec<Req> = []
         let cancels: Vec<Req> = []
         for r in s.peers[j].asked { if r.piece == piece { cancels.push(r) } else { keep.push(r) } }
@@ -323,7 +400,7 @@ priv fn Session.fill(mut s: Session, k: u64) {
 }
 
 /// Time-based care for peer `k`: refill, flush, and give up on stalls.
-priv fn Session.tend(mut s: Session, k: u64, now: u64) -> str needs { std.sys.Net } {
+priv fn Session.tend(mut s: Session, k: u64, now: u64) -> str needs { std.sys.Net, std.sys.Fs } {
     let since = now - s.peers[k].since
     match s.peers[k].stage {
         .Connecting => if since > s.limits.connect_ns { return "no answer" },
@@ -331,9 +408,11 @@ priv fn Session.tend(mut s: Session, k: u64, now: u64) -> str needs { std.sys.Ne
         .Ready => {
             let quiet = now - s.peers[k].last_block
             if s.peers[k].asked.len() > 0 && quiet > s.limits.snub_ns { return "stopped sending" }
-            if quiet > s.limits.idle_ns && s.pool.len() > 0 { return "nothing to give" }
+            if quiet > s.limits.idle_ns && s.pool.len() > 0 && !s.peers[k].interested { return "nothing to give" }
+            if s.done() && s.peers[k].counted && s.peers[k].pieces.total() == s.picker.count() { return "both seeding" }
         },
     }
+    s.give(k)
     let before = s.peers[k].asked.len()
     s.fill(k)
     if s.peers[k].asked.len() > before && before == 0 { s.peers[k].last_block = now }
@@ -348,12 +427,117 @@ priv fn Session.drop_peer(mut s: Session, k: u64) needs { std.sys.Net } {
     let _ = s.peers.swap_remove(k) ?? return
 }
 
+/// What we have, as a bitfield.
+pub fn Session.pieces(s: Session) -> transfusion.peer.Pieces {
+    let p = transfusion.peer.Pieces.empty(s.picker.count())
+    for i in 0..s.picker.count() { if s.picker.have[i] { p.set(i) ?? () } }
+    p
+}
+
+/// Right after the handshakes: say what we have, and that we want more.
+priv fn Session.greet(mut s: Session, k: u64) {
+    if s.picker.have_bytes() > 0 { queue(mut s.peers[k], .Bitfield { bits: s.pieces().bits }) }
+    if !s.done() {
+        queue(mut s.peers[k], .Interested)
+        s.peers[k].told_interest = true
+    }
+}
+
+/// A peer that connected to us, its handshake read already (and naming this
+/// torrent): it joins with ours sent back. `rest` is what came after its
+/// handshake. False if there is no room; the socket is closed then.
+pub fn Session.add_incoming(mut s: Session, raw: i32, addr: std.sys.SocketAddr, hello: transfusion.peer.Hello, rest: [u8]) -> bool
+    needs { std.sys.Net, std.sys.Clock } {
+    if s.peers.len() >= s.limits.max_peers + s.limits.max_peers / 4 || hello.peer_id == s.peer_id {
+        transfusion.net.raw_close(raw)
+        return false
+    }
+    let now = std.sys.Clock.now()
+    let p = Peer {
+        id: s.next_id, raw, addr, stage: .Ready, since: now, inbound: true,
+        pieces: transfusion.peer.Pieces.empty(s.picker.count()), last_block: now, client: transfusion.peer.client_of(hello.peer_id),
+    }
+    s.next_id = s.next_id + 1
+    p.inbox.push(rest)
+    for b in transfusion.peer.handshake(s.t.info_hash, s.peer_id) { p.out.push(b) }
+    s.peers.push(p)
+    let k = s.peers.len() - 1
+    s.greet(k)
+    let seen = false
+    for a in s.known { if a == addr { seen = true } }
+    if !seen { s.known.push(addr) }
+    true
+}
+
+/// Send peer `k` the blocks it asked for, while the upload allowance and
+/// its send queue allow.
+priv fn Session.give(mut s: Session, k: u64) needs { std.sys.Fs } {
+    while s.peers[k].wants.len() > 0 && s.peers[k].out.len() < 131_072 && s.up_allow > 0 && !s.peers[k].choking {
+        let r = s.peers[k].wants[0]
+        s.peers[k].wants = s.peers[k].wants[1..s.peers[k].wants.len()].to_vec()
+        let block = transfusion.storage.read_block(s.dir, s.t, r.piece, r.begin, r.len) catch {
+            std.sys.IoError { .. } => continue,
+        }
+        queue(mut s.peers[k], .Piece { piece: r.piece, begin: r.begin, block })
+        s.peers[k].sent = s.peers[k].sent + r.len
+        s.uploaded = s.uploaded + r.len
+        if s.up_allow != UNLIMITED { s.up_allow = if r.len >= s.up_allow { 0 } else { s.up_allow - r.len } }
+    }
+}
+
+priv fn Session.random(mut s: Session) -> u64 {
+    s.rng = transfusion.demo.mix(s.rng ^ 0x9e37_79b9_7f4a_7c15)
+    s.rng
+}
+
+/// The choke round: unchoke the interested peers that do most for us (or,
+/// seeding, those we do most for), plus one optimistic pick; choke the rest.
+pub fn Session.rechoke(mut s: Session, now: u64) {
+    s.next_choke = now + s.limits.choke_ns
+    let seeding = s.done()
+    // The optimistic one: kept for its term while it stays and wants.
+    let opt_alive = false
+    for p in s.peers { if p.id == s.optimistic && p.stage is .Ready && p.interested { opt_alive = true } }
+    if !opt_alive || now >= s.next_optimistic {
+        let choked: Vec<u64> = []
+        for p in s.peers { if p.stage is .Ready && p.interested && p.choking { choked.push(p.id) } }
+        s.optimistic = if choked.len() == 0 { 0 } else { choked[s.random() % choked.len()] }
+        s.next_optimistic = now + s.limits.optimistic_ns
+    }
+    // The rest by what they are worth.
+    let ranked: Vec<(u64, u64)> = []
+    for p in s.peers {
+        if !(p.stage is .Ready) || !p.interested || p.id == s.optimistic { continue }
+        ranked.push((if seeding { p.up_rate } else { p.rate }, p.id))
+    }
+    ranked.sort()
+    let regular = if s.limits.upload_slots > 1 { s.limits.upload_slots - 1 } else { 1 }
+    let chosen: Vec<u64> = []
+    let n = ranked.len()
+    for j in 0..n { if chosen.len() < regular { chosen.push(ranked[n - 1 - j].1) } }
+    if s.optimistic != 0 { chosen.push(s.optimistic) }
+    for k in 0..s.peers.len() {
+        if !(s.peers[k].stage is .Ready) { continue }
+        let want = chosen.contains(s.peers[k].id)
+        if want && s.peers[k].choking {
+            s.peers[k].choking = false
+            queue(mut s.peers[k], .Unchoke)
+        } else if !want && !s.peers[k].choking {
+            s.peers[k].choking = true
+            s.peers[k].wants.clear()
+            queue(mut s.peers[k], .Choke)
+        }
+    }
+}
+
 /// Work out each peer's rate over the last `elapsed_ns`.
 pub fn Session.measure(mut s: Session, elapsed_ns: u64) {
     if elapsed_ns == 0 { return }
     for k in 0..s.peers.len() {
         s.peers[k].rate = (s.peers[k].got - s.peers[k].got_before) * 1_000_000_000 / elapsed_ns
         s.peers[k].got_before = s.peers[k].got
+        s.peers[k].up_rate = (s.peers[k].sent - s.peers[k].sent_before) * 1_000_000_000 / elapsed_ns
+        s.peers[k].sent_before = s.peers[k].sent
     }
 }
 

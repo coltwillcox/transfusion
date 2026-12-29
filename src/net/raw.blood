@@ -61,16 +61,18 @@ pub fn raw_send(raw: i32, tx: std.bytes.Bytes, at: u64) -> u64 needs { std.sys.N
 /// End the socket `raw`.
 pub fn raw_close(raw: i32) needs { std.sys.Net } { std.sys.Net.close_quiet(std.os.from_raw(raw)) }
 
-/// Wait up to `timeout_ns` for any of `socks` (each a raw socket and
-/// whether we want to write) to be ready; the ready ones, as indexes into
-/// `socks` with what they are ready for.
-pub fn raw_wait(socks: [(i32, bool)], timeout_ns: u64) -> Vec<std.sys.PollEvent> needs { std.sys.Poll } fails { NetError } {
+/// Wait up to `timeout_ns` for any of `socks` (each a raw socket, whether we
+/// want to read, and whether we want to write) to be ready; the ready ones,
+/// as indexes into `socks` with what they are ready for. A socket wanting
+/// neither is left out.
+pub fn raw_wait(socks: [(i32, bool, bool)], timeout_ns: u64) -> Vec<std.sys.PollEvent> needs { std.sys.Poll } fails { NetError } {
     let r: Result<Vec<std.sys.PollEvent>, std.sys.IoError> = try {
         let p = std.sys.Poll.open()?
         defer std.sys.Poll.close(mut p) ?? ()
         for k in 0..socks.len() {
-            let (raw, write) = socks[k]
-            let want = if write { std.sys.Interest.of(.Readable).with(.Writable) } else { std.sys.Interest.of(.Readable) }
+            let (raw, read, write) = socks[k]
+            if !read && !write { continue }
+            let want = if read && write { std.sys.Interest.of(.Readable).with(.Writable) } else if read { std.sys.Interest.of(.Readable) } else { std.sys.Interest.of(.Writable) }
             std.sys.Poll.register(mut p, raw, std.sys.Token { raw: k }, want)?
         }
         let events: Vec<std.sys.PollEvent> = Vec.with_capacity(socks.len() + 1)
@@ -78,4 +80,39 @@ pub fn raw_wait(socks: [(i32, bool)], timeout_ns: u64) -> Vec<std.sys.PollEvent>
         .Ok(events)
     } catch { e => .Err(e) }
     match r { .Ok(ev) => ev, .Err(e) => fail net_error(e, "waiting") }
+}
+
+/// A non-blocking listening socket on the first free port of
+/// `first..first + tries`, every IPv4 address: the socket and its port.
+pub fn raw_listen(first: u64, tries: u64) -> Option<(i32, u64)> needs { std.sys.Net } {
+    for port in first..first + tries {
+        let addr = std.sys.SocketAddr.parse_ip("0.0.0.0", port.to_u16()) catch { std.Malformed { .. } => return .None }
+        let fd = std.sys.Net.listen(addr, std.sys.ListenOptions {}) catch { std.sys.IoError { .. } => continue }
+        let ok = try { std.sys.Net.set_nonblocking(fd, true)?; true } catch { std.sys.IoError { .. } => false }
+        if !ok {
+            std.sys.Net.close_quiet(move fd)
+            continue
+        }
+        return .Some((std.os.into_raw(move fd), port))
+    }
+    .None
+}
+
+/// A connection waiting on the listening socket `raw`, made non-blocking;
+/// none if no one is waiting.
+pub fn raw_accept(raw: i32) -> Option<i32> needs { std.sys.Net } {
+    let fd = std.os.from_raw(raw)
+    let r: Result<std.os.Fd, std.sys.IoError> = try { .Ok(std.sys.Net.accept_nonblocking(fd)?) } catch { e => .Err(e) }
+    let _ = std.os.into_raw(move fd)
+    match r {
+        .Ok(conn) => {
+            let ok = try { std.sys.Net.set_nonblocking(conn, true)?; true } catch { std.sys.IoError { .. } => false }
+            if !ok {
+                std.sys.Net.close_quiet(move conn)
+                return .None
+            }
+            .Some(std.os.into_raw(move conn))
+        },
+        .Err(_) => .None,
+    }
 }

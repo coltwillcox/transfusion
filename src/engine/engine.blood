@@ -9,6 +9,11 @@ namespace transfusion.engine
 // may block: rechecks hash a few MiB a turn, sockets are polled without
 // waiting long, and tracker announces (which can take many seconds) go to
 // worker tasks through a channel and come back through another.
+//
+// Peers can come to us as well: one listening socket for all torrents, each
+// newcomer routed by the info-hash in its handshake. A finished torrent
+// keeps seeding. The speed limits become byte allowances, shared out to the
+// torrents each turn.
 
 /// Bytes a recheck hashes per turn: small, so keys stay quick.
 pub const CHECK_STEP: u64 = 8 * 1024 * 1024
@@ -86,6 +91,32 @@ pub struct Item {
     /// pause starts a new one).
     pub received_earlier: u64 = 0,
     pub completed_sent: bool = false,
+    /// Per file: its priority (the interface's order: Skip, Low, Normal, High).
+    pub prios: Vec<transfusion.model.Priority> = [],
+    pub up_rate: u64 = 0,
+    pub sent_before: u64 = 0,
+    pub uploaded_earlier: u64 = 0,
+}
+
+/// A peer that connected to us, its handshake not read yet.
+pub struct Incoming {
+    pub raw: i32,
+    pub inbox: transfusion.net.Inbox = transfusion.net.Inbox {},
+    pub since: u64,
+}
+
+/// Where peers that came to us are shown to be: their address is not known.
+pub fn incoming_addr() -> std.sys.SocketAddr { std.sys.SocketAddr.parse_ip("0.0.0.0", 0) ?? std.sys.SocketAddr.localhost(0) }
+
+/// How long a newcomer has to send its handshake.
+pub const HELLO_NS: u64 = 10_000_000_000
+
+pub fn prio_digit(p: transfusion.model.Priority) -> u8 {
+    match p { .Skip => 0u8, .Low => 1u8, .Normal => 2u8, .High => 3u8 }
+}
+
+pub fn prio_of(d: u8) -> transfusion.model.Priority {
+    match d { 0u8 => .Skip, 1u8 => .Low, 3u8 => .High, _ => .Normal }
 }
 
 /// What is kept of a torrent between runs: its .torrent file (in the store,
@@ -95,6 +126,8 @@ pub struct Kept {
     pub save_path: str,
     pub paused: bool,
     pub added: u64,
+    /// One digit per file (0 skip to 3 high); "" for all normal.
+    pub prios: str = "",
 }
 
 pub struct Engine {
@@ -115,6 +148,14 @@ pub struct Engine {
     /// what is kept is behind what is here.
     pub store: str = "",
     pub unsaved: bool = false,
+    /// The listening socket (-1 for none) and its port.
+    pub listener: i32 = -1,
+    pub port: u64 = 6881,
+    pub incoming: Vec<Incoming> = [],
+    /// When the allowances were last handed out, and what was left over.
+    pub last_turn: u64 = 0,
+    pub down_carry: u64 = 0,
+    pub up_carry: u64 = 0,
 }
 
 pub fn Engine.new(home: str, peer_id: [u8; 20]) -> Engine {
@@ -180,7 +221,7 @@ priv fn Engine.add(mut e: Engine, source: str, save_path: str, paused: bool) nee
         std.sys.Fs.write_atomic(kept, data) ?? ()
     }
     e.unsaved = true
-    let item = Item { id: e.next_id, t: t.clone(), dir: dir.clone(), added: now, session: s, paused }
+    let item = Item { id: e.next_id, t: t.clone(), dir: dir.clone(), added: now, session: s, paused, prios: Vec.filled(t.files.len(), transfusion.model.Priority.Normal) }
     let tier: u64 = 0
     for urls in t.trackers {
         for u in urls { if item.trackers.len() < MAX_TRACKERS { item.trackers.push(Tracker { url: u.clone(), tier }) } }
@@ -197,8 +238,8 @@ priv fn Engine.add(mut e: Engine, source: str, save_path: str, paused: bool) nee
 /// The session file's lines: one torrent each, its fields tab-separated
 /// (a tab cannot be in a path we would write).
 pub fn session_text(kept: [Kept]) -> str {
-    let out = "# Transfusion's torrents: info-hash, paused, added, save path\n"
-    for k in kept { out.push("${k.hash}\t${if k.paused { "1" } else { "0" }}\t${k.added}\t${k.save_path}\n") }
+    let out = "# Transfusion's torrents: info-hash, paused, added, file priorities, save path\n"
+    for k in kept { out.push("${k.hash}\t${if k.paused { "1" } else { "0" }}\t${k.added}\t${k.prios}\t${k.save_path}\n") }
     out
 }
 
@@ -210,11 +251,33 @@ pub fn session_of(text: str) -> Vec<Kept> {
         let f = std.text.split(line, "\t")
         if f.len() < 4 || f[0].len() != 40 { continue }
         let added = std.text.parse_u64(f[2]) ?? 0
-        let path = f[3].clone()
-        for x in 4..f.len() { path.push("\t${f[x]}") }
-        out.push(Kept { hash: f[0].clone(), paused: f[1] == "1", added, save_path: std.text.trim_end(path) })
+        // Five fields; the first version had no priorities.
+        let digits = f.len() >= 5 && only_digits(f[3])
+        let first = if digits { 4 } else { 3 }
+        let path = f[first].clone()
+        for x in first + 1..f.len() { path.push("\t${f[x]}") }
+        out.push(Kept { hash: f[0].clone(), paused: f[1] == "1", added, prios: if digits { f[3].clone() } else { "" }, save_path: std.text.trim_end(path) })
     }
     out
+}
+
+priv fn only_digits(s: str) -> bool {
+    for i in 0..s.len() { if s.byte(i) < '0' || s.byte(i) > '3' { return false } }
+    true
+}
+
+/// Each piece's priority from its files' (the highest of those it touches;
+/// padding does not count), handed to the picker.
+priv fn Engine.apply_prios(mut e: Engine, k: u64) {
+    let count = e.items[k].t.piece_count()
+    let per: Vec<u8> = Vec.filled(count, 0u8)
+    for f in 0..e.items[k].t.files.len() {
+        if e.items[k].t.files[f].pad || e.items[k].t.files[f].size == 0 { continue }
+        let d = prio_digit(e.items[k].prios[f])
+        let (first, end) = e.items[k].t.pieces_of(f)
+        for i in first..end { if d > per[i] { per[i] = d } }
+    }
+    e.items[k].session.picker.set_priorities(per)
 }
 
 /// Keep the torrents in `store` from now on, and add those kept there by
@@ -233,6 +296,9 @@ pub fn Engine.open_store(mut e: Engine, store: str) needs { std.sys.Fs, std.sys.
         let n = e.items.len()
         if n > 0 && e.items[n - 1].t.size > 0 && transfusion.meta.hex(e.items[n - 1].t.info_hash) == k.hash {
             e.items[n - 1].added = k.added
+            if k.prios.len() == e.items[n - 1].prios.len() {
+                for f in 0..k.prios.len() { e.items[n - 1].prios[f] = prio_of(k.prios.byte(f) - '0') }
+            }
         }
     }
     e.unsaved = false
@@ -244,7 +310,13 @@ pub fn Engine.save(mut e: Engine) needs { std.sys.Fs } {
     let kept: Vec<Kept> = []
     for it in e.items {
         if it.t.size == 0 { continue }
-        kept.push(Kept { hash: transfusion.meta.hex(it.t.info_hash), save_path: it.dir.clone(), paused: it.paused, added: it.added })
+        let digits = ""
+        let any = false
+        for p in it.prios {
+            digits.push("${prio_digit(p)}")
+            if p != .Normal { any = true }
+        }
+        kept.push(Kept { hash: transfusion.meta.hex(it.t.info_hash), save_path: it.dir.clone(), paused: it.paused, added: it.added, prios: if any { digits } else { "" } })
     }
     let file = std.path.join_in(std.path.host_flavor(), e.store, "session.txt")
     let ok = try { std.sys.Fs.write_atomic(file, std.bytes.of_str(session_text(kept)))?; true } catch { std.sys.IoError { .. } => false }
@@ -257,6 +329,10 @@ priv fn Engine.halt(mut e: Engine, k: u64, jobs: std.sync.Channel<Job>) needs { 
     e.items[k].received_earlier = e.items[k].received_earlier + e.items[k].session.received
     e.items[k].session.received = 0
     e.items[k].received_before = 0
+    e.items[k].uploaded_earlier = e.items[k].uploaded_earlier + e.items[k].session.uploaded
+    e.items[k].session.uploaded = 0
+    e.items[k].sent_before = 0
+    e.items[k].up_rate = 0
     e.items[k].session.close()
     e.items[k].down_rate = 0
     for j in 0..e.items[k].trackers.len() {
@@ -272,8 +348,9 @@ priv fn Engine.halt(mut e: Engine, k: u64, jobs: std.sync.Channel<Job>) needs { 
 priv fn Engine.request(e: Engine, k: u64, j: u64, event: transfusion.tracker.Event) -> transfusion.tracker.Request {
     let it = e.items[k]
     transfusion.tracker.Request {
-        info_hash: it.t.info_hash, peer_id: e.peer_id, port: 6881, event,
+        info_hash: it.t.info_hash, peer_id: e.peer_id, port: e.port.to_u16(), event,
         downloaded: it.received_earlier + it.session.received, left: it.t.size - it.session.picker.have_bytes(),
+        uploaded: it.uploaded_earlier + it.session.uploaded,
         tracker_id: it.trackers[j].tracker_id.clone(),
     }
 }
@@ -331,9 +408,15 @@ pub fn Engine.apply(mut e: Engine, cmd: transfusion.model.Command, jobs: std.syn
         },
         .Recheck(ids) => for id in ids { if e.find(id) is .Some(k) { e.recheck(k, jobs) } },
         .Watch { id, tab } => e.watch = .Some((id, tab)),
-        // Skipping files and speed limits come with the next round; the
-        // values are kept so the interface shows what was set.
-        .SetPriority { .. } => {},
+        .SetPriority { id, file, priority } => {
+            if e.find(id) is .Some(k) {
+                if file < e.items[k].prios.len() {
+                    e.items[k].prios[file] = priority
+                    e.apply_prios(k)
+                    e.unsaved = true
+                }
+            }
+        },
         .SetLimits { down, up, alt_down, alt_up } => {
             e.down_limit = down
             e.up_limit = up
@@ -406,9 +489,11 @@ pub fn Engine.busy(e: Engine) -> bool {
 pub fn Engine.tick(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync.Channel<Answer>)
     needs { std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Fs, std.tasks.Tasks } {
     e.take_answers(answers)
+    e.take_incoming()
     let running: u64 = 0
-    for it in e.items { if !it.paused && it.error == "" && it.check.is_none() && !it.session.done() { running = running + 1 } }
+    for it in e.items { if !it.paused && it.error == "" && it.check.is_none() { running = running + 1 } }
     let wait = if running == 0 { 0 } else { 8_000_000 / running }
+    let (down_share, up_share) = e.allowances(running)
     for k in 0..e.items.len() {
         if e.items[k].error != "" { continue }
         if e.items[k].check is .Some(c) {
@@ -417,6 +502,7 @@ pub fn Engine.tick(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync
             if c2.done() {
                 e.items[k].session = transfusion.download.Session.new(e.items[k].t, e.items[k].dir, e.peer_id, c2.have)
                 e.items[k].check = .None
+                e.apply_prios(k)
                 e.items[k].completed_sent = e.items[k].session.done()
             } else {
                 e.items[k].check = .Some(c2)
@@ -424,19 +510,19 @@ pub fn Engine.tick(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync
             continue
         }
         if e.items[k].paused { continue }
-        if e.items[k].session.done() {
-            if !e.items[k].completed_sent {
-                e.items[k].completed_sent = true
-                e.items[k].session.close()
-                for j in 0..e.items[k].trackers.len() {
-                    if e.items[k].trackers[j].started {
-                        let _ = jobs.send(Job { torrent: e.items[k].id, url: e.items[k].trackers[j].url.clone(), req: e.request(k, j, .Completed) })
-                    }
+        if e.items[k].session.done() && !e.items[k].completed_sent {
+            // Finished: tell the trackers, and go on as a seed.
+            e.items[k].completed_sent = true
+            for j in 0..e.items[k].trackers.len() {
+                if e.items[k].trackers[j].started {
+                    let _ = jobs.send(Job { torrent: e.items[k].id, url: e.items[k].trackers[j].url.clone(), req: e.request(k, j, .Completed) })
+                    e.items[k].trackers[j].busy = true
                 }
             }
-            continue
         }
         e.announce_due(k, jobs)
+        e.items[k].session.down_allow = down_share
+        e.items[k].session.up_allow = up_share
         e.items[k].session.limits.turn_ns = wait
         e.items[k].session.turn()
         if e.items[k].session.disk_error != "" {
@@ -453,6 +539,10 @@ pub fn Engine.tick(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync
             let delta = if r >= e.items[k].received_before { r - e.items[k].received_before } else { r }
             e.items[k].down_rate = delta * 1_000_000_000 / elapsed
             e.items[k].received_before = r
+            let u = e.items[k].session.uploaded
+            let sent = if u >= e.items[k].sent_before { u - e.items[k].sent_before } else { u }
+            e.items[k].up_rate = sent * 1_000_000_000 / elapsed
+            e.items[k].sent_before = u
             e.items[k].session.measure(elapsed)
             e.items[k].history.push(e.items[k].down_rate)
             if e.items[k].history.len() > HISTORY { e.items[k].history = e.items[k].history[1..e.items[k].history.len()].to_vec() }
@@ -464,6 +554,96 @@ pub fn Engine.tick(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync
 /// Close every connection and say goodbye to the trackers.
 pub fn Engine.close(mut e: Engine, jobs: std.sync.Channel<Job>) needs { std.sys.Net } {
     for k in 0..e.items.len() { if !e.items[k].paused { e.halt(k, jobs) } }
+    for n in e.incoming { transfusion.net.raw_close(n.raw) }
+    e.incoming = []
+    if e.listener >= 0 { transfusion.net.raw_close(e.listener) }
+    e.listener = -1
+}
+
+/// Listen for peers on the first free port from `first` (ten tried).
+pub fn Engine.listen(mut e: Engine, first: u64) needs { std.sys.Net } {
+    if transfusion.net.raw_listen(first, 10) is .Some((raw, port)) {
+        e.listener = raw
+        e.port = port
+    }
+}
+
+/// Newcomers: accept them, read their handshakes, and hand each to the
+/// torrent it names (if we have it and it is running).
+priv fn Engine.take_incoming(mut e: Engine) needs { std.sys.Net, std.sys.Clock } {
+    if e.listener < 0 { return }
+    let now = std.sys.Clock.now()
+    for _ in 0..16 {
+        let raw = match transfusion.net.raw_accept(e.listener) { .Some(r) => r, .None => break }
+        if e.incoming.len() >= 64 {
+            transfusion.net.raw_close(raw)
+            continue
+        }
+        e.incoming.push(Incoming { raw, since: now })
+    }
+    let keep: Vec<Incoming> = []
+    for n in e.incoming {
+        let inbox = n.inbox.clone()
+        let gone = false
+        loop {
+            let got = std.bytes.Bytes.with_capacity(4096)
+            let c = transfusion.net.raw_recv(n.raw, mut got, 4096) catch { transfusion.net.NetError { .. } => { gone = true; break } }
+            if c == 0 { break }
+            inbox.push(got.view_of())
+            if inbox.len() >= transfusion.peer.HANDSHAKE_LEN { break }
+        }
+        if gone {
+            transfusion.net.raw_close(n.raw)
+            continue
+        }
+        if inbox.len() < transfusion.peer.HANDSHAKE_LEN {
+            if now - n.since > HELLO_NS { transfusion.net.raw_close(n.raw) } else { keep.push(Incoming { raw: n.raw, inbox, since: n.since }) }
+            continue
+        }
+        let head = inbox.take(transfusion.peer.HANDSHAKE_LEN) ?? []
+        let rest = inbox.take(inbox.len()) ?? []
+        let hello = transfusion.peer.parse_handshake(head) catch {
+            transfusion.peer.WireError { .. } => {
+                transfusion.net.raw_close(n.raw)
+                continue
+            },
+        }
+        let home: Option<u64> = .None
+        for k in 0..e.items.len() {
+            let it = e.items[k]
+            if it.t.size > 0 && it.t.info_hash == hello.info_hash && !it.paused && it.error == "" && it.check.is_none() { home = .Some(k) }
+        }
+        match home {
+            .Some(k) => { let _ = e.items[k].session.add_incoming(n.raw, incoming_addr(), hello, rest) },
+            .None => transfusion.net.raw_close(n.raw),
+        }
+    }
+    e.incoming = keep
+}
+
+/// This turn's byte allowances for each of `running` torrents, from the
+/// limits in force (0 is none): the limit times the time since the last
+/// turn, shared equally. Fractions of a byte carry over, so the long-run
+/// rate is the limit exactly; unused bytes do not, so there are no bursts.
+priv fn Engine.allowances(mut e: Engine, running: u64) -> (u64, u64) needs { std.sys.Clock } {
+    let now = std.sys.Clock.now()
+    let elapsed = if e.last_turn == 0 { 0 } else { now - e.last_turn }
+    e.last_turn = now
+    let (down, up) = if e.alt { (e.alt_down, e.alt_up) } else { (e.down_limit, e.up_limit) }
+    let n = if running == 0 { 1 } else { running }
+    let d = transfusion.download.UNLIMITED
+    if down > 0 {
+        let total = down * elapsed + e.down_carry
+        e.down_carry = total % 1_000_000_000
+        d = total / 1_000_000_000 / n
+    }
+    let u = transfusion.download.UNLIMITED
+    if up > 0 {
+        let total = up * elapsed + e.up_carry
+        e.up_carry = total % 1_000_000_000
+        u = total / 1_000_000_000 / n
+    }
+    (d, u)
 }
 
 // ---------------------------------------------------------------- snapshot
@@ -481,19 +661,31 @@ priv fn host_of(url: str) -> str {
     u.host
 }
 
-priv fn Engine.row(e: Engine, it: Item) -> transfusion.model.Row {
-    let done = match it.check {
-        .Some(c) => c.done_bytes(it.t),
-        .None => it.session.picker.have_bytes(),
+/// The wanted size and what of it is here: skipped files count for neither.
+priv fn wanted(it: Item) -> (u64, u64) {
+    let size: u64 = 0
+    let done: u64 = 0
+    for f in 0..it.t.files.len() {
+        if it.t.files[f].pad { continue }
+        if f < it.prios.len() && it.prios[f] == .Skip { continue }
+        size = size + it.t.files[f].size
+        done = done + match it.check { .Some(c) => c.file_done(it.t, f), .None => file_done(it, f) }
     }
+    (size, done)
+}
+
+priv fn Engine.row(e: Engine, it: Item) -> transfusion.model.Row {
+    let (size, done) = wanted(it)
     let (seeds, peers) = it.session.seeds_and_peers()
     let tracker = ""
     for tr in it.trackers { if tr.status == "Working" && tracker == "" { tracker = host_of(tr.url) } }
     let status = status_of(it)
     let r = transfusion.model.Row {
-        id: it.id, name: it.t.name.clone(), size: it.t.size, done, status,
+        id: it.id, name: it.t.name.clone(), size, done, status,
         down_rate: if status == .Transfusing { it.down_rate } else { 0 },
+        up_rate: if status == .Transfusing || status == .Clotted || status == .Donating { it.up_rate } else { 0 },
         seeds, peers, downloaded: it.received_earlier + it.session.received, tracker,
+        uploaded: it.uploaded_earlier + it.session.uploaded,
         save_path: it.dir.clone(), info_hash: if it.t.size == 0 { "" } else { transfusion.meta.hex(it.t.info_hash) },
         added: it.added, error: it.error.clone(),
     }
@@ -511,10 +703,15 @@ priv fn Engine.detail(e: Engine, it: Item, tab: transfusion.model.Tab) -> transf
         .Peers => for p in it.session.peers {
             if !(p.stage is .Ready) { continue }
             let have = p.pieces.total()
-            let flags = if !p.choked && p.rate > 0 { "D" } else if !p.choked { "d" } else { "" }
+            // qBittorrent's letters: D/d we download (or would, if not
+            // choked), U/u we upload (or would), I it came to us.
+            let flags = ""
+            if p.told_interest { flags.push(if !p.choked { "D" } else { "d" }) }
+            if p.interested { flags.push(if flags == "" { "" } else { " " }); flags.push(if !p.choking { "U" } else { "u" }) }
+            if p.inbound { flags.push(if flags == "" { "I" } else { " I" }) }
             out.peers.push(transfusion.model.PeerRow {
-                address: p.addr.text(), client: if p.client == "" { "?" } else { p.client.clone() }, flags,
-                permille: if count == 0 { 0 } else { have * 1000 / count }, down_rate: p.rate,
+                address: if p.inbound { "incoming" } else { p.addr.text() }, client: if p.client == "" { "?" } else { p.client.clone() }, flags,
+                permille: if count == 0 { 0 } else { have * 1000 / count }, down_rate: p.rate, up_rate: p.up_rate,
             })
         },
         .Content => for f in 0..it.t.files.len() {
@@ -524,7 +721,8 @@ priv fn Engine.detail(e: Engine, it: Item, tab: transfusion.model.Tab) -> transf
                 .Some(c) => c.file_done(it.t, f),
                 .None => file_done(it, f),
             }
-            out.files.push(transfusion.model.FileRow { path: std.text.join(file.path, "/"), size: file.size, done })
+            let priority = if f < it.prios.len() { it.prios[f] } else { transfusion.model.Priority.Normal }
+            out.files.push(transfusion.model.FileRow { path: std.text.join(file.path, "/"), size: file.size, done, priority })
         },
         .Pieces => {
             for i in 0..count {
@@ -565,7 +763,9 @@ pub fn Engine.snapshot(e: Engine) -> transfusion.model.Snapshot {
     for it in e.items {
         let r = e.row(it)
         totals.down_rate = totals.down_rate + r.down_rate
+        totals.up_rate = totals.up_rate + r.up_rate
         totals.downloaded = totals.downloaded + r.downloaded
+        totals.uploaded = totals.uploaded + r.uploaded
         rows.push(r)
     }
     let detail: Option<transfusion.model.Detail> = .None

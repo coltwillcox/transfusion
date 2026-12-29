@@ -29,9 +29,14 @@ pub struct Picker {
     /// Per piece: how many connected peers have it.
     pub avail: Vec<u64>,
     pub parts: Vec<Part>,
-    /// Pieces still missing (not had); 0 means done.
+    /// Wanted pieces still missing; 0 means done.
     pub missing: u64,
+    /// Per piece, from its files: 0 skip, 1 low, 2 normal, 3 high.
+    pub prio: Vec<u8> = [],
 }
+
+pub const SKIP: u8 = 0
+pub const NORMAL: u8 = 2
 
 /// What a block that came in did.
 pub enum Got {
@@ -46,7 +51,17 @@ pub enum Got {
 pub fn Picker.new(piece_length: u64, size: u64, have: [bool]) -> Picker {
     let missing: u64 = 0
     for h in have { if !h { missing = missing + 1 } }
-    Picker { piece_length, size, have: have.to_vec(), avail: Vec.filled(have.len(), 0u64), parts: [], missing }
+    Picker { piece_length, size, have: have.to_vec(), avail: Vec.filled(have.len(), 0u64), parts: [], missing, prio: Vec.filled(have.len(), NORMAL) }
+}
+
+/// Each piece's priority, from its files'; a skipped piece is never asked
+/// for, and is not missed.
+pub fn Picker.set_priorities(mut p: Picker, prio: [u8]) {
+    if prio.len() != p.have.len() { return }
+    p.prio = prio.to_vec()
+    let missing: u64 = 0
+    for i in 0..p.have.len() { if !p.have[i] && p.prio[i] != SKIP { missing = missing + 1 } }
+    p.missing = missing
 }
 
 pub fn Picker.count(p: Picker) -> u64 { p.have.len() }
@@ -87,7 +102,7 @@ priv fn Picker.part_of(p: Picker, piece: u64) -> Option<u64> {
 pub fn Picker.next(mut p: Picker, has: transfusion.peer.Pieces, mine: [Req]) -> Option<Req> {
     // A piece under way first.
     for k in 0..p.parts.len() {
-        if !has.has(p.parts[k].piece) { continue }
+        if !has.has(p.parts[k].piece) || p.prio[p.parts[k].piece] == SKIP { continue }
         for b in 0..p.parts[k].asks.len() {
             if !p.parts[k].got[b] && p.parts[k].asks[b] == 0 {
                 p.parts[k].asks[b] = 1
@@ -95,11 +110,14 @@ pub fn Picker.next(mut p: Picker, has: transfusion.peer.Pieces, mine: [Req]) -> 
             }
         }
     }
-    // Then the rarest new piece it has.
+    // Then a new piece it has: the most wanted, and of those the rarest.
     let best: Option<u64> = .None
     for i in 0..p.have.len() {
-        if p.have[i] || !has.has(i) || p.part_of(i) is .Some(_) { continue }
-        best = match best { .None => .Some(i), .Some(j) => if p.avail[i] < p.avail[j] { .Some(i) } else { .Some(j) } }
+        if p.have[i] || p.prio[i] == SKIP || !has.has(i) || p.part_of(i) is .Some(_) { continue }
+        best = match best {
+            .None => .Some(i),
+            .Some(j) => if p.prio[i] > p.prio[j] || (p.prio[i] == p.prio[j] && p.avail[i] < p.avail[j]) { .Some(i) } else { .Some(j) },
+        }
     }
     if best is .Some(i) {
         let size = p.piece_size(i)
@@ -112,7 +130,7 @@ pub fn Picker.next(mut p: Picker, has: transfusion.peer.Pieces, mine: [Req]) -> 
     // Endgame: a block someone else has been asked for, the least asked.
     let pick: Option<(u64, u64)> = .None
     for k in 0..p.parts.len() {
-        if !has.has(p.parts[k].piece) { continue }
+        if !has.has(p.parts[k].piece) || p.prio[p.parts[k].piece] == SKIP { continue }
         for b in 0..p.parts[k].asks.len() {
             if p.parts[k].got[b] { continue }
             let r = p.req(k, b)
@@ -171,7 +189,7 @@ pub fn Picker.got(mut p: Picker, piece: u64, begin: u64, data: [u8]) -> Got {
 pub fn Picker.done(mut p: Picker, i: u64) {
     if i < p.have.len() && !p.have[i] {
         p.have[i] = true
-        p.missing = p.missing - 1
+        if p.prio[i] != SKIP && p.missing > 0 { p.missing = p.missing - 1 }
     }
 }
 

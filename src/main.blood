@@ -298,6 +298,7 @@ pub fn main() fails { std.sys.IoError } {
         let cfg = transfusion.config.path() ?? ""
         let up = std.path.parent_in(std.path.host_flavor(), cfg) ?? ""
         if up != "" { engine.open_store(std.path.join_in(std.path.host_flavor(), up, "torrents")) }
+        engine.listen(6881)
         let r = Runner.live(move engine)
         let file = r.load_settings()
         let before = transfusion.config.encode(r.app.settings())

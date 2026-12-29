@@ -256,3 +256,177 @@ test "torrents come back in the next run, checked and paused as they were" {
     }
     }
 }
+
+/// The same bytes as two files, "a.bin" (40000) and "b.bin" (the rest), so
+/// piece 1 holds both and piece 2 only b.
+priv fn two_files_bytes(all: [u8]) -> Vec<u8> {
+    let plen: u64 = 32768
+    let hashes: Vec<u8> = []
+    let at: u64 = 0
+    while at < all.len() {
+        let end = if at + plen < all.len() { at + plen } else { all.len() }
+        for b in std.crypto.sha1(all[at..end]) { hashes.push(b) }
+        at = end
+    }
+    transfusion.bencode.encode(transfusion.bencode.Value.dict([
+        ("info", transfusion.bencode.Value.dict([
+            ("files", transfusion.bencode.Value.List { items: [file_entry("a.bin", 40000), file_entry("b.bin", all.len() - 40000)] }),
+            ("name", transfusion.bencode.Value.str("pair")),
+            ("piece length", transfusion.bencode.Value.Int { v: plen.to_i64() }),
+            ("pieces", transfusion.bencode.Value.Bytes { v: hashes }),
+        ])),
+    ]))
+}
+
+priv fn file_entry(name: str, n: u64) -> transfusion.bencode.Value {
+    transfusion.bencode.Value.dict([
+        ("length", transfusion.bencode.Value.Int { v: n.to_i64() }),
+        ("path", transfusion.bencode.Value.List { items: [transfusion.bencode.Value.str(name)] }),
+    ])
+}
+
+/// Check torrent `k` of `e`, point it at a fake seed on `listener`, and
+/// turn until it is Donating or `secs` pass. How long that took, in ms.
+priv fn fetch(mut e: Engine, k: u64, all: [u8], listener: std.os.Fd, secs: u64, jobs: std.sync.Channel<Job>, answers: std.sync.Channel<Answer>) -> u64
+    needs { std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Fs, std.tasks.Tasks } {
+    let port = std.sys.Net.local_port(listener) ?? 0
+    let hash = e.items[k].t.info_hash
+    settle(mut e, jobs, answers)
+    e.tick(jobs, answers)
+    let _ = e.items[k].session.add_addrs([std.sys.SocketAddr.localhost(port)])
+    let start = std.sys.Clock.now()
+    scope {
+        let t = fork { seed(listener, all, hash) }
+        let until = start + secs * 1_000_000_000
+        while e.snapshot().rows[k].status != .Donating && std.sys.Clock.now() < until { e.tick(jobs, answers) }
+        e.close(jobs)
+        std.tasks.Task.join_ok(move t)
+    }
+    (std.sys.Clock.now() - start) / 1_000_000
+}
+
+test "a download limit holds" {
+    provide { std.sys.Host, std.tasks.PoolTasks } {
+        provide { std.sys.MemFs } {
+            let all = content()
+            std.sys.Fs.write("/t.torrent", torrent_bytes(all))?
+            let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
+            defer std.sync.Channel.release(move jobs)
+            let answers: std.sync.Channel<Answer> = std.sync.Channel.unbounded()
+            defer std.sync.Channel.release(move answers)
+            let listener = std.sys.Net.listen(std.sys.SocketAddr.localhost(0), std.sys.ListenOptions {})?
+            defer std.sys.Net.close_quiet(move listener)
+            let e = engine()
+            // 92 KiB at 48 KiB/s: about two seconds, where unlimited is instant.
+            e.apply(.SetLimits { down: 48 * 1024, up: 0, alt_down: 0, alt_up: 0 }, jobs)
+            e.apply(.Add { source: "/t.torrent", save_path: "/dl", paused: false }, jobs)
+            let ms = fetch(mut e, 0, all, listener, 15, jobs, answers)
+            assert e.snapshot().rows[0].status == .Donating
+            assert ms >= 1500
+            assert ms < 6000
+            jobs.close()
+            answers.close()
+        }
+    }
+}
+
+test "a skipped file is not fetched, and the row counts what is wanted" {
+    provide { std.sys.Host, std.tasks.PoolTasks } {
+        provide { std.sys.MemFs } {
+            let all = content()
+            std.sys.Fs.write("/two.torrent", two_files_bytes(all))?
+            let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
+            defer std.sync.Channel.release(move jobs)
+            let answers: std.sync.Channel<Answer> = std.sync.Channel.unbounded()
+            defer std.sync.Channel.release(move answers)
+            let listener = std.sys.Net.listen(std.sys.SocketAddr.localhost(0), std.sys.ListenOptions {})?
+            defer std.sys.Net.close_quiet(move listener)
+            let e = engine()
+            e.apply(.Add { source: "/two.torrent", save_path: "/dl", paused: true }, jobs)
+            let id = e.snapshot().rows[0].id
+            e.apply(.SetPriority { id, file: 1, priority: .Skip }, jobs)
+            e.apply(.Resume([id]), jobs)
+            let _ = fetch(mut e, 0, all, listener, 15, jobs, answers)
+            let row = e.snapshot().rows[0]
+            assert row.status == .Donating
+            assert row.size == 40000 && row.done == 40000
+            // Pieces 0 and 1 hold a.bin; piece 2 is only b.bin's, never fetched.
+            assert e.items[0].session.picker.have == [true, true, false]
+            assert std.sys.Fs.read("/dl/pair/a.bin")? == all[0..40000].to_vec()
+            e.apply(.Watch { id, tab: .Content }, jobs)
+            match e.snapshot().detail {
+                .Some(d) => assert d.files[1].priority == .Skip,
+                .None => assert false,
+            }
+            jobs.close()
+            answers.close()
+        }
+    }
+}
+
+/// A leecher that dials `port`: handshakes for `hash`, says interested,
+/// waits to be unchoked, and asks for the first block. Whether it came
+/// back equal to `want`.
+priv fn dial_and_leech(port: u64, hash: [u8; 20], want: [u8]) -> bool needs { std.sys.Net, std.sys.Poll, std.sys.Clock } {
+    let conn = std.sys.Net.connect(std.sys.SocketAddr.localhost(port.to_u16()), .None) catch { std.sys.IoError { .. } => return false }
+    defer std.sys.Net.close_quiet(move conn)
+    let r = try {
+        std.sys.Net.set_nonblocking(conn, true)?
+        let deadline = transfusion.net.deadline_in(10_000 * transfusion.net.MS)
+        let inbox = transfusion.net.Inbox {}
+        transfusion.net.send_all(conn, transfusion.peer.handshake(hash, [0x4cu8; 20]), deadline)?
+        let _ = transfusion.net.read_exact(conn, mut inbox, 68, deadline)?
+        transfusion.net.send_all(conn, transfusion.peer.encode(.Interested), deadline)?
+        let asked = false
+        loop {
+            let m = transfusion.peer.decode(transfusion.net.read_frame(conn, mut inbox, 1 << 16, deadline)?)?
+            if m is .Unchoke && !asked {
+                transfusion.net.send_all(conn, transfusion.peer.encode(.Request { piece: 0, begin: 0, length: 16384 }), deadline)?
+                asked = true
+            }
+            if m is .Piece { block, .. } { return block == want.to_vec() }
+        }
+        false
+    } catch {
+        std.sys.IoError { .. } => false,
+        transfusion.net.NetError { .. } => false,
+        transfusion.peer.WireError { .. } => false,
+    }
+    r
+}
+
+test "a peer that dials our port is routed to its torrent and served" {
+    provide { std.sys.Host, std.tasks.PoolTasks } {
+        provide { std.sys.MemFs } {
+            let all = content()
+            std.sys.Fs.write("/t.torrent", torrent_bytes(all))?
+            std.sys.Fs.create_dir("/dl")?
+            std.sys.Fs.write("/dl/movie.bin", all)?
+            let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
+            defer std.sync.Channel.release(move jobs)
+            let answers: std.sync.Channel<Answer> = std.sync.Channel.unbounded()
+            defer std.sync.Channel.release(move answers)
+            let e = engine()
+            e.listen(47613)
+            assert e.listener >= 0
+            e.apply(.Add { source: "/t.torrent", save_path: "/dl", paused: false }, jobs)
+            settle(mut e, jobs, answers)
+            assert e.snapshot().rows[0].status == .Donating
+            let hash = e.items[0].t.info_hash
+            let port = e.port
+            let ok = scope {
+                let t = fork { dial_and_leech(port, hash, all[0..16384]) }
+                let until = transfusion.net.deadline_in(10_000 * transfusion.net.MS)
+                while e.items[0].session.uploaded < 16384 && std.sys.Clock.now() < until { e.tick(jobs, answers) }
+                // A moment for the block to leave.
+                for _ in 0..50 { e.tick(jobs, answers) }
+                e.close(jobs)
+                std.tasks.Task.join_ok(move t)
+            }
+            assert ok
+            assert e.snapshot().rows[0].uploaded == 16384
+            jobs.close()
+            answers.close()
+        }
+    }
+}
