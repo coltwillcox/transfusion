@@ -68,7 +68,14 @@ pub struct Peer {
     pub ut_metadata: u64 = 0,
     /// The metadata piece asked of it, if any.
     pub meta_asked: Option<u64> = .None,
+    /// Its id for ut_pex (0 none); when we last told it of peers, and whom.
+    pub ut_pex: u64 = 0,
+    pub pex_at: u64 = 0,
+    pub pex_told: Vec<std.sys.SocketAddr> = [],
 }
+
+/// How often a peer is told of the peers we met since: once a minute (BEP 11).
+pub const PEX_NS: u64 = 60_000_000_000
 
 pub struct Limits {
     pub max_peers: u64 = 40,
@@ -455,6 +462,7 @@ priv fn Session.tend(mut s: Session, k: u64, now: u64) -> str needs { std.sys.Ne
     }
     s.give(k)
     s.ask_meta(k, now)
+    s.tell_peers(k, now)
     let before = s.peers[k].asked.len()
     s.fill(k)
     if s.peers[k].asked.len() > before && before == 0 { s.peers[k].last_block = now }
@@ -483,6 +491,10 @@ priv fn Session.on_extended(mut s: Session, k: u64, which: u64, body: [u8]) -> s
     if which == 0 {
         let h = transfusion.peer.parse_ext_hello(body) catch { transfusion.peer.WireError { msg } => return msg }
         s.peers[k].ut_metadata = h.ut_metadata
+        s.peers[k].ut_pex = if s.t.private { 0 } else { h.ut_pex }
+        // The first exchange comes after a short while, not at once.
+        let now = std.sys.Clock.now()
+        s.peers[k].pex_at = if now > PEX_NS { now - PEX_NS + 5_000_000_000 } else { 0 }
         if s.needs_meta && s.meta_size == 0 && h.metadata_size > 0 && h.metadata_size <= transfusion.peer.MAX_METADATA {
             s.meta_size = h.metadata_size
             let n = (h.metadata_size + transfusion.peer.METADATA_PIECE - 1) / transfusion.peer.METADATA_PIECE
@@ -491,6 +503,12 @@ priv fn Session.on_extended(mut s: Session, k: u64, which: u64, body: [u8]) -> s
             s.meta_when = Vec.filled(n, 0u64)
         }
         if s.needs_meta && h.ut_metadata == 0 { return "it cannot give metadata" }
+        return ""
+    }
+    if which == transfusion.peer.UT_PEX {
+        if s.t.private { return "" }
+        let addrs = transfusion.peer.parse_pex(body) catch { transfusion.peer.WireError { msg } => return msg }
+        let _ = s.add_addrs(addrs)
         return ""
     }
     if which != transfusion.peer.UT_METADATA { return "" }
@@ -563,9 +581,27 @@ priv fn Session.ask_meta(mut s: Session, k: u64, now: u64) {
     }
 }
 
+/// Once a minute, tell peer `k` of the peers we are talking to that it has
+/// not heard of from us (those that came to us have no address we know).
+priv fn Session.tell_peers(mut s: Session, k: u64, now: u64) {
+    if s.peers[k].ut_pex == 0 || now - s.peers[k].pex_at < PEX_NS { return }
+    s.peers[k].pex_at = now
+    let fresh: Vec<std.sys.SocketAddr> = []
+    for j in 0..s.peers.len() {
+        if j == k || s.peers[j].inbound || !(s.peers[j].stage is .Ready) { continue }
+        let a = s.peers[j].addr
+        if s.peers[k].pex_told.contains(a) { continue }
+        fresh.push(a)
+        if fresh.len() >= transfusion.peer.PEX_MAX { break }
+    }
+    if fresh.len() == 0 { return }
+    for a in fresh { s.peers[k].pex_told.push(a) }
+    queue(mut s.peers[k], transfusion.peer.pex_message(s.peers[k].ut_pex, fresh))
+}
+
 /// Right after the handshakes: say what we have, and that we want more.
 priv fn Session.greet(mut s: Session, k: u64) {
-    if s.peers[k].ext { queue(mut s.peers[k], transfusion.peer.ext_hello(s.info.len(), "Transfusion")) }
+    if s.peers[k].ext { queue(mut s.peers[k], transfusion.peer.ext_hello(s.info.len(), "Transfusion", !s.t.private)) }
     if s.picker.have_bytes() > 0 { queue(mut s.peers[k], .Bitfield { bits: s.pieces().bits }) }
     if !s.done() {
         queue(mut s.peers[k], .Interested)

@@ -247,16 +247,23 @@ pub fn client_of(id: [u8; 20]) -> str {
 pub const EXTENDED: u64 = 20
 /// Our id for ut_metadata (BEP 9): peers send its messages with this.
 pub const UT_METADATA: u64 = 3
+/// Our id for ut_pex (BEP 11, peer exchange).
+pub const UT_PEX: u64 = 1
+/// The most addresses one peer-exchange message carries, either way.
+pub const PEX_MAX: u64 = 50
 /// Metadata comes in pieces of this size.
 pub const METADATA_PIECE: u64 = 16384
 /// The biggest info dictionary we take: 16 MiB is a very large torrent.
 pub const MAX_METADATA: u64 = 16 * 1024 * 1024
 
 /// Our extension handshake: we speak ut_metadata; `size` is our metadata's
-/// size when we have it (0 for not yet).
-pub fn ext_hello(size: u64, client: str) -> Message {
+/// size when we have it (0 for not yet); `pex` says whether we exchange
+/// peers (not for private torrents).
+pub fn ext_hello(size: u64, client: str, pex: bool) -> Message {
+    let m: Vec<(str, transfusion.bencode.Value)> = [("ut_metadata", transfusion.bencode.Value.Int { v: UT_METADATA.to_i64() })]
+    if pex { m.push(("ut_pex", transfusion.bencode.Value.Int { v: UT_PEX.to_i64() })) }
     let pairs: Vec<(str, transfusion.bencode.Value)> = [
-        ("m", transfusion.bencode.Value.dict([("ut_metadata", transfusion.bencode.Value.Int { v: UT_METADATA.to_i64() })])),
+        ("m", transfusion.bencode.Value.dict(m)),
         ("v", transfusion.bencode.Value.str(client)),
     ]
     if size > 0 { pairs.push(("metadata_size", transfusion.bencode.Value.Int { v: size.to_i64() })) }
@@ -269,6 +276,8 @@ pub fn ext_hello(size: u64, client: str) -> Message {
 pub struct ExtHello {
     /// Its id for ut_metadata; 0 if it does not speak it.
     pub ut_metadata: u64 = 0,
+    /// Its id for ut_pex; 0 if it does not speak it.
+    pub ut_pex: u64 = 0,
     /// Its metadata's size; 0 if it did not say.
     pub metadata_size: u64 = 0,
     pub client: str = "",
@@ -281,6 +290,7 @@ pub fn parse_ext_hello(b: [u8]) -> ExtHello fails { WireError } {
     if d.kind(root) != .Dict { fail wire("extension handshake: not a dictionary") }
     let h = ExtHello {}
     if d.get(root, "m") is .Some(m) && d.get(m, "ut_metadata") is .Some(u) && d.int_of(u) is .Some(v) && v > 0 && v < 256 { h.ut_metadata = v.to_u64() }
+    if d.get(root, "m") is .Some(m) && d.get(m, "ut_pex") is .Some(u) && d.int_of(u) is .Some(v) && v > 0 && v < 256 { h.ut_pex = v.to_u64() }
     if d.get(root, "metadata_size") is .Some(n) && d.int_of(n) is .Some(v) && v > 0 { h.metadata_size = v.to_u64() }
     if d.get(root, "v") is .Some(c) { h.client = d.text(c) }
     h
@@ -320,4 +330,67 @@ pub fn parse_meta(b: [u8]) -> MetaMsg fails { WireError } {
     if total <= 0 { fail wire("ut_metadata: data without a total size") }
     let (_, end) = d.span(root)
     .Data { piece: p, total: total.to_u64(), bytes: b[end..b.len()].to_vec() }
+}
+
+/// A peer-exchange message for a peer whose ut_pex id is `their`: the
+/// addresses newly connected, compact (IPv4 in `added`, IPv6 in `added6`),
+/// at most PEX_MAX.
+pub fn pex_message(their: u64, added: [std.sys.SocketAddr]) -> Message {
+    let v4: Vec<u8> = []
+    let v6: Vec<u8> = []
+    let n: u64 = 0
+    for a in added {
+        if n >= PEX_MAX { break }
+        let port = a.port().to_u64()
+        match a.ip() {
+            .V4(ip) => {
+                for b in ip.octets() { v4.push(b) }
+                v4.push((port >> 8).to_u8())
+                v4.push((port & 0xff).to_u8())
+            },
+            .V6(ip) => {
+                for b in ip.octets() { v6.push(b) }
+                v6.push((port >> 8).to_u8())
+                v6.push((port & 0xff).to_u8())
+            },
+        }
+        n = n + 1
+    }
+    let pairs: Vec<(str, transfusion.bencode.Value)> = [("added", transfusion.bencode.Value.Bytes { v: v4 })]
+    if v6.len() > 0 { pairs.push(("added6", transfusion.bencode.Value.Bytes { v: v6 })) }
+    let body: Vec<u8> = [their.to_u8()]
+    for b in transfusion.bencode.encode(transfusion.bencode.Value.dict(pairs)) { body.push(b) }
+    .Other { id: EXTENDED, body }
+}
+
+/// The addresses a peer-exchange message adds (the bytes after its id),
+/// at most PEX_MAX; a half-written entry is skipped.
+pub fn parse_pex(b: [u8]) -> Vec<std.sys.SocketAddr> fails { WireError } {
+    let d = transfusion.bencode.decode(b.to_vec()) catch { transfusion.bencode.Error { msg, .. } => fail wire("ut_pex: $msg") }
+    let root = transfusion.bencode.ROOT
+    if d.kind(root) != .Dict { fail wire("ut_pex: not a dictionary") }
+    let out: Vec<std.sys.SocketAddr> = []
+    pex_entries(d, "added", 4, mut out)
+    pex_entries(d, "added6", 16, mut out)
+    out
+}
+
+priv fn pex_entries(d: transfusion.bencode.Doc, key: str, len: u64, mut out: Vec<std.sys.SocketAddr>) {
+    let n = match d.get(transfusion.bencode.ROOT, key) { .Some(n) => n, .None => return }
+    if d.kind(n) != .Bytes { return }
+    let bytes = d.bytes(n)
+    let at: u64 = 0
+    while at + len + 2 <= bytes.len() && out.len() < PEX_MAX {
+        let port = bytes[at + len].to_u64() * 256 + bytes[at + len + 1].to_u64()
+        if port > 0 {
+            if len == 4 {
+                out.push(std.sys.SocketAddr.v4(std.sys.Ipv4Addr.from_octets([bytes[at], bytes[at + 1], bytes[at + 2], bytes[at + 3]]), port.to_u16()))
+            } else {
+                let o: [u8; 16] = [0u8; 16]
+                for i in 0..16 { o[i] = bytes[at + i] }
+                out.push(std.sys.SocketAddr.v6(std.sys.Ipv6Addr.from_octets(o), port.to_u16()))
+            }
+        }
+        at = at + len + 2
+    }
 }

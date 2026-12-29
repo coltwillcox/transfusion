@@ -291,3 +291,75 @@ test "a peer that came to us is served too" {
         }
     }
 }
+
+/// A peer on `listener` that speaks peer exchange: it handshakes, sends its
+/// extension handshake and one exchange naming `addrs`, then waits for our
+/// exchange about the others. How many addresses we told it of.
+priv fn gossip(listener: std.os.Fd, addrs: [std.sys.SocketAddr]) -> u64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } {
+    let conn = std.sys.Net.accept(listener) catch { std.sys.IoError { .. } => return 0 }
+    defer std.sys.Net.close_quiet(move conn)
+    let heard: u64 = 0
+    let r = try {
+        std.sys.Net.set_nonblocking(conn, true)?
+        let deadline = transfusion.net.deadline_in(15_000 * transfusion.net.MS)
+        let inbox = transfusion.net.Inbox {}
+        let _ = transfusion.net.read_exact(conn, mut inbox, 68, deadline)?
+        transfusion.net.send_all(conn, transfusion.peer.handshake([0x42u8; 20], [0x47u8; 20]), deadline)?
+        transfusion.net.send_all(conn, transfusion.peer.encode(transfusion.peer.ext_hello(0, "Gossip", true)), deadline)?
+        // Our own id for ut_pex, as our extension handshake said.
+        transfusion.net.send_all(conn, transfusion.peer.encode(transfusion.peer.pex_message(transfusion.peer.UT_PEX, addrs)), deadline)?
+        // Stay until the session hangs up, so it can tell others of us.
+        loop {
+            let m = transfusion.peer.decode(transfusion.net.read_frame(conn, mut inbox, 1 << 16, deadline)?)?
+            if m is .Other { id, body } && id == transfusion.peer.EXTENDED && body.len() > 0 && body[0].to_u64() == transfusion.peer.UT_PEX {
+                heard = heard + transfusion.peer.parse_pex(body[1..body.len()])?.len()
+            }
+        }
+        0u64
+    } catch {
+        std.sys.IoError { .. } => 0u64,
+        transfusion.net.NetError { .. } => 0u64,
+        transfusion.peer.WireError { .. } => 0u64,
+    }
+    heard + r
+}
+
+test "peer exchange: addresses heard are tried, and ours are told" {
+    provide { std.sys.Host, std.tasks.PoolTasks } {
+        provide { std.sys.MemFs } {
+            let t = torrent(data())
+            let a = std.sys.Net.listen(std.sys.SocketAddr.localhost(0), std.sys.ListenOptions {})?
+            defer std.sys.Net.close_quiet(move a)
+            let b = std.sys.Net.listen(std.sys.SocketAddr.localhost(0), std.sys.ListenOptions {})?
+            defer std.sys.Net.close_quiet(move b)
+            let pa = std.sys.Net.local_port(a)?
+            let pb = std.sys.Net.local_port(b)?
+            let s = Session.new(t, "/dl", [0x55u8; 20], [false, false, false, false, false])
+            // Exchanges come at once here, not after a minute.
+            let told = scope {
+                // A tells us of B (and of two that are not there); B tells
+                // us of nobody, and must hear of A from us.
+                let ta = fork { gossip(a, [std.sys.SocketAddr.localhost(pb), std.sys.SocketAddr.localhost(1), std.sys.SocketAddr.localhost(2)]) }
+                let tb = fork { gossip(b, []) }
+                let _ = s.add_addrs([std.sys.SocketAddr.localhost(pa)])
+                let until = transfusion.net.deadline_in(15_000 * transfusion.net.MS)
+                while std.sys.Clock.now() < until {
+                    s.turn()
+                    for k in 0..s.peers.len() { if s.peers[k].ut_pex > 0 { s.peers[k].pex_at = 1 } }
+                    if s.known.len() >= 4 && s.ready_count() >= 2 { break }
+                }
+                // A few more turns for our exchange to reach B.
+                let end = transfusion.net.deadline_in(2_000 * transfusion.net.MS)
+                while std.sys.Clock.now() < end {
+                    s.turn()
+                    for k in 0..s.peers.len() { if s.peers[k].ut_pex > 0 && s.peers[k].pex_told.len() == 0 { s.peers[k].pex_at = 1 } }
+                }
+                s.close()
+                let _ = std.tasks.Task.join_ok(move ta)
+                std.tasks.Task.join_ok(move tb)
+            }
+            assert s.known.len() == 4
+            assert told == 1
+        }
+    }
+}
