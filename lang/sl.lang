@@ -1,0 +1,793 @@
+# Transfusion v slovenščini.
+#
+# Each msgid is the English as the code has it, and the msgstr under it what
+# is shown in its place. A sentence with a count in it has a msgstr for each
+# form the count takes: by the last two digits, [one] for 1, [two] for 2, [few] for 3 and 4, and [other] for the rest. {name} is a
+# place the program fills, kept as it is. The keys to press - F1, Esc, Ctrl
+# and the like - stay as they are.
+
+
+msgid  Active
+msgstr Dejavni
+
+msgid  Active downloads
+msgstr Prenosi dol
+
+msgid  Active torrents
+msgstr Dejavni torrenti
+
+msgid  Active uploads
+msgstr Pošiljanja
+
+msgid  Add
+msgstr Dodaj
+
+msgid  Add a torrent
+msgstr Dodaj torrent
+
+msgid  Add a torrent (or just paste a magnet)
+msgstr Dodaj torrent (ali samo prilepi magnet)
+
+msgid  Add on ice (paused)
+msgstr Dodaj na led (ustavljen)
+
+msgid  Add Torrent
+msgstr Dodajanje torrenta
+
+msgid  Added {name}
+msgstr Dodan {name}
+
+msgid  Address
+msgstr Naslov
+
+msgid  All
+msgstr Vsi
+
+msgid  Also delete the files
+msgstr Izbriši tudi datoteke
+
+msgid  ALT LIMITS
+msgstr ALT. OMEJITVE
+
+msgid  Alternative download
+msgstr Nadomestni prenos dol
+
+msgid  Alternative limits off
+msgstr Nadomestne omejitve izklopljene
+
+msgid  Alternative limits on or off
+msgstr Vklopi ali izklopi nadomestne omejitve
+
+msgid  Alternative limits on: ↓ {down}  ↑ {up}
+msgstr Nadomestne omejitve vklopljene: ↓ {down}  ↑ {up}
+
+msgid  Alternative upload
+msgstr Nadomestni prenos gor
+
+msgid  always
+msgstr vedno
+
+msgid  and {count} more
+msgstr in še {count}
+
+msgid  Any key closes this
+msgstr Katera koli tipka zapre
+
+msgid  Apply
+msgstr Uporabi
+
+msgid  Ask
+msgstr Vprašaj
+
+msgid  Automatic ({language})
+msgstr Samodejno ({language})
+
+msgid  Background
+msgstr Ozadje
+
+msgid  Before removing
+msgstr Pred odstranjevanjem
+
+msgid  BLOOD DONOR
+msgstr KRVODAJALEC
+
+msgid  Blood test
+msgstr Krvni test
+
+msgid  Blood test: {torrents}
+msgstr Krvni test: {torrents}
+
+msgid  Bronze
+msgstr Bron
+
+msgid  C  right-click header
+msgstr C  desni klik na glavo
+
+msgid  Cancel
+msgstr Prekliči
+
+msgid  Categories
+msgstr Kategorije
+
+msgid  Category
+msgstr Kategorija
+
+msgid  Category: {name}
+msgstr Kategorija: {name}
+
+msgid  Change
+msgstr Spremeni
+
+msgid  Checking
+msgstr Preverjanje
+
+msgid  Clear marks or the name filter
+msgstr Počisti oznake ali filter po imenu
+
+msgid  Click filters, rows, headers and tabs; scroll
+msgstr Klik na filtre, vrstice, glave in zavihke; kolešček
+
+msgid  Client
+msgstr Odjemalec
+
+msgid  Close
+msgstr Zapri
+
+msgid  Clotted
+msgstr Strjeno
+
+msgid  Colors
+msgstr Barve
+
+msgid  Columns
+msgstr Stolpci
+
+msgid  Columns back to the defaults
+msgstr Stolpci ponastavljeni
+
+msgid  Columns: show, hide and order
+msgstr Stolpci: prikaži, skrij in razvrsti
+
+msgid  Commands
+msgstr Ukazi
+
+msgid  Commands: every action, filter, tab and sort
+msgstr Ukazi: vsako dejanje, filter, zavihek in razvrščanje
+
+msgid  Content
+msgstr Vsebina
+
+msgid  Days
+msgstr Dnevi
+
+msgid  Delete
+msgstr Izbriši
+
+msgid  Details: {tab}
+msgstr Podrobnosti: {tab}
+
+msgid  DHT: off
+msgstr DHT: izklopljen
+
+msgid  DHT: {count} node
+msgstr[one]   DHT: {count} vozlišče
+msgstr[two]   DHT: {count} vozlišči
+msgstr[few]   DHT: {count} vozlišča
+msgstr[other] DHT: {count} vozlišč
+
+msgid  Diamond
+msgstr Diamant
+
+msgid  Donated
+msgstr Darovano
+
+msgid  Donating
+msgstr Daruje
+
+msgid  Donor Card
+msgstr Izkaznica darovalca
+
+msgid  Donor card: lifetime totals, awards, high scores
+msgstr Izkaznica darovalca: skupno, priznanja, rekordi
+
+msgid  Donor card: what you have given, and the awards
+msgstr Izkaznica darovalca: koliko ste dali, in priznanja
+
+msgid  Down
+msgstr Prenos dol
+
+msgid  Download
+msgstr Prenos dol
+
+msgid  Downloading
+msgstr Prenaša
+
+msgid  Error
+msgstr Napaka
+
+msgid  ETA
+msgstr Še
+
+msgid  Every award earned. Legendary.
+msgstr Vsa priznanja osvojena. Legendarno.
+
+msgid  Every day
+msgstr Vsak dan
+
+msgid  F2  a  paste
+msgstr F2  a  prilepi
+
+msgid  Fetching metadata
+msgstr Pridobivanje metapodatkov
+
+msgid  Filters
+msgstr Filtri
+
+msgid  Find
+msgstr Išči
+
+msgid  Find by name
+msgstr Išči po imenu
+
+msgid  Find by name; Enter keeps it, Esc clears
+msgstr Išči po imenu; Enter ga obdrži, Esc počisti
+
+msgid  First / last
+msgstr Prvi / zadnji
+
+msgid  First and last pieces first off: {torrents}
+msgstr Najprej prvi in zadnji kosi, izklopljeno: {torrents}
+
+msgid  First and last pieces first on or off
+msgstr Najprej prvi in zadnji kosi, vklopi ali izklopi
+
+msgid  First and last pieces first on: {torrents}
+msgstr Najprej prvi in zadnji kosi, vklopljeno: {torrents}
+
+msgid  First drop
+msgstr Prva kaplja
+
+msgid  Flags
+msgstr Zastavice
+
+msgid  FLATLINE: no peers connected
+msgstr RAVNA ČRTA: noben peer ni povezan
+
+msgid  Focus
+msgstr Fokus
+
+msgid  For this session only
+msgstr Samo za to sejo
+
+msgid  Friday
+msgstr Petek
+
+msgid  From
+msgstr Od
+
+msgid  Full bag
+msgstr Polna vrečka
+
+msgid  General
+msgstr Splošno
+
+msgid  Gold
+msgstr Zlato
+
+msgid  Help
+msgstr Pomoč
+
+msgid  Hemorrhage
+msgstr Krvavitev
+
+msgid  hidden
+msgstr skrit
+
+msgid  Hidden
+msgstr Skriti
+
+msgid  Hide column: {column}
+msgstr Skrij stolpec: {column}
+
+msgid  High
+msgstr Visoka
+
+msgid  HIGH SCORES
+msgstr REKORDI
+
+msgid  In Content: file priority up, down, skip
+msgstr V Vsebini: prednost datoteke gor, dol, preskoči
+
+msgid  Inactive
+msgstr Nedejavni
+
+msgid  Info hash
+msgstr Info hash
+
+msgid  Key hints
+msgstr Namigi tipk
+
+msgid  Keys
+msgstr Tipke
+
+msgid  KiB/s; empty is unlimited
+msgstr KiB/s; prazno je brez omejitve
+
+msgid  Language
+msgstr Jezik
+
+msgid  last {seconds} s
+msgstr zadnjih {seconds} s
+
+msgid  Limits
+msgstr Omejitve
+
+msgid  Limits: ↓ {down}  ↑ {up}
+msgstr Omejitve: ↓ {down}  ↑ {up}
+
+msgid  Limits: ↓ {down}  ↑ {up}  (alternative on)
+msgstr Omejitve: ↓ {down}  ↑ {up}  (nadomestne vklopljene)
+
+msgid  Loading…
+msgstr Nalaganje…
+
+msgid  Low
+msgstr Nizka
+
+msgid  Magnet link, URL, info hash or .torrent file:
+msgstr Magnetna povezava, URL, info hash ali datoteka .torrent:
+
+msgid  Mark
+msgstr Označi
+
+msgid  Mark all shown
+msgstr Označi vse prikazane
+
+msgid  Mark rows for a batch action; Esc clears
+msgstr Označi vrstice za skupno dejanje; Esc počisti
+
+msgid  Message
+msgstr Sporočilo
+
+msgid  Metadata
+msgstr Metapodatki
+
+msgid  Monday
+msgstr Ponedeljek
+
+msgid  MOST DONATED
+msgstr NAJVEČ DAROVANO
+
+msgid  Mouse
+msgstr Miška
+
+msgid  Move
+msgstr Premakni
+
+msgid  Move down in the queue
+msgstr Premakni dol v vrsti
+
+msgid  Move to the bottom of the queue
+msgstr Premakni na dno vrste
+
+msgid  Move to the top of the queue
+msgstr Premakni na vrh vrste
+
+msgid  Move up in the queue
+msgstr Premakni gor v vrsti
+
+msgid  Moved down in the queue: {torrents}
+msgstr Premaknjeno dol v vrsti: {torrents}
+
+msgid  Moved to the bottom of the queue: {torrents}
+msgstr Premaknjeno na dno vrste: {torrents}
+
+msgid  Moved to the top of the queue: {torrents}
+msgstr Premaknjeno na vrh vrste: {torrents}
+
+msgid  Moved up in the queue: {torrents}
+msgstr Premaknjeno gor v vrsti: {torrents}
+
+msgid  Name
+msgstr Ime
+
+msgid  Next
+msgstr Naprej
+
+msgid  Next / previous status filter
+msgstr Naslednji / prejšnji filter stanja
+
+msgid  Next field
+msgstr Naslednje polje
+
+msgid  Next: {award} at {bytes} donated
+msgstr Naslednje: {award} pri {bytes} darovanih
+
+msgid  No limit
+msgstr Brez omejitve
+
+msgid  No matches
+msgstr Ni zadetkov
+
+msgid  No peers connected
+msgstr Noben peer ni povezan
+
+msgid  no room
+msgstr ni prostora
+
+msgid  No torrents here
+msgstr Tu ni torrentov
+
+msgid  none
+msgstr brez
+
+msgid  Normal
+msgstr Običajna
+
+msgid  Not contacted
+msgstr Ni stika
+
+msgid  Not saved: fix or remove
+msgstr Ni shranjeno: popravite ali odstranite
+
+msgid  Not saved: no folder for settings (is HOME set?)
+msgstr Ni shranjeno: ni mape za nastavitve (je HOME nastavljen?)
+
+msgid  Not working
+msgstr Ne deluje
+
+msgid  Nothing selected
+msgstr Nič ni izbrano
+
+msgid  Off
+msgstr Izklop
+
+msgid  On
+msgstr Vklop
+
+msgid  On ice
+msgstr Na ledu
+
+msgid  On ice: {torrents}
+msgstr Na ledu: {torrents}
+
+msgid  Only for files
+msgstr Samo z datotekami
+
+msgid  Options
+msgstr Možnosti
+
+msgid  Options: theme, background, hints, removing
+msgstr Možnosti: tema, ozadje, namigi, odstranjevanje
+
+msgid  or paste a magnet link to add one
+msgstr ali prilepite magnetno povezavo, da ga dodate
+
+msgid  Painted
+msgstr Poslikana
+
+msgid  Paste a magnet link, URL, info hash or .torrent path
+msgstr Prilepite magnetno povezavo, URL, info hash ali pot do .torrent
+
+msgid  Path
+msgstr Pot
+
+msgid  Pause
+msgstr Ustavi
+
+msgid  Pause (on ice)
+msgstr Ustavi (na led)
+
+msgid  Paused
+msgstr Ustavljen
+
+msgid  PEAK DOWNLOAD
+msgstr NAJHITREJE DOL
+
+msgid  PEAK UPLOAD
+msgstr NAJHITREJE GOR
+
+msgid  Peers
+msgstr Peeri
+
+msgid  Pieces
+msgstr Kosi
+
+msgid  Platinum
+msgstr Platina
+
+msgid  Port {port}
+msgstr Vrata {port}
+
+msgid  Port {port} not mapped
+msgstr Vrata {port} niso preusmerjena
+
+msgid  Port {port} open
+msgstr Vrata {port} odprta
+
+msgid  Previous / next details tab
+msgstr Prejšnji / naslednji zavihek podrobnosti
+
+msgid  Priority
+msgstr Prednost
+
+msgid  Progress
+msgstr Napredek
+
+msgid  Queued
+msgstr V vrsti
+
+msgid  Queueing
+msgstr Čakalna vrsta
+
+msgid  Quit
+msgstr Izhod
+
+msgid  Ratio
+msgstr Razm.
+
+msgid  Received
+msgstr Prejeto
+
+msgid  Recheck
+msgstr Preveri
+
+msgid  Recheck (blood test)
+msgstr Ponovno preveri (krvni test)
+
+msgid  Remove
+msgstr Odstrani
+
+msgid  Remove (D or Shift+Del: with files)
+msgstr Odstrani (D ali Shift+Del: z datotekami)
+
+msgid  Remove this torrent from the list?
+msgstr[one]   Odstranim {count} torrent s seznama?
+msgstr[two]   Odstranim {count} torrenta s seznama?
+msgstr[few]   Odstranim {count} torrente s seznama?
+msgstr[other] Odstranim {count} torrentov s seznama?
+
+msgid  Remove Torrent
+msgstr Odstranjevanje torrenta
+
+msgid  Remove with files
+msgstr Odstrani z datotekami
+
+msgid  Removed {torrents}
+msgstr Odstranjeno: {torrents}
+
+msgid  Removed {torrents} and their files
+msgstr Odstranjeno z datotekami: {torrents}
+
+msgid  Reset
+msgstr Ponastavi
+
+msgid  Resume
+msgstr Nadaljuj
+
+msgid  Resumed {torrents}
+msgstr Nadaljevano: {torrents}
+
+msgid  Reverse the sort
+msgstr Obrni razvrščanje
+
+msgid  Run
+msgstr Zaženi
+
+msgid  Saturday
+msgstr Sobota
+
+msgid  Save path
+msgstr Mapa
+
+msgid  Save to:
+msgstr Shrani v:
+
+msgid  Saved on quit to
+msgstr Ob izhodu se shrani v
+
+msgid  Seeding
+msgstr Deli
+
+msgid  Seeds
+msgstr Seedi
+
+msgid  Sequential download off: {torrents}
+msgstr Zaporedni prenos izklopljen: {torrents}
+
+msgid  Sequential download on or off
+msgstr Vklopi ali izklopi zaporedni prenos
+
+msgid  Sequential download on: {torrents}
+msgstr Zaporedni prenos vklopljen: {torrents}
+
+msgid  Show
+msgstr Prikaži
+
+msgid  Show column: {column}
+msgstr Prikaži stolpec: {column}
+
+msgid  Show or hide details
+msgstr Prikaži ali skrij podrobnosti
+
+msgid  shown
+msgstr prikazan
+
+msgid  Shown
+msgstr Prikazani
+
+msgid  Silver
+msgstr Srebro
+
+msgid  since {date}
+msgstr od {date}
+
+msgid  Size
+msgstr Velikost
+
+msgid  Skip
+msgstr Preskoči
+
+msgid  Sort by previous / next column
+msgstr Razvrsti po prejšnjem / naslednjem stolpcu
+
+msgid  Sort by {column}
+msgstr Razvrsti po: {column}
+
+msgid  Speed
+msgstr Hitrost
+
+msgid  Speed limits
+msgstr Omejitve hitrosti
+
+msgid  Speed Limits
+msgstr Omejitve hitrosti
+
+msgid  Speed limits (normal and alternative)
+msgstr Omejitve hitrosti (običajne in nadomestne)
+
+msgid  Stalled
+msgstr Zastal
+
+msgid  Status
+msgstr Stanje
+
+msgid  Status: {name}
+msgstr Stanje: {name}
+
+msgid  Sunday
+msgstr Nedelja
+
+msgid  Switch between filters, transfers and details
+msgstr Preklop med filtri, prenosi in podrobnostmi
+
+msgid  Tag: {name}
+msgstr Oznaka: {name}
+
+msgid  Tags
+msgstr Oznake
+
+msgid  Terminal's own
+msgstr Od terminala
+
+msgid  The name always shows
+msgstr Ime je vedno prikazano
+
+msgid  Theme
+msgstr Tema
+
+msgid  Theme: {name}
+msgstr Tema: {name}
+
+msgid  This help
+msgstr Ta pomoč
+
+msgid  Thursday
+msgstr Četrtek
+
+msgid  Tier
+msgstr Raven
+
+msgid  Times are hours and minutes, like 08:00 or 23:30
+msgstr Časi so ure in minute, npr. 08:00 ali 23:30
+
+msgid  To
+msgstr Do
+
+msgid  Toggle files
+msgstr Datoteke da/ne
+
+msgid  Tracker: {name}
+msgstr Sledilnik: {name}
+
+msgid  Trackerless
+msgstr Brez sledilnika
+
+msgid  Trackers
+msgstr Sledilniki
+
+msgid  Transfers · {filter} ({count})
+msgstr Prenosi · {filter} ({count})
+
+msgid  Transfused
+msgstr Prejeto
+
+msgid  Transfusing
+msgstr Transfuzija
+
+msgid  Triage
+msgstr Triaža
+
+msgid  Tuesday
+msgstr Torek
+
+msgid  Uncategorized
+msgstr Brez kategorije
+
+msgid  unlimited
+msgstr brez omejitve
+
+msgid  Untagged
+msgstr Brez oznake
+
+msgid  Up
+msgstr Prenos gor
+
+msgid  Updating
+msgstr Posodablja
+
+msgid  Upload
+msgstr Prenos gor
+
+msgid  URL
+msgstr URL
+
+msgid  Use the alternative limits now
+msgstr Uporabi nadomestne omejitve zdaj
+
+msgid  Use them on a schedule
+msgstr Uporabljaj jih po urniku
+
+msgid  Vitals
+msgstr Vitalni znaki
+
+msgid  Wednesday
+msgstr Sreda
+
+msgid  Weekdays
+msgstr Med tednom
+
+msgid  Weekends
+msgstr Ob koncih tedna
+
+msgid  Working
+msgstr Deluje
+
+msgid  {bytes}   ratio {ratio}
+msgstr {bytes}   razmerje {ratio}
+
+msgid  {column} hidden
+msgstr {column}: skrit
+
+msgid  {column} shown
+msgstr {column}: prikazan
+
+msgid  {count} torrent
+msgstr[one]   {count} torrent
+msgstr[two]   {count} torrenta
+msgstr[few]   {count} torrenti
+msgstr[other] {count} torrentov
+
+msgid  {done} of {size}
+msgstr {done} od {size}
+
+msgid  {seeds} donors, {peers} connected
+msgstr darovalcev: {seeds}, povezanih: {peers}
+
+msgctxt column
+msgid  Seeds
+msgstr Seedi
+
+msgctxt column
+msgid  Peers
+msgstr Peeri

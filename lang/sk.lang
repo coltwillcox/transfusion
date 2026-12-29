@@ -1,0 +1,790 @@
+# Transfusion po slovensky.
+#
+# Each msgid is the English as the code has it, and the msgstr under it what
+# is shown in its place. A sentence with a count in it has a msgstr for each
+# form the count takes: [one] for 1, [few] for 2, 3 and 4, and [other] for the rest, 21 too. {name} is a
+# place the program fills, kept as it is. The keys to press - F1, Esc, Ctrl
+# and the like - stay as they are.
+
+
+msgid  Active
+msgstr Aktívne
+
+msgid  Active downloads
+msgstr Sťahovanie
+
+msgid  Active torrents
+msgstr Aktívne torrenty
+
+msgid  Active uploads
+msgstr Odosielanie
+
+msgid  Add
+msgstr Pridať
+
+msgid  Add a torrent
+msgstr Pridať torrent
+
+msgid  Add a torrent (or just paste a magnet)
+msgstr Pridať torrent (alebo len vložiť magnet)
+
+msgid  Add on ice (paused)
+msgstr Pridať k ľadu (pozastavený)
+
+msgid  Add Torrent
+msgstr Pridanie torrentu
+
+msgid  Added {name}
+msgstr Pridané {name}
+
+msgid  Address
+msgstr Adresa
+
+msgid  All
+msgstr Všetko
+
+msgid  Also delete the files
+msgstr Odstrániť aj súbory
+
+msgid  ALT LIMITS
+msgstr ALT. LIMITY
+
+msgid  Alternative download
+msgstr Alternatívne sťahovanie
+
+msgid  Alternative limits off
+msgstr Alternatívne limity vypnuté
+
+msgid  Alternative limits on or off
+msgstr Zapnúť alebo vypnúť alternatívne limity
+
+msgid  Alternative limits on: ↓ {down}  ↑ {up}
+msgstr Alternatívne limity zapnuté: ↓ {down}  ↑ {up}
+
+msgid  Alternative upload
+msgstr Alternatívne odosielanie
+
+msgid  always
+msgstr vždy
+
+msgid  and {count} more
+msgstr a ďalších {count}
+
+msgid  Any key closes this
+msgstr Ľubovoľný kláves zatvorí
+
+msgid  Apply
+msgstr Použiť
+
+msgid  Ask
+msgstr Pýtať sa
+
+msgid  Automatic ({language})
+msgstr Automaticky ({language})
+
+msgid  Background
+msgstr Pozadie
+
+msgid  Before removing
+msgstr Pred odobratím
+
+msgid  BLOOD DONOR
+msgstr DARCA KRVI
+
+msgid  Blood test
+msgstr Krvný test
+
+msgid  Blood test: {torrents}
+msgstr Krvný test: {torrents}
+
+msgid  Bronze
+msgstr Bronz
+
+msgid  C  right-click header
+msgstr C  pravé tlačidlo na hlavičke
+
+msgid  Cancel
+msgstr Zrušiť
+
+msgid  Categories
+msgstr Kategórie
+
+msgid  Category
+msgstr Kategória
+
+msgid  Category: {name}
+msgstr Kategória: {name}
+
+msgid  Change
+msgstr Zmeniť
+
+msgid  Checking
+msgstr Kontrola
+
+msgid  Clear marks or the name filter
+msgstr Zrušiť označenie alebo filter podľa názvu
+
+msgid  Click filters, rows, headers and tabs; scroll
+msgstr Klik na filtre, riadky, hlavičky a karty; koliesko
+
+msgid  Client
+msgstr Klient
+
+msgid  Close
+msgstr Zavrieť
+
+msgid  Clotted
+msgstr Zrazené
+
+msgid  Colors
+msgstr Farby
+
+msgid  Columns
+msgstr Stĺpce
+
+msgid  Columns back to the defaults
+msgstr Stĺpce vrátené na predvolené
+
+msgid  Columns: show, hide and order
+msgstr Stĺpce: zobraziť, skryť a zoradiť
+
+msgid  Commands
+msgstr Príkazy
+
+msgid  Commands: every action, filter, tab and sort
+msgstr Príkazy: každá akcia, filter, karta a triedenie
+
+msgid  Content
+msgstr Obsah
+
+msgid  Days
+msgstr Dni
+
+msgid  Delete
+msgstr Odstrániť
+
+msgid  Details: {tab}
+msgstr Podrobnosti: {tab}
+
+msgid  DHT: off
+msgstr DHT: vypnuté
+
+msgid  DHT: {count} node
+msgstr[one]   DHT: {count} uzol
+msgstr[few]   DHT: {count} uzly
+msgstr[other] DHT: {count} uzlov
+
+msgid  Diamond
+msgstr Diamant
+
+msgid  Donated
+msgstr Darované
+
+msgid  Donating
+msgstr Daruje
+
+msgid  Donor Card
+msgstr Preukaz darcu
+
+msgid  Donor card: lifetime totals, awards, high scores
+msgstr Preukaz darcu: celkové súčty, ocenenia, rekordy
+
+msgid  Donor card: what you have given, and the awards
+msgstr Preukaz darcu: koľko ste dali, a ocenenia
+
+msgid  Down
+msgstr Sťahovanie
+
+msgid  Download
+msgstr Sťahovanie
+
+msgid  Downloading
+msgstr Sťahuje
+
+msgid  Error
+msgstr Chyba
+
+msgid  ETA
+msgstr Zostáva
+
+msgid  Every award earned. Legendary.
+msgstr Všetky ocenenia získané. Legendárne.
+
+msgid  Every day
+msgstr Každý deň
+
+msgid  F2  a  paste
+msgstr F2  a  vložiť
+
+msgid  Fetching metadata
+msgstr Získavanie metadát
+
+msgid  Filters
+msgstr Filtre
+
+msgid  Find
+msgstr Hľadať
+
+msgid  Find by name
+msgstr Hľadať podľa názvu
+
+msgid  Find by name; Enter keeps it, Esc clears
+msgstr Hľadať podľa názvu; Enter ponechá, Esc vymaže
+
+msgid  First / last
+msgstr Prvé / posledné
+
+msgid  First and last pieces first off: {torrents}
+msgstr Najprv prvé a posledné časti, vypnuté: {torrents}
+
+msgid  First and last pieces first on or off
+msgstr Najprv prvé a posledné časti, zapnúť alebo vypnúť
+
+msgid  First and last pieces first on: {torrents}
+msgstr Najprv prvé a posledné časti, zapnuté: {torrents}
+
+msgid  First drop
+msgstr Prvá kvapka
+
+msgid  Flags
+msgstr Príznaky
+
+msgid  FLATLINE: no peers connected
+msgstr NULOVÁ LÍNIA: žiadni pripojení peeri
+
+msgid  Focus
+msgstr Fokus
+
+msgid  For this session only
+msgstr Len pre túto reláciu
+
+msgid  Friday
+msgstr Piatok
+
+msgid  From
+msgstr Od
+
+msgid  Full bag
+msgstr Plný vak
+
+msgid  General
+msgstr Všeobecné
+
+msgid  Gold
+msgstr Zlato
+
+msgid  Help
+msgstr Pomocník
+
+msgid  Hemorrhage
+msgstr Krvácanie
+
+msgid  hidden
+msgstr skrytý
+
+msgid  Hidden
+msgstr Skryté
+
+msgid  Hide column: {column}
+msgstr Skryť stĺpec: {column}
+
+msgid  High
+msgstr Vysoká
+
+msgid  HIGH SCORES
+msgstr REKORDY
+
+msgid  In Content: file priority up, down, skip
+msgstr V Obsahu: priorita súboru hore, dole, preskočiť
+
+msgid  Inactive
+msgstr Neaktívne
+
+msgid  Info hash
+msgstr Info hash
+
+msgid  Key hints
+msgstr Pomoc klávesov
+
+msgid  Keys
+msgstr Klávesy
+
+msgid  KiB/s; empty is unlimited
+msgstr KiB/s; prázdne je bez obmedzenia
+
+msgid  Language
+msgstr Jazyk
+
+msgid  last {seconds} s
+msgstr posledných {seconds} s
+
+msgid  Limits
+msgstr Limity
+
+msgid  Limits: ↓ {down}  ↑ {up}
+msgstr Limity: ↓ {down}  ↑ {up}
+
+msgid  Limits: ↓ {down}  ↑ {up}  (alternative on)
+msgstr Limity: ↓ {down}  ↑ {up}  (alternatívne zapnuté)
+
+msgid  Loading…
+msgstr Načítava sa…
+
+msgid  Low
+msgstr Nízka
+
+msgid  Magnet link, URL, info hash or .torrent file:
+msgstr Magnet odkaz, URL, info hash alebo súbor .torrent:
+
+msgid  Mark
+msgstr Označiť
+
+msgid  Mark all shown
+msgstr Označiť všetky zobrazené
+
+msgid  Mark rows for a batch action; Esc clears
+msgstr Označiť riadky pre hromadnú akciu; Esc zruší
+
+msgid  Message
+msgstr Správa
+
+msgid  Metadata
+msgstr Metadáta
+
+msgid  Monday
+msgstr Pondelok
+
+msgid  MOST DONATED
+msgstr NAJVIAC DAROVANÉ
+
+msgid  Mouse
+msgstr Myš
+
+msgid  Move
+msgstr Presunúť
+
+msgid  Move down in the queue
+msgstr Dole vo fronte
+
+msgid  Move to the bottom of the queue
+msgstr Na koniec frontu
+
+msgid  Move to the top of the queue
+msgstr Na začiatok frontu
+
+msgid  Move up in the queue
+msgstr Hore vo fronte
+
+msgid  Moved down in the queue: {torrents}
+msgstr Dole vo fronte: {torrents}
+
+msgid  Moved to the bottom of the queue: {torrents}
+msgstr Na koniec frontu: {torrents}
+
+msgid  Moved to the top of the queue: {torrents}
+msgstr Na začiatok frontu: {torrents}
+
+msgid  Moved up in the queue: {torrents}
+msgstr Hore vo fronte: {torrents}
+
+msgid  Name
+msgstr Názov
+
+msgid  Next
+msgstr Ďalej
+
+msgid  Next / previous status filter
+msgstr Ďalší / predchádzajúci filter stavu
+
+msgid  Next field
+msgstr Ďalšie pole
+
+msgid  Next: {award} at {bytes} donated
+msgstr Ďalšie: {award} pri {bytes} darovaných
+
+msgid  No limit
+msgstr Bez obmedzenia
+
+msgid  No matches
+msgstr Žiadne zhody
+
+msgid  No peers connected
+msgstr Žiadni pripojení peeri
+
+msgid  no room
+msgstr bez miesta
+
+msgid  No torrents here
+msgstr Žiadne torrenty
+
+msgid  none
+msgstr žiadne
+
+msgid  Normal
+msgstr Normálna
+
+msgid  Not contacted
+msgstr Nekontaktované
+
+msgid  Not saved: fix or remove
+msgstr Neuložené: opravte alebo odoberte
+
+msgid  Not saved: no folder for settings (is HOME set?)
+msgstr Neuložené: chýba priečinok pre nastavenia (je nastavené HOME?)
+
+msgid  Not working
+msgstr Nefunguje
+
+msgid  Nothing selected
+msgstr Nič nevybraté
+
+msgid  Off
+msgstr Vyp.
+
+msgid  On
+msgstr Zap.
+
+msgid  On ice
+msgstr Pri ľade
+
+msgid  On ice: {torrents}
+msgstr Pri ľade: {torrents}
+
+msgid  Only for files
+msgstr Len so súbormi
+
+msgid  Options
+msgstr Možnosti
+
+msgid  Options: theme, background, hints, removing
+msgstr Možnosti: motív, pozadie, pomoc, odoberanie
+
+msgid  or paste a magnet link to add one
+msgstr alebo vložte magnet odkaz a pridajte ho
+
+msgid  Painted
+msgstr Maľovaná
+
+msgid  Paste a magnet link, URL, info hash or .torrent path
+msgstr Vložte magnet odkaz, URL, info hash alebo cestu k .torrent
+
+msgid  Path
+msgstr Cesta
+
+msgid  Pause
+msgstr Pozastaviť
+
+msgid  Pause (on ice)
+msgstr Pozastaviť (k ľadu)
+
+msgid  Paused
+msgstr Pozastavené
+
+msgid  PEAK DOWNLOAD
+msgstr NAJRÝCHLEJŠIE SŤAHOVANIE
+
+msgid  PEAK UPLOAD
+msgstr NAJRÝCHLEJŠIE ODOSIELANIE
+
+msgid  Peers
+msgstr Peeri
+
+msgid  Pieces
+msgstr Časti
+
+msgid  Platinum
+msgstr Platina
+
+msgid  Port {port}
+msgstr Port {port}
+
+msgid  Port {port} not mapped
+msgstr Port {port} nepresmerovaný
+
+msgid  Port {port} open
+msgstr Port {port} otvorený
+
+msgid  Previous / next details tab
+msgstr Predchádzajúca / ďalšia karta podrobností
+
+msgid  Priority
+msgstr Priorita
+
+msgid  Progress
+msgstr Priebeh
+
+msgid  Queued
+msgstr Vo fronte
+
+msgid  Queueing
+msgstr Front
+
+msgid  Quit
+msgstr Koniec
+
+msgid  Ratio
+msgstr Pomer
+
+msgid  Received
+msgstr Prijaté
+
+msgid  Recheck
+msgstr Overiť
+
+msgid  Recheck (blood test)
+msgstr Znova overiť (krvný test)
+
+msgid  Remove
+msgstr Odobrať
+
+msgid  Remove (D or Shift+Del: with files)
+msgstr Odobrať (D alebo Shift+Del: so súbormi)
+
+msgid  Remove this torrent from the list?
+msgstr[one]   Odobrať tento torrent zo zoznamu?
+msgstr[few]   Odobrať tieto {count} torrenty zo zoznamu?
+msgstr[other] Odobrať týchto {count} torrentov zo zoznamu?
+
+msgid  Remove Torrent
+msgstr Odobratie torrentu
+
+msgid  Remove with files
+msgstr Odobrať so súbormi
+
+msgid  Removed {torrents}
+msgstr Odobraté: {torrents}
+
+msgid  Removed {torrents} and their files
+msgstr Odobraté so súbormi: {torrents}
+
+msgid  Reset
+msgstr Obnoviť
+
+msgid  Resume
+msgstr Pokračovať
+
+msgid  Resumed {torrents}
+msgstr Pokračuje: {torrents}
+
+msgid  Reverse the sort
+msgstr Obrátiť triedenie
+
+msgid  Run
+msgstr Spustiť
+
+msgid  Saturday
+msgstr Sobota
+
+msgid  Save path
+msgstr Priečinok
+
+msgid  Save to:
+msgstr Uložiť do:
+
+msgid  Saved on quit to
+msgstr Ukladá sa pri ukončení do
+
+msgid  Seeding
+msgstr Zdieľa
+
+msgid  Seeds
+msgstr Seedy
+
+msgid  Sequential download off: {torrents}
+msgstr Postupné sťahovanie vypnuté: {torrents}
+
+msgid  Sequential download on or off
+msgstr Zapnúť alebo vypnúť postupné sťahovanie
+
+msgid  Sequential download on: {torrents}
+msgstr Postupné sťahovanie zapnuté: {torrents}
+
+msgid  Show
+msgstr Zobraziť
+
+msgid  Show column: {column}
+msgstr Zobraziť stĺpec: {column}
+
+msgid  Show or hide details
+msgstr Zobraziť alebo skryť podrobnosti
+
+msgid  shown
+msgstr zobrazený
+
+msgid  Shown
+msgstr Zobrazené
+
+msgid  Silver
+msgstr Striebro
+
+msgid  since {date}
+msgstr od {date}
+
+msgid  Size
+msgstr Veľkosť
+
+msgid  Skip
+msgstr Preskočiť
+
+msgid  Sort by previous / next column
+msgstr Triediť podľa predchádzajúceho / ďalšieho stĺpca
+
+msgid  Sort by {column}
+msgstr Triediť podľa: {column}
+
+msgid  Speed
+msgstr Rýchlosť
+
+msgid  Speed limits
+msgstr Limity rýchlosti
+
+msgid  Speed Limits
+msgstr Limity rýchlosti
+
+msgid  Speed limits (normal and alternative)
+msgstr Limity rýchlosti (bežné a alternatívne)
+
+msgid  Stalled
+msgstr Viazne
+
+msgid  Status
+msgstr Stav
+
+msgid  Status: {name}
+msgstr Stav: {name}
+
+msgid  Sunday
+msgstr Nedeľa
+
+msgid  Switch between filters, transfers and details
+msgstr Prepínanie medzi filtrami, prenosmi a podrobnosťami
+
+msgid  Tag: {name}
+msgstr Štítok: {name}
+
+msgid  Tags
+msgstr Štítky
+
+msgid  Terminal's own
+msgstr Z terminálu
+
+msgid  The name always shows
+msgstr Názov je vždy zobrazený
+
+msgid  Theme
+msgstr Motív
+
+msgid  Theme: {name}
+msgstr Motív: {name}
+
+msgid  This help
+msgstr Tento pomocník
+
+msgid  Thursday
+msgstr Štvrtok
+
+msgid  Tier
+msgstr Úroveň
+
+msgid  Times are hours and minutes, like 08:00 or 23:30
+msgstr Časy sú hodiny a minúty, napr. 08:00 alebo 23:30
+
+msgid  To
+msgstr Do
+
+msgid  Toggle files
+msgstr Súbory áno/nie
+
+msgid  Tracker: {name}
+msgstr Tracker: {name}
+
+msgid  Trackerless
+msgstr Bez trackera
+
+msgid  Trackers
+msgstr Trackery
+
+msgid  Transfers · {filter} ({count})
+msgstr Prenosy · {filter} ({count})
+
+msgid  Transfused
+msgstr Stiahnuté
+
+msgid  Transfusing
+msgstr Transfúzia
+
+msgid  Triage
+msgstr Triáž
+
+msgid  Tuesday
+msgstr Utorok
+
+msgid  Uncategorized
+msgstr Bez kategórie
+
+msgid  unlimited
+msgstr neobmedzené
+
+msgid  Untagged
+msgstr Bez štítka
+
+msgid  Up
+msgstr Odosielanie
+
+msgid  Updating
+msgstr Aktualizácia
+
+msgid  Upload
+msgstr Odosielanie
+
+msgid  URL
+msgstr URL
+
+msgid  Use the alternative limits now
+msgstr Použiť teraz alternatívne limity
+
+msgid  Use them on a schedule
+msgstr Používať ich podľa plánu
+
+msgid  Vitals
+msgstr Životné funkcie
+
+msgid  Wednesday
+msgstr Streda
+
+msgid  Weekdays
+msgstr Pracovné dni
+
+msgid  Weekends
+msgstr Víkendy
+
+msgid  Working
+msgstr Funguje
+
+msgid  {bytes}   ratio {ratio}
+msgstr {bytes}   pomer {ratio}
+
+msgid  {column} hidden
+msgstr {column}: skrytý
+
+msgid  {column} shown
+msgstr {column}: zobrazený
+
+msgid  {count} torrent
+msgstr[one]   {count} torrent
+msgstr[few]   {count} torrenty
+msgstr[other] {count} torrentov
+
+msgid  {done} of {size}
+msgstr {done} z {size}
+
+msgid  {seeds} donors, {peers} connected
+msgstr darcov: {seeds}, pripojených: {peers}
+
+msgctxt column
+msgid  Seeds
+msgstr Seedy
+
+msgctxt column
+msgid  Peers
+msgstr Peeri

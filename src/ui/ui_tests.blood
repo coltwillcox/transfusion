@@ -376,6 +376,16 @@ test "file priorities change from the Content tab, by key and by click" {
     assert selected_name(r) == "big-buck-bunny-1080p"
 }
 
+test "the limits dialog in another language: every word, none cut" {
+    let r = transfusion.Runner.new()
+    r.app.set_language("es")
+    press(mut r, ["\x1b[20~"])
+    let s = screen(mut r, 140, 36)
+    for want in ["Bajada alternativa      sin límite", "Hasta 20:00", "◂ Todos los días ▸"] {
+        assert s.contains(want)
+    }
+}
+
 test "the limits dialog sets limits, and t toggles the alternative ones" {
     let r = transfusion.Runner.new()
     press(mut r, ["\x1b[20~"])
@@ -719,6 +729,8 @@ test "the column picker shows, hides and moves columns, and resets" {
     let s = screen(mut r, 140, 36)
     assert s.contains("╭ Columns ")
     assert s.contains("always")
+    // The keys whole, in the box: no gap after the last pushes them out.
+    assert s.contains("│Space Show   ⇧↑↓ Move   R Reset   Esc Close │")
     // Cursor on Size: hide it.
     press(mut r, [" "])
     assert r.app.col_hidden[1]
@@ -1016,7 +1028,11 @@ test "the interface in Serbian, chosen in Options and kept in the settings" {
         assert de.contains(want)
     }
     // Cyrillic last; then around to automatic.
-    for _ in 0..5 { r.app.change_option(4, 1) }
+    let steps: u64 = 0
+    while r.app.language != "sr-cyrl" && steps < 100 {
+        r.app.change_option(4, 1)
+        steps = steps + 1
+    }
     assert r.app.language == "sr-cyrl"
     assert screen(mut r, 140, 36).contains("Филтери")
     r.app.change_option(4, 1)

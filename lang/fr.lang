@@ -49,6 +49,9 @@ msgstr Supprimer aussi les fichiers
 msgid  ALT LIMITS
 msgstr LIMITES ALT.
 
+msgid  Alternative download
+msgstr Réception alternative
+
 msgid  Alternative limits off
 msgstr Limites alternatives désactivées
 
@@ -57,6 +60,9 @@ msgstr Limites alternatives activées ou non
 
 msgid  Alternative limits on: ↓ {down}  ↑ {up}
 msgstr Limites alternatives activées : ↓ {down}  ↑ {up}
+
+msgid  Alternative upload
+msgstr Envoi alternatif
 
 msgid  always
 msgstr toujours
@@ -186,6 +192,9 @@ msgid  Donor card: what you have given, and the awards
 msgstr Carte de donneur : ce que vous avez donné, et les distinctions
 
 msgid  Down
+msgstr Réception
+
+msgid  Download
 msgstr Réception
 
 msgid  Downloading
@@ -711,6 +720,9 @@ msgstr Mardi
 msgid  Uncategorized
 msgstr Sans catégorie
 
+msgid  unlimited
+msgstr illimité
+
 msgid  Untagged
 msgstr Sans étiquette
 
@@ -719,6 +731,9 @@ msgstr Envoi
 
 msgid  Updating
 msgstr Mise à jour
+
+msgid  Upload
+msgstr Envoi
 
 msgid  URL
 msgstr URL

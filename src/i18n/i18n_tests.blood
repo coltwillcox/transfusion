@@ -66,4 +66,16 @@ test "the built-in languages load, and Cyrillic is made from Latin" {
     assert lang("fr").tn("{count} torrent", "{count} torrents", 0, []) == "0 torrent"
     assert lang("es").tn("{count} torrent", "{count} torrents", 2, []) == "2 torrents"
     assert lang("it").t("On ice") == "In ghiaccio" && lang("pt").name == "Português (Brasil)"
+    // The Slavic files carry every form their rules have.
+    let pl = lang("pl")
+    assert pl.tn("{count} torrent", "{count} torrents", 1, []) == "1 torrent"
+    assert pl.tn("{count} torrent", "{count} torrents", 22, []) == "22 torrenty"
+    assert pl.tn("{count} torrent", "{count} torrents", 25, []) == "25 torrentów"
+    assert lang("cs").tn("{count} torrent", "{count} torrents", 3, []) == "3 torrenty"
+    assert lang("sk").tn("{count} torrent", "{count} torrents", 5, []) == "5 torrentov"
+    assert lang("hr").tn("{count} torrent", "{count} torrents", 21, []) == "21 torrent"
+    let sl = lang("sl")
+    assert sl.tn("{count} torrent", "{count} torrents", 102, []) == "102 torrenta"
+    assert sl.tn("{count} torrent", "{count} torrents", 4, []) == "4 torrenti"
+    assert sl.tn("{count} torrent", "{count} torrents", 5, []) == "5 torrentov"
 }

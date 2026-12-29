@@ -1,0 +1,790 @@
+# Transfusion po polsku.
+#
+# Each msgid is the English as the code has it, and the msgstr under it what
+# is shown in its place. A sentence with a count in it has a msgstr for each
+# form the count takes: [one] for 1 alone, [few] for 2-4, 22-24 (not 12-14) and [other] for the rest, 21 too. {name} is a
+# place the program fills, kept as it is. The keys to press - F1, Esc, Ctrl
+# and the like - stay as they are.
+
+
+msgid  Active
+msgstr Aktywne
+
+msgid  Active downloads
+msgstr Pobierane
+
+msgid  Active torrents
+msgstr Aktywne torrenty
+
+msgid  Active uploads
+msgstr Wysyłane
+
+msgid  Add
+msgstr Dodaj
+
+msgid  Add a torrent
+msgstr Dodaj torrent
+
+msgid  Add a torrent (or just paste a magnet)
+msgstr Dodaj torrent (albo po prostu wklej magnet)
+
+msgid  Add on ice (paused)
+msgstr Dodaj na lód (wstrzymany)
+
+msgid  Add Torrent
+msgstr Dodawanie torrenta
+
+msgid  Added {name}
+msgstr Dodano {name}
+
+msgid  Address
+msgstr Adres
+
+msgid  All
+msgstr Wszystkie
+
+msgid  Also delete the files
+msgstr Usuń też pliki
+
+msgid  ALT LIMITS
+msgstr LIMITY ALT.
+
+msgid  Alternative download
+msgstr Pobieranie alternatywne
+
+msgid  Alternative limits off
+msgstr Limity alternatywne wyłączone
+
+msgid  Alternative limits on or off
+msgstr Włącz lub wyłącz limity alternatywne
+
+msgid  Alternative limits on: ↓ {down}  ↑ {up}
+msgstr Limity alternatywne włączone: ↓ {down}  ↑ {up}
+
+msgid  Alternative upload
+msgstr Wysyłanie alternatywne
+
+msgid  always
+msgstr zawsze
+
+msgid  and {count} more
+msgstr i {count} więcej
+
+msgid  Any key closes this
+msgstr Dowolny klawisz zamyka
+
+msgid  Apply
+msgstr Zastosuj
+
+msgid  Ask
+msgstr Pytaj
+
+msgid  Automatic ({language})
+msgstr Automatycznie ({language})
+
+msgid  Background
+msgstr Tło
+
+msgid  Before removing
+msgstr Przed usunięciem
+
+msgid  BLOOD DONOR
+msgstr KRWIODAWCA
+
+msgid  Blood test
+msgstr Badanie krwi
+
+msgid  Blood test: {torrents}
+msgstr Badanie krwi: {torrents}
+
+msgid  Bronze
+msgstr Brąz
+
+msgid  C  right-click header
+msgstr C  prawy klik na nagłówku
+
+msgid  Cancel
+msgstr Anuluj
+
+msgid  Categories
+msgstr Kategorie
+
+msgid  Category
+msgstr Kategoria
+
+msgid  Category: {name}
+msgstr Kategoria: {name}
+
+msgid  Change
+msgstr Zmień
+
+msgid  Checking
+msgstr Sprawdzanie
+
+msgid  Clear marks or the name filter
+msgstr Wyczyść zaznaczenia lub filtr nazwy
+
+msgid  Click filters, rows, headers and tabs; scroll
+msgstr Klik na filtry, wiersze, nagłówki i karty; kółko
+
+msgid  Client
+msgstr Klient
+
+msgid  Close
+msgstr Zamknij
+
+msgid  Clotted
+msgstr Skrzep
+
+msgid  Colors
+msgstr Kolory
+
+msgid  Columns
+msgstr Kolumny
+
+msgid  Columns back to the defaults
+msgstr Przywrócono domyślne kolumny
+
+msgid  Columns: show, hide and order
+msgstr Kolumny: pokaż, ukryj i ułóż
+
+msgid  Commands
+msgstr Polecenia
+
+msgid  Commands: every action, filter, tab and sort
+msgstr Polecenia: każda akcja, filtr, karta i sortowanie
+
+msgid  Content
+msgstr Zawartość
+
+msgid  Days
+msgstr Dni
+
+msgid  Delete
+msgstr Usuń
+
+msgid  Details: {tab}
+msgstr Szczegóły: {tab}
+
+msgid  DHT: off
+msgstr DHT: wyłączone
+
+msgid  DHT: {count} node
+msgstr[one]   DHT: {count} węzeł
+msgstr[few]   DHT: {count} węzły
+msgstr[other] DHT: {count} węzłów
+
+msgid  Diamond
+msgstr Diament
+
+msgid  Donated
+msgstr Oddano
+
+msgid  Donating
+msgstr Oddaje
+
+msgid  Donor Card
+msgstr Legitymacja krwiodawcy
+
+msgid  Donor card: lifetime totals, awards, high scores
+msgstr Legitymacja krwiodawcy: sumy, odznaki, rekordy
+
+msgid  Donor card: what you have given, and the awards
+msgstr Legitymacja krwiodawcy: ile oddałeś, i odznaki
+
+msgid  Down
+msgstr Pobieranie
+
+msgid  Download
+msgstr Pobieranie
+
+msgid  Downloading
+msgstr Pobieranie
+
+msgid  Error
+msgstr Błąd
+
+msgid  ETA
+msgstr Zostało
+
+msgid  Every award earned. Legendary.
+msgstr Wszystkie odznaki zdobyte. Legenda.
+
+msgid  Every day
+msgstr Codziennie
+
+msgid  F2  a  paste
+msgstr F2  a  wklej
+
+msgid  Fetching metadata
+msgstr Pobieranie metadanych
+
+msgid  Filters
+msgstr Filtry
+
+msgid  Find
+msgstr Szukaj
+
+msgid  Find by name
+msgstr Szukaj po nazwie
+
+msgid  Find by name; Enter keeps it, Esc clears
+msgstr Szukaj po nazwie; Enter zostawia, Esc czyści
+
+msgid  First / last
+msgstr Pierwsze / ostatnie
+
+msgid  First and last pieces first off: {torrents}
+msgstr Najpierw pierwsze i ostatnie części, wyłączone: {torrents}
+
+msgid  First and last pieces first on or off
+msgstr Najpierw pierwsze i ostatnie części, włącz lub wyłącz
+
+msgid  First and last pieces first on: {torrents}
+msgstr Najpierw pierwsze i ostatnie części, włączone: {torrents}
+
+msgid  First drop
+msgstr Pierwsza kropla
+
+msgid  Flags
+msgstr Flagi
+
+msgid  FLATLINE: no peers connected
+msgstr LINIA PŁASKA: brak połączonych peerów
+
+msgid  Focus
+msgstr Fokus
+
+msgid  For this session only
+msgstr Tylko na tę sesję
+
+msgid  Friday
+msgstr Piątek
+
+msgid  From
+msgstr Od
+
+msgid  Full bag
+msgstr Pełny worek
+
+msgid  General
+msgstr Ogólne
+
+msgid  Gold
+msgstr Złoto
+
+msgid  Help
+msgstr Pomoc
+
+msgid  Hemorrhage
+msgstr Krwotok
+
+msgid  hidden
+msgstr ukryta
+
+msgid  Hidden
+msgstr Ukryte
+
+msgid  Hide column: {column}
+msgstr Ukryj kolumnę: {column}
+
+msgid  High
+msgstr Wysoki
+
+msgid  HIGH SCORES
+msgstr REKORDY
+
+msgid  In Content: file priority up, down, skip
+msgstr W Zawartości: priorytet pliku w górę, w dół, pomiń
+
+msgid  Inactive
+msgstr Nieaktywne
+
+msgid  Info hash
+msgstr Info hash
+
+msgid  Key hints
+msgstr Podpowiedzi klawiszy
+
+msgid  Keys
+msgstr Klawisze
+
+msgid  KiB/s; empty is unlimited
+msgstr KiB/s; puste to bez limitu
+
+msgid  Language
+msgstr Język
+
+msgid  last {seconds} s
+msgstr ostatnie {seconds} s
+
+msgid  Limits
+msgstr Limity
+
+msgid  Limits: ↓ {down}  ↑ {up}
+msgstr Limity: ↓ {down}  ↑ {up}
+
+msgid  Limits: ↓ {down}  ↑ {up}  (alternative on)
+msgstr Limity: ↓ {down}  ↑ {up}  (alternatywne włączone)
+
+msgid  Loading…
+msgstr Wczytywanie…
+
+msgid  Low
+msgstr Niski
+
+msgid  Magnet link, URL, info hash or .torrent file:
+msgstr Link magnet, URL, info hash lub plik .torrent:
+
+msgid  Mark
+msgstr Zaznacz
+
+msgid  Mark all shown
+msgstr Zaznacz wszystkie widoczne
+
+msgid  Mark rows for a batch action; Esc clears
+msgstr Zaznacz wiersze do akcji zbiorczej; Esc czyści
+
+msgid  Message
+msgstr Komunikat
+
+msgid  Metadata
+msgstr Metadane
+
+msgid  Monday
+msgstr Poniedziałek
+
+msgid  MOST DONATED
+msgstr NAJWIĘCEJ ODDANE
+
+msgid  Mouse
+msgstr Mysz
+
+msgid  Move
+msgstr Przesuń
+
+msgid  Move down in the queue
+msgstr W dół kolejki
+
+msgid  Move to the bottom of the queue
+msgstr Na koniec kolejki
+
+msgid  Move to the top of the queue
+msgstr Na początek kolejki
+
+msgid  Move up in the queue
+msgstr W górę kolejki
+
+msgid  Moved down in the queue: {torrents}
+msgstr W dół kolejki: {torrents}
+
+msgid  Moved to the bottom of the queue: {torrents}
+msgstr Na koniec kolejki: {torrents}
+
+msgid  Moved to the top of the queue: {torrents}
+msgstr Na początek kolejki: {torrents}
+
+msgid  Moved up in the queue: {torrents}
+msgstr W górę kolejki: {torrents}
+
+msgid  Name
+msgstr Nazwa
+
+msgid  Next
+msgstr Dalej
+
+msgid  Next / previous status filter
+msgstr Następny / poprzedni filtr stanu
+
+msgid  Next field
+msgstr Następne pole
+
+msgid  Next: {award} at {bytes} donated
+msgstr Następna: {award} przy {bytes} oddanych
+
+msgid  No limit
+msgstr Bez limitu
+
+msgid  No matches
+msgstr Brak wyników
+
+msgid  No peers connected
+msgstr Brak połączonych peerów
+
+msgid  no room
+msgstr brak miejsca
+
+msgid  No torrents here
+msgstr Brak torrentów
+
+msgid  none
+msgstr brak
+
+msgid  Normal
+msgstr Normalny
+
+msgid  Not contacted
+msgstr Bez kontaktu
+
+msgid  Not saved: fix or remove
+msgstr Nie zapisano: popraw lub usuń
+
+msgid  Not saved: no folder for settings (is HOME set?)
+msgstr Nie zapisano: brak folderu na ustawienia (czy HOME jest ustawione?)
+
+msgid  Not working
+msgstr Nie działa
+
+msgid  Nothing selected
+msgstr Nic nie zaznaczono
+
+msgid  Off
+msgstr Wył.
+
+msgid  On
+msgstr Wł.
+
+msgid  On ice
+msgstr Na lodzie
+
+msgid  On ice: {torrents}
+msgstr Na lodzie: {torrents}
+
+msgid  Only for files
+msgstr Tylko z plikami
+
+msgid  Options
+msgstr Opcje
+
+msgid  Options: theme, background, hints, removing
+msgstr Opcje: motyw, tło, podpowiedzi, usuwanie
+
+msgid  or paste a magnet link to add one
+msgstr albo wklej link magnet, aby go dodać
+
+msgid  Painted
+msgstr Malowana
+
+msgid  Paste a magnet link, URL, info hash or .torrent path
+msgstr Wklej link magnet, URL, info hash lub ścieżkę do .torrent
+
+msgid  Path
+msgstr Ścieżka
+
+msgid  Pause
+msgstr Wstrzymaj
+
+msgid  Pause (on ice)
+msgstr Wstrzymaj (na lód)
+
+msgid  Paused
+msgstr Wstrzymany
+
+msgid  PEAK DOWNLOAD
+msgstr SZCZYT POBIERANIA
+
+msgid  PEAK UPLOAD
+msgstr SZCZYT WYSYŁANIA
+
+msgid  Peers
+msgstr Peery
+
+msgid  Pieces
+msgstr Części
+
+msgid  Platinum
+msgstr Platyna
+
+msgid  Port {port}
+msgstr Port {port}
+
+msgid  Port {port} not mapped
+msgstr Port {port} nieprzekierowany
+
+msgid  Port {port} open
+msgstr Port {port} otwarty
+
+msgid  Previous / next details tab
+msgstr Poprzednia / następna karta szczegółów
+
+msgid  Priority
+msgstr Priorytet
+
+msgid  Progress
+msgstr Postęp
+
+msgid  Queued
+msgstr W kolejce
+
+msgid  Queueing
+msgstr Kolejka
+
+msgid  Quit
+msgstr Wyjdź
+
+msgid  Ratio
+msgstr Ratio
+
+msgid  Received
+msgstr Odebrano
+
+msgid  Recheck
+msgstr Sprawdź
+
+msgid  Recheck (blood test)
+msgstr Sprawdź ponownie (badanie krwi)
+
+msgid  Remove
+msgstr Usuń
+
+msgid  Remove (D or Shift+Del: with files)
+msgstr Usuń (D lub Shift+Del: z plikami)
+
+msgid  Remove this torrent from the list?
+msgstr[one]   Usunąć ten torrent z listy?
+msgstr[few]   Usunąć te {count} torrenty z listy?
+msgstr[other] Usunąć tych {count} torrentów z listy?
+
+msgid  Remove Torrent
+msgstr Usuwanie torrenta
+
+msgid  Remove with files
+msgstr Usuń z plikami
+
+msgid  Removed {torrents}
+msgstr Usunięto: {torrents}
+
+msgid  Removed {torrents} and their files
+msgstr Usunięto z plikami: {torrents}
+
+msgid  Reset
+msgstr Przywróć
+
+msgid  Resume
+msgstr Wznów
+
+msgid  Resumed {torrents}
+msgstr Wznowiono: {torrents}
+
+msgid  Reverse the sort
+msgstr Odwróć sortowanie
+
+msgid  Run
+msgstr Uruchom
+
+msgid  Saturday
+msgstr Sobota
+
+msgid  Save path
+msgstr Folder
+
+msgid  Save to:
+msgstr Zapisz w:
+
+msgid  Saved on quit to
+msgstr Zapisywane przy wyjściu w
+
+msgid  Seeding
+msgstr Seedowanie
+
+msgid  Seeds
+msgstr Seedy
+
+msgid  Sequential download off: {torrents}
+msgstr Pobieranie sekwencyjne wyłączone: {torrents}
+
+msgid  Sequential download on or off
+msgstr Włącz lub wyłącz pobieranie sekwencyjne
+
+msgid  Sequential download on: {torrents}
+msgstr Pobieranie sekwencyjne włączone: {torrents}
+
+msgid  Show
+msgstr Pokaż
+
+msgid  Show column: {column}
+msgstr Pokaż kolumnę: {column}
+
+msgid  Show or hide details
+msgstr Pokaż lub ukryj szczegóły
+
+msgid  shown
+msgstr widoczna
+
+msgid  Shown
+msgstr Widoczne
+
+msgid  Silver
+msgstr Srebro
+
+msgid  since {date}
+msgstr od {date}
+
+msgid  Size
+msgstr Rozmiar
+
+msgid  Skip
+msgstr Pomiń
+
+msgid  Sort by previous / next column
+msgstr Sortuj po poprzedniej / następnej kolumnie
+
+msgid  Sort by {column}
+msgstr Sortuj po: {column}
+
+msgid  Speed
+msgstr Prędkość
+
+msgid  Speed limits
+msgstr Limity prędkości
+
+msgid  Speed Limits
+msgstr Limity prędkości
+
+msgid  Speed limits (normal and alternative)
+msgstr Limity prędkości (zwykłe i alternatywne)
+
+msgid  Stalled
+msgstr Zastój
+
+msgid  Status
+msgstr Stan
+
+msgid  Status: {name}
+msgstr Stan: {name}
+
+msgid  Sunday
+msgstr Niedziela
+
+msgid  Switch between filters, transfers and details
+msgstr Przełączanie między filtrami, transferami i szczegółami
+
+msgid  Tag: {name}
+msgstr Tag: {name}
+
+msgid  Tags
+msgstr Tagi
+
+msgid  Terminal's own
+msgstr Z terminala
+
+msgid  The name always shows
+msgstr Nazwa jest zawsze widoczna
+
+msgid  Theme
+msgstr Motyw
+
+msgid  Theme: {name}
+msgstr Motyw: {name}
+
+msgid  This help
+msgstr Ta pomoc
+
+msgid  Thursday
+msgstr Czwartek
+
+msgid  Tier
+msgstr Poziom
+
+msgid  Times are hours and minutes, like 08:00 or 23:30
+msgstr Czas to godziny i minuty, np. 08:00 lub 23:30
+
+msgid  To
+msgstr Do
+
+msgid  Toggle files
+msgstr Pliki tak/nie
+
+msgid  Tracker: {name}
+msgstr Tracker: {name}
+
+msgid  Trackerless
+msgstr Bez trackera
+
+msgid  Trackers
+msgstr Trackery
+
+msgid  Transfers · {filter} ({count})
+msgstr Transfery · {filter} ({count})
+
+msgid  Transfused
+msgstr Pobrano
+
+msgid  Transfusing
+msgstr Transfuzja
+
+msgid  Triage
+msgstr Triaż
+
+msgid  Tuesday
+msgstr Wtorek
+
+msgid  Uncategorized
+msgstr Bez kategorii
+
+msgid  unlimited
+msgstr bez limitu
+
+msgid  Untagged
+msgstr Bez tagu
+
+msgid  Up
+msgstr Wysyłanie
+
+msgid  Updating
+msgstr Aktualizacja
+
+msgid  Upload
+msgstr Wysyłanie
+
+msgid  URL
+msgstr URL
+
+msgid  Use the alternative limits now
+msgstr Użyj teraz limitów alternatywnych
+
+msgid  Use them on a schedule
+msgstr Używaj ich według harmonogramu
+
+msgid  Vitals
+msgstr Funkcje życiowe
+
+msgid  Wednesday
+msgstr Środa
+
+msgid  Weekdays
+msgstr W dni robocze
+
+msgid  Weekends
+msgstr W weekendy
+
+msgid  Working
+msgstr Działa
+
+msgid  {bytes}   ratio {ratio}
+msgstr {bytes}   ratio {ratio}
+
+msgid  {column} hidden
+msgstr {column}: ukryta
+
+msgid  {column} shown
+msgstr {column}: widoczna
+
+msgid  {count} torrent
+msgstr[one]   {count} torrent
+msgstr[few]   {count} torrenty
+msgstr[other] {count} torrentów
+
+msgid  {done} of {size}
+msgstr {done} z {size}
+
+msgid  {seeds} donors, {peers} connected
+msgstr dawców: {seeds}, połączonych: {peers}
+
+msgctxt column
+msgid  Seeds
+msgstr Seedy
+
+msgctxt column
+msgid  Peers
+msgstr Peery

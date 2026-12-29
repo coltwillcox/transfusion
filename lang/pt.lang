@@ -49,6 +49,9 @@ msgstr Apagar também os arquivos
 msgid  ALT LIMITS
 msgstr LIMITES ALT.
 
+msgid  Alternative download
+msgstr Download alternativo
+
 msgid  Alternative limits off
 msgstr Limites alternativos desligados
 
@@ -57,6 +60,9 @@ msgstr Ligar ou desligar os limites alternativos
 
 msgid  Alternative limits on: ↓ {down}  ↑ {up}
 msgstr Limites alternativos ligados: ↓ {down}  ↑ {up}
+
+msgid  Alternative upload
+msgstr Upload alternativo
 
 msgid  always
 msgstr sempre
@@ -186,6 +192,9 @@ msgid  Donor card: what you have given, and the awards
 msgstr Carteira de doador: o que você doou, e os prêmios
 
 msgid  Down
+msgstr Download
+
+msgid  Download
 msgstr Download
 
 msgid  Downloading
@@ -711,6 +720,9 @@ msgstr Terça
 msgid  Uncategorized
 msgstr Sem categoria
 
+msgid  unlimited
+msgstr ilimitado
+
 msgid  Untagged
 msgstr Sem etiqueta
 
@@ -719,6 +731,9 @@ msgstr Upload
 
 msgid  Updating
 msgstr Atualizando
+
+msgid  Upload
+msgstr Upload
 
 msgid  URL
 msgstr URL

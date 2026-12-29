@@ -14,7 +14,8 @@ OUT = os.path.join(ROOT, "src", "i18n", "langs.blood")
 # The languages, in the order Options shows them (fm84's), each with its name
 # in itself. sr-cyrl is made from sr; the rest are files of their own.
 LANGS = [("en", "English"), ("sr", "Srpski (latinica)"), ("de", "Deutsch"), ("it", "Italiano"),
-         ("fr", "Français"), ("es", "Español"), ("pt", "Português (Brasil)"), ("sr-cyrl", "Српски (ћирилица)")]
+         ("fr", "Français"), ("sl", "Slovenščina"), ("hr", "Hrvatski"), ("sk", "Slovenčina"), ("cs", "Čeština"),
+         ("pl", "Polski"), ("es", "Español"), ("pt", "Português (Brasil)"), ("sr-cyrl", "Српски (ћирилица)")]
 SOURCES_LANG = [c for c, _ in LANGS if c not in ("en", "sr-cyrl")]
 
 PAIRS = [("Lj", "Љ"), ("LJ", "Љ"), ("lj", "љ"), ("Nj", "Њ"), ("NJ", "Њ"), ("nj", "њ"),
@@ -23,7 +24,7 @@ ONE = dict(zip("ABVGDĐEŽZIJKLMNOPRSTĆUFHCČŠabvgdđežzijklmnoprstćufhcčš
                "АБВГДЂЕЖЗИЈКЛМНОПРСТЋУФХЦЧШабвгдђежзијклмнопрстћуфхцчш"))
 # Kept as written: {names}, key names, units and words that stay Latin.
 KEEP = re.compile(r"\{[a-z_]+\}|\b(?:F\d+|Esc|Ctrl|Shift|Alt|Tab|Enter|Space|Del|Ins|Home|End|PgUp|PgDn|"
-                  r"Backspace|DHT|PEX|UPnP|NAT-PMP|TCP|UDP|HTTP|BPM|GiB|MiB|KiB|B/s|KiB/s|MiB/s|ETA|"
+                  r"Backspace|DHT|PEX|UPnP|NAT-PMP|TCP|UDP|HTTP|BPM|KiB/s|MiB/s|B/s|GiB|MiB|KiB|ETA|"
                   r"IP|URL|UTF-8|Transfusion|qBittorrent|Synthwave|[A-Z])\b|\.torrent\b|\b[Pp]eer|\b[Ss]eed|(?<=  )[a-z](?=  )")
 
 
@@ -87,7 +88,7 @@ def generate():
 SOURCES = ["src/ui/view.blood", "src/ui/app.blood", "src/ui/settings.blood", "src/model/model.blood"]
 CALLS = re.compile(r"\b(?:app\.(?:t|tf|tn|say|muted_line|field|checkbox|panel|dialog_box|field_label|limits_label)|small_table)\(")
 LISTS = {"STATUS_FILTERS": 1, "COLUMNS": 1, "OPTION_LABELS": 1, "BADGE_NAMES": 1, "HINTS": 2, "HELP_KEYS": 2,
-         "PALETTE_COMMANDS": 3, "SCHEDULE_DAYS": 1}
+         "PALETTE_COMMANDS": 3, "SCHEDULE_DAYS": 1, "LIMIT_LABELS": 1}
 LITERAL = re.compile(r'"((?:[^"\\]|\\.)*)"')
 
 
@@ -117,7 +118,7 @@ def wanted(s):
 EXTRA = ["PEAK DOWNLOAD", "PEAK UPLOAD", "MOST DONATED", "Working", "Not working", "Updating", "Not contacted",
          "Categories", "Path", "Priority", "always", "none", "hidden", "shown", "Colors",
          "For this session only", "Not saved: no folder for settings (is HOME set?)", "Not saved: fix or remove", "Saved on quit to",
-         "F2  a  paste", "C  right-click header", "Mouse"]
+         "F2  a  paste", "C  right-click header", "Mouse", "unlimited"]
 
 
 def ids():

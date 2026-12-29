@@ -50,6 +50,9 @@ msgstr Обриши и датотеке
 msgid  ALT LIMITS
 msgstr АЛТ. ОГРАНИЧЕЊА
 
+msgid  Alternative download
+msgstr Алтернативно преузимање
+
 msgid  Alternative limits off
 msgstr Алтернативна ограничења искључена
 
@@ -58,6 +61,9 @@ msgstr Алтернативна ограничења укључи или иск�
 
 msgid  Alternative limits on: ↓ {down}  ↑ {up}
 msgstr Алтернативна ограничења укључена: ↓ {down}  ↑ {up}
+
+msgid  Alternative upload
+msgstr Алтернативно слање
 
 msgid  always
 msgstr увек
@@ -190,6 +196,9 @@ msgstr Донорска картица: колико сте дали, и наг�
 msgid  Down
 msgstr Преузимање
 
+msgid  Download
+msgstr Преузимање
+
 msgid  Downloading
 msgstr Преузима
 
@@ -302,7 +311,7 @@ msgid  Keys
 msgstr Тастери
 
 msgid  KiB/s; empty is unlimited
-msgstr KiB/с; празно је без ограничења
+msgstr KiB/s; празно је без ограничења
 
 msgid  Language
 msgstr Језик
@@ -714,6 +723,9 @@ msgstr Уторак
 msgid  Uncategorized
 msgstr Без категорије
 
+msgid  unlimited
+msgstr неограничено
+
 msgid  Untagged
 msgstr Без ознаке
 
@@ -722,6 +734,9 @@ msgstr Слање
 
 msgid  Updating
 msgstr Ажурира се
+
+msgid  Upload
+msgstr Слање
 
 msgid  URL
 msgstr URL

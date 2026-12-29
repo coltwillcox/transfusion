@@ -50,6 +50,9 @@ msgstr Obriši i datoteke
 msgid  ALT LIMITS
 msgstr ALT. OGRANIČENJA
 
+msgid  Alternative download
+msgstr Alternativno preuzimanje
+
 msgid  Alternative limits off
 msgstr Alternativna ograničenja isključena
 
@@ -58,6 +61,9 @@ msgstr Alternativna ograničenja uključi ili isključi
 
 msgid  Alternative limits on: ↓ {down}  ↑ {up}
 msgstr Alternativna ograničenja uključena: ↓ {down}  ↑ {up}
+
+msgid  Alternative upload
+msgstr Alternativno slanje
 
 msgid  always
 msgstr uvek
@@ -188,6 +194,9 @@ msgid  Donor card: what you have given, and the awards
 msgstr Donorska kartica: koliko ste dali, i nagrade
 
 msgid  Down
+msgstr Preuzimanje
+
+msgid  Download
 msgstr Preuzimanje
 
 msgid  Downloading
@@ -714,6 +723,9 @@ msgstr Utorak
 msgid  Uncategorized
 msgstr Bez kategorije
 
+msgid  unlimited
+msgstr neograničeno
+
 msgid  Untagged
 msgstr Bez oznake
 
@@ -722,6 +734,9 @@ msgstr Slanje
 
 msgid  Updating
 msgstr Ažurira se
+
+msgid  Upload
+msgstr Slanje
 
 msgid  URL
 msgstr URL

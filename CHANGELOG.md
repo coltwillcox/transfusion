@@ -12,11 +12,18 @@ All notable changes to Transfusion will be documented in this file.
 - 📖 **A man page** - `doc/transfusion.1`: the commands and their options, the keys, the files kept, the environment and the exit codes. `man ./doc/transfusion.1` reads it from a checkout; release archives carry it too
 - 📼 **This changelog**, from 0.1.0 on
 - 🌍 **German, Italian, French, Spanish and Brazilian Portuguese** - every string, with each language's plural forms (French and Portuguese count 0 as one)
+- 🌍 **Slovenian, Croatian, Slovak, Czech and Polish** - with the forms their counts take: Slovenian's dual, the few of 2 to 4
 - 📦 **Install notes** - `doc/INSTALL.md`: which archive to take, where to put the binary, what macOS and Windows say about an unsigned program and how to get past it, and building from source
 
 ### 🛠️ Changed
 - 🔤 **The locale is read as fm84 reads it** - `sr_RS.UTF-8` is now Serbian in Latin script; Cyrillic takes `sr_RS@cyrillic`. `LANGUAGE` no longer counts when the locale is C, as in gettext, and every plural rule fm84 has is in, ready for the languages to come
 - 🧰 **`tools/lang.py`** builds any number of languages and the list Options shows; `--check` names what each one lacks
+- 📐 **Help, Options, Speed Limits and the column picker grow to fit the language**, so longer words are not cut
+
+### 🐛 Fixed
+- 🔤 **The Speed Limits dialog was partly English in Serbian**: its four limits, "unlimited" and the days
+- 🔤 **"KiB/s" in Cyrillic** had a Cyrillic "с"
+- ⌨️ **Key lines in dialogs lost a letter at the edge** (the column picker's "Space")
 
 ## [0.5.0] - 2026-12-29
 
