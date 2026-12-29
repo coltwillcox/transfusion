@@ -39,7 +39,7 @@ test "missing keys keep their defaults; wrong ones are reported and skipped" {
     assert l.settings.theme == "synthwave"
     assert !l.settings.terminal_background
     assert l.settings.key_hints
-    assert l.settings.columns.len() == 10
+    assert l.settings.columns.len() == 11
     assert !l.settings.details
     assert l.problems.len() == 4
     assert l.problems[0] == "ui.theme must be text"
@@ -98,4 +98,13 @@ test "save makes the folders, load reads it back, no file is the defaults" {
         assert load(p).settings.theme == "outrun"
         assert load(p).settings.hidden_columns.len() == 0
     }
+}
+
+test "the queue's settings round-trip, and bad ones are reported" {
+    let s = Settings { queueing: false, max_downloads: 7, max_uploads: 0, max_active: 12 }
+    let back = decode(encode(s)).settings
+    assert !back.queueing && back.max_downloads == 7 && back.max_uploads == 0 && back.max_active == 12
+    let l = decode("[queue]\nenabled = 3\nmax_downloads = -1\nmax_active = \"many\"\n")
+    assert l.problems == ["queue.enabled must be true or false", "queue.max_downloads must be 0 to 999", "queue.max_active must be a number"]
+    assert l.settings.queueing && l.settings.max_downloads == 3 && l.settings.max_active == 5
 }

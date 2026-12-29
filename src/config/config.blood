@@ -18,8 +18,13 @@ pub struct Settings {
     pub sort: str = "name",
     pub sort_descending: bool = false,
     /// Every column, in order.
-    pub columns: Vec<str> = ["name", "size", "progress", "status", "seeds", "peers", "down", "up", "eta", "ratio"],
+    pub columns: Vec<str> = ["name", "size", "progress", "status", "seeds", "peers", "down", "up", "eta", "ratio", "queue"],
     pub hidden_columns: Vec<str> = [],
+    /// The queue: on or off, and how many may be active (0 for no limit).
+    pub queueing: bool = true,
+    pub max_downloads: u64 = 3,
+    pub max_uploads: u64 = 3,
+    pub max_active: u64 = 5,
 }
 
 /// Settings as read, and what could not be used.
@@ -80,6 +85,16 @@ pub fn decode(text: str) -> Loaded {
         toml.Error { line, msg, .. } => return Loaded { problems: ["line $line: $msg"], writable: false },
     }
     let out = Loaded {}
+    if doc.get("queue") is .Some(q) {
+        if q is .Table { .. } {
+            if read_bool_in(q, "queue", "enabled", mut out.problems) is .Some(v) { out.settings.queueing = v }
+            if read_count(q, "max_downloads", mut out.problems) is .Some(v) { out.settings.max_downloads = v }
+            if read_count(q, "max_uploads", mut out.problems) is .Some(v) { out.settings.max_uploads = v }
+            if read_count(q, "max_active", mut out.problems) is .Some(v) { out.settings.max_active = v }
+        } else {
+            out.problems.push("queue must be a table")
+        }
+    }
     let ui = match doc.get("ui") {
         .None => return out,
         .Some(t) => t,
@@ -119,6 +134,27 @@ priv fn read_bool(t: toml.Value, key: str, mut problems: Vec<str>) -> Option<boo
         .Some(v) => match v {
             .Bool { v } => .Some(v),
             _ => { problems.push("ui.$key must be true or false"); .None }
+        },
+    }
+}
+
+priv fn read_bool_in(t: toml.Value, table: str, key: str, mut problems: Vec<str>) -> Option<bool> {
+    match t.get(key) {
+        .None => .None,
+        .Some(v) => match v {
+            .Bool { v } => .Some(v),
+            _ => { problems.push("$table.$key must be true or false"); .None }
+        },
+    }
+}
+
+/// A count of torrents in [queue]: 0 (no limit) to 999.
+priv fn read_count(t: toml.Value, key: str, mut problems: Vec<str>) -> Option<u64> {
+    match t.get(key) {
+        .None => .None,
+        .Some(v) => match v {
+            .Int { v } => if v >= 0 && v <= 999 { .Some(v.to_u64()) } else { problems.push("queue.$key must be 0 to 999"); .None },
+            _ => { problems.push("queue.$key must be a number"); .None }
         },
     }
 }
@@ -175,7 +211,14 @@ pub fn encode(s: Settings) -> str {
     out.push("sort_descending = ${s.sort_descending}\n")
     out.push("# Every column, in order; the name always shows and stays first.\n")
     out.push("columns = ${quote_list(s.columns)}\n")
-    out.push("hidden_columns = ${quote_list(s.hidden_columns)}\n")
+    out.push("hidden_columns = ${quote_list(s.hidden_columns)}\n\n")
+    out.push("[queue]\n")
+    out.push("# How many torrents may download, seed, and be active at once; the rest\n")
+    out.push("# wait their turn. 0 is no limit.\n")
+    out.push("enabled = ${s.queueing}\n")
+    out.push("max_downloads = ${s.max_downloads}\n")
+    out.push("max_uploads = ${s.max_uploads}\n")
+    out.push("max_active = ${s.max_active}\n")
     out
 }
 

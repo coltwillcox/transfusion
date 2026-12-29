@@ -92,3 +92,18 @@ test "skipped pieces are never asked for; high ones come first" {
     p.done(3)
     assert p.missing == 0
 }
+
+test "sequential: pieces in order, not rarest first" {
+    let p = Picker.new(16384, 16384 * 4, [false, false, false, false])
+    // Piece 3 is rarest; in order, 0 still comes first.
+    p.add_peer(peer_with(4, [0, 1, 2, 3]))
+    p.add_peer(peer_with(4, [0, 1, 2]))
+    p.sequential = true
+    let all = peer_with(4, [0, 1, 2, 3])
+    assert p.next(all, []) is .Some(Req { piece: 0, .. })
+    // The same, rarest first.
+    let q = Picker.new(16384, 16384 * 4, [false, false, false, false])
+    q.add_peer(peer_with(4, [0, 1, 2, 3]))
+    q.add_peer(peer_with(4, [0, 1, 2]))
+    assert q.next(all, []) is .Some(Req { piece: 3, .. })
+}

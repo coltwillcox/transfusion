@@ -49,11 +49,11 @@ pub struct SideItem {
 
 // ---------------------------------------------------------------- columns
 
-pub const COLUMNS: [str; 10] = ["Name", "Size", "Progress", "Status", "Seeds", "Peers", "Down", "Up", "ETA", "Ratio"]
+pub const COLUMNS: [str; 11] = ["Name", "Size", "Progress", "Status", "Seeds", "Peers", "Down", "Up", "ETA", "Ratio", "#"]
 /// Cell widths; 0 is the name, which takes what is left.
-pub const COLUMN_WIDTHS: [u64; 10] = [0, 10, 18, 11, 5, 5, 12, 12, 7, 5]
+pub const COLUMN_WIDTHS: [u64; 11] = [0, 10, 18, 11, 5, 5, 12, 12, 7, 5, 3]
 /// Which columns go first when the list is narrow (the name never goes).
-pub const DROP_ORDER: [u64; 9] = [9, 8, 5, 4, 7, 6, 1, 3, 2]
+pub const DROP_ORDER: [u64; 10] = [10, 9, 8, 5, 4, 7, 6, 1, 3, 2]
 pub const NAME_MIN: u64 = 24
 
 /// The columns of `order` not `hidden` that fit in `width` with a name at
@@ -63,7 +63,7 @@ pub fn fit_columns(order: Vec<u64>, hidden: Vec<bool>, width: u64) -> Vec<u64> {
     for c in 0..COLUMNS.len() { shown.push(c == 0 || !hidden[c]) }
     for d in DROP_ORDER {
         let used: u64 = NAME_MIN
-        for c in 1..10 { if shown[c] { used += COLUMN_WIDTHS[c] + 1 } }
+        for c in 1..COLUMNS.len() { if shown[c] { used += COLUMN_WIDTHS[c] + 1 } }
         if used <= width { break }
         shown[d] = false
     }
@@ -97,8 +97,10 @@ pub struct App {
     pub config_file: str = "",
     /// The transfer list's columns (indexes into `COLUMNS`): their order, the
     /// name always first, and which are hidden. The picker's cursor and rows.
-    pub col_order: Vec<u64> = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
-    pub col_hidden: Vec<bool> = [false, false, false, false, false, false, false, false, false, false],
+    pub col_order: Vec<u64> = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+    pub col_hidden: Vec<bool> = [false, false, false, false, false, false, false, false, false, false, false],
+    /// The queue's limits, as set in Options.
+    pub queueing: transfusion.model.Queueing = transfusion.model.Queueing {},
     pub col_cursor: u64 = 1,
     pub columns_area: batatui.Rect = batatui.Rect {},
     pub focus: Focus = .List,
@@ -203,7 +205,8 @@ pub fn App.number_key(app: App, i: u64) -> u64 {
         6 => r.down_rate,
         7 => r.up_rate,
         8 => r.eta ?? 0xffff_ffff_ffff,
-        _ => if r.downloaded == 0 { 0xffff_ffff_ffff } else { r.uploaded * 1000 / r.downloaded },
+        9 => if r.downloaded == 0 { 0xffff_ffff_ffff } else { r.uploaded * 1000 / r.downloaded },
+        _ => r.queue ?? 0xffff_ffff_ffff,
     }
 }
 
@@ -400,6 +403,30 @@ pub fn App.act(mut app: App, what: str) {
     }
 }
 
+/// Move the selected torrents in the queue.
+pub fn App.queue_move(mut app: App, to: transfusion.model.QueueMove) {
+    let ids = app.targets()
+    if ids.len() == 0 { app.say("Nothing selected", true); return }
+    app.outbox.push(.Queue { ids: ids.clone(), to })
+    let where = match to { .Up => "up", .Down => "down", .Top => "to the top", .Bottom => "to the bottom" }
+    app.say("Moved $where in the queue: ${count_text(ids.len())}", false)
+}
+
+/// Sequential download, or first and last pieces first, on or off for the
+/// selected torrents (on unless the cursor's torrent has it already).
+pub fn App.toggle_order(mut app: App, ends: bool) {
+    let ids = app.targets()
+    if ids.len() == 0 { app.say("Nothing selected", true); return }
+    let now = match app.current() { .Some(r) => if ends { r.first_last } else { r.sequential }, .None => false }
+    if ends {
+        app.outbox.push(.SetFirstLast { ids: ids.clone(), on: !now })
+        app.say("First and last pieces first ${if now { "off" } else { "on" }}: ${count_text(ids.len())}", false)
+    } else {
+        app.outbox.push(.SetSequential { ids: ids.clone(), on: !now })
+        app.say("Sequential download ${if now { "off" } else { "on" }}: ${count_text(ids.len())}", false)
+    }
+}
+
 pub fn App.open_add(mut app: App, source: str) {
     app.dialog = .Add
     app.add_source = source.clone()
@@ -457,6 +484,10 @@ pub fn key_name(k: str) -> str {
         "\x1b[3~" => "Del",
         "\x1b[3;2~" => "S-Del",
         "\x1b[Z" => "BackTab",
+        "\x1b[1;5A" => "C-Up",
+        "\x1b[1;5B" => "C-Down",
+        "\x1b[1;5H" => "C-Home",
+        "\x1b[1;5F" => "C-End",
         "\x1b[1;2A" => "S-Up",
         "\x1b[1;2B" => "S-Down",
         "\r" | "\n" => "Enter",
@@ -543,6 +574,12 @@ pub fn App.key(mut app: App, raw: str) -> batatui.Action {
         "C" => app.open_columns(),
         "C-A" => { app.marked = []; for i in app.view() { app.marked.push(app.snap.rows[i].id) } },
         "t" => app.toggle_alt(),
+        "C-Up" | "K" => app.queue_move(.Up),
+        "C-Down" | "J" => app.queue_move(.Down),
+        "C-Home" => app.queue_move(.Top),
+        "C-End" => app.queue_move(.Bottom),
+        "seq" => app.toggle_order(false),
+        "ends" => app.toggle_order(true),
         "Down" | "j" => if list { app.move_list(1) } else { app.move_side(1) },
         "Up" | "k" => if list { app.move_list(-1) } else { app.move_side(-1) },
         "PgDn" => if list { app.move_list(page) } else { app.move_side(page) },
@@ -725,13 +762,19 @@ pub struct PaletteItem {
 }
 
 /// Label, the key shown, and the key replayed.
-pub const PALETTE_COMMANDS: [str; 51] = [
+pub const PALETTE_COMMANDS: [str; 69] = [
     "Add a torrent", "F2", "F2",
     "Pause (on ice)", "F4", "F4",
     "Resume", "F5", "F5",
     "Recheck (blood test)", "F6", "F6",
     "Remove", "F8", "F8",
     "Remove with files", "Shift+Del", "D",
+    "Move up in the queue", "Ctrl+Up  K", "K",
+    "Move down in the queue", "Ctrl+Down  J", "J",
+    "Move to the top of the queue", "Ctrl+Home", "C-Home",
+    "Move to the bottom of the queue", "Ctrl+End", "C-End",
+    "Sequential download on or off", "", "seq",
+    "First and last pieces first on or off", "", "ends",
     "Find by name", "Ctrl+S", "\x13",
     "Speed limits", "F9", "F9",
     "Options", "F11", "F11",
@@ -891,7 +934,7 @@ pub fn App.palette_mouse(mut app: App, button: u64, x: u64, y: u64) -> batatui.A
 
 // ---------------------------------------------------------------- options
 
-pub const OPTION_ROWS: u64 = 4
+pub const OPTION_ROWS: u64 = 8
 
 pub fn App.set_theme(mut app: App, t: u64) {
     app.theme = t % THEMES.len()
@@ -904,8 +947,19 @@ pub fn App.option_value(app: App, k: u64) -> str {
         0 => THEMES[app.theme].clone(),
         1 => if app.paint_bg { "Painted" } else { "Terminal's own" },
         2 => if app.show_hints { "Shown" } else { "Hidden" },
-        _ => if app.confirm_remove { "Ask" } else { "Only for files" },
+        3 => if app.confirm_remove { "Ask" } else { "Only for files" },
+        4 => if app.queueing.on { "On" } else { "Off" },
+        5 => count_or_none(app.queueing.downloads),
+        6 => count_or_none(app.queueing.uploads),
+        _ => count_or_none(app.queueing.active),
     }
+}
+
+priv fn count_or_none(n: u64) -> str { if n == 0 { "No limit" } else { "$n" } }
+
+/// One step up or down for a queue limit: 0 (no limit) to 99, around.
+priv fn step_count(n: u64, step: i64) -> u64 {
+    if step < 0 { if n == 0 { 99 } else { n - 1 } } else { if n >= 99 { 0 } else { n + 1 } }
 }
 
 /// Change option row `k` one step; themes go back with a negative step.
@@ -914,8 +968,13 @@ pub fn App.change_option(mut app: App, k: u64, step: i64) {
         0 => app.set_theme(if step < 0 { app.theme + THEMES.len() - 1 } else { app.theme + 1 }),
         1 => app.paint_bg = !app.paint_bg,
         2 => app.show_hints = !app.show_hints,
-        _ => app.confirm_remove = !app.confirm_remove,
+        3 => app.confirm_remove = !app.confirm_remove,
+        4 => app.queueing.on = !app.queueing.on,
+        5 => app.queueing.downloads = step_count(app.queueing.downloads, step),
+        6 => app.queueing.uploads = step_count(app.queueing.uploads, step),
+        _ => app.queueing.active = step_count(app.queueing.active, step),
     }
+    if k >= 4 { app.outbox.push(.SetQueueing(app.queueing)) }
 }
 
 pub fn App.options_key(mut app: App, k: str) {

@@ -142,6 +142,12 @@ pub struct Item {
     pub uploaded_earlier: u64 = 0,
     /// When to ask the DHT for peers next.
     pub dht_next: u64 = 0,
+    /// Its place in the queue (lower goes first; not shown as such).
+    pub queue_pos: u64 = 0,
+    /// Waiting for its turn: stopped like paused, until the queue allows.
+    pub queued: bool = false,
+    pub sequential: bool = false,
+    pub first_last: bool = false,
 }
 
 /// A peer that connected to us, its handshake not read yet.
@@ -180,6 +186,10 @@ pub struct Kept {
     pub added: u64,
     /// One digit per file (0 skip to 3 high); "" for all normal.
     pub prios: str = "",
+    /// Place in the queue (0 for unknown: the order kept), and the piece order.
+    pub queue_pos: u64 = 0,
+    pub sequential: bool = false,
+    pub first_last: bool = false,
 }
 
 pub struct Engine {
@@ -216,6 +226,7 @@ pub struct Engine {
     /// accept peers that do not encrypt.
     pub encrypt: bool = true,
     pub allow_plain: bool = true,
+    pub queueing: transfusion.model.Queueing = transfusion.model.Queueing {},
     pub rng: u64 = 0,
 }
 
@@ -282,7 +293,7 @@ pub fn not_a_file(source: str) -> str {
 priv fn Engine.add_failed(mut e: Engine, name: str, why: str, dir: str, now: u64) {
     let t = transfusion.meta.Torrent { name: name.clone(), info_hash: [0u8; 20], piece_length: 16384, hashes: [], files: [], size: 0, single: true }
     let s = transfusion.download.Session.new(t, dir, e.peer_id, [])
-    e.items.push(Item { id: e.next_id, t, dir: dir.clone(), added: now, session: s, error: why.clone(), paused: true })
+    e.items.push(Item { id: e.next_id, t, dir: dir.clone(), added: now, session: s, error: why.clone(), paused: true, queue_pos: e.last_pos() + 1 })
     e.next_id = e.next_id + 1
 }
 
@@ -319,6 +330,7 @@ priv fn Engine.add(mut e: Engine, source: str, save_path: str, paused: bool) nee
         std.sys.IoError { kind, path: p } => item.error = "$p: ${kind.message()}",
     }
     if item.error == "" { item.check = .Some(transfusion.storage.Check.start(dir, t)) }
+    item.queue_pos = e.last_pos() + 1
     e.items.push(item)
 }
 
@@ -352,7 +364,110 @@ priv fn Engine.add_magnet(mut e: Engine, link: str, dir: str, paused: bool, now:
     }
     e.next_id = e.next_id + 1
     e.unsaved = true
+    item.queue_pos = e.last_pos() + 1
     e.items.push(item)
+}
+
+/// The last place in the queue taken.
+priv fn Engine.last_pos(e: Engine) -> u64 {
+    let n: u64 = 0
+    for it in e.items { if it.queue_pos > n { n = it.queue_pos } }
+    n
+}
+
+/// Places 1, 2, 3... in the order they are, gaps closed.
+priv fn Engine.renumber(mut e: Engine) {
+    let order = e.queue_order(false)
+    for r in 0..order.len() { e.items[order[r]].queue_pos = r + 1 }
+}
+
+/// Item indices by queue place; with `downloads`, only those still after
+/// data (a magnet's info counts).
+priv fn Engine.queue_order(e: Engine, downloads: bool) -> Vec<u64> {
+    let keyed: Vec<(u64, u64)> = []
+    for k in 0..e.items.len() {
+        if downloads && e.items[k].session.done() { continue }
+        keyed.push((e.items[k].queue_pos * 1_000_000 + k, k))
+    }
+    keyed.sort()
+    let out: Vec<u64> = []
+    for (_, k) in keyed { out.push(k) }
+    out
+}
+
+/// Move the torrents `ids` in the download queue; seeds keep their places.
+priv fn Engine.move_queue(mut e: Engine, ids: [u64], to: transfusion.model.QueueMove) {
+    let order = e.queue_order(true)
+    let places: Vec<u64> = []
+    for k in order { places.push(e.items[k].queue_pos) }
+    let picked: Vec<bool> = []
+    for k in order { picked.push(ids.to_vec().contains(e.items[k].id)) }
+    let n = order.len()
+    let moved = order.clone()
+    let sel = picked.clone()
+    match to {
+        .Up => for i in 1..n {
+            if sel[i] && !sel[i - 1] {
+                let t = moved[i]; moved[i] = moved[i - 1]; moved[i - 1] = t
+                let u = sel[i]; sel[i] = sel[i - 1]; sel[i - 1] = u
+            }
+        },
+        .Down => for j in 1..n {
+            let i = n - 1 - j
+            if sel[i] && !sel[i + 1] {
+                let t = moved[i]; moved[i] = moved[i + 1]; moved[i + 1] = t
+                let u = sel[i]; sel[i] = sel[i + 1]; sel[i + 1] = u
+            }
+        },
+        .Top => {
+            let front: Vec<u64> = []
+            let back: Vec<u64> = []
+            for i in 0..n { if sel[i] { front.push(moved[i]) } else { back.push(moved[i]) } }
+            moved = front
+            for k in back { moved.push(k) }
+        },
+        .Bottom => {
+            let front: Vec<u64> = []
+            let back: Vec<u64> = []
+            for i in 0..n { if sel[i] { back.push(moved[i]) } else { front.push(moved[i]) } }
+            moved = front
+            for k in back { moved.push(k) }
+        },
+    }
+    for i in 0..n { e.items[moved[i]].queue_pos = places[i] }
+    e.unsaved = true
+}
+
+/// Who may run: with queueing on, the first downloads in queue order up
+/// to the limits, then seeds; the rest wait, stopped.
+priv fn Engine.schedule(mut e: Engine, jobs: std.sync.Channel<Job>) needs { std.sys.Net } {
+    let q = e.queueing
+    let downs: u64 = 0
+    let ups: u64 = 0
+    let all: u64 = 0
+    let order = e.queue_order(false)
+    let wait: Vec<bool> = Vec.filled(e.items.len(), false)
+    // Downloads first, then seeds: two passes over the same order.
+    for pass in 0..2u64 {
+        for k in order {
+            let it = e.items[k]
+            if it.paused || it.error != "" || it.check is .Some(_) { continue }
+            let seeding = it.session.done()
+            if (pass == 0) == seeding { continue }
+            if !q.on { continue }
+            let room = if seeding { q.uploads == 0 || ups < q.uploads } else { q.downloads == 0 || downs < q.downloads }
+            if room && (q.active == 0 || all < q.active) {
+                if seeding { ups = ups + 1 } else { downs = downs + 1 }
+                all = all + 1
+            } else {
+                wait[k] = true
+            }
+        }
+    }
+    for k in 0..e.items.len() {
+        if wait[k] && !e.items[k].queued { e.halt(k, jobs) }
+        e.items[k].queued = wait[k]
+    }
 }
 
 /// A magnet's info dictionary arrived: it becomes a torrent like any
@@ -401,8 +516,13 @@ priv fn Engine.got_info(mut e: Engine, k: u64) needs { std.sys.Fs, std.sys.Net }
 /// The session file's lines: one torrent each, its fields tab-separated
 /// (a tab cannot be in a path we would write).
 pub fn session_text(kept: [Kept]) -> str {
-    let out = "# Transfusion's torrents: info-hash, paused, added, file priorities, save path\n"
-    for k in kept { out.push("${k.hash}\t${if k.paused { "1" } else { "0" }}\t${k.added}\t${k.prios}\t${k.save_path}\n") }
+    let out = "# Transfusion's torrents: info-hash, paused, added, file priorities, queue place and piece order, save path\n"
+    for k in kept {
+        let opts = "q${k.queue_pos}"
+        if k.sequential { opts.push(" seq") }
+        if k.first_last { opts.push(" ends") }
+        out.push("${k.hash}\t${if k.paused { "1" } else { "0" }}\t${k.added}\t${k.prios}\t$opts\t${k.save_path}\n")
+    }
     out
 }
 
@@ -414,15 +534,28 @@ pub fn session_of(text: str) -> Vec<Kept> {
         let f = std.text.split(line, "\t")
         if f.len() < 4 || f[0].len() != 40 { continue }
         let added = std.text.parse_u64(f[2]) ?? 0
-        // Five fields; the first version had no priorities.
+        // Six fields; earlier versions had no queue place, and before that
+        // no priorities.
         let digits = f.len() >= 5 && only_digits(f[3])
-        let first = if digits { 4 } else { 3 }
+        let opts = digits && f.len() >= 6 && f[4].starts_with("q")
+        let first = if opts { 5 } else if digits { 4 } else { 3 }
         let path = f[first].clone()
         for x in first + 1..f.len() { path.push("\t${f[x]}") }
-        out.push(Kept { hash: f[0].clone(), paused: f[1] == "1", added, prios: if digits { f[3].clone() } else { "" }, save_path: std.text.trim_end(path) })
+        let k = Kept { hash: f[0].clone(), paused: f[1] == "1", added, prios: if digits { f[3].clone() } else { "" }, save_path: std.text.trim_end(path) }
+        if opts {
+            for word in std.text.split(f[4], " ") {
+                if word.starts_with("q") { k.queue_pos = std.text.parse_u64(word[1..word.len()].clone()) ?? 0 }
+                if word == "seq" { k.sequential = true }
+                if word == "ends" { k.first_last = true }
+            }
+        }
+        out.push(k)
     }
     out
 }
+
+/// The priority of a file's first and last pieces: above High.
+pub const FIRST_LAST: u8 = 4
 
 priv fn only_digits(s: str) -> bool {
     for i in 0..s.len() { if s.byte(i) < '0' || s.byte(i) > '3' { return false } }
@@ -439,8 +572,14 @@ priv fn Engine.apply_prios(mut e: Engine, k: u64) {
         let d = prio_digit(e.items[k].prios[f])
         let (first, end) = e.items[k].t.pieces_of(f)
         for i in first..end { if d > per[i] { per[i] = d } }
+        // A file's ends before anything else, for players that look there.
+        if e.items[k].first_last && d > 0 && end > first {
+            per[first] = FIRST_LAST
+            per[end - 1] = FIRST_LAST
+        }
     }
     e.items[k].session.picker.set_priorities(per)
+    e.items[k].session.picker.sequential = e.items[k].sequential
 }
 
 /// Keep the torrents in `store` from now on, and add those kept there by
@@ -468,6 +607,11 @@ pub fn Engine.open_store(mut e: Engine, store: str) needs { std.sys.Fs, std.sys.
         }
         let n = e.items.len()
         if n > 0 && e.items[n - 1].magnet != "" && transfusion.meta.hex(e.items[n - 1].t.info_hash) == k.hash { e.items[n - 1].added = k.added }
+        if n > 0 && transfusion.meta.hex(e.items[n - 1].t.info_hash) == k.hash {
+            if k.queue_pos > 0 { e.items[n - 1].queue_pos = k.queue_pos }
+            e.items[n - 1].sequential = k.sequential
+            e.items[n - 1].first_last = k.first_last
+        }
         let n = e.items.len()
         if n > 0 && e.items[n - 1].t.size > 0 && transfusion.meta.hex(e.items[n - 1].t.info_hash) == k.hash {
             e.items[n - 1].added = k.added
@@ -476,6 +620,7 @@ pub fn Engine.open_store(mut e: Engine, store: str) needs { std.sys.Fs, std.sys.
             }
         }
     }
+    e.renumber()
     e.unsaved = false
 }
 
@@ -491,7 +636,10 @@ pub fn Engine.save(mut e: Engine) needs { std.sys.Fs } {
             digits.push("${prio_digit(p)}")
             if p != .Normal { any = true }
         }
-        kept.push(Kept { hash: transfusion.meta.hex(it.t.info_hash), save_path: it.dir.clone(), paused: it.paused, added: it.added, prios: if any { digits } else { "" } })
+        kept.push(Kept {
+            hash: transfusion.meta.hex(it.t.info_hash), save_path: it.dir.clone(), paused: it.paused, added: it.added, prios: if any { digits } else { "" },
+            queue_pos: it.queue_pos, sequential: it.sequential, first_last: it.first_last,
+        })
     }
     let file = std.path.join_in(std.path.host_flavor(), e.store, "session.txt")
     let ok = try { std.sys.Fs.write_atomic(file, std.bytes.of_str(session_text(kept)))?; true } catch { std.sys.IoError { .. } => false }
@@ -553,7 +701,7 @@ pub fn Engine.apply(mut e: Engine, cmd: transfusion.model.Command, jobs: std.syn
         },
         .Resume(ids) => for id in ids {
             if e.find(id) is .Some(k) {
-                if e.items[k].t.size == 0 { continue }
+                if e.items[k].t.size == 0 && e.items[k].magnet == "" { continue }
                 e.items[k].paused = false
                 e.unsaved = true
                 if e.items[k].error != "" {
@@ -582,9 +730,26 @@ pub fn Engine.apply(mut e: Engine, cmd: transfusion.model.Command, jobs: std.syn
                 }
             }
             e.items = keep
+            e.renumber()
         },
         .Recheck(ids) => for id in ids { if e.find(id) is .Some(k) { e.recheck(k, jobs) } },
         .Watch { id, tab } => e.watch = .Some((id, tab)),
+        .Queue { ids, to } => e.move_queue(ids, to),
+        .SetSequential { ids, on } => for id in ids {
+            if e.find(id) is .Some(k) {
+                e.items[k].sequential = on
+                e.apply_prios(k)
+                e.unsaved = true
+            }
+        },
+        .SetFirstLast { ids, on } => for id in ids {
+            if e.find(id) is .Some(k) {
+                e.items[k].first_last = on
+                e.apply_prios(k)
+                e.unsaved = true
+            }
+        },
+        .SetQueueing(q) => e.queueing = q,
         .SetPriority { id, file, priority } => {
             if e.find(id) is .Some(k) {
                 if file < e.items[k].prios.len() {
@@ -661,7 +826,7 @@ priv fn Engine.announce_due(mut e: Engine, k: u64, jobs: std.sync.Channel<Job>) 
 pub fn Engine.busy(e: Engine) -> bool {
     for it in e.items {
         if it.check is .Some(_) { return true }
-        if !it.paused && it.error == "" && !it.session.done() && it.session.peers.len() > 0 { return true }
+        if !it.paused && !it.queued && it.error == "" && !it.session.done() && it.session.peers.len() > 0 { return true }
     }
     false
 }
@@ -683,8 +848,9 @@ pub fn Engine.tick(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync
             e.save_dht()
         }
     }
+    e.schedule(jobs)
     let running: u64 = 0
-    for it in e.items { if !it.paused && it.error == "" && it.check.is_none() { running = running + 1 } }
+    for it in e.items { if !it.paused && !it.queued && it.error == "" && it.check.is_none() { running = running + 1 } }
     let wait = if running == 0 { 0 } else { 8_000_000 / running }
     let (down_share, up_share) = e.allowances(running)
     for k in 0..e.items.len() {
@@ -706,7 +872,7 @@ pub fn Engine.tick(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync
             }
             continue
         }
-        if e.items[k].paused { continue }
+        if e.items[k].paused || e.items[k].queued { continue }
         if e.items[k].session.done() && !e.items[k].completed_sent {
             // Finished: tell the trackers, and go on as a seed.
             e.items[k].completed_sent = true
@@ -804,7 +970,7 @@ priv fn Engine.take_incoming(mut e: Engine) needs { std.sys.Net, std.sys.Clock }
         e.incoming.push(Incoming { raw, since: now })
     }
     let hashes: Vec<[u8; 20]> = []
-    for it in e.items { if (it.t.size > 0 || it.magnet != "") && !it.paused && it.error == "" { hashes.push(it.t.info_hash) } }
+    for it in e.items { if (it.t.size > 0 || it.magnet != "") && !it.paused && !it.queued && it.error == "" { hashes.push(it.t.info_hash) } }
     let keep: Vec<Incoming> = []
     for n0 in e.incoming {
         let n = n0.clone()
@@ -838,7 +1004,7 @@ priv fn Engine.take_incoming(mut e: Engine) needs { std.sys.Net, std.sys.Clock }
         let home: Option<u64> = .None
         for k in 0..e.items.len() {
             let it = e.items[k]
-            if (it.t.size > 0 || it.magnet != "") && it.t.info_hash == hello.info_hash && !it.paused && it.error == "" && it.check.is_none() { home = .Some(k) }
+            if (it.t.size > 0 || it.magnet != "") && it.t.info_hash == hello.info_hash && !it.paused && !it.queued && it.error == "" && it.check.is_none() { home = .Some(k) }
         }
         match home {
             .Some(k) => { let _ = e.items[k].session.add_incoming(n.raw, incoming_addr(), hello, rest, n.cipher) },
@@ -928,6 +1094,7 @@ priv fn status_of(it: Item) -> transfusion.model.Status {
     if it.error != "" { return .Hemorrhage }
     if it.check is .Some(_) { return .BloodTest }
     if it.paused { return .OnIce }
+    if it.queued { return .Triage }
     if it.magnet != "" { return .Metadata }
     if it.session.done() { return .Donating }
     if it.down_rate == 0 { .Clotted } else { .Transfusing }
@@ -964,7 +1131,7 @@ priv fn Engine.row(e: Engine, it: Item) -> transfusion.model.Row {
         seeds, peers, downloaded: it.received_earlier + it.session.received, tracker,
         uploaded: it.uploaded_earlier + it.session.uploaded,
         save_path: it.dir.clone(), info_hash: if it.t.size == 0 && it.magnet == "" { "" } else { transfusion.meta.hex(it.t.info_hash) },
-        added: it.added, error: it.error.clone(),
+        added: it.added, error: it.error.clone(), sequential: it.sequential, first_last: it.first_last,
     }
     if status == .Transfusing && r.down_rate > 0 && r.size > r.done { r.eta = .Some((r.size - r.done) / r.down_rate) }
     r
@@ -1048,6 +1215,9 @@ pub fn Engine.snapshot(e: Engine) -> transfusion.model.Snapshot {
         totals.uploaded = totals.uploaded + r.uploaded
         rows.push(r)
     }
+    // Places among the downloads only, as qBittorrent numbers them.
+    let order = e.queue_order(true)
+    for r in 0..order.len() { if e.items[order[r]].error == "" { rows[order[r]].queue = .Some(r + 1) } }
     let detail: Option<transfusion.model.Detail> = .None
     if e.watch is .Some((id, tab)) {
         if e.find(id) is .Some(k) { detail = .Some(e.detail(e.items[k], tab)) }

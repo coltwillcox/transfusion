@@ -198,6 +198,11 @@ pub fn percent_decode(s: str) -> str {
 
 pub fn Demo.apply(mut d: Demo, cmd: transfusion.model.Command) {
     match cmd {
+        // The demo has no queue: everything in it runs.
+        .Queue { .. } => {},
+        .SetSequential { .. } => {},
+        .SetFirstLast { .. } => {},
+        .SetQueueing(_) => {},
         .Add { source, save_path, paused } => {
             let id = d.next_id
             d.next_id += 1

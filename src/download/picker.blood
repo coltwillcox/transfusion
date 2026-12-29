@@ -33,6 +33,8 @@ pub struct Picker {
     pub missing: u64,
     /// Per piece, from its files: 0 skip, 1 low, 2 normal, 3 high.
     pub prio: Vec<u8> = [],
+    /// New pieces in order, not rarest first.
+    pub sequential: bool = false,
 }
 
 pub const SKIP: u8 = 0
@@ -116,7 +118,8 @@ pub fn Picker.next(mut p: Picker, has: transfusion.peer.Pieces, mine: [Req]) -> 
         if p.have[i] || p.prio[i] == SKIP || !has.has(i) || p.part_of(i) is .Some(_) { continue }
         best = match best {
             .None => .Some(i),
-            .Some(j) => if p.prio[i] > p.prio[j] || (p.prio[i] == p.prio[j] && p.avail[i] < p.avail[j]) { .Some(i) } else { .Some(j) },
+            // In order: the first found of the most wanted stays.
+            .Some(j) => if p.prio[i] > p.prio[j] || (p.prio[i] == p.prio[j] && !p.sequential && p.avail[i] < p.avail[j]) { .Some(i) } else { .Some(j) },
         }
     }
     if best is .Some(i) {

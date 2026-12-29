@@ -82,6 +82,13 @@ pub struct Row {
     /// Unix seconds.
     pub added: u64 = 0,
     pub error: str = "",
+    /// Place in the download queue, from 1; `None` once complete (seeds
+    /// queue by when they were added, after every download).
+    pub queue: Option<u64> = .None,
+    /// Pieces in order, not rarest first (for watching while it comes).
+    pub sequential: bool = false,
+    /// Each file's first and last pieces before the rest (for previews).
+    pub first_last: bool = false,
 }
 
 /// Progress in tenths of a percent, 0 to 1000.
@@ -217,4 +224,23 @@ pub enum Command {
     SetLimits { down: u64, up: u64, alt_down: u64, alt_up: u64 },
     /// Switch between the normal and the alternative limits.
     SetAltSpeed(bool),
+    /// Move torrents in the queue.
+    Queue { ids: Vec<u64>, to: QueueMove },
+    SetSequential { ids: Vec<u64>, on: bool },
+    SetFirstLast { ids: Vec<u64>, on: bool },
+    /// Queueing on or off, and how many torrents may be active: downloading,
+    /// seeding, and in all (0 is no limit).
+    SetQueueing(Queueing),
+}
+
+@derive(Copy, Eq)
+pub enum QueueMove { Up, Down, Top, Bottom }
+
+/// The queue's limits, as qBittorrent has them.
+@derive(Copy, Eq)
+pub struct Queueing {
+    pub on: bool = true,
+    pub downloads: u64 = 3,
+    pub uploads: u64 = 3,
+    pub active: u64 = 5,
 }

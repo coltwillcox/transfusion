@@ -11,7 +11,7 @@ pub const THEME_KEYS: [str; 19] = [
 ]
 
 /// `COLUMNS` as config.toml names them.
-pub const COLUMN_KEYS: [str; 10] = ["name", "size", "progress", "status", "seeds", "peers", "down", "up", "eta", "ratio"]
+pub const COLUMN_KEYS: [str; 11] = ["name", "size", "progress", "status", "seeds", "peers", "down", "up", "eta", "ratio", "queue"]
 
 pub fn index_of_key(keys: Vec<str>, key: str) -> Option<u64> {
     for i in 0..keys.len() { if keys[i] == key { return .Some(i) } }
@@ -34,6 +34,10 @@ pub fn App.settings(app: App) -> transfusion.config.Settings {
         sort_descending: !app.ascending,
         columns,
         hidden_columns: hidden,
+        queueing: app.queueing.on,
+        max_downloads: app.queueing.downloads,
+        max_uploads: app.queueing.uploads,
+        max_active: app.queueing.active,
     }
 }
 
@@ -68,13 +72,15 @@ pub fn App.apply_settings(mut app: App, s: transfusion.config.Settings) -> Vec<s
     }
     for c in 1..COLUMNS.len() { if !order.contains(c) { order.push(c) } }
     app.col_order = order
-    app.col_hidden = [false, false, false, false, false, false, false, false, false, false]
+    app.col_hidden = Vec.filled(COLUMNS.len(), false)
     for name in s.hidden_columns {
         match index_of_key(keys, name) {
             .Some(c) => if c != 0 { app.col_hidden[c] = true },
             .None => problems.push("no column \"$name\" to hide"),
         }
     }
+    app.queueing = transfusion.model.Queueing { on: s.queueing, downloads: s.max_downloads, uploads: s.max_uploads, active: s.max_active }
+    app.outbox.push(.SetQueueing(app.queueing))
     app.settle()
     problems
 }
