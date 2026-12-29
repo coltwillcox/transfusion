@@ -1,0 +1,258 @@
+namespace transfusion.engine
+
+/// 3 pieces of 32 KiB, the last 4 KiB short, in one file "movie.bin".
+priv fn content() -> Vec<u8> {
+    let v: Vec<u8> = []
+    for i in 0..(32768u64 * 3 - 4096) { v.push(((i * 31 + i / 97) % 251).to_u8()) }
+    v
+}
+
+/// The .torrent file's bytes for `content()`, with one tracker.
+priv fn torrent_bytes(all: [u8]) -> Vec<u8> {
+    let plen: u64 = 32768
+    let hashes: Vec<u8> = []
+    let at: u64 = 0
+    while at < all.len() {
+        let end = if at + plen < all.len() { at + plen } else { all.len() }
+        for b in std.crypto.sha1(all[at..end]) { hashes.push(b) }
+        at = end
+    }
+    transfusion.bencode.encode(transfusion.bencode.Value.dict([
+        ("announce", transfusion.bencode.Value.str("udp://127.0.0.1:9")),
+        ("info", transfusion.bencode.Value.dict([
+            ("length", transfusion.bencode.Value.Int { v: all.len().to_i64() }),
+            ("name", transfusion.bencode.Value.str("movie.bin")),
+            ("piece length", transfusion.bencode.Value.Int { v: plen.to_i64() }),
+            ("pieces", transfusion.bencode.Value.Bytes { v: hashes }),
+        ])),
+    ]))
+}
+
+priv fn engine() -> Engine { Engine.new("/home/ada", [0x54u8; 20]) }
+
+/// Turn the engine until `done` says so or 300 turns pass.
+priv fn settle(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync.Channel<Answer>) needs { std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Fs, std.tasks.Tasks } {
+    for _ in 0..300 {
+        e.tick(jobs, answers)
+        if !e.busy() { return }
+    }
+}
+
+test "sources that are not files say what to do instead" {
+    assert not_a_file("magnet:?xt=urn:btih:abc").starts_with("magnet links come later")
+    assert not_a_file("https://example.org/a.torrent").starts_with("torrent URLs come later")
+    assert not_a_file("0123456789abcdef0123456789abcdef01234567").starts_with("info hashes need the DHT")
+    assert not_a_file("/home/ada/a.torrent") == ""
+    let e = engine()
+    assert e.expand("") == std.path.join_in(std.path.host_flavor(), "/home/ada", "Downloads")
+    assert e.expand("~/films") == std.path.join_in(std.path.host_flavor(), "/home/ada", "films")
+    assert e.expand(" /data ") == "/data"
+}
+
+test "adding a torrent checks the disk first: complete data is seeding at once" {
+    provide { std.sys.Host } {
+    provide { std.sys.MemFs, std.tasks.Tasks.Deterministic } {
+        let all = content()
+        std.sys.Fs.write("/t.torrent", torrent_bytes(all))?
+        std.sys.Fs.create_dir("/dl")?
+        std.sys.Fs.write("/dl/movie.bin", all)?
+        let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
+        defer std.sync.Channel.release(move jobs)
+        let answers: std.sync.Channel<Answer> = std.sync.Channel.unbounded()
+        defer std.sync.Channel.release(move answers)
+        let e = engine()
+        e.apply(.Add { source: "/t.torrent", save_path: "/dl", paused: false }, jobs)
+        assert e.snapshot().rows[0].status == .BloodTest
+        settle(mut e, jobs, answers)
+        let row = e.snapshot().rows[0]
+        assert row.status == .Donating
+        assert row.name == "movie.bin"
+        assert row.done == row.size && row.size == all.len()
+        assert row.info_hash.len() == 40
+        // The same torrent again is not a second row.
+        e.apply(.Add { source: "/t.torrent", save_path: "/dl", paused: false }, jobs)
+        assert e.snapshot().rows.len() == 1
+        jobs.close()
+        answers.close()
+    }
+    }
+}
+
+test "a missing file, a magnet and a broken torrent are error rows" {
+    provide { std.sys.Host } {
+    provide { std.sys.MemFs, std.tasks.Tasks.Deterministic } {
+        std.sys.Fs.write("/bad.torrent", std.bytes.of_str("d4:infoi1ee"))?
+        let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
+        defer std.sync.Channel.release(move jobs)
+        let e = engine()
+        e.apply(.Add { source: "/none.torrent", save_path: "", paused: false }, jobs)
+        e.apply(.Add { source: "magnet:?xt=urn:btih:abc&dn=Some+Film", save_path: "", paused: false }, jobs)
+        e.apply(.Add { source: "/bad.torrent", save_path: "", paused: false }, jobs)
+        let rows = e.snapshot().rows
+        assert rows.len() == 3
+        for r in rows { assert r.status == .Hemorrhage }
+        assert rows[0].error.starts_with("/none.torrent: ")
+        assert rows[1].name == "Some Film"
+        assert rows[2].error.starts_with("not a torrent")
+        // Removing takes them away.
+        e.apply(.Remove { ids: [rows[0].id, rows[1].id], with_files: false }, jobs)
+        assert e.snapshot().rows.len() == 1
+        jobs.close()
+    }
+    }
+}
+
+/// A fake seed with all of `all`: handshake, bitfield, unchoke, then blocks
+/// for every request until the engine hangs up.
+priv fn seed(listener: std.os.Fd, all: [u8], info_hash: [u8; 20]) needs { std.sys.Net, std.sys.Poll, std.sys.Clock } {
+    let _ = try {
+        let conn = std.sys.Net.accept(listener)?
+        defer std.sys.Net.close_quiet(move conn)
+        std.sys.Net.set_nonblocking(conn, true)?
+        let deadline = transfusion.net.deadline_in(20_000 * transfusion.net.MS)
+        let inbox = transfusion.net.Inbox {}
+        let _ = transfusion.net.read_exact(conn, mut inbox, 68, deadline)?
+        let hello: Vec<u8> = transfusion.peer.handshake(info_hash, [0x53u8; 20])
+        for b in transfusion.peer.encode(.Bitfield { bits: [0xe0u8] }) { hello.push(b) }
+        for b in transfusion.peer.encode(.Unchoke) { hello.push(b) }
+        transfusion.net.send_all(conn, hello, deadline)?
+        loop {
+            let m = transfusion.peer.decode(transfusion.net.read_frame(conn, mut inbox, 1 << 16, deadline)?)?
+            if m is .Request { piece, begin, length } {
+                let from = piece * 32768 + begin
+                transfusion.net.send_all(conn, transfusion.peer.encode(.Piece { piece, begin, block: all[from..from + length].to_vec() }), deadline)?
+            }
+        }
+        true
+    } catch {
+        std.sys.IoError { .. } => false,
+        transfusion.net.NetError { .. } => false,
+        transfusion.peer.WireError { .. } => false,
+    }
+}
+
+test "a download in the engine: rows, details and the files on disk" {
+    provide { std.sys.Host, std.tasks.PoolTasks } {
+        provide { std.sys.MemFs } {
+            let all = content()
+            std.sys.Fs.write("/t.torrent", torrent_bytes(all))?
+            let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
+            defer std.sync.Channel.release(move jobs)
+            let answers: std.sync.Channel<Answer> = std.sync.Channel.unbounded()
+            defer std.sync.Channel.release(move answers)
+            let listener = std.sys.Net.listen(std.sys.SocketAddr.localhost(0), std.sys.ListenOptions {})?
+            defer std.sys.Net.close_quiet(move listener)
+            let port = std.sys.Net.local_port(listener)?
+            let e = engine()
+            e.apply(.Add { source: "/t.torrent", save_path: "/dl", paused: false }, jobs)
+            let id = e.snapshot().rows[0].id
+            let hash = e.items[0].t.info_hash
+            settle(mut e, jobs, answers)
+            // The check is done; the next turn starts the download.
+            e.tick(jobs, answers)
+            assert e.snapshot().rows[0].status == .Clotted
+            // The tracker was asked: one "started" waiting for a worker.
+            assert jobs.len() == 1
+            // As if the tracker had answered with our seed.
+            let _ = e.items[0].session.add_addrs([std.sys.SocketAddr.localhost(port)])
+            e.apply(.Watch { id, tab: .Peers }, jobs)
+            let peers_seen: u64 = 0
+            scope {
+                let t = fork { seed(listener, all, hash) }
+                let until = transfusion.net.deadline_in(15_000 * transfusion.net.MS)
+                while e.snapshot().rows[0].status != .Donating && std.sys.Clock.now() < until {
+                    e.tick(jobs, answers)
+                    if e.snapshot().detail is .Some(d) && d.peers.len() > peers_seen { peers_seen = d.peers.len() }
+                }
+                e.close(jobs)
+                std.tasks.Task.join_ok(move t)
+            }
+            let row = e.snapshot().rows[0]
+            assert row.status == .Donating
+            assert row.done == all.len()
+            assert row.downloaded == all.len()
+            assert peers_seen == 1
+            assert std.sys.Fs.read("/dl/movie.bin")? == all
+            e.apply(.Watch { id, tab: .Pieces }, jobs)
+            match e.snapshot().detail {
+                .Some(d) => assert d.pieces == [transfusion.model.PIECE_HAVE, transfusion.model.PIECE_HAVE, transfusion.model.PIECE_HAVE],
+                .None => assert false,
+            }
+            e.apply(.Watch { id, tab: .Content }, jobs)
+            match e.snapshot().detail {
+                .Some(d) => {
+                    assert d.files.len() == 1
+                    assert d.files[0].path == "movie.bin"
+                    assert d.files[0].done == all.len()
+                },
+                .None => assert false,
+            }
+            // A pause, then removing it with its files.
+            e.apply(.Pause([id]), jobs)
+            assert e.snapshot().rows[0].status == .OnIce
+            e.apply(.Remove { ids: [id], with_files: true }, jobs)
+            assert e.snapshot().rows.len() == 0
+            assert !std.sys.Fs.exists("/dl/movie.bin")?
+            jobs.close()
+            answers.close()
+        }
+    }
+}
+
+test "the session file: written, read back, junk skipped" {
+    let kept = [
+        Kept { hash: "dd8255ecdc7ca55fb0bbf81323d87062db1f6d1c", save_path: "/home/ada/Downloads", paused: false, added: 1767000000 },
+        Kept { hash: "e75a1a6b922815d64cfa9b8904208d3a85143495", save_path: "C:\\Users\\ada\\My Films", paused: true, added: 5 },
+    ]
+    let text = session_text(kept)
+    assert text.starts_with("# Transfusion's torrents")
+    let back = session_of(text)
+    assert back.len() == 2
+    assert back[0].hash == kept[0].hash && back[0].save_path == "/home/ada/Downloads" && !back[0].paused && back[0].added == 1767000000
+    assert back[1].save_path == "C:\\Users\\ada\\My Films" && back[1].paused
+    assert session_of("nonsense\nabc\t1\t2\t/x\n").len() == 0
+}
+
+test "torrents come back in the next run, checked and paused as they were" {
+    provide { std.sys.Host } {
+    provide { std.sys.MemFs, std.tasks.Tasks.Deterministic } {
+        let all = content()
+        std.sys.Fs.write("/t.torrent", torrent_bytes(all))?
+        std.sys.Fs.create_dir("/dl")?
+        // Two of the three pieces are on disk.
+        std.sys.Fs.write("/dl/movie.bin", all[0..65536].to_vec())?
+        let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
+        defer std.sync.Channel.release(move jobs)
+        let answers: std.sync.Channel<Answer> = std.sync.Channel.unbounded()
+        defer std.sync.Channel.release(move answers)
+        let first = engine()
+        // A first run: not even the settings folder is there yet.
+        first.open_store("/home/ada/.config/transfusion/torrents")
+        first.apply(.Add { source: "/t.torrent", save_path: "/dl", paused: false }, jobs)
+        first.apply(.Pause([first.snapshot().rows[0].id]), jobs)
+        first.save()
+        assert std.sys.Fs.exists("/home/ada/.config/transfusion/torrents/session.txt")?
+        let added = first.snapshot().rows[0].added
+        // The original can go: the store has its own copy.
+        std.sys.Fs.remove("/t.torrent")?
+        let next = engine()
+        next.open_store("/home/ada/.config/transfusion/torrents")
+        settle(mut next, jobs, answers)
+        let rows = next.snapshot().rows
+        assert rows.len() == 1
+        assert rows[0].name == "movie.bin"
+        assert rows[0].status == .OnIce
+        assert rows[0].added == added
+        assert rows[0].done == 65536
+        assert rows[0].save_path == "/dl"
+        // Removed, it is gone from the store too.
+        next.apply(.Remove { ids: [rows[0].id], with_files: false }, jobs)
+        next.save()
+        let again = engine()
+        again.open_store("/home/ada/.config/transfusion/torrents")
+        assert again.snapshot().rows.len() == 0
+        jobs.close()
+        answers.close()
+    }
+    }
+}

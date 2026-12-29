@@ -9,13 +9,17 @@ pub fn banner() -> str {
 }
 
 /// Joins the UI to an engine: snapshots go in on every tick, the UI's
-/// commands go out after every event. Until the real engine exists, the
-/// engine is the demo.
+/// commands go out after every event. The engine is the real one, or the
+/// demo (for screenshots, tests, and a look around without a network).
 pub struct Runner {
     app: transfusion.ui.App,
     engine: transfusion.demo.Demo,
+    /// The real engine, when it is the one in use; `engine` sits idle then.
+    live: Option<transfusion.engine.Engine> = .None,
+    last_tick: u64 = 0,
 }
 
+/// A Runner on the demo engine.
 pub fn Runner.new() -> Runner {
     let r = Runner { app: transfusion.ui.App.new(), engine: transfusion.demo.Demo.new() }
     r.app.update(r.engine.snapshot())
@@ -23,8 +27,20 @@ pub fn Runner.new() -> Runner {
     r
 }
 
-/// Send what the UI queued, then show it the result.
+/// A Runner on the real engine.
+pub fn Runner.live(move e: transfusion.engine.Engine) -> Runner {
+    let empty = transfusion.demo.Demo.new()
+    empty.torrents = []
+    let first = e.snapshot()
+    let r = Runner { app: transfusion.ui.App.new(), engine: empty, live: .Some(move e) }
+    r.app.update(first)
+    r
+}
+
+/// Send what the UI queued, then show it the result. The real engine's
+/// commands wait for `pump`, which can reach the disk and the network.
 pub fn Runner.flush(mut r: Runner) {
+    if r.live is .Some(_) { return }
     if r.app.outbox.len() == 0 { return }
     let out = std.mem.take(mut r.app.outbox)
     for c in out { r.engine.apply(c) }
@@ -42,6 +58,7 @@ pub fn Runner.handle(mut r: Runner, event: batatui.Event) -> batatui.Action {
         .Paste(text) => r.app.paste(text),
         .Resize(_) => .Redraw,
         .Tick => {
+            if r.live is .Some(_) { return .Continue }
             r.engine.tick(TICK_MS)
             r.app.tick(TICK_MS)
             r.app.update(r.engine.snapshot())
@@ -108,6 +125,104 @@ pub fn save_settings(file: Option<str>, before: str, s: transfusion.config.Setti
     }
 }
 
+/// The real engine's turn: commands the UI queued, a step of every
+/// torrent, and, four times a second, the UI's tick and a fresh snapshot.
+/// Whether the screen needs drawing.
+pub fn Runner.pump(mut r: Runner, jobs: std.sync.Channel<transfusion.engine.Job>, answers: std.sync.Channel<transfusion.engine.Answer>) -> bool
+    needs { std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Fs, std.tasks.Tasks } {
+    let e = match std.mem.take(mut r.live) { .Some(e) => e, .None => return false }
+    let changed = false
+    if r.app.outbox.len() > 0 {
+        let out = std.mem.take(mut r.app.outbox)
+        for c in out { e.apply(c, jobs) }
+        changed = true
+    }
+    e.tick(jobs, answers)
+    e.save()
+    let now = std.sys.Clock.now()
+    if now - r.last_tick >= TICK_MS * 1_000_000 {
+        r.last_tick = now
+        r.app.tick(TICK_MS)
+        changed = true
+    }
+    if changed {
+        r.app.update(e.snapshot())
+        // A snapshot may queue a new `Watch`.
+        let again = std.mem.take(mut r.app.outbox)
+        for c in again { e.apply(c, jobs) }
+        if again.len() > 0 { r.app.update(e.snapshot()) }
+    }
+    r.live = .Some(move e)
+    changed
+}
+
+/// Whether the engine has work that wants short waits.
+pub fn Runner.busy(r: Runner) -> bool {
+    match r.live { .Some(e) => e.busy(), .None => false }
+}
+
+/// The interface's loop on the real engine: draw, wait briefly for keys,
+/// give the engine its turn. Announces run on `WORKERS` tasks meanwhile.
+pub const WORKERS: u64 = 4
+
+/// How long quitting waits for the "stopped" announces to go out.
+pub const GOODBYE_NS: u64 = 2_000_000_000
+
+/// Runs the interface on the real engine until it quits, saves the settings
+/// (to `file`, if they changed from `before`), and ends the program: it
+/// does not wait for announces still hanging on dead trackers.
+pub fn run_live(mut r: Runner, file: Option<str>, before: str) needs { std.sys.Tty, std.sys.Stdio, std.os.Libc, batatui.WinConsoleSys, std.sys.Clock, std.sys.Net, std.sys.Poll, std.sys.Fs, std.sys.Random, std.sys.Dns, http.Client, std.tasks.Tasks } fails { std.sys.IoError } {
+    let jobs: std.sync.Channel<transfusion.engine.Job> = std.sync.Channel.unbounded()
+    let answers: std.sync.Channel<transfusion.engine.Answer> = std.sync.Channel.unbounded()
+    let result: Result<bool, std.sys.IoError> = scope {
+        let workers: Vec<std.tasks.Task<(), std.tasks.NoError>> = []
+        for _ in 0..WORKERS { workers.push(fork { transfusion.engine.worker(jobs, answers) }) }
+        let got: Result<bool, std.sys.IoError> = try { ui_loop(mut r, jobs, answers)?; .Ok(true) } catch { e => .Err(e) }
+        if std.mem.take(mut r.live) is .Some(e) {
+            e.close(jobs)
+            r.live = .Some(move e)
+        }
+        save_settings(file, before, r.app.settings())
+        // A moment for the "stopped"s to go out, then go: an announce to a
+        // dead tracker can hang for half a minute, and nothing is lost by
+        // not waiting for it.
+        let until = std.sys.Clock.now() + GOODBYE_NS
+        while jobs.len() > 0 && std.sys.Clock.now() < until { let _ = transfusion.net.raw_wait([], 50_000_000) ?? [] }
+        if got is .Err(e) {
+            std.sys.Stdio.write_err_bytes(std.bytes.of_str("transfusion: the terminal failed: ${e.kind.message()}\n")) ?? ()
+            std.os.exit(1)
+        }
+        std.os.exit(0)
+        jobs.close()
+        for w in move workers { std.tasks.Task.join_ok(move w) }
+        got
+    }
+    answers.close()
+    std.sync.Channel.release(move jobs)
+    std.sync.Channel.release(move answers)
+    if result is .Err(e) { fail e }
+}
+
+priv fn ui_loop(mut r: Runner, jobs: std.sync.Channel<transfusion.engine.Job>, answers: std.sync.Channel<transfusion.engine.Answer>)
+    needs { std.sys.Tty, std.sys.Stdio, std.os.Libc, batatui.WinConsoleSys, std.sys.Clock, std.sys.Net, std.sys.Poll, std.sys.Fs, std.tasks.Tasks } fails { std.sys.IoError } {
+    let s = batatui.Screen.open(batatui.Options { tick_ms: TICK_MS.to_i32(), mouse: true, paste: true })?
+    defer s.close()
+    loop {
+        if s.draw(mut r)? == .Quit { return }
+        let wait: i32 = if r.busy() { 4 } else { 50 }
+        for event in s.events(wait)? {
+            if event is .Tick { continue }
+            if event is .Key("\x03") || event is .Key("\x04") { return }
+            match r.handle(event) {
+                .Quit => return,
+                .Redraw => s.dirty(),
+                .Continue => {},
+            }
+        }
+        if r.pump(jobs, answers) { s.dirty() }
+    }
+}
+
 impl batatui.Application for Runner {
     fn wants_mouse(r: Runner) -> bool { true }
     fn tick_interval(r: Runner, fallback: i32) -> i32 { TICK_MS.to_i32() }
@@ -162,13 +277,31 @@ pub fn main() fails { std.sys.IoError } {
                 std.os.exit(2)
             },
         }
-        let r = Runner.new()
-        r.warm_up(warm_up_seconds())
+        // The demo engine for screenshots (TRANSFUSION_DEMO_WARMUP) and
+        // `transfusion demo`; the real one otherwise.
+        let warm = warm_up_seconds()
+        let demo = warm > 0 || std.sys.Env.var("TRANSFUSION_DEMO") is .Some(_)
+        if demo {
+            let r = Runner.new()
+            r.warm_up(warm)
+            let file = r.load_settings()
+            let before = transfusion.config.encode(r.app.settings())
+            // On the way out, even when the terminal fails.
+            defer { save_settings(file, before, r.app.settings()) }
+            batatui.run_app(mut r, batatui.Options { tick_ms: TICK_MS.to_i32(), mouse: true, paste: true })?
+            return
+        }
+        let random = std.sys.Random.bytes(12) catch { std.os.Errno { .. } => Vec.filled(12, 0u8) }
+        let home = std.sys.Env.var("HOME") ?? (std.sys.Env.var("USERPROFILE") ?? "")
+        let engine = transfusion.engine.Engine.new(home, transfusion.tracker.peer_id(VERSION, random))
+        // Torrents are kept next to config.toml, in "torrents".
+        let cfg = transfusion.config.path() ?? ""
+        let up = std.path.parent_in(std.path.host_flavor(), cfg) ?? ""
+        if up != "" { engine.open_store(std.path.join_in(std.path.host_flavor(), up, "torrents")) }
+        let r = Runner.live(move engine)
         let file = r.load_settings()
         let before = transfusion.config.encode(r.app.settings())
-        // On the way out, even when the terminal fails.
-        defer { save_settings(file, before, r.app.settings()) }
-        batatui.run_app(mut r, batatui.Options { tick_ms: TICK_MS.to_i32(), mouse: true, paste: true })?
+        provide { transfusion.tracker.Ipv4First, http.ClientFetch(transfusion.tracker.fetch_config()), std.tasks.PoolTasks } { run_live(mut r, file, before)? }
     }
 }
 

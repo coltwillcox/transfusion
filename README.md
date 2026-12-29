@@ -23,10 +23,11 @@
 
 > ⚠️ **WARNING: PRE-ALPHA SOFTWARE** ⚠️
 >
-> *Nothing downloads yet!*
+> *It downloads now, and gives nothing back yet!*
 >
-> The interface is real; the torrents in it are not. Transfusion runs on a demo
-> engine with seven pretend torrents while the real one is being built.
+> Add a .torrent file and Transfusion fetches it from the swarm, but it does
+> not seed, magnets wait for the DHT, and speed limits are not enforced yet.
+> The screenshots show the demo engine: `TRANSFUSION_DEMO=1` runs it.
 > Trust no one. Not even this README.
 >
 > *The needle is still being sterilised, choom.*
@@ -89,7 +90,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 
 ## ⚡ What works today
 
-*The interface, complete enough to use, on the demo engine.*
+*The interface, on the real engine: add a .torrent and it downloads.*
 
 ### 🗂️ The ward
 - **Sidebar filters** by status, category, tag and tracker, combined as in qBittorrent, with counts
@@ -115,8 +116,14 @@ Built with 💜 in **Blood**, using **Batatui**.
 - Resizes down to tiny terminals without falling over
 
 ### 🧪 The first of the engine
+- **In the interface**, `a` adds a .torrent file: it is checked against what is already in the save path, then downloaded, with live speeds, peers, pieces, files and trackers in the details; pause, resume, recheck and remove (with or without its files) work on it
+- Torrents are kept next to `config.toml`, in `torrents/`, and come back on the next start, checked again, paused or not as they were
+- Announces run on worker tasks, so a dead tracker never freezes the interface, and quitting never waits for one
 - **`transfusion info FILE.torrent`** - name, info-hash, size and pieces, privacy, trackers by tier, web seeds and files
 - **`transfusion check FILE.torrent DIR`** - the Blood test: which pieces are already in `DIR`, file by file, hashed on every core; exits 0 if all are there, 3 if some are missing
+- **`transfusion get FILE.torrent DIR`** - a real download: finds peers through the trackers, takes blocks from many peers at once, rarest piece first with an endgame at the end, checks every piece's hash before it is written, and picks up where it left off; exits 0 when complete, 4 if no one was left to ask
+- **`transfusion announce FILE.torrent`** - asks its HTTP and UDP trackers for peers and shows what they say
+- **`transfusion peers FILE.torrent`** - meets some of its peers at once: their clients, which pieces they have, and whether they would send
 - Reads what real torrents get wrong (unsorted keys, odd numbers, old non-UTF-8 names) and says so
 - The info-hash is taken of the `info` bytes exactly as written, never of a tidied copy
 - File names from strangers are made safe: `..` is refused, `/` and, on Windows, `<>:"\|?*`, `CON`, `NUL.txt` and friends are rewritten, and files that would land on each other are kept apart
@@ -126,9 +133,9 @@ Built with 💜 in **Blood**, using **Batatui**.
 ## 🛣️ The road ahead
 
 1. ~~**Plasma** - bencode, .torrent parsing, the info-hash, rechecking data on disk, network groundwork~~ done
-2. **First donation** - trackers, the peer wire, downloading and seeding a real torrent
-3. **The ward on the real engine** - this interface, with resume data
-4. **Magnets and the swarm** - magnet links, UDP trackers, DHT, peer exchange
+2. **First donation** - ~~trackers (HTTP and UDP), the peer wire, downloading a real torrent~~ done; seeding and speed limits next
+3. ~~**The ward on the real engine** - this interface, with resume data~~ done
+4. **Magnets and the swarm** - magnet links, DHT, peer exchange, protocol encryption
 5. **qBittorrent parity** - queueing, scheduler, sequential download, creating torrents, port mapping
 6. **Synthwave theatrics** - an EKG for vitals, a blood bag for progress, a donor card
 7. **Release** - languages, binaries for Linux, macOS and Windows
@@ -169,6 +176,7 @@ Transfusion needs the **Blood** toolchain; `workspace.blood` pins the version
 
 ```sh
 blood run                                   # start it
+TRANSFUSION_DEMO=1 blood run                # start it on the demo engine
 blood build transfusion.main -o transfusion # build a binary
 blood test                                  # run the tests
 blood lint                                  # check the style
@@ -189,14 +197,18 @@ Tags with `alpha`, `beta` or `rc` in them are marked pre-release.
 | Path | What |
 |------|------|
 | `src/model/` | The contract between interface and engine: snapshots in, commands out |
-| `src/demo/` | The demo engine the interface runs on for now |
+| `src/engine/` | The engine behind the interface: torrents, rechecks, downloads, tracker workers, kept between runs |
+| `src/demo/` | The demo engine: seven pretend torrents for screenshots and a look around |
 | `src/ui/` | The interface: state, keys, drawing, themes |
 | `src/config/` | Settings in `config.toml`, in each platform's folder |
 | `src/bencode/` | Bencode: a lenient reader that keeps every value's bytes, a canonical writer |
 | `src/meta/` | .torrent files: pieces, files, trackers, safe names, the info-hash |
-| `src/storage/` | Data on disk: recheck so far |
-| `src/net/` | Network groundwork: message framing, socket calls with deadlines, addresses, tracker URLs, DNS |
-| `src/cli.blood` | The command line: `info`, `check`, `--help`, `--version` |
+| `src/storage/` | Data on disk: recheck, and writing checked pieces into their files |
+| `src/net/` | Network groundwork: message framing, socket calls with deadlines, sockets for the event loop, addresses, DNS |
+| `src/tracker/` | Trackers: HTTP and UDP announces, compact peer lists |
+| `src/peer/` | The peer wire: handshake, messages, bitfields, client names, meeting a peer |
+| `src/download/` | Downloading: the piece picker and the session that runs many peers in one loop |
+| `src/cli.blood` | The command line: `info`, `check`, `get`, `announce`, `peers`, `--help`, `--version` |
 | `spikes/` | Phase 0 experiments: network, disk, hashing, HTTP |
 | `vendor/batatui/` | Batatui, vendored with a Windows console fix ([VENDORED.md](vendor/batatui/VENDORED.md)) |
 

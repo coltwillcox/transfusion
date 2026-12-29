@@ -1,0 +1,576 @@
+namespace transfusion.engine
+
+// The real engine behind the interface: torrents added from .torrent files,
+// checked against what is on disk, downloaded through `download.Session`,
+// and announced to their trackers. It speaks the model's contract: it takes
+// `Command`s and gives `Snapshot`s, like the demo engine it replaces.
+//
+// It runs in short turns between the interface's events, so nothing here
+// may block: rechecks hash a few MiB a turn, sockets are polled without
+// waiting long, and tracker announces (which can take many seconds) go to
+// worker tasks through a channel and come back through another.
+
+/// Bytes a recheck hashes per turn: small, so keys stay quick.
+pub const CHECK_STEP: u64 = 8 * 1024 * 1024
+/// Seconds of rate history kept for the vitals graph.
+pub const HISTORY: u64 = 300
+/// Trackers asked per torrent, from the first tiers.
+pub const MAX_TRACKERS: u64 = 8
+/// After a failed announce, try again this much later.
+pub const RETRY_NS: u64 = 120_000_000_000
+
+/// An announce for a worker to make.
+pub struct Job {
+    pub torrent: u64,
+    pub url: str,
+    pub req: transfusion.tracker.Request,
+}
+
+/// What came of one.
+pub struct Answer {
+    pub torrent: u64,
+    pub url: str,
+    pub event: transfusion.tracker.Event,
+    pub resp: transfusion.tracker.Response,
+    /// Why it failed; "" when it worked.
+    pub error: str,
+}
+
+/// A worker: announce each job, answer, until the jobs channel closes.
+pub fn worker(jobs: std.sync.Channel<Job>, answers: std.sync.Channel<Answer>)
+    needs { http.Client, std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Random, std.sys.Dns } {
+    loop {
+        let job = jobs.recv() catch { std.sync.ChannelClosed { .. } => return }
+        let event = job.req.event
+        let a = try {
+            Answer { torrent: job.torrent, url: job.url.clone(), event, resp: transfusion.tracker.announce_to(job.url, job.req)?, error: "" }
+        } catch {
+            transfusion.tracker.TrackerError { msg, .. } => Answer { torrent: job.torrent, url: job.url.clone(), event, resp: transfusion.tracker.Response {}, error: msg },
+        }
+        let _ = answers.send(a)
+    }
+}
+
+pub struct Tracker {
+    pub url: str,
+    pub tier: u64,
+    /// "Not contacted", "Updating", "Working", "Not working".
+    pub status: str = "Not contacted",
+    pub message: str = "",
+    pub seeds: u64 = 0,
+    pub peers: u64 = 0,
+    pub tracker_id: str = "",
+    /// When to announce next.
+    pub next_ns: u64 = 0,
+    pub busy: bool = false,
+    /// "started" went out and was answered.
+    pub started: bool = false,
+}
+
+pub struct Item {
+    pub id: u64,
+    pub t: transfusion.meta.Torrent,
+    pub dir: str,
+    pub added: u64,
+    pub session: transfusion.download.Session,
+    /// A recheck under way.
+    pub check: Option<transfusion.storage.Check> = .None,
+    pub paused: bool = false,
+    pub error: str = "",
+    pub trackers: Vec<Tracker> = [],
+    pub down_rate: u64 = 0,
+    pub history: Vec<u64> = [],
+    /// `session.received` at the last second's measure.
+    pub received_before: u64 = 0,
+    /// Payload received over earlier sessions of this run (a recheck or
+    /// pause starts a new one).
+    pub received_earlier: u64 = 0,
+    pub completed_sent: bool = false,
+}
+
+/// What is kept of a torrent between runs: its .torrent file (in the store,
+/// by info-hash) and these.
+pub struct Kept {
+    pub hash: str,
+    pub save_path: str,
+    pub paused: bool,
+    pub added: u64,
+}
+
+pub struct Engine {
+    pub items: Vec<Item> = [],
+    pub next_id: u64 = 1,
+    pub watch: Option<(u64, transfusion.model.Tab)> = .None,
+    pub peer_id: [u8; 20],
+    /// Where "~" in a save path goes, and the default save path.
+    pub home: str,
+    pub default_dir: str,
+    pub down_limit: u64 = 0,
+    pub up_limit: u64 = 0,
+    pub alt_down: u64 = 0,
+    pub alt_up: u64 = 0,
+    pub alt: bool = false,
+    pub last_second: u64 = 0,
+    /// Where torrents are kept between runs ("" for nowhere), and whether
+    /// what is kept is behind what is here.
+    pub store: str = "",
+    pub unsaved: bool = false,
+}
+
+pub fn Engine.new(home: str, peer_id: [u8; 20]) -> Engine {
+    let downloads = if home == "" { "Downloads" } else { std.path.join_in(std.path.host_flavor(), home, "Downloads") }
+    Engine { peer_id, home: home.clone(), default_dir: downloads }
+}
+
+/// `~` and `~/x` under the home folder; other paths as they are.
+pub fn Engine.expand(e: Engine, path: str) -> str {
+    let p = std.text.trim(path)
+    if p == "" { return e.default_dir.clone() }
+    if p == "~" { return e.home.clone() }
+    if (p.starts_with("~/") || p.starts_with("~\\\\")) && e.home != "" {
+        return std.path.join_in(std.path.host_flavor(), e.home, p[2..p.len()].clone())
+    }
+    p.clone()
+}
+
+pub fn Engine.find(e: Engine, id: u64) -> Option<u64> {
+    for k in 0..e.items.len() { if e.items[k].id == id { return .Some(k) } }
+    .None
+}
+
+/// What a source the Add dialog gave is, if not a .torrent file we read.
+pub fn not_a_file(source: str) -> str {
+    let s = std.text.ascii_lower_str(std.text.trim(source))
+    if s.starts_with("magnet:") { return "magnet links come later: add the .torrent file for now" }
+    if s.starts_with("http://") || s.starts_with("https://") { return "torrent URLs come later: download the .torrent file and add that" }
+    if s.len() == 40 || s.len() == 32 {
+        let hex = true
+        for i in 0..s.len() { let c = s.byte(i); if !((c >= '0' && c <= '9') || (c >= 'a' && c <= 'z')) { hex = false } }
+        if hex { return "info hashes need the DHT, which comes later: add the .torrent file for now" }
+    }
+    ""
+}
+
+/// A torrent that could not be added: shown as an error row, so the user
+/// sees why.
+priv fn Engine.add_failed(mut e: Engine, name: str, why: str, dir: str, now: u64) {
+    let t = transfusion.meta.Torrent { name: name.clone(), info_hash: [0u8; 20], piece_length: 16384, hashes: [], files: [], size: 0, single: true }
+    let s = transfusion.download.Session.new(t, dir, e.peer_id, [])
+    e.items.push(Item { id: e.next_id, t, dir: dir.clone(), added: now, session: s, error: why.clone(), paused: true })
+    e.next_id = e.next_id + 1
+}
+
+priv fn Engine.add(mut e: Engine, source: str, save_path: str, paused: bool) needs { std.sys.Fs, std.sys.Clock } {
+    let now = (std.sys.Clock.wall().ns / 1_000_000_000).to_u64()
+    let dir = e.expand(save_path)
+    let src = std.text.trim(source)
+    let why = not_a_file(src)
+    if why != "" { return e.add_failed(transfusion.demo.name_of(src), why, dir, now) }
+    let path = e.expand(src)
+    let data = std.sys.Fs.read(path) catch {
+        std.sys.IoError { kind, .. } => return e.add_failed(std.path.file_name(path) ?? path.clone(), "$path: ${kind.message()}", dir, now),
+    }
+    let t = transfusion.meta.parse(data.clone(), transfusion.meta.Rules.host()) catch {
+        transfusion.meta.Error { msg } => return e.add_failed(std.path.file_name(path) ?? path.clone(), "not a torrent: $msg", dir, now),
+    }
+    for it in e.items { if it.t.info_hash == t.info_hash && it.t.size > 0 { return } }
+    let s = transfusion.download.Session.new(t, dir, e.peer_id, Vec.filled(t.piece_count(), false))
+    if e.store != "" {
+        let kept = std.path.join_in(std.path.host_flavor(), e.store, "${transfusion.meta.hex(t.info_hash)}.torrent")
+        std.sys.Fs.write_atomic(kept, data) ?? ()
+    }
+    e.unsaved = true
+    let item = Item { id: e.next_id, t: t.clone(), dir: dir.clone(), added: now, session: s, paused }
+    let tier: u64 = 0
+    for urls in t.trackers {
+        for u in urls { if item.trackers.len() < MAX_TRACKERS { item.trackers.push(Tracker { url: u.clone(), tier }) } }
+        tier = tier + 1
+    }
+    e.next_id = e.next_id + 1
+    transfusion.storage.prepare(dir, t) catch {
+        std.sys.IoError { kind, path: p } => item.error = "$p: ${kind.message()}",
+    }
+    if item.error == "" { item.check = .Some(transfusion.storage.Check.start(dir, t)) }
+    e.items.push(item)
+}
+
+/// The session file's lines: one torrent each, its fields tab-separated
+/// (a tab cannot be in a path we would write).
+pub fn session_text(kept: [Kept]) -> str {
+    let out = "# Transfusion's torrents: info-hash, paused, added, save path\n"
+    for k in kept { out.push("${k.hash}\t${if k.paused { "1" } else { "0" }}\t${k.added}\t${k.save_path}\n") }
+    out
+}
+
+/// The session file read back; lines that do not make sense are skipped.
+pub fn session_of(text: str) -> Vec<Kept> {
+    let out: Vec<Kept> = []
+    for line in std.text.split(text, "\n") {
+        if line.starts_with("#") || line == "" { continue }
+        let f = std.text.split(line, "\t")
+        if f.len() < 4 || f[0].len() != 40 { continue }
+        let added = std.text.parse_u64(f[2]) ?? 0
+        let path = f[3].clone()
+        for x in 4..f.len() { path.push("\t${f[x]}") }
+        out.push(Kept { hash: f[0].clone(), paused: f[1] == "1", added, save_path: std.text.trim_end(path) })
+    }
+    out
+}
+
+/// Keep the torrents in `store` from now on, and add those kept there by
+/// an earlier run (each is checked against the disk before it goes on).
+pub fn Engine.open_store(mut e: Engine, store: str) needs { std.sys.Fs, std.sys.Clock } {
+    let made = try { transfusion.storage.make_dirs(store)?; true } catch { std.sys.IoError { .. } => false }
+    if !made { return }
+    e.store = store.clone()
+    let text = std.sys.Fs.read_text(std.path.join_in(std.path.host_flavor(), store, "session.txt")) catch {
+        std.sys.IoError { .. } => return,
+        std.Malformed { .. } => return,
+    }
+    for k in session_of(text) {
+        let file = std.path.join_in(std.path.host_flavor(), store, "${k.hash}.torrent")
+        e.add(file, k.save_path, k.paused)
+        let n = e.items.len()
+        if n > 0 && e.items[n - 1].t.size > 0 && transfusion.meta.hex(e.items[n - 1].t.info_hash) == k.hash {
+            e.items[n - 1].added = k.added
+        }
+    }
+    e.unsaved = false
+}
+
+/// Write the session file if anything changed since it was written.
+pub fn Engine.save(mut e: Engine) needs { std.sys.Fs } {
+    if e.store == "" || !e.unsaved { return }
+    let kept: Vec<Kept> = []
+    for it in e.items {
+        if it.t.size == 0 { continue }
+        kept.push(Kept { hash: transfusion.meta.hex(it.t.info_hash), save_path: it.dir.clone(), paused: it.paused, added: it.added })
+    }
+    let file = std.path.join_in(std.path.host_flavor(), e.store, "session.txt")
+    let ok = try { std.sys.Fs.write_atomic(file, std.bytes.of_str(session_text(kept)))?; true } catch { std.sys.IoError { .. } => false }
+    if ok { e.unsaved = false }
+}
+
+/// Stop downloading `k` (pause, recheck, remove): close its peers and tell
+/// the trackers that heard from us.
+priv fn Engine.halt(mut e: Engine, k: u64, jobs: std.sync.Channel<Job>) needs { std.sys.Net } {
+    e.items[k].received_earlier = e.items[k].received_earlier + e.items[k].session.received
+    e.items[k].session.received = 0
+    e.items[k].received_before = 0
+    e.items[k].session.close()
+    e.items[k].down_rate = 0
+    for j in 0..e.items[k].trackers.len() {
+        if e.items[k].trackers[j].started {
+            let _ = jobs.send(Job { torrent: e.items[k].id, url: e.items[k].trackers[j].url.clone(), req: e.request(k, j, .Stopped) })
+            e.items[k].trackers[j].started = false
+        }
+        e.items[k].trackers[j].next_ns = 0
+        if e.items[k].trackers[j].status != "Not working" { e.items[k].trackers[j].status = "Not contacted" }
+    }
+}
+
+priv fn Engine.request(e: Engine, k: u64, j: u64, event: transfusion.tracker.Event) -> transfusion.tracker.Request {
+    let it = e.items[k]
+    transfusion.tracker.Request {
+        info_hash: it.t.info_hash, peer_id: e.peer_id, port: 6881, event,
+        downloaded: it.received_earlier + it.session.received, left: it.t.size - it.session.picker.have_bytes(),
+        tracker_id: it.trackers[j].tracker_id.clone(),
+    }
+}
+
+/// Start a recheck of `k`: what is on disk decides what is had.
+priv fn Engine.recheck(mut e: Engine, k: u64, jobs: std.sync.Channel<Job>) needs { std.sys.Net, std.sys.Fs } {
+    if e.items[k].t.size == 0 || e.items[k].check is .Some(_) { return }
+    e.halt(k, jobs)
+    e.items[k].error = ""
+    e.items[k].check = .Some(transfusion.storage.Check.start(e.items[k].dir, e.items[k].t))
+}
+
+/// Do what the interface asked.
+pub fn Engine.apply(mut e: Engine, cmd: transfusion.model.Command, jobs: std.sync.Channel<Job>) needs { std.sys.Fs, std.sys.Clock, std.sys.Net } {
+    match cmd {
+        .Add { source, save_path, paused } => e.add(source, save_path, paused),
+        .Pause(ids) => for id in ids {
+            if e.find(id) is .Some(k) {
+                if !e.items[k].paused { e.halt(k, jobs) }
+                e.items[k].paused = true
+                e.unsaved = true
+            }
+        },
+        .Resume(ids) => for id in ids {
+            if e.find(id) is .Some(k) {
+                if e.items[k].t.size == 0 { continue }
+                e.items[k].paused = false
+                e.unsaved = true
+                if e.items[k].error != "" {
+                    // An error stopped it: look at the disk again before going on.
+                    e.recheck(k, jobs)
+                }
+            }
+        },
+        .Remove { ids, with_files } => {
+            let keep: Vec<Item> = []
+            for k in 0..e.items.len() {
+                if !ids.contains(e.items[k].id) {
+                    keep.push(e.items[k].clone())
+                    continue
+                }
+                e.halt(k, jobs)
+                e.unsaved = true
+                if e.store != "" && e.items[k].t.size > 0 {
+                    std.sys.Fs.remove(std.path.join_in(std.path.host_flavor(), e.store, "${transfusion.meta.hex(e.items[k].t.info_hash)}.torrent")) ?? ()
+                }
+                if with_files {
+                    for f in 0..e.items[k].t.files.len() {
+                        if e.items[k].t.files[f].pad { continue }
+                        std.sys.Fs.remove(transfusion.storage.path_of(e.items[k].dir, e.items[k].t, f)) ?? ()
+                    }
+                }
+            }
+            e.items = keep
+        },
+        .Recheck(ids) => for id in ids { if e.find(id) is .Some(k) { e.recheck(k, jobs) } },
+        .Watch { id, tab } => e.watch = .Some((id, tab)),
+        // Skipping files and speed limits come with the next round; the
+        // values are kept so the interface shows what was set.
+        .SetPriority { .. } => {},
+        .SetLimits { down, up, alt_down, alt_up } => {
+            e.down_limit = down
+            e.up_limit = up
+            e.alt_down = alt_down
+            e.alt_up = alt_up
+        },
+        .SetAltSpeed(on) => e.alt = on,
+    }
+}
+
+/// Take in what the workers found.
+priv fn Engine.take_answers(mut e: Engine, answers: std.sync.Channel<Answer>) needs { std.sys.Clock } {
+    let got: Vec<Answer> = []
+    let _ = answers.drain(mut got)
+    let now = std.sys.Clock.now()
+    for a in got {
+        let k = match e.find(a.torrent) { .Some(k) => k, .None => continue }
+        for j in 0..e.items[k].trackers.len() {
+            if e.items[k].trackers[j].url != a.url { continue }
+            e.items[k].trackers[j].busy = false
+            if a.event is .Stopped { break }
+            if a.error != "" {
+                e.items[k].trackers[j].status = "Not working"
+                e.items[k].trackers[j].message = a.error.clone()
+                e.items[k].trackers[j].next_ns = now + RETRY_NS
+                break
+            }
+            e.items[k].trackers[j].status = "Working"
+            e.items[k].trackers[j].message = a.resp.warning.clone()
+            e.items[k].trackers[j].seeds = a.resp.seeders ?? 0
+            e.items[k].trackers[j].peers = a.resp.leechers ?? 0
+            if a.resp.tracker_id != "" { e.items[k].trackers[j].tracker_id = a.resp.tracker_id.clone() }
+            e.items[k].trackers[j].next_ns = now + a.resp.interval * 1_000_000_000
+            if a.event is .Started { e.items[k].trackers[j].started = true }
+            let _ = e.items[k].session.add_addrs(a.resp.peers)
+            break
+        }
+    }
+}
+
+/// Announce what is due.
+priv fn Engine.announce_due(mut e: Engine, k: u64, jobs: std.sync.Channel<Job>) needs { std.sys.Clock } {
+    let now = std.sys.Clock.now()
+    let short = e.items[k].session.pool.len() == 0 && e.items[k].session.peers.len() < 10
+    for j in 0..e.items[k].trackers.len() {
+        let tr = e.items[k].trackers[j]
+        if tr.busy { continue }
+        // Running short of peers: ask a working tracker again, once a
+        // minute at most, without waiting out its interval.
+        let soon = short && tr.status == "Working" && now + RETRY_NS / 2 < tr.next_ns && tr.next_ns > 0
+        if now < tr.next_ns && !soon { continue }
+        let event: transfusion.tracker.Event = if tr.started { .Regular } else { .Started }
+        let _ = jobs.send(Job { torrent: e.items[k].id, url: tr.url.clone(), req: e.request(k, j, event) })
+        e.items[k].trackers[j].busy = true
+        e.items[k].trackers[j].status = "Updating"
+        e.items[k].trackers[j].next_ns = now + RETRY_NS / 2
+    }
+}
+
+/// Is any torrent moving data or checking? The loop waits less then.
+pub fn Engine.busy(e: Engine) -> bool {
+    for it in e.items {
+        if it.check is .Some(_) { return true }
+        if !it.paused && it.error == "" && !it.session.done() && it.session.peers.len() > 0 { return true }
+    }
+    false
+}
+
+/// One turn: answers in, rechecks and downloads moved on, announces out.
+pub fn Engine.tick(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync.Channel<Answer>)
+    needs { std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Fs, std.tasks.Tasks } {
+    e.take_answers(answers)
+    let running: u64 = 0
+    for it in e.items { if !it.paused && it.error == "" && it.check.is_none() && !it.session.done() { running = running + 1 } }
+    let wait = if running == 0 { 0 } else { 8_000_000 / running }
+    for k in 0..e.items.len() {
+        if e.items[k].error != "" { continue }
+        if e.items[k].check is .Some(c) {
+            let c2 = c.clone()
+            c2.step(e.items[k].t, CHECK_STEP)
+            if c2.done() {
+                e.items[k].session = transfusion.download.Session.new(e.items[k].t, e.items[k].dir, e.peer_id, c2.have)
+                e.items[k].check = .None
+                e.items[k].completed_sent = e.items[k].session.done()
+            } else {
+                e.items[k].check = .Some(c2)
+            }
+            continue
+        }
+        if e.items[k].paused { continue }
+        if e.items[k].session.done() {
+            if !e.items[k].completed_sent {
+                e.items[k].completed_sent = true
+                e.items[k].session.close()
+                for j in 0..e.items[k].trackers.len() {
+                    if e.items[k].trackers[j].started {
+                        let _ = jobs.send(Job { torrent: e.items[k].id, url: e.items[k].trackers[j].url.clone(), req: e.request(k, j, .Completed) })
+                    }
+                }
+            }
+            continue
+        }
+        e.announce_due(k, jobs)
+        e.items[k].session.limits.turn_ns = wait
+        e.items[k].session.turn()
+        if e.items[k].session.disk_error != "" {
+            e.items[k].error = e.items[k].session.disk_error.clone()
+            e.halt(k, jobs)
+        }
+    }
+    let now = std.sys.Clock.now()
+    if e.last_second == 0 { e.last_second = now }
+    let elapsed = now - e.last_second
+    if elapsed >= 1_000_000_000 {
+        for k in 0..e.items.len() {
+            let r = e.items[k].session.received
+            let delta = if r >= e.items[k].received_before { r - e.items[k].received_before } else { r }
+            e.items[k].down_rate = delta * 1_000_000_000 / elapsed
+            e.items[k].received_before = r
+            e.items[k].session.measure(elapsed)
+            e.items[k].history.push(e.items[k].down_rate)
+            if e.items[k].history.len() > HISTORY { e.items[k].history = e.items[k].history[1..e.items[k].history.len()].to_vec() }
+        }
+        e.last_second = now
+    }
+}
+
+/// Close every connection and say goodbye to the trackers.
+pub fn Engine.close(mut e: Engine, jobs: std.sync.Channel<Job>) needs { std.sys.Net } {
+    for k in 0..e.items.len() { if !e.items[k].paused { e.halt(k, jobs) } }
+}
+
+// ---------------------------------------------------------------- snapshot
+
+priv fn status_of(it: Item) -> transfusion.model.Status {
+    if it.error != "" { return .Hemorrhage }
+    if it.check is .Some(_) { return .BloodTest }
+    if it.paused { return .OnIce }
+    if it.session.done() { return .Donating }
+    if it.down_rate == 0 { .Clotted } else { .Transfusing }
+}
+
+priv fn host_of(url: str) -> str {
+    let u = transfusion.net.parse_url(url) catch { transfusion.net.NetError { .. } => return "" }
+    u.host
+}
+
+priv fn Engine.row(e: Engine, it: Item) -> transfusion.model.Row {
+    let done = match it.check {
+        .Some(c) => c.done_bytes(it.t),
+        .None => it.session.picker.have_bytes(),
+    }
+    let (seeds, peers) = it.session.seeds_and_peers()
+    let tracker = ""
+    for tr in it.trackers { if tr.status == "Working" && tracker == "" { tracker = host_of(tr.url) } }
+    let status = status_of(it)
+    let r = transfusion.model.Row {
+        id: it.id, name: it.t.name.clone(), size: it.t.size, done, status,
+        down_rate: if status == .Transfusing { it.down_rate } else { 0 },
+        seeds, peers, downloaded: it.received_earlier + it.session.received, tracker,
+        save_path: it.dir.clone(), info_hash: if it.t.size == 0 { "" } else { transfusion.meta.hex(it.t.info_hash) },
+        added: it.added, error: it.error.clone(),
+    }
+    if status == .Transfusing && r.down_rate > 0 && r.size > r.done { r.eta = .Some((r.size - r.done) / r.down_rate) }
+    r
+}
+
+priv fn Engine.detail(e: Engine, it: Item, tab: transfusion.model.Tab) -> transfusion.model.Detail {
+    let out = transfusion.model.Detail { id: it.id, tab }
+    let count = it.t.piece_count()
+    match tab {
+        .Trackers => for tr in it.trackers {
+            out.trackers.push(transfusion.model.TrackerRow { url: tr.url.clone(), tier: tr.tier, status: tr.status.clone(), seeds: tr.seeds, peers: tr.peers, message: tr.message.clone() })
+        },
+        .Peers => for p in it.session.peers {
+            if !(p.stage is .Ready) { continue }
+            let have = p.pieces.total()
+            let flags = if !p.choked && p.rate > 0 { "D" } else if !p.choked { "d" } else { "" }
+            out.peers.push(transfusion.model.PeerRow {
+                address: p.addr.text(), client: if p.client == "" { "?" } else { p.client.clone() }, flags,
+                permille: if count == 0 { 0 } else { have * 1000 / count }, down_rate: p.rate,
+            })
+        },
+        .Content => for f in 0..it.t.files.len() {
+            if it.t.files[f].pad { continue }
+            let file = it.t.files[f]
+            let done = match it.check {
+                .Some(c) => c.file_done(it.t, f),
+                .None => file_done(it, f),
+            }
+            out.files.push(transfusion.model.FileRow { path: std.text.join(file.path, "/"), size: file.size, done })
+        },
+        .Pieces => {
+            for i in 0..count {
+                let state = if it.session.picker.have[i] { transfusion.model.PIECE_HAVE } else { transfusion.model.PIECE_MISSING }
+                out.pieces.push(state)
+            }
+            for part in it.session.picker.parts { if part.piece < count { out.pieces[part.piece] = transfusion.model.PIECE_PARTIAL } }
+            out.availability = it.session.picker.avail.clone()
+        },
+        .Vitals => out.history = it.history.clone(),
+        .General => {},
+    }
+    out
+}
+
+/// Bytes of file `f` that are in pieces we have.
+priv fn file_done(it: Item, f: u64) -> u64 {
+    let file = it.t.files[f]
+    if file.size == 0 { return 0 }
+    let (first, end) = it.t.pieces_of(f)
+    let done: u64 = 0
+    for i in first..end {
+        if !it.session.picker.have[i] { continue }
+        let start = i * it.t.piece_length
+        let end = start + it.t.piece_size(i)
+        let a = if start > file.offset { start } else { file.offset }
+        let b = if end < file.offset + file.size { end } else { file.offset + file.size }
+        if b > a { done = done + (b - a) }
+    }
+    done
+}
+
+pub fn Engine.snapshot(e: Engine) -> transfusion.model.Snapshot {
+    let totals = transfusion.model.Totals {
+        down_limit: e.down_limit, up_limit: e.up_limit, alt_down_limit: e.alt_down, alt_up_limit: e.alt_up, alt_speed: e.alt,
+    }
+    let rows: Vec<transfusion.model.Row> = []
+    for it in e.items {
+        let r = e.row(it)
+        totals.down_rate = totals.down_rate + r.down_rate
+        totals.downloaded = totals.downloaded + r.downloaded
+        rows.push(r)
+    }
+    let detail: Option<transfusion.model.Detail> = .None
+    if e.watch is .Some((id, tab)) {
+        if e.find(id) is .Some(k) { detail = .Some(e.detail(e.items[k], tab)) }
+    }
+    transfusion.model.Snapshot { rows, totals, detail }
+}

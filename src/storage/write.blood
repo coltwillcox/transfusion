@@ -4,7 +4,8 @@ namespace transfusion.storage
 // spans, at their offsets. Files are created when first written, as big as
 // what is written so far; padding files are never made.
 
-priv fn make_dirs(dir: str) needs { std.sys.Fs } fails { std.sys.IoError } {
+/// `dir` and the folders above it that are missing.
+pub fn make_dirs(dir: str) needs { std.sys.Fs } fails { std.sys.IoError } {
     if dir == "" || std.sys.Fs.exists(dir)? { return }
     let up = std.path.parent_in(std.path.host_flavor(), dir) catch {
         std.NotFound { .. } => return make_dir(dir)?,

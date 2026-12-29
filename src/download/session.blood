@@ -35,6 +35,9 @@ pub struct Peer {
     pub last_block: u64,
     pub client: str = "",
     pub got: u64 = 0,
+    /// `got` at the last `measure`, and the rate since, bytes per second.
+    pub got_before: u64 = 0,
+    pub rate: u64 = 0,
 }
 
 @derive(Copy)
@@ -343,6 +346,26 @@ priv fn Session.drop_peer(mut s: Session, k: u64) needs { std.sys.Net } {
     if s.peers[k].counted { s.picker.remove_peer(s.peers[k].pieces.clone()) }
     transfusion.net.raw_close(s.peers[k].raw)
     let _ = s.peers.swap_remove(k) ?? return
+}
+
+/// Work out each peer's rate over the last `elapsed_ns`.
+pub fn Session.measure(mut s: Session, elapsed_ns: u64) {
+    if elapsed_ns == 0 { return }
+    for k in 0..s.peers.len() {
+        s.peers[k].rate = (s.peers[k].got - s.peers[k].got_before) * 1_000_000_000 / elapsed_ns
+        s.peers[k].got_before = s.peers[k].got
+    }
+}
+
+/// Ready peers that have every piece, and those that do not.
+pub fn Session.seeds_and_peers(s: Session) -> (u64, u64) {
+    let seeds: u64 = 0
+    let others: u64 = 0
+    for p in s.peers {
+        if !(p.stage is .Ready) { continue }
+        if p.pieces.total() == s.picker.count() { seeds = seeds + 1 } else { others = others + 1 }
+    }
+    (seeds, others)
 }
 
 /// Close every connection.
