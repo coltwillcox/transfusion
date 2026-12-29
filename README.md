@@ -191,14 +191,6 @@ blood lint                                  # check the style
 
 `transfusion --version` prints the version, `transfusion --help` the commands.
 
-Linux is tested. macOS (Apple Silicon) and Windows are targets from the start,
-but have not been run yet.
-
-Pushing a tag like `v0.2.0` (matching `version` in `package.blood`) runs the
-release workflow: it tests on Linux (x86_64 and ARM64), macOS and Windows,
-builds binaries for those and Intel macOS, and puts them on a GitHub release.
-Tags with `alpha`, `beta` or `rc` in them are marked pre-release.
-
 ### 📁 Layout
 
 | Path | What |
