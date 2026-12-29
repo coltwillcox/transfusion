@@ -1,6 +1,6 @@
 namespace transfusion
 
-pub const VERSION: str = "0.3.0"
+pub const VERSION: str = "0.4.0"
 /// Redraw and snapshot rate: 4 Hz.
 pub const TICK_MS: u64 = 250
 
@@ -315,5 +315,5 @@ pub fn main() fails { std.sys.IoError } {
 }
 
 test "banner names the version" {
-    assert banner() == "transfusion 0.3.0\n"
+    assert banner() == "transfusion 0.4.0\n"
 }
