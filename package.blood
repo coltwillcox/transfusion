@@ -1,6 +1,6 @@
 Package {
     name: "transfusion"
-    version: "0.1.2"
+    version: "0.1.3"
     entry: "transfusion.main"
     ffi: Ffi {}
     deps: [
