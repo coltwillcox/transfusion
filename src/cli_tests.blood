@@ -13,6 +13,8 @@ test "arguments pick a command" {
     assert command_of(["check", "a.torrent"]) is .Wrong { msg: c } && c.starts_with("check takes a torrent and a folder")
     assert command_of(["announce", "a.torrent"]) is .Announce { path: q } && q == "a.torrent"
     assert command_of(["announce"]) is .Wrong { .. }
+    assert command_of(["peers", "a.torrent"]) is .Peers { path: q } && q == "a.torrent"
+    assert command_of(["peers", "a", "b"]) is .Wrong { .. }
 }
 
 test "dates are UTC days; nonsense shows as the number" {
@@ -143,4 +145,15 @@ test "announce asks each tracker and reports" {
             assert out.contains("  udp://two.example:6969\n    no answer: no address for two.example\n")
         }
     }
+}
+
+test "each peer's line: client, pieces, and whether it would send" {
+    let addr = std.sys.SocketAddr.parse_ip("192.0.2.1", 51413)?
+    let half = transfusion.peer.Pieces.of([0xf0u8], 8)?
+    let m = transfusion.peer.Met { addr, client: "qBittorrent 4.6.2", pieces: half, unchoked: true, messages: 2 }
+    assert met_text(.Ok(m), 8) == "  192.0.2.1:51413         qBittorrent 4.6.2     4/8 pieces (50%)          would send\n"
+    let seed = transfusion.peer.Met { addr, client: "", pieces: transfusion.peer.Pieces.of([0xffu8], 8)?, unchoked: false, messages: 1 }
+    assert met_text(.Ok(seed), 8).contains("unknown client        every piece               choked")
+    let no = met_text(.Err(transfusion.peer.PeerError { addr, msg: "connecting to 192.0.2.1:51413: timed out" }), 8)
+    assert no == "  192.0.2.1:51413         connecting to 192.0.2.1:51413: timed out\n"
 }

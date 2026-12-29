@@ -1,0 +1,94 @@
+namespace transfusion.peer
+
+// Meet a peer once: connect, trade handshakes, say we are interested, and
+// listen a moment to learn which pieces it has and whether it will serve
+// us. Enough to check the wire protocol against real clients; the engine
+// keeps the connection instead.
+
+/// What we learned from one peer.
+pub struct Met {
+    pub addr: std.sys.SocketAddr,
+    pub client: str,
+    pub pieces: Pieces,
+    /// It said "unchoke": it would send us blocks.
+    pub unchoked: bool,
+    /// Messages after the handshake, keep-alives included.
+    pub messages: u64,
+}
+
+pub struct PeerError { pub addr: std.sys.SocketAddr, pub msg: str }
+
+/// How long to keep listening once the bitfield is in, for an unchoke and
+/// the "have"s some clients send instead of a full bitfield.
+pub const LINGER_NS: u64 = 1_500 * transfusion.net.MS
+
+priv fn net_fail(addr: std.sys.SocketAddr, e: transfusion.net.NetError) -> PeerError { PeerError { addr, msg: e.msg.clone() } }
+
+/// Meet the peer at `addr` for the torrent `info_hash` of `count` pieces,
+/// all within `timeout_ns`.
+pub fn meet(addr: std.sys.SocketAddr, info_hash: [u8; 20], peer_id: [u8; 20], count: u64, timeout_ns: u64) -> Met
+    needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { PeerError } {
+    let deadline = transfusion.net.deadline_in(timeout_ns)
+    let fd = transfusion.net.dial(addr, timeout_ns) catch { e => fail net_fail(addr, e) }
+    defer std.sys.Net.close_quiet(move fd)
+    let inbox = transfusion.net.Inbox {}
+    let hello = try {
+        transfusion.net.send_all(fd, handshake(info_hash, peer_id), deadline)?
+        parse_handshake(transfusion.net.read_exact(fd, mut inbox, HANDSHAKE_LEN, deadline)?)?
+    } catch {
+        transfusion.net.NetError { msg, .. } => fail PeerError { addr, msg: "handshake: $msg" },
+        WireError { msg } => fail PeerError { addr, msg },
+    }
+    if hello.info_hash != info_hash { fail PeerError { addr, msg: "it serves another torrent" } }
+    let met = Met { addr, client: client_of(hello.peer_id), pieces: Pieces.empty(count), unchoked: false, messages: 0 }
+    transfusion.net.send_all(fd, encode(.Interested), deadline) catch { e => fail net_fail(addr, e) }
+    let until = deadline
+    let have_any = false
+    loop {
+        let body = transfusion.net.read_frame(fd, mut inbox, MAX_MESSAGE, until) catch {
+            transfusion.net.NetError { why: .TimedOut, .. } => break,
+            // Some close as soon as they find we have nothing to give.
+            transfusion.net.NetError { why: .Closed, .. } => if have_any || met.messages > 0 { break } else { fail PeerError { addr, msg: "closed the connection after the handshake" } },
+            e => fail net_fail(addr, e),
+        }
+        met.messages = met.messages + 1
+        let m = decode(body) catch { WireError { msg } => fail PeerError { addr, msg } }
+        match m {
+            .Bitfield { bits } => {
+                met.pieces = Pieces.of(bits, count) catch { WireError { msg } => fail PeerError { addr, msg } }
+                have_any = true
+            },
+            .Have { piece } => {
+                met.pieces.set(piece) catch { WireError { msg } => fail PeerError { addr, msg: "\"have\" for $msg" } }
+                have_any = true
+            },
+            .Unchoke => met.unchoked = true,
+            .Choke => met.unchoked = false,
+            _ => {},
+        }
+        if have_any && met.unchoked { break }
+        if have_any {
+            let soon = transfusion.net.deadline_in(LINGER_NS)
+            if soon < until { until = soon }
+        }
+    }
+    met
+}
+
+/// `meet`, its failure kept as a value.
+pub fn meet_or_why(addr: std.sys.SocketAddr, info_hash: [u8; 20], peer_id: [u8; 20], count: u64, timeout_ns: u64) -> Result<Met, PeerError>
+    needs { std.sys.Net, std.sys.Poll, std.sys.Clock } {
+    try { .Ok(meet(addr, info_hash, peer_id, count, timeout_ns)?) } catch { e => .Err(e) }
+}
+
+/// Meet every peer in `addrs` at once; answers in the same order.
+pub fn meet_all(addrs: [std.sys.SocketAddr], info_hash: [u8; 20], peer_id: [u8; 20], count: u64, timeout_ns: u64) -> Vec<Result<Met, PeerError>>
+    needs { std.sys.Net, std.sys.Poll, std.sys.Clock, std.tasks.Tasks } {
+    scope {
+        let tasks: Vec<std.tasks.Task<Result<Met, PeerError>, std.tasks.NoError>> = []
+        for k in 0..addrs.len() { tasks.push(fork { meet_or_why(addrs[k], info_hash, peer_id, count, timeout_ns) }) }
+        let out: Vec<Result<Met, PeerError>> = []
+        for t in move tasks { out.push(std.tasks.Task.join_ok(move t)) }
+        out
+    }
+}

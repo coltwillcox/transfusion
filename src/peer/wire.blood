@@ -1,0 +1,239 @@
+namespace transfusion.peer
+
+// The peer wire protocol (BEP 3): a 68-byte handshake each way, then
+// length-prefixed messages. Pure encoding and decoding here; sockets are
+// in probe.blood and, later, the engine.
+
+pub const PROTOCOL: str = "BitTorrent protocol"
+pub const HANDSHAKE_LEN: u64 = 68
+/// The block size every client asks for and serves.
+pub const BLOCK: u64 = 16384
+/// The longest message we take: a block and its header, with room to spare;
+/// a bitfield for a 2 million piece torrent fits too.
+pub const MAX_MESSAGE: u64 = 262_144 + 13
+
+/// Reserved bits we set: none yet. Extensions (BEP 10) and Fast (BEP 6)
+/// come with the engine.
+pub fn reserved() -> [u8; 8] { [0u8; 8] }
+
+/// Our side of the handshake.
+pub fn handshake(info_hash: [u8; 20], peer_id: [u8; 20]) -> Vec<u8> {
+    let out: Vec<u8> = [19u8]
+    for i in 0..PROTOCOL.len() { out.push(PROTOCOL.byte(i)) }
+    for b in reserved() { out.push(b) }
+    for b in info_hash { out.push(b) }
+    for b in peer_id { out.push(b) }
+    out
+}
+
+/// The other side's handshake.
+@derive(Copy)
+pub struct Hello {
+    pub reserved: [u8; 8],
+    pub info_hash: [u8; 20],
+    pub peer_id: [u8; 20],
+}
+
+pub struct WireError { pub msg: str }
+
+priv fn wire(move msg: str) -> WireError { WireError { msg } }
+
+/// A handshake from 68 bytes.
+pub fn parse_handshake(b: [u8]) -> Hello fails { WireError } {
+    if b.len() != HANDSHAKE_LEN { fail wire("a handshake is 68 bytes, not ${b.len()}") }
+    if b[0] != 19u8 { fail wire("not a BitTorrent handshake") }
+    for i in 0..19 { if b[1 + i] != PROTOCOL.byte(i) { fail wire("not a BitTorrent handshake") } }
+    let h = Hello { reserved: [0u8; 8], info_hash: [0u8; 20], peer_id: [0u8; 20] }
+    for i in 0..8 { h.reserved[i] = b[20 + i] }
+    for i in 0..20 { h.info_hash[i] = b[28 + i] }
+    for i in 0..20 { h.peer_id[i] = b[48 + i] }
+    h
+}
+
+pub enum Message {
+    KeepAlive,
+    Choke,
+    Unchoke,
+    Interested,
+    NotInterested,
+    Have { piece: u64 },
+    Bitfield { bits: Vec<u8> },
+    Request { piece: u64, begin: u64, length: u64 },
+    Piece { piece: u64, begin: u64, block: Vec<u8> },
+    Cancel { piece: u64, begin: u64, length: u64 },
+    /// Their DHT port (BEP 5).
+    Port { port: u64 },
+    /// An extension's message, or one we do not know: kept, not fatal.
+    Other { id: u64, body: Vec<u8> },
+}
+
+priv fn put32(mut out: Vec<u8>, v: u64) {
+    for k in 0..4 { out.push(((v >> ((3 - k) * 8)) & 0xff).to_u8()) }
+}
+
+/// `m` with its length in front, ready to send.
+pub fn encode(m: Message) -> Vec<u8> {
+    let body: Vec<u8> = []
+    match m {
+        .KeepAlive => {},
+        .Choke => body.push(0u8),
+        .Unchoke => body.push(1u8),
+        .Interested => body.push(2u8),
+        .NotInterested => body.push(3u8),
+        .Have { piece } => {
+            body.push(4u8)
+            put32(mut body, piece)
+        },
+        .Bitfield { bits } => {
+            body.push(5u8)
+            for b in bits { body.push(b) }
+        },
+        .Request { piece, begin, length } => {
+            body.push(6u8)
+            put32(mut body, piece)
+            put32(mut body, begin)
+            put32(mut body, length)
+        },
+        .Piece { piece, begin, block } => {
+            body.push(7u8)
+            put32(mut body, piece)
+            put32(mut body, begin)
+            for b in block { body.push(b) }
+        },
+        .Cancel { piece, begin, length } => {
+            body.push(8u8)
+            put32(mut body, piece)
+            put32(mut body, begin)
+            put32(mut body, length)
+        },
+        .Port { port } => {
+            body.push(9u8)
+            body.push(((port >> 8) & 0xff).to_u8())
+            body.push((port & 0xff).to_u8())
+        },
+        .Other { id, body: rest } => {
+            body.push(id.to_u8())
+            for b in rest { body.push(b) }
+        },
+    }
+    transfusion.net.framed(body)
+}
+
+/// Message `id` must carry exactly `want` bytes; it has `n`.
+priv fn fixed(id: u64, n: u64, want: u64) fails { WireError } {
+    if n != want { fail wire("message $id should carry $want bytes, not $n") }
+}
+
+/// A message from a frame's body (its length already taken off).
+pub fn decode(b: [u8]) -> Message fails { WireError } {
+    if b.len() == 0 { return .KeepAlive }
+    let id = b[0].to_u64()
+    let n = b.len() - 1
+    match id {
+        0 => { fixed(id, n, 0)?; .Choke },
+        1 => { fixed(id, n, 0)?; .Unchoke },
+        2 => { fixed(id, n, 0)?; .Interested },
+        3 => { fixed(id, n, 0)?; .NotInterested },
+        4 => { fixed(id, n, 4)?; .Have { piece: transfusion.net.be32(b, 1) } },
+        5 => .Bitfield { bits: b[1..b.len()].to_vec() },
+        6 | 8 => {
+            fixed(id, n, 12)?
+            let (piece, begin, length) = (transfusion.net.be32(b, 1), transfusion.net.be32(b, 5), transfusion.net.be32(b, 9))
+            if id == 6 { .Request { piece, begin, length } } else { .Cancel { piece, begin, length } }
+        },
+        7 => {
+            if n < 8 { fail wire("a piece message needs 8 header bytes, has $n") }
+            .Piece { piece: transfusion.net.be32(b, 1), begin: transfusion.net.be32(b, 5), block: b[9..b.len()].to_vec() }
+        },
+        9 => { fixed(id, n, 2)?; .Port { port: b[1].to_u64() * 256 + b[2].to_u64() } },
+        _ => .Other { id, body: b[1..b.len()].to_vec() },
+    }
+}
+
+// ---------------------------------------------------------------- bitfield
+
+/// Which pieces a peer has: bit 7 of byte 0 is piece 0.
+pub struct Pieces {
+    pub bits: Vec<u8>,
+    pub count: u64,
+}
+
+pub fn Pieces.empty(count: u64) -> Pieces { Pieces { bits: Vec.filled((count + 7) / 8, 0u8), count } }
+
+/// A peer's bitfield message for a torrent of `count` pieces. Too short,
+/// too long, or bits set past the end mean a peer for another torrent or a
+/// broken one.
+pub fn Pieces.of(bits: [u8], count: u64) -> Pieces fails { WireError } {
+    let want = (count + 7) / 8
+    if bits.len() != want { fail wire("a bitfield of ${bits.len()} bytes for $count pieces (should be $want)") }
+    if count % 8 != 0 && (bits[want - 1] & (0xffu8 >> (count % 8).to_u8())) != 0u8 {
+        fail wire("bits set past the last piece")
+    }
+    Pieces { bits: bits.to_vec(), count }
+}
+
+pub fn Pieces.has(p: Pieces, i: u64) -> bool {
+    i < p.count && (p.bits[i / 8] & (0x80u8 >> (i % 8).to_u8())) != 0u8
+}
+
+pub fn Pieces.set(mut p: Pieces, i: u64) fails { WireError } {
+    if i >= p.count { fail wire("piece $i of ${p.count}") }
+    p.bits[i / 8] = p.bits[i / 8] | (0x80u8 >> (i % 8).to_u8())
+}
+
+/// How many are set.
+pub fn Pieces.total(p: Pieces) -> u64 {
+    let n: u64 = 0
+    for b in p.bits {
+        let x = b
+        while x != 0u8 {
+            n = n + 1
+            x = x & (x - 1u8)
+        }
+    }
+    n
+}
+
+// ---------------------------------------------------------------- peer IDs
+
+/// Clients by their Azureus-style two-letter code.
+priv fn client_name(code: str) -> str {
+    let known = [
+        ("qB", "qBittorrent"), ("TR", "Transmission"), ("UT", "µTorrent"), ("UM", "µTorrent Mac"),
+        ("DE", "Deluge"), ("lt", "libtorrent"), ("LT", "libtorrent"), ("AZ", "Vuze"), ("BI", "BiglyBT"),
+        ("BT", "BitTorrent"), ("WW", "WebTorrent"), ("WD", "WebTorrent Desktop"), ("TF", "Transfusion"),
+        ("KT", "KTorrent"), ("FD", "Free Download Manager"), ("FW", "FrostWire"), ("XL", "Xunlei"),
+        ("SD", "Thunder"), ("AG", "Ares"), ("TX", "Tixati"), ("PI", "PicoTorrent"), ("FL", "Flud"),
+        ("A2", "aria2"), ("RT", "rTorrent"), ("BW", "BitWombat"), ("LE", "Elementum"),
+    ]
+    for (c, name) in known { if c == code { return name.clone() } }
+    code.clone()
+}
+
+/// What a peer ID says about its client: "qBittorrent 4.6.2", or "" if it
+/// does not say.
+pub fn client_of(id: [u8; 20]) -> str {
+    // Azureus style: -XX1234-
+    if id[0] == '-' && id[7] == '-' {
+        let code = std.text.from_utf8_lossy(id[1..3])
+        let digits = std.text.from_utf8_lossy(id[3..7])
+        let name = client_name(code)
+        let v = ""
+        let ok = true
+        for i in 0..digits.len() {
+            let c = digits.byte(i)
+            let num = if c >= '0' && c <= '9' { (c - '0').to_u64() } else if c >= 'A' && c <= 'Z' { (c - 'A').to_u64() + 10 } else { ok = false; 0 }
+            if i > 0 { v.push(".") }
+            v.push("$num")
+        }
+        // Trailing ".0" parts say nothing.
+        if ok {
+            while v.ends_with(".0") && v.len() > 3 { v = v[0..v.len() - 2].clone() }
+            return "$name $v"
+        }
+        return name
+    }
+    // Shadow style (T03I...) and Mainline (M7-2-0--) are rare now.
+    if id[0] == 'M' && id[2] == '-' { return "Mainline" }
+    ""
+}
