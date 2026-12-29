@@ -11,6 +11,8 @@ test "arguments pick a command" {
     assert command_of(["seed"]) is .Wrong { msg: m } && m == "no command \"seed\""
     assert command_of(["check", "a.torrent", "/dl"]) is .Check { path: p, dir } && p == "a.torrent" && dir == "/dl"
     assert command_of(["check", "a.torrent"]) is .Wrong { msg: c } && c.starts_with("check takes a torrent and a folder")
+    assert command_of(["announce", "a.torrent"]) is .Announce { path: q } && q == "a.torrent"
+    assert command_of(["announce"]) is .Wrong { .. }
 }
 
 test "dates are UTC days; nonsense shows as the number" {
@@ -106,5 +108,36 @@ test "check reports pieces and files, and exits by what it found" {
         assert std.sys.Stdio.CaptureControl.stdout_text()?.contains("          0%  2.93 KiB  sample/big.bin  (only 5 B on disk)\n")
         assert run_check("/t.torrent", "/nowhere") == 1
         assert std.sys.Stdio.CaptureControl.stderr_text()?.ends_with("transfusion: /nowhere: no such folder\n")
+    }
+}
+
+test "durations read as people say them" {
+    assert duration_text(45) == "45s"
+    assert duration_text(900) == "15m"
+    assert duration_text(3600) == "1h"
+    assert duration_text(5400) == "1h 30m"
+}
+
+test "each tracker's answer, or why there was none" {
+    let peers: Vec<std.sys.SocketAddr> = []
+    for k in 0..12 { peers.push(std.sys.SocketAddr.parse_ip("10.0.0.$k", 6881) ?? std.sys.SocketAddr.localhost(1)) }
+    let ok = transfusion.tracker.Response { interval: 1800, peers, seeders: .Some(30), leechers: .Some(4), warning: "be nice" }
+    let text = tracker_text("http://t.example/a", .Ok(ok))
+    assert text.starts_with("  http://t.example/a\n    12 peers, 30 seeding, 4 downloading; next announce in 30m\n    warning: be nice\n    10.0.0.0:6881\n")
+    assert text.ends_with("    10.0.0.9:6881\n    and 2 more\n")
+    let no = tracker_text("udp://t.example:1", .Err(transfusion.tracker.TrackerError { why: .Unsupported, msg: "only HTTP trackers so far" }))
+    assert no == "  udp://t.example:1\n    skipped: only HTTP trackers so far\n"
+}
+
+test "announce asks each tracker and reports" {
+    provide { std.sys.MemFs, std.sys.Stdio.Capture, std.sys.Random.Fixed, http.Client.Stub(.empty()) } {
+        std.sys.Fs.write("/t.torrent", sample())?
+        http.ClientStubCtrl.on_get("/announce", 200, "d8:intervali900e5:peers6:\u{7f}\u{0}\u{0}\u{1}\u{1a}\u{e}e")
+        assert run_announce("/t.torrent") == 0
+        let out = std.sys.Stdio.CaptureControl.stdout_text()?
+        assert out.starts_with("Announcing sample (")
+        assert out.contains(") as -TF")
+        assert out.contains("  http://one.example/announce\n    1 peer; next announce in 15m\n    127.0.0.1:6670\n")
+        assert out.contains("  udp://two.example:6969\n    skipped: only HTTP trackers so far")
     }
 }
