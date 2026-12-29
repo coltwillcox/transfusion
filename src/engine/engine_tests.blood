@@ -656,3 +656,40 @@ test "queue places and piece order are kept between runs" {
         }
     }
 }
+
+test "the schedule switches the alternative limits at its edges, and a hand switch stays between" {
+    provide { std.sys.Host, std.tasks.PoolTasks } {
+        provide { std.sys.MemFs } {
+            let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
+            defer std.sync.Channel.release(move jobs)
+            let e = engine()
+            // 22:00 to 06:00, weekdays: a window past midnight.
+            e.apply(.SetSchedule(transfusion.model.Schedule { on: true, from: 22 * 60, to: 6 * 60, days: 1 }), jobs)
+            e.scheduled(21 * 60, 0)
+            assert !e.alt
+            e.scheduled(22 * 60, 0)
+            assert e.alt
+            // Switched off by hand: it stays off until the next edge.
+            e.apply(.SetAltSpeed(false), jobs)
+            e.scheduled(23 * 60, 0)
+            assert !e.alt
+            e.scheduled(7 * 60, 1)
+            assert !e.alt
+            // Friday night runs into Saturday morning; Saturday night does not start.
+            e.scheduled(23 * 60, 4)
+            assert e.alt
+            e.scheduled(5 * 60, 5)
+            assert e.alt
+            e.scheduled(6 * 60, 5)
+            assert !e.alt
+            e.scheduled(23 * 60, 5)
+            assert !e.alt
+            // Off: nothing moves.
+            e.apply(.SetSchedule(transfusion.model.Schedule { on: false }), jobs)
+            e.apply(.SetAltSpeed(true), jobs)
+            e.scheduled(12 * 60, 2)
+            assert e.alt
+            jobs.close()
+        }
+    }
+}

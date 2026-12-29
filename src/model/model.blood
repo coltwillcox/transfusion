@@ -236,6 +236,59 @@ pub enum Command {
     /// Queueing on or off, and how many torrents may be active: downloading,
     /// seeding, and in all (0 is no limit).
     SetQueueing(Queueing),
+    /// When the alternative limits switch on and off by themselves.
+    SetSchedule(Schedule),
+}
+
+/// The alternative limits from `from` to `to` (minutes after midnight,
+/// local time; past midnight if `to` is earlier) on `days` (an index into
+/// `SCHEDULE_DAYS`).
+@derive(Copy, Eq)
+pub struct Schedule {
+    pub on: bool = false,
+    pub from: u64 = 480,
+    pub to: u64 = 1200,
+    pub days: u64 = 0,
+}
+
+pub const SCHEDULE_DAYS: [str; 10] = ["Every day", "Weekdays", "Weekends", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+/// As config.toml writes them.
+pub const SCHEDULE_DAY_KEYS: [str; 10] = ["every", "weekdays", "weekends", "mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+
+/// Whether schedule day choice `days` takes weekday `d` (0 Monday).
+pub fn day_in(days: u64, d: u64) -> bool {
+    match days { 0 => true, 1 => d < 5, 2 => d >= 5, _ => d == days - 3 }
+}
+
+/// Whether minute `m` of weekday `d` is inside `s`'s window. A window past
+/// midnight belongs to the day it starts; from equal to to is all day.
+pub fn Schedule.inside(s: Schedule, m: u64, d: u64) -> bool {
+    if s.from == s.to { return day_in(s.days, d) }
+    if s.from < s.to { return day_in(s.days, d) && m >= s.from && m < s.to }
+    (day_in(s.days, d) && m >= s.from) || (day_in(s.days, (d + 6) % 7) && m < s.to)
+}
+
+/// "08:00".
+pub fn clock_text(m: u64) -> str {
+    let h = m / 60
+    let mm = m % 60
+    "${if h < 10 { "0" } else { "" }}$h:${if mm < 10 { "0" } else { "" }}$mm"
+}
+
+/// "8:00", "08:00" or "0800" as minutes after midnight.
+pub fn clock_of(s: str) -> Option<u64> {
+    let t = std.text.trim(s)
+    let digits = ""
+    for i in 0..t.len() {
+        let c = t.byte(i)
+        if c >= '0' && c <= '9' { digits.push(t[i..i + 1].clone()) } else if c != ':' { return .None }
+    }
+    if digits.len() < 3 || digits.len() > 4 { return .None }
+    let n = std.text.parse_u64(digits) ?? return .None
+    let h = n / 100
+    let m = n % 100
+    if h > 23 || m > 59 { return .None }
+    .Some(h * 60 + m)
 }
 
 @derive(Copy, Eq)

@@ -134,6 +134,13 @@ pub struct App {
     /// upload (KiB/s as typed), then the "use alternative" box.
     pub limit_inputs: Vec<str> = ["", "", "", ""],
     pub limits_field: u64 = 0,
+    /// The schedule in force, and the dialog's copy while it is edited:
+    /// on, from and to as typed, and the days.
+    pub schedule: transfusion.model.Schedule = transfusion.model.Schedule {},
+    pub sched_on: bool = false,
+    pub sched_from: str = "",
+    pub sched_to: str = "",
+    pub sched_days: u64 = 0,
     pub limits_alt: bool = false,
     /// Type-ahead name filter (Ctrl+S or /); `searching` while typing it.
     pub search: str = "",
@@ -718,17 +725,41 @@ pub fn App.open_limits(mut app: App) {
     let t = app.snap.totals
     app.limit_inputs = [kib_text(t.down_limit), kib_text(t.up_limit), kib_text(t.alt_down_limit), kib_text(t.alt_up_limit)]
     app.limits_alt = t.alt_speed
+    app.sched_on = app.schedule.on
+    app.sched_from = transfusion.model.clock_text(app.schedule.from)
+    app.sched_to = transfusion.model.clock_text(app.schedule.to)
+    app.sched_days = app.schedule.days
     app.limits_field = 0
     app.dialog = .Limits
 }
+
+/// The Limits dialog's fields: four rates, "now", the schedule's switch,
+/// from, to, and the days.
+pub const LIMIT_FIELDS: u64 = 9
 
 pub fn App.limits_key(mut app: App, k: str) {
     let f = app.limits_field
     match k {
         "Esc" => app.dialog = .None,
-        "Tab" | "Down" => app.limits_field = (f + 1) % 5,
-        "BackTab" | "Up" => app.limits_field = (f + 4) % 5,
+        "Tab" | "Down" => app.limits_field = (f + 1) % LIMIT_FIELDS,
+        "BackTab" | "Up" => app.limits_field = (f + LIMIT_FIELDS - 1) % LIMIT_FIELDS,
+        "Left" | "Right" => if f == 8 {
+            let n = transfusion.model.SCHEDULE_DAYS.len()
+            app.sched_days = if k == "Left" { (app.sched_days + n - 1) % n } else { (app.sched_days + 1) % n }
+        },
         "Enter" => {
+            let from = transfusion.model.clock_of(app.sched_from)
+            let to = transfusion.model.clock_of(app.sched_to)
+            if app.sched_on && (from.is_none() || to.is_none()) {
+                app.say("Times are hours and minutes, like 08:00 or 23:30", true)
+                app.limits_field = if from.is_none() { 6 } else { 7 }
+                return
+            }
+            let sched = transfusion.model.Schedule { on: app.sched_on, from: from ?? app.schedule.from, to: to ?? app.schedule.to, days: app.sched_days }
+            if sched != app.schedule {
+                app.schedule = sched
+                app.outbox.push(.SetSchedule(sched))
+            }
             let down = kib_value(app.limit_inputs[0])
             let up = kib_value(app.limit_inputs[1])
             app.outbox.push(.SetLimits { down, up, alt_down: kib_value(app.limit_inputs[2]), alt_up: kib_value(app.limit_inputs[3]) })
@@ -736,12 +767,16 @@ pub fn App.limits_key(mut app: App, k: str) {
             app.say("Limits: ↓ ${limit_text(down)}  ↑ ${limit_text(up)}${if app.limits_alt { "  (alternative on)" } else { "" }}", false)
             app.dialog = .None
         }
-        "Backspace" => if f < 4 { app.limit_inputs[f] = drop_last(app.limit_inputs[f]) },
-        "C-U" => if f < 4 { app.limit_inputs[f] = "" },
-        " " => if f == 4 { app.limits_alt = !app.limits_alt },
+        "Backspace" => if f < 4 { app.limit_inputs[f] = drop_last(app.limit_inputs[f]) } else if f == 6 { app.sched_from = drop_last(app.sched_from) } else if f == 7 { app.sched_to = drop_last(app.sched_to) },
+        "C-U" => if f < 4 { app.limit_inputs[f] = "" } else if f == 6 { app.sched_from = "" } else if f == 7 { app.sched_to = "" },
+        " " => if f == 4 { app.limits_alt = !app.limits_alt } else if f == 5 { app.sched_on = !app.sched_on } else if f == 8 { app.sched_days = (app.sched_days + 1) % transfusion.model.SCHEDULE_DAYS.len() },
         _ => {
+            let digit = k.len() == 1 && k.byte(0) >= 48 && k.byte(0) <= 57
             // Digits only, up to a billion KiB/s.
-            if f < 4 && k.len() == 1 && k.byte(0) >= 48 && k.byte(0) <= 57 && app.limit_inputs[f].len() < 9 { app.limit_inputs[f].push(k) }
+            if f < 4 && digit && app.limit_inputs[f].len() < 9 { app.limit_inputs[f].push(k) }
+            // Times: digits and a colon, "23:30" at most.
+            if (digit || k == ":") && f == 6 && app.sched_from.len() < 5 { app.sched_from.push(k) }
+            if (digit || k == ":") && f == 7 && app.sched_to.len() < 5 { app.sched_to.push(k) }
         }
     }
 }

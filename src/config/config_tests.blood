@@ -108,3 +108,12 @@ test "the queue's settings round-trip, and bad ones are reported" {
     assert l.problems == ["queue.enabled must be true or false", "queue.max_downloads must be 0 to 999", "queue.max_active must be a number"]
     assert l.settings.queueing && l.settings.max_downloads == 3 && l.settings.max_active == 5
 }
+
+test "the schedule's settings round-trip, and bad ones are reported" {
+    let s = Settings { schedule: true, schedule_from: "22:30", schedule_to: "06:15", schedule_days: "sat" }
+    let back = decode(encode(s)).settings
+    assert back.schedule && back.schedule_from == "22:30" && back.schedule_to == "06:15" && back.schedule_days == "sat"
+    let l = decode("[schedule]\nenabled = true\nfrom = \"25:00\"\nto = 7\ndays = \"someday\"\n")
+    assert l.problems == ["schedule.from must be a time like \"08:00\"", "schedule.to must be a time like \"08:00\"", "schedule.days must be every, weekdays, weekends, or mon to sun"]
+    assert l.settings.schedule && l.settings.schedule_from == "08:00" && l.settings.schedule_days == "every"
+}

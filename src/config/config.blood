@@ -25,6 +25,12 @@ pub struct Settings {
     pub max_downloads: u64 = 3,
     pub max_uploads: u64 = 3,
     pub max_active: u64 = 5,
+    /// The alternative limits' schedule: from and to as "HH:MM", days as
+    /// `SCHEDULE_DAY_KEYS` names them.
+    pub schedule: bool = false,
+    pub schedule_from: str = "08:00",
+    pub schedule_to: str = "20:00",
+    pub schedule_days: str = "every",
 }
 
 /// Settings as read, and what could not be used.
@@ -93,6 +99,31 @@ pub fn decode(text: str) -> Loaded {
             if read_count(q, "max_active", mut out.problems) is .Some(v) { out.settings.max_active = v }
         } else {
             out.problems.push("queue must be a table")
+        }
+    }
+    if doc.get("schedule") is .Some(q) {
+        if q is .Table { .. } {
+            if read_bool_in(q, "schedule", "enabled", mut out.problems) is .Some(v) { out.settings.schedule = v }
+            for (key, name) in [("from", "from"), ("to", "to")] {
+                match q.get(key) {
+                    .Some(.Str { v }) => if transfusion.model.clock_of(v) is .Some(_) {
+                        if name == "from" { out.settings.schedule_from = v.clone() } else { out.settings.schedule_to = v.clone() }
+                    } else { out.problems.push("schedule.$key must be a time like \"08:00\"") },
+                    .Some(_) => out.problems.push("schedule.$key must be a time like \"08:00\""),
+                    .None => {},
+                }
+            }
+            match q.get("days") {
+                .Some(.Str { v }) => {
+                    let known = false
+                    for k in transfusion.model.SCHEDULE_DAY_KEYS { if k == v { known = true } }
+                    if known { out.settings.schedule_days = v.clone() } else { out.problems.push("schedule.days must be every, weekdays, weekends, or mon to sun") }
+                },
+                .Some(_) => out.problems.push("schedule.days must be every, weekdays, weekends, or mon to sun"),
+                .None => {},
+            }
+        } else {
+            out.problems.push("schedule must be a table")
         }
     }
     let ui = match doc.get("ui") {
@@ -218,7 +249,14 @@ pub fn encode(s: Settings) -> str {
     out.push("enabled = ${s.queueing}\n")
     out.push("max_downloads = ${s.max_downloads}\n")
     out.push("max_uploads = ${s.max_uploads}\n")
-    out.push("max_active = ${s.max_active}\n")
+    out.push("max_active = ${s.max_active}\n\n")
+    out.push("[schedule]\n")
+    out.push("# The alternative speed limits from one time to another (local, \"HH:MM\";\n")
+    out.push("# past midnight if \"to\" is earlier) on: every, weekdays, weekends, mon...sun.\n")
+    out.push("enabled = ${s.schedule}\n")
+    out.push("from = ${quote(s.schedule_from)}\n")
+    out.push("to = ${quote(s.schedule_to)}\n")
+    out.push("days = ${quote(s.schedule_days)}\n")
     out
 }
 

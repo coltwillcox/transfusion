@@ -38,6 +38,10 @@ pub fn App.settings(app: App) -> transfusion.config.Settings {
         max_downloads: app.queueing.downloads,
         max_uploads: app.queueing.uploads,
         max_active: app.queueing.active,
+        schedule: app.schedule.on,
+        schedule_from: transfusion.model.clock_text(app.schedule.from),
+        schedule_to: transfusion.model.clock_text(app.schedule.to),
+        schedule_days: transfusion.model.SCHEDULE_DAY_KEYS[app.schedule.days].clone(),
     }
 }
 
@@ -81,6 +85,14 @@ pub fn App.apply_settings(mut app: App, s: transfusion.config.Settings) -> Vec<s
     }
     app.queueing = transfusion.model.Queueing { on: s.queueing, downloads: s.max_downloads, uploads: s.max_uploads, active: s.max_active }
     app.outbox.push(.SetQueueing(app.queueing))
+    let days: u64 = 0
+    for i in 0..transfusion.model.SCHEDULE_DAY_KEYS.len() { if transfusion.model.SCHEDULE_DAY_KEYS[i] == s.schedule_days { days = i } }
+    app.schedule = transfusion.model.Schedule {
+        on: s.schedule, days,
+        from: transfusion.model.clock_of(s.schedule_from) ?? 480,
+        to: transfusion.model.clock_of(s.schedule_to) ?? 1200,
+    }
+    app.outbox.push(.SetSchedule(app.schedule))
     app.settle()
     problems
 }

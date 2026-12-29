@@ -240,6 +240,11 @@ pub struct Engine {
     pub encrypt: bool = true,
     pub allow_plain: bool = true,
     pub queueing: transfusion.model.Queueing = transfusion.model.Queueing {},
+    pub schedule: transfusion.model.Schedule = transfusion.model.Schedule {},
+    /// Inside the window at the last look (none: not looked since set), and
+    /// when to look next.
+    pub sched_inside: Option<bool> = .None,
+    pub sched_next: u64 = 0,
     /// Ask the router to forward our port (UPnP or NAT-PMP).
     pub map_port: bool = false,
     pub portmap_next: u64 = 0,
@@ -768,6 +773,11 @@ pub fn Engine.apply(mut e: Engine, cmd: transfusion.model.Command, jobs: std.syn
             }
         },
         .SetQueueing(q) => e.queueing = q,
+        .SetSchedule(s) => {
+            e.schedule = s
+            e.sched_inside = .None
+            e.sched_next = 0
+        },
         .SetPriority { id, file, priority } => {
             if e.find(id) is .Some(k) {
                 if file < e.items[k].prios.len() {
@@ -859,6 +869,12 @@ pub fn Engine.tick(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync
     needs { std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Fs, std.tasks.Tasks } {
     e.take_answers(answers)
     e.take_incoming()
+    if e.schedule.on && std.sys.Clock.now() >= e.sched_next {
+        e.sched_next = std.sys.Clock.now() + 10_000_000_000
+        let t = std.time.local(std.sys.Clock.wall()) catch { std.sys.IoError { .. } => std.time.at_offset(std.sys.Clock.wall(), 0) }
+        let d = match std.time.weekday(t.date) { .Mon => 0u64, .Tue => 1u64, .Wed => 2u64, .Thu => 3u64, .Fri => 4u64, .Sat => 5u64, .Sun => 6u64 }
+        e.scheduled(t.time.hour.to_u64() * 60 + t.time.minute.to_u64(), d)
+    }
     if e.map_port && e.listener >= 0 && std.sys.Clock.now() >= e.portmap_next {
         e.portmap_next = std.sys.Clock.now() + PORTMAP_NS
         let _ = jobs.send(Job { torrent: 0, url: PORTMAP, req: transfusion.tracker.Request { info_hash: [0u8; 20], peer_id: e.peer_id, port: e.port.to_u16(), left: 0 } })
@@ -959,6 +975,16 @@ priv fn Engine.ask_dht(mut e: Engine, k: u64) needs { std.sys.Net, std.sys.Clock
     if now < e.items[k].dht_next { return }
     e.items[k].dht_next = now + if e.items[k].session.done() { DHT_SEEDING_NS } else { DHT_FETCHING_NS }
     e.dht.lookup(hash, e.port, now)
+}
+
+/// The schedule's turn, at minute `m` of weekday `d`: crossing an edge of
+/// the window switches the alternative limits; in between, a switch by hand
+/// stays (as in qBittorrent).
+pub fn Engine.scheduled(mut e: Engine, m: u64, d: u64) {
+    if !e.schedule.on { return }
+    let inside = e.schedule.inside(m, d)
+    if e.sched_inside != .Some(inside) { e.alt = inside }
+    e.sched_inside = .Some(inside)
 }
 
 /// Close every connection and say goodbye to the trackers.

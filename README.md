@@ -122,7 +122,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 - Torrents are kept next to `config.toml`, in `torrents/`, and come back on the next start, checked again, paused or not as they were
 - Announces run on worker tasks, so a dead tracker never freezes the interface, and quitting never waits for one
 - **Donating**: finished torrents keep seeding; peers that come to us (port 6881, or the next free one) are routed to their torrent by its info-hash; every ten seconds the interested peers that give us most (or, seeding, take most) are unchoked, plus one at random every thirty
-- **Speed limits** (F9), normal and alternative, hold both ways, shared between the running torrents
+- **Speed limits** (F9), normal and alternative, hold both ways, shared between the running torrents; the alternative ones can switch on by themselves on a schedule (hours and days, local time), and a switch by hand holds until the next change
 - **Magnet links** with trackers: the info dictionary is fetched from peers (BEP 9 and 10), checked against the info-hash, and kept as a .torrent; Transfusion gives its own to peers that ask
 - **DHT** (BEP 5): peers without trackers, so magnets without them and bare info-hashes work too; on the same port as TCP, its nodes kept between runs, the count in the status bar; not for private torrents
 - **Encryption** (MSE/PE): connections are encrypted first (RC4 after a Diffie-Hellman handshake), falling back to plain text for peers that hang up on it; peers that come to us may use either; the Peers tab marks encrypted ones with E
@@ -148,7 +148,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 2. ~~**First donation** - trackers (HTTP and UDP), the peer wire, downloading and seeding a real torrent~~ done
 3. ~~**The ward on the real engine** - this interface, with resume data~~ done
 4. ~~**Magnets and the swarm** - magnet links, peer exchange, DHT, protocol encryption~~ done
-5. **qBittorrent parity** - ~~queueing, sequential download, port mapping~~ done; scheduler, creating torrents next
+5. **qBittorrent parity** - ~~queueing, sequential download, port mapping, scheduler~~ done; creating torrents next
 6. **Synthwave theatrics** - an EKG for vitals, a blood bag for progress, a donor card
 7. **Release** - languages, binaries for Linux, macOS and Windows
 

@@ -852,3 +852,48 @@ test "the # column shows queue places, and seeds a star" {
     assert a.len() == 1 && b.len() == 1
     assert COLUMNS[10] == "#" && COLUMN_KEYS[10] == "queue"
 }
+
+test "schedule windows and times" {
+    let day = transfusion.model.Schedule { on: true, from: 8 * 60, to: 20 * 60, days: 2 }
+    assert day.inside(8 * 60, 5) && !day.inside(20 * 60, 5) && !day.inside(12 * 60, 0)
+    let night = transfusion.model.Schedule { on: true, from: 23 * 60, to: 60, days: 3 }
+    // Mondays from 23:00: Monday night and the small hours of Tuesday.
+    assert night.inside(23 * 60 + 30, 0) && night.inside(30, 1) && !night.inside(30, 0)
+    assert transfusion.model.Schedule { from: 600, to: 600, days: 0 }.inside(0, 6)
+    assert transfusion.model.clock_of("8:05") == .Some(485)
+    assert transfusion.model.clock_of("2330") == .Some(23 * 60 + 30)
+    assert transfusion.model.clock_of("24:00").is_none() && transfusion.model.clock_of("ab").is_none() && transfusion.model.clock_of("7").is_none()
+    assert transfusion.model.clock_text(485) == "08:05"
+}
+
+test "the limits dialog sets a schedule, and refuses a bad time" {
+    let app = App.new()
+    app.update(transfusion.demo.Demo.new().snapshot())
+    app.open_limits()
+    assert app.sched_from == "08:00" && app.sched_to == "20:00"
+    app.limits_field = 5
+    app.limits_key(" ")
+    app.limits_field = 6
+    app.limits_key("C-U")
+    for k in ["2", "2", ":", "3", "0"] { app.limits_key(k) }
+    app.limits_field = 7
+    app.limits_key("C-U")
+    for k in ["9", "9"] { app.limits_key(k) }
+    app.limits_field = 8
+    app.limits_key("Right")
+    app.outbox = []
+    app.limits_key("Enter")
+    // "99" is no time: the dialog stays, on the field to fix.
+    assert app.dialog == .Limits && app.limits_field == 7 && app.notice_error
+    app.limits_key("C-U")
+    for k in ["0", "6", "1", "5"] { app.limits_key(k) }
+    app.limits_key("Enter")
+    assert app.dialog == .None
+    assert app.schedule == transfusion.model.Schedule { on: true, from: 22 * 60 + 30, to: 6 * 60 + 15, days: 1 }
+    assert app.outbox[0] is .SetSchedule(_)
+    let s = app.settings()
+    assert s.schedule && s.schedule_from == "22:30" && s.schedule_to == "06:15" && s.schedule_days == "weekdays"
+    let back = App.new()
+    let _ = back.apply_settings(s)
+    assert back.schedule == app.schedule
+}
