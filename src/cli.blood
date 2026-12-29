@@ -15,6 +15,8 @@ pub enum Command {
     Announce { path: str },
     /// Meet a torrent's peers and say what they have.
     Peers { path: str },
+    /// Download a torrent into a folder.
+    Get { path: str, dir: str },
     /// The arguments make no sense: what to say about them.
     Wrong { msg: str },
 }
@@ -28,6 +30,9 @@ pub const USAGE: str = "usage: transfusion [command]
                       saved in; exits 0 if all, 3 if some are missing
   announce FILE.torrent
                       ask its trackers (HTTP and UDP) for peers, then sign off
+  get FILE.torrent DIR
+                      download it into DIR, keeping what is there already;
+                      exits 0 when complete, 4 if it could not finish
   peers FILE.torrent  meet some of its peers: their clients, which pieces
                       they have, and whether they would send
   -V, --version       print the version
@@ -47,6 +52,10 @@ pub fn command_of(args: Vec<str>) -> Command {
     if first == "announce" {
         if args.len() != 2 { return .Wrong { msg: "announce takes one file: transfusion announce FILE.torrent" } }
         return .Announce { path: args[1].clone() }
+    }
+    if first == "get" {
+        if args.len() != 3 { return .Wrong { msg: "get takes a torrent and a folder: transfusion get FILE.torrent DIR" } }
+        return .Get { path: args[1].clone(), dir: args[2].clone() }
     }
     if first == "peers" {
         if args.len() != 2 { return .Wrong { msg: "peers takes one file: transfusion peers FILE.torrent" } }
@@ -343,6 +352,124 @@ pub fn run_peers(path: str) -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Ran
         let _ = try { let _ = transfusion.tracker.announce_to(url, bye)?; true } catch { transfusion.tracker.TrackerError { .. } => false }
     }
     if met > 0 { 0 } else { 1 }
+}
+
+/// Give up after this long with no new data and no one to ask.
+pub const STALL_NS: u64 = 180_000 * transfusion.net.MS
+/// Ask the trackers for more peers this often when running short.
+pub const REANNOUNCE_NS: u64 = 120_000 * transfusion.net.MS
+/// A status line this often.
+pub const STATUS_NS: u64 = 2_000 * transfusion.net.MS
+
+/// "  42.1%  318.2 MiB of 758.0 MiB  3.2 MiB/s  12 peers, 5 sending  2m left"
+pub fn status_text(have: u64, size: u64, rate: u64, peers: u64, sending: u64) -> str {
+    let left = if rate == 0 || have >= size { "" } else { "  ${duration_text((size - have) / rate + 1)} left" }
+    "  ${percent(have, size)}  ${transfusion.ui.bytes(have)} of ${transfusion.ui.bytes(size)}  ${transfusion.ui.bytes(rate)}/s  $peers peer${if peers == 1 { "" } else { "s" }}, $sending sending$left"
+}
+
+/// Ask every tracker in `urls` for peers, as `event`; the answers' peers go
+/// to `s`, and the trackers that answered (with their IDs) come back.
+priv fn ask_trackers(mut s: transfusion.download.Session, urls: [str], event: transfusion.tracker.Event) -> Vec<(str, str)>
+    needs { std.sys.Stdio, http.Client, std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Random, std.sys.Dns } {
+    let answered: Vec<(str, str)> = []
+    for url in urls {
+        let req = transfusion.tracker.Request {
+            info_hash: s.t.info_hash, peer_id: s.peer_id, port: 6881, event,
+            downloaded: s.received, left: s.t.size - s.picker.have_bytes(),
+        }
+        let got: Result<transfusion.tracker.Response, transfusion.tracker.TrackerError> = try { .Ok(transfusion.tracker.announce_to(url, req)?) } catch { e => .Err(e) }
+        match got {
+            .Ok(r) => {
+                let fresh = s.add_addrs(r.peers)
+                answered.push((url.clone(), r.tracker_id.clone()))
+                if event is .Started { say("  $url: ${r.peers.len()} peers, $fresh new\n") }
+            },
+            .Err(e) => if event is .Started { say("  $url: ${e.msg}\n") },
+        }
+    }
+    answered
+}
+
+/// Tell the trackers that answered that we are leaving (and, first, that
+/// we finished, if we did).
+priv fn sign_off(s: transfusion.download.Session, answered: [(str, str)])
+    needs { http.Client, std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Random, std.sys.Dns } {
+    for (url, tracker_id) in answered {
+        let events: Vec<transfusion.tracker.Event> = if s.done() { [.Completed, .Stopped] } else { [.Stopped] }
+        for e in events {
+            let req = transfusion.tracker.Request {
+                info_hash: s.t.info_hash, peer_id: s.peer_id, port: 6881, event: e, tracker_id: tracker_id.clone(),
+                downloaded: s.received, left: s.t.size - s.picker.have_bytes(),
+            }
+            let _ = try { let _ = transfusion.tracker.announce_to(url, req)?; true } catch { transfusion.tracker.TrackerError { .. } => false }
+        }
+    }
+}
+
+/// Download the torrent at `path` into `dir`.
+pub fn run_get(path: str, dir: str) -> u8
+    needs { std.sys.Fs, std.sys.Stdio, std.sys.Random, http.Client, std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Dns, std.tasks.Tasks } {
+    let t = match load_torrent(path) { .Some(t) => t, .None => return 1 }
+    transfusion.storage.prepare(dir, t) catch {
+        std.sys.IoError { kind, path: p } => return complain("$p: ${kind.message()}"),
+    }
+    let c = transfusion.storage.Check.start(dir, t)
+    while !c.done() { c.step(t, transfusion.storage.STEP) }
+    if c.have_count() == t.piece_count() {
+        say("${t.name} is complete in $dir already.\n")
+        return 0
+    }
+    if c.have_count() > 0 { say("Resuming ${t.name}: ${c.have_count()} of ${t.piece_count()} pieces are here.\n") }
+    let urls: Vec<str> = []
+    for tier in t.trackers { for u in tier { if urls.len() < MAX_TRACKERS { urls.push(u.clone()) } } }
+    if urls.len() == 0 { return complain("$path: no trackers (DHT and magnets come later)") }
+    let random = std.sys.Random.bytes(12) catch { std.os.Errno { .. } => Vec.filled(12, 0u8) }
+    let s = transfusion.download.Session.new(t, dir, transfusion.tracker.peer_id(VERSION, random), c.have)
+    say("Finding peers for ${t.name}...\n")
+    let answered = ask_trackers(mut s, urls, .Started)
+    let start = std.sys.Clock.now()
+    let last_status = start
+    let had = s.picker.have_bytes()
+    let last_bytes = had
+    let last_news = start
+    let last_ask = start
+    let seen_bytes = s.received
+    let left = if had == 0 { transfusion.ui.bytes(t.size) } else { "${transfusion.ui.bytes(t.size - had)} of ${transfusion.ui.bytes(t.size)}" }
+    say("Downloading $left into $dir...\n")
+    while !s.done() && s.disk_error == "" {
+        s.turn()
+        let now = std.sys.Clock.now()
+        if s.received > seen_bytes {
+            seen_bytes = s.received
+            last_news = now
+        }
+        if s.pool.len() == 0 && s.peers.len() < 10 && now - last_ask >= REANNOUNCE_NS && answered.len() > 0 {
+            let more: Vec<str> = []
+            for (u, _) in answered { more.push(u.clone()) }
+            let _ = ask_trackers(mut s, more, .Regular)
+            last_ask = std.sys.Clock.now()
+        }
+        if now - last_status >= STATUS_NS {
+            let have = s.picker.have_bytes()
+            let rate = (have - last_bytes) * 1_000_000_000 / (now - last_status)
+            say("${status_text(have, t.size, rate, s.ready_count(), s.sending_count())}\n")
+            last_status = now
+            last_bytes = have
+        }
+        if now - last_news > STALL_NS && s.peers.len() == 0 && s.pool.len() == 0 { break }
+    }
+    s.close()
+    sign_off(s, answered)
+    let took = (std.sys.Clock.now() - start) / 1_000_000_000
+    let bad = if s.bad == 0 { "" } else { ", ${s.bad} bad piece${if s.bad == 1 { "" } else { "s" }} fetched again" }
+    if s.disk_error != "" { return complain(s.disk_error) }
+    if !s.done() {
+        say("Stopped: no one left to ask. ${percent(s.picker.have_bytes(), t.size)} is here; run it again to go on.\n")
+        return 4
+    }
+    let got = t.size - had
+    say("Done: ${t.name}, ${transfusion.ui.bytes(got)} in ${duration_text(took + 1)} (${transfusion.ui.bytes(got / (took + 1))}/s)$bad.\n")
+    0
 }
 
 /// Say `msg` on stderr; exit code 1.

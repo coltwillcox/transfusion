@@ -1,0 +1,183 @@
+namespace transfusion.download
+
+// Which block to ask a peer for next. Pieces under way are finished first
+// (so few half pieces sit around), then the rarest piece the peer has
+// starts (so the swarm keeps every piece alive). At the end, when every
+// missing block is already asked of someone, blocks are asked again of a
+// second peer (endgame), and the first copy in wins. Pure: no sockets.
+
+/// One block to ask for.
+@derive(Copy, Eq)
+pub struct Req { pub piece: u64, pub begin: u64, pub len: u64 }
+
+/// A piece being fetched.
+pub struct Part {
+    pub piece: u64,
+    pub size: u64,
+    /// Per block: how many peers it is asked of right now.
+    pub asks: Vec<u64>,
+    /// Per block: here already.
+    pub got: Vec<bool>,
+    pub got_count: u64,
+    pub data: Vec<u8>,
+}
+
+pub struct Picker {
+    pub piece_length: u64,
+    pub size: u64,
+    pub have: Vec<bool>,
+    /// Per piece: how many connected peers have it.
+    pub avail: Vec<u64>,
+    pub parts: Vec<Part>,
+    /// Pieces still missing (not had); 0 means done.
+    pub missing: u64,
+}
+
+/// What a block that came in did.
+pub enum Got {
+    /// Not asked for, a piece we have, or a copy that lost the race.
+    Ignored,
+    /// Kept; the piece is not whole yet.
+    Kept,
+    /// The last block of a piece: here it is, to hash and write.
+    Whole { piece: u64, data: Vec<u8> },
+}
+
+pub fn Picker.new(piece_length: u64, size: u64, have: [bool]) -> Picker {
+    let missing: u64 = 0
+    for h in have { if !h { missing = missing + 1 } }
+    Picker { piece_length, size, have: have.to_vec(), avail: Vec.filled(have.len(), 0u64), parts: [], missing }
+}
+
+pub fn Picker.count(p: Picker) -> u64 { p.have.len() }
+
+pub fn Picker.piece_size(p: Picker, i: u64) -> u64 {
+    if i + 1 < p.have.len() { p.piece_length } else { p.size - i * p.piece_length }
+}
+
+priv fn blocks_in(size: u64) -> u64 { (size + transfusion.peer.BLOCK - 1) / transfusion.peer.BLOCK }
+
+priv fn Picker.req(p: Picker, part: u64, b: u64) -> Req {
+    let size = p.parts[part].size
+    let begin = b * transfusion.peer.BLOCK
+    let len = if begin + transfusion.peer.BLOCK > size { size - begin } else { transfusion.peer.BLOCK }
+    Req { piece: p.parts[part].piece, begin, len }
+}
+
+/// A peer came, or said what it has: count its pieces in.
+pub fn Picker.add_peer(mut p: Picker, has: transfusion.peer.Pieces) {
+    for i in 0..p.avail.len() { if has.has(i) { p.avail[i] = p.avail[i] + 1 } }
+}
+
+/// A peer left: count its pieces out.
+pub fn Picker.remove_peer(mut p: Picker, has: transfusion.peer.Pieces) {
+    for i in 0..p.avail.len() { if has.has(i) && p.avail[i] > 0 { p.avail[i] = p.avail[i] - 1 } }
+}
+
+/// A peer said it has piece `i`.
+pub fn Picker.add_have(mut p: Picker, i: u64) { if i < p.avail.len() { p.avail[i] = p.avail[i] + 1 } }
+
+priv fn Picker.part_of(p: Picker, piece: u64) -> Option<u64> {
+    for k in 0..p.parts.len() { if p.parts[k].piece == piece { return .Some(k) } }
+    .None
+}
+
+/// The next block to ask of a peer that has `has`, which is already asked
+/// for `mine`; none if it has nothing we need.
+pub fn Picker.next(mut p: Picker, has: transfusion.peer.Pieces, mine: [Req]) -> Option<Req> {
+    // A piece under way first.
+    for k in 0..p.parts.len() {
+        if !has.has(p.parts[k].piece) { continue }
+        for b in 0..p.parts[k].asks.len() {
+            if !p.parts[k].got[b] && p.parts[k].asks[b] == 0 {
+                p.parts[k].asks[b] = 1
+                return .Some(p.req(k, b))
+            }
+        }
+    }
+    // Then the rarest new piece it has.
+    let best: Option<u64> = .None
+    for i in 0..p.have.len() {
+        if p.have[i] || !has.has(i) || p.part_of(i) is .Some(_) { continue }
+        best = match best { .None => .Some(i), .Some(j) => if p.avail[i] < p.avail[j] { .Some(i) } else { .Some(j) } }
+    }
+    if best is .Some(i) {
+        let size = p.piece_size(i)
+        let n = blocks_in(size)
+        p.parts.push(Part { piece: i, size, asks: Vec.filled(n, 0u64), got: Vec.filled(n, false), got_count: 0, data: Vec.filled(size, 0u8) })
+        let k = p.parts.len() - 1
+        p.parts[k].asks[0] = 1
+        return .Some(p.req(k, 0))
+    }
+    // Endgame: a block someone else has been asked for, the least asked.
+    let pick: Option<(u64, u64)> = .None
+    for k in 0..p.parts.len() {
+        if !has.has(p.parts[k].piece) { continue }
+        for b in 0..p.parts[k].asks.len() {
+            if p.parts[k].got[b] { continue }
+            let r = p.req(k, b)
+            let asked_here = false
+            for m in mine { if m == r { asked_here = true } }
+            if asked_here { continue }
+            pick = match pick {
+                .None => .Some((k, b)),
+                .Some((k2, b2)) => if p.parts[k].asks[b] < p.parts[k2].asks[b2] { .Some((k, b)) } else { .Some((k2, b2)) },
+            }
+        }
+    }
+    if pick is .Some((k, b)) {
+        p.parts[k].asks[b] = p.parts[k].asks[b] + 1
+        return .Some(p.req(k, b))
+    }
+    .None
+}
+
+/// Every block of every piece under way is asked of someone, and nothing
+/// new is left to start: the endgame.
+pub fn Picker.endgame(p: Picker) -> bool {
+    let started: u64 = 0
+    for part in p.parts {
+        started = started + 1
+        for b in 0..part.asks.len() { if !part.got[b] && part.asks[b] == 0 { return false } }
+    }
+    started >= p.missing
+}
+
+/// A request that will not be answered (the peer choked us or left).
+pub fn Picker.release(mut p: Picker, r: Req) {
+    let k = match p.part_of(r.piece) { .Some(k) => k, .None => return }
+    let b = r.begin / transfusion.peer.BLOCK
+    if b < p.parts[k].asks.len() && p.parts[k].asks[b] > 0 { p.parts[k].asks[b] = p.parts[k].asks[b] - 1 }
+}
+
+/// A block came in.
+pub fn Picker.got(mut p: Picker, piece: u64, begin: u64, data: [u8]) -> Got {
+    let k = match p.part_of(piece) { .Some(k) => k, .None => return .Ignored }
+    if begin % transfusion.peer.BLOCK != 0 { return .Ignored }
+    let b = begin / transfusion.peer.BLOCK
+    if b >= p.parts[k].got.len() || p.parts[k].got[b] { return .Ignored }
+    let want = p.req(k, b).len
+    if data.len() != want { return .Ignored }
+    for x in 0..want { p.parts[k].data[begin + x] = data[x] }
+    p.parts[k].got[b] = true
+    if p.parts[k].asks[b] > 0 { p.parts[k].asks[b] = p.parts[k].asks[b] - 1 }
+    p.parts[k].got_count = p.parts[k].got_count + 1
+    if p.parts[k].got_count < p.parts[k].got.len() { return .Kept }
+    let done = p.parts.swap_remove(k) ?? return .Ignored
+    .Whole { piece, data: done.data }
+}
+
+/// Piece `i` checked out and is written.
+pub fn Picker.done(mut p: Picker, i: u64) {
+    if i < p.have.len() && !p.have[i] {
+        p.have[i] = true
+        p.missing = p.missing - 1
+    }
+}
+
+/// Bytes we have, whole pieces only.
+pub fn Picker.have_bytes(p: Picker) -> u64 {
+    let n: u64 = 0
+    for i in 0..p.have.len() { if p.have[i] { n = n + p.piece_size(i) } }
+    n
+}

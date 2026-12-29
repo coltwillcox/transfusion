@@ -1,0 +1,147 @@
+namespace transfusion.download
+
+/// 5 pieces of 40000 bytes (3 blocks each, the last short) in two files of
+/// 70000 and 130000 bytes, so pieces cross a file boundary.
+priv fn data() -> Vec<u8> {
+    let out: Vec<u8> = []
+    for i in 0..200000u64 { out.push(((i * 7 + i / 251) & 0xff).to_u8()) }
+    out
+}
+
+priv fn torrent(all: [u8]) -> transfusion.meta.Torrent {
+    let plen: u64 = 40000
+    let hashes: Vec<u8> = []
+    let at: u64 = 0
+    while at < all.len() {
+        let end = if at + plen > all.len() { all.len() } else { at + plen }
+        for b in std.crypto.sha1(all[at..end]) { hashes.push(b) }
+        at = end
+    }
+    transfusion.meta.Torrent {
+        name: "pair", info_hash: [0x42u8; 20], piece_length: plen, hashes, size: all.len(), single: false,
+        files: [
+            transfusion.meta.File { path: ["pair", "a.bin"], size: 70000, offset: 0 },
+            transfusion.meta.File { path: ["pair", "b.bin"], size: 130000, offset: 70000 },
+        ],
+    }
+}
+
+/// A fake seed: has every piece, unchokes at once, and answers requests
+/// until the downloader hangs up. With `spoil`, the first block it sends is
+/// garbage. Returns how many blocks it sent.
+priv fn seed(listener: std.os.Fd, all: [u8], spoil: bool) -> u64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } {
+    let sent: u64 = 0
+    let _ = try {
+        let conn = std.sys.Net.accept(listener)?
+        defer std.sys.Net.close_quiet(move conn)
+        std.sys.Net.set_nonblocking(conn, true)?
+        let deadline = transfusion.net.deadline_in(20_000 * transfusion.net.MS)
+        let inbox = transfusion.net.Inbox {}
+        let _ = transfusion.net.read_exact(conn, mut inbox, 68, deadline)?
+        let hello: Vec<u8> = transfusion.peer.handshake([0x42u8; 20], [0x53u8; 20])
+        for b in transfusion.peer.encode(.Bitfield { bits: [0xf8u8] }) { hello.push(b) }
+        for b in transfusion.peer.encode(.Unchoke) { hello.push(b) }
+        transfusion.net.send_all(conn, hello, deadline)?
+        loop {
+            let m = transfusion.peer.decode(transfusion.net.read_frame(conn, mut inbox, 1 << 16, deadline)?)?
+            if m is .Request { piece, begin, length } {
+                let from = piece * 40000 + begin
+                let block = all[from..from + length].to_vec()
+                if spoil && sent == 0 { for i in 0..block.len() { block[i] = 0u8 } }
+                transfusion.net.send_all(conn, transfusion.peer.encode(.Piece { piece, begin, block }), deadline)?
+                sent = sent + 1
+            }
+        }
+        true
+    } catch {
+        std.sys.IoError { .. } => false,
+        transfusion.net.NetError { .. } => false,
+        transfusion.peer.WireError { .. } => false,
+    }
+    sent
+}
+
+/// Download until done or 15 s pass; the session, closed.
+priv fn run(mut s: Session) needs { std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Fs } {
+    let until = transfusion.net.deadline_in(15_000 * transfusion.net.MS)
+    while !s.done() && s.disk_error == "" && std.sys.Clock.now() < until { s.turn() }
+    s.close()
+}
+
+test "two seeds over loopback: every piece arrives, checked, in the right files" {
+    provide { std.sys.Host, std.tasks.PoolTasks } {
+        provide { std.sys.MemFs } {
+            let all = data()
+            let t = torrent(all)
+            transfusion.storage.prepare("/dl", t)?
+            let a = std.sys.Net.listen(std.sys.SocketAddr.localhost(0), std.sys.ListenOptions {})?
+            defer std.sys.Net.close_quiet(move a)
+            let b = std.sys.Net.listen(std.sys.SocketAddr.localhost(0), std.sys.ListenOptions {})?
+            defer std.sys.Net.close_quiet(move b)
+            let addrs = [std.sys.SocketAddr.localhost(std.sys.Net.local_port(a)?), std.sys.SocketAddr.localhost(std.sys.Net.local_port(b)?)]
+            let s = Session.new(t, "/dl", [0x55u8; 20], [false, false, false, false, false])
+            assert s.add_addrs(addrs) == 2
+            assert s.add_addrs(addrs) == 0
+            let (from_a, from_b) = scope {
+                let ta = fork { seed(a, all, false) }
+                let tb = fork { seed(b, all, false) }
+                run(mut s)
+                (std.tasks.Task.join_ok(move ta), std.tasks.Task.join_ok(move tb))
+            }
+            assert s.done()
+            assert s.disk_error == ""
+            assert s.bad == 0
+            assert from_a + from_b >= 15
+            assert from_a > 0 && from_b > 0
+            assert std.sys.Fs.read("/dl/pair/a.bin")? == all[0..70000].to_vec()
+            assert std.sys.Fs.read("/dl/pair/b.bin")? == all[70000..200000].to_vec()
+        }
+    }
+}
+
+test "pieces already on disk are not asked for" {
+    provide { std.sys.Host, std.tasks.PoolTasks } {
+        provide { std.sys.MemFs } {
+            let all = data()
+            let t = torrent(all)
+            transfusion.storage.prepare("/dl", t)?
+            let a = std.sys.Net.listen(std.sys.SocketAddr.localhost(0), std.sys.ListenOptions {})?
+            defer std.sys.Net.close_quiet(move a)
+            let s = Session.new(t, "/dl", [0x55u8; 20], [true, true, true, true, false])
+            let _ = s.add_addrs([std.sys.SocketAddr.localhost(std.sys.Net.local_port(a)?)])
+            let served = scope {
+                let ta = fork { seed(a, all, false) }
+                run(mut s)
+                std.tasks.Task.join_ok(move ta)
+            }
+            assert s.done()
+            // Only the last piece: one 40000-byte piece is 3 blocks.
+            assert served == 3
+            assert std.sys.Fs.read("/dl/pair/b.bin")?[90000..130000] == all[160000..200000]
+        }
+    }
+}
+
+test "a piece that fails its hash is fetched again" {
+    provide { std.sys.Host, std.tasks.PoolTasks } {
+        provide { std.sys.MemFs } {
+            let all = data()
+            let t = torrent(all)
+            transfusion.storage.prepare("/dl", t)?
+            let a = std.sys.Net.listen(std.sys.SocketAddr.localhost(0), std.sys.ListenOptions {})?
+            defer std.sys.Net.close_quiet(move a)
+            let s = Session.new(t, "/dl", [0x55u8; 20], [true, true, false, true, true])
+            let _ = s.add_addrs([std.sys.SocketAddr.localhost(std.sys.Net.local_port(a)?)])
+            let served = scope {
+                // Its first block is garbage, so piece 2 fails once.
+                let ta = fork { seed(a, all, true) }
+                run(mut s)
+                std.tasks.Task.join_ok(move ta)
+            }
+            assert s.done()
+            assert s.bad == 1
+            assert served == 6
+            assert std.sys.Fs.read("/dl/pair/b.bin")?[10000..50000] == all[80000..120000]
+        }
+    }
+}

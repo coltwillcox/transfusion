@@ -1,0 +1,78 @@
+namespace transfusion.download
+
+/// A peer with pieces `which` of `count`.
+priv fn peer_with(count: u64, which: [u64]) -> transfusion.peer.Pieces {
+    let p = transfusion.peer.Pieces.empty(count)
+    for i in which { p.set(i) ?? () }
+    p
+}
+
+priv fn block(n: u64) -> Vec<u8> { Vec.filled(n, 7u8) }
+
+test "blocks come in order, the last one short" {
+    // Two pieces of 40000 bytes, the second 10000: 3 blocks and 1.
+    let p = Picker.new(40000, 50000, [false, false])
+    let all = peer_with(2, [0, 1])
+    let a = p.next(all, []) ?? Req { piece: 99, begin: 0, len: 0 }
+    let b = p.next(all, []) ?? a
+    let c = p.next(all, []) ?? a
+    assert a == Req { piece: 0, begin: 0, len: 16384 }
+    assert b == Req { piece: 0, begin: 16384, len: 16384 }
+    assert c == Req { piece: 0, begin: 32768, len: 7232 }
+    assert p.next(all, []) is .Some(Req { piece: 1, begin: 0, len: 10000 })
+}
+
+test "the rarest piece starts first, and only pieces the peer has" {
+    let p = Picker.new(16384, 16384 * 4, [false, false, false, false])
+    p.add_peer(peer_with(4, [0, 1, 2, 3]))
+    p.add_peer(peer_with(4, [0, 1, 3]))
+    p.add_peer(peer_with(4, [0, 3]))
+    // Piece 2 is held by one peer, piece 1 by two.
+    assert p.next(peer_with(4, [1, 2]), []) is .Some(Req { piece: 2, .. })
+    assert p.next(peer_with(4, [1, 2]), []) is .Some(Req { piece: 1, .. })
+    assert p.next(peer_with(4, [2]), []) is .Some(Req { piece: 2, .. })
+    // A peer with nothing we need gets nothing to do.
+    p.done(0)
+    p.done(3)
+    assert p.next(peer_with(4, [0, 3]), []).is_none()
+}
+
+test "a whole piece comes out once, strays and copies ignored" {
+    let p = Picker.new(20000, 20000, [false])
+    let all = peer_with(1, [0])
+    let a = p.next(all, []) ?? Req { piece: 0, begin: 0, len: 0 }
+    let b = p.next(all, []) ?? a
+    assert p.got(0, 1, block(10)) is .Ignored
+    assert p.got(0, 0, block(100)) is .Ignored
+    assert p.got(0, a.begin, block(a.len)) is .Kept
+    assert p.got(0, a.begin, block(a.len)) is .Ignored
+    match p.got(0, b.begin, block(b.len)) {
+        .Whole { piece, data } => {
+            assert piece == 0
+            assert data.len() == 20000
+        },
+        _ => assert false,
+    }
+    assert p.got(0, b.begin, block(b.len)) is .Ignored
+    p.done(0)
+    assert p.missing == 0
+    assert p.have_bytes() == 20000
+}
+
+test "released blocks go to the next peer; the endgame asks twice" {
+    let p = Picker.new(16384, 32768, [false, false])
+    let all = peer_with(2, [0, 1])
+    let a = p.next(all, []) ?? Req { piece: 9, begin: 0, len: 0 }
+    let b = p.next(all, [a]) ?? a
+    // Both pieces are started and every block asked.
+    assert p.endgame()
+    // The first peer left: its block is free again.
+    p.release(a)
+    assert p.next(all, [b]) is .Some(r) && r == a
+    // Everything is asked now: a second peer gets a copy, never the same
+    // block twice.
+    assert p.endgame()
+    let dup = p.next(all, [b]) ?? Req { piece: 9, begin: 0, len: 0 }
+    assert dup == a
+    assert p.next(all, [a, b]).is_none()
+}

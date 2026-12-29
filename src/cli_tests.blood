@@ -15,6 +15,8 @@ test "arguments pick a command" {
     assert command_of(["announce"]) is .Wrong { .. }
     assert command_of(["peers", "a.torrent"]) is .Peers { path: q } && q == "a.torrent"
     assert command_of(["peers", "a", "b"]) is .Wrong { .. }
+    assert command_of(["get", "a.torrent", "out"]) is .Get { path: g, dir: d } && g == "a.torrent" && d == "out"
+    assert command_of(["get", "a.torrent"]) is .Wrong { msg: w } && w.starts_with("get takes a torrent and a folder")
 }
 
 test "dates are UTC days; nonsense shows as the number" {
@@ -156,4 +158,10 @@ test "each peer's line: client, pieces, and whether it would send" {
     assert met_text(.Ok(seed), 8).contains("unknown client        every piece               choked")
     let no = met_text(.Err(transfusion.peer.PeerError { addr, msg: "connecting to 192.0.2.1:51413: timed out" }), 8)
     assert no == "  192.0.2.1:51413         connecting to 192.0.2.1:51413: timed out\n"
+}
+
+test "the download status line" {
+    let mib: u64 = 1 << 20
+    assert status_text(100 * mib, 400 * mib, 2 * mib, 12, 5) == "  25%  100.00 MiB of 400.00 MiB  2.00 MiB/s  12 peers, 5 sending  2m left"
+    assert status_text(0, 400 * mib, 0, 1, 0) == "  0%  0 B of 400.00 MiB  0 B/s  1 peer, 0 sending"
 }

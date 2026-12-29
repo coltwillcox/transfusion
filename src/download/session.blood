@@ -1,0 +1,351 @@
+namespace transfusion.download
+
+// One torrent downloading: many peers at once, in one loop. Each turn
+// connects to more peers if there is room, waits (briefly) for any socket
+// to be ready, reads and writes what is ready, keeps every unchoked peer's
+// request pipeline full, and drops peers that stall. Whole pieces are
+// hashed and written as they complete.
+
+@derive(Copy, Eq)
+pub enum Stage {
+    /// TCP connect under way.
+    Connecting,
+    /// Handshake sent, theirs not in yet.
+    Hello,
+    /// Messages flowing.
+    Ready,
+}
+
+pub struct Peer {
+    pub id: u64,
+    pub raw: i32,
+    pub addr: std.sys.SocketAddr,
+    pub stage: Stage,
+    /// When it entered its stage.
+    pub since: u64,
+    pub inbox: transfusion.net.Inbox = transfusion.net.Inbox {},
+    pub out: Vec<u8> = [],
+    pub pieces: transfusion.peer.Pieces,
+    /// It is counted in the picker's availability.
+    pub counted: bool = false,
+    /// It is choking us: no requests until it unchokes.
+    pub choked: bool = true,
+    pub asked: Vec<Req> = [],
+    /// When it last sent a block, or we started asking.
+    pub last_block: u64,
+    pub client: str = "",
+    pub got: u64 = 0,
+}
+
+@derive(Copy)
+pub struct Limits {
+    pub max_peers: u64 = 40,
+    /// Blocks asked of one peer at a time: 32 * 16 KiB in flight.
+    pub pipeline: u64 = 32,
+    pub connect_ns: u64 = 8_000_000_000,
+    pub hello_ns: u64 = 10_000_000_000,
+    /// Asked and nothing sent for this long: let it go.
+    pub snub_ns: u64 = 30_000_000_000,
+    /// Unchoked or not, no block in this long, while others wait to be
+    /// tried: let it go.
+    pub idle_ns: u64 = 60_000_000_000,
+    /// How long one turn waits for a socket.
+    pub turn_ns: u64 = 200_000_000,
+}
+
+pub struct Session {
+    pub t: transfusion.meta.Torrent,
+    pub dir: str,
+    pub peer_id: [u8; 20],
+    pub picker: Picker,
+    pub limits: Limits,
+    pub peers: Vec<Peer> = [],
+    /// Addresses not tried yet.
+    pub pool: Vec<std.sys.SocketAddr> = [],
+    /// Tried already (or connected now): not added to the pool again.
+    pub known: Vec<std.sys.SocketAddr> = [],
+    pub next_id: u64 = 1,
+    /// Payload bytes received, kept or not.
+    pub received: u64 = 0,
+    /// Pieces that failed their hash.
+    pub bad: u64 = 0,
+    /// The last write error, if any; the download stops on one.
+    pub disk_error: str = "",
+}
+
+pub fn Session.new(t: transfusion.meta.Torrent, dir: str, peer_id: [u8; 20], have: [bool]) -> Session {
+    let picker = Picker.new(t.piece_length, t.size, have)
+    Session { t: t.clone(), dir: dir.clone(), peer_id, picker, limits: Limits {} }
+}
+
+pub fn Session.done(s: Session) -> bool { s.picker.missing == 0 }
+
+/// New addresses to try; ones seen before are skipped.
+pub fn Session.add_addrs(mut s: Session, addrs: [std.sys.SocketAddr]) -> u64 {
+    let added: u64 = 0
+    for a in addrs {
+        let seen = false
+        for k in s.known { if k == a { seen = true } }
+        if !seen {
+            s.known.push(a)
+            s.pool.push(a)
+            added = added + 1
+        }
+    }
+    added
+}
+
+/// Peers that are past the handshake.
+pub fn Session.ready_count(s: Session) -> u64 {
+    let n: u64 = 0
+    for p in s.peers { if p.stage is .Ready { n = n + 1 } }
+    n
+}
+
+/// Peers that sent us something to keep, and are unchoked now.
+pub fn Session.sending_count(s: Session) -> u64 {
+    let n: u64 = 0
+    for p in s.peers { if p.stage is .Ready && !p.choked { n = n + 1 } }
+    n
+}
+
+priv fn Session.connect_more(mut s: Session) needs { std.sys.Net, std.sys.Clock } {
+    while s.peers.len() < s.limits.max_peers && s.pool.len() > 0 {
+        let addr = s.pool.pop() ?? return
+        let (raw, now) = transfusion.net.raw_connect(addr) catch { transfusion.net.NetError { .. } => continue }
+        let p = Peer {
+            id: s.next_id, raw, addr, stage: .Connecting, since: std.sys.Clock.now(),
+            pieces: transfusion.peer.Pieces.empty(s.picker.count()), last_block: std.sys.Clock.now(),
+        }
+        s.next_id = s.next_id + 1
+        if now { start_hello(mut p, s.t.info_hash, s.peer_id) }
+        s.peers.push(p)
+    }
+}
+
+priv fn start_hello(mut p: Peer, info_hash: [u8; 20], peer_id: [u8; 20]) needs { std.sys.Clock } {
+    p.stage = .Hello
+    p.since = std.sys.Clock.now()
+    for b in transfusion.peer.handshake(info_hash, peer_id) { p.out.push(b) }
+}
+
+priv fn queue(mut p: Peer, m: transfusion.peer.Message) {
+    for b in transfusion.peer.encode(m) { p.out.push(b) }
+}
+
+/// Send what the socket takes of `p`'s queue.
+priv fn flush(mut p: Peer) needs { std.sys.Net } fails { transfusion.net.NetError } {
+    if p.out.len() == 0 { return }
+    let tx = std.bytes.Bytes.from_vec(p.out.clone())
+    let sent = transfusion.net.raw_send(p.raw, tx, 0)?
+    if sent == p.out.len() { p.out.clear() } else if sent > 0 { p.out = p.out[sent..p.out.len()].to_vec() }
+}
+
+/// One turn of the loop.
+pub fn Session.turn(mut s: Session) needs { std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Fs } {
+    s.connect_more()
+    if s.peers.len() == 0 {
+        // Nothing to wait on: do not spin.
+        let _ = transfusion.net.raw_wait([], s.limits.turn_ns) ?? []
+        return
+    }
+    let socks: Vec<(i32, bool)> = []
+    for p in s.peers { socks.push((p.raw, p.stage is .Connecting || p.out.len() > 0)) }
+    let events = transfusion.net.raw_wait(socks, s.limits.turn_ns) ?? []
+    let drops: Vec<(u64, str)> = []
+    for ev in events {
+        let k = ev.token.raw
+        if k >= s.peers.len() { continue }
+        let why = s.serve(k, ev.readable || ev.hangup || ev.error, ev.writable || ev.error)
+        if why != "" { drops.push((k, why)) }
+    }
+    let now = std.sys.Clock.now()
+    for k in 0..s.peers.len() {
+        let already = false
+        for (d, _) in drops { if d == k { already = true } }
+        if already { continue }
+        let why = s.tend(k, now)
+        if why != "" { drops.push((k, why)) }
+    }
+    // Highest index first, so a swap_remove never moves one still to drop.
+    let order: Vec<u64> = []
+    for (k, _) in drops { order.push(k) }
+    order.sort()
+    let n = order.len()
+    for j in 0..n { s.drop_peer(order[n - 1 - j]) }
+}
+
+/// Handle socket readiness for peer `k`; a reason if it must go.
+priv fn Session.serve(mut s: Session, k: u64, readable: bool, writable: bool) -> str needs { std.sys.Net, std.sys.Clock, std.sys.Fs } {
+    if s.peers[k].stage is .Connecting {
+        if !writable { return "" }
+        let addr = s.peers[k].addr
+        let ok = try { transfusion.net.raw_finish(s.peers[k].raw, addr)?; "" } catch { transfusion.net.NetError { msg, .. } => msg }
+        if ok != "" { return ok }
+        start_hello(mut s.peers[k], s.t.info_hash, s.peer_id)
+    }
+    let closed = ""
+    if readable {
+        // Read what is there, up to 1 MiB a turn so one fast peer does not
+        // starve the rest.
+        let budget: u64 = 1 << 20
+        loop {
+            let got = std.bytes.Bytes.with_capacity(65536)
+            let n = transfusion.net.raw_recv(s.peers[k].raw, mut got, 65536) catch {
+                transfusion.net.NetError { msg, .. } => {
+                    closed = msg
+                    break
+                },
+            }
+            if n == 0 { break }
+            s.peers[k].inbox.push(got.view_of())
+            if n >= budget { break }
+            budget = budget - n
+        }
+        let why = s.read_messages(k)
+        if why != "" { return why }
+    }
+    if closed != "" { return closed }
+    s.fill(k)
+    let sent = try { flush(mut s.peers[k])?; "" } catch { transfusion.net.NetError { msg, .. } => msg }
+    sent
+}
+
+/// Take whole messages out of peer `k`'s inbox.
+priv fn Session.read_messages(mut s: Session, k: u64) -> str needs { std.sys.Clock, std.sys.Fs } {
+    if s.peers[k].stage is .Hello {
+        let raw = match s.peers[k].inbox.take(transfusion.peer.HANDSHAKE_LEN) { .Some(b) => b, .None => return "" }
+        let hello = transfusion.peer.parse_handshake(raw) catch { transfusion.peer.WireError { msg } => return msg }
+        if hello.info_hash != s.t.info_hash { return "it serves another torrent" }
+        if hello.peer_id == s.peer_id { return "that is us" }
+        s.peers[k].client = transfusion.peer.client_of(hello.peer_id)
+        s.peers[k].stage = .Ready
+        s.peers[k].since = std.sys.Clock.now()
+        s.peers[k].last_block = std.sys.Clock.now()
+        queue(mut s.peers[k], .Interested)
+    }
+    loop {
+        let body = match s.peers[k].inbox.frame(transfusion.peer.MAX_MESSAGE) {
+            .Ready { body } => body,
+            .Waiting => return "",
+            .TooLarge { len } => return "sent a message of $len bytes",
+        }
+        let m = transfusion.peer.decode(body) catch { transfusion.peer.WireError { msg } => return msg }
+        let why = s.on_message(k, m)
+        if why != "" { return why }
+    }
+}
+
+priv fn Session.on_message(mut s: Session, k: u64, m: transfusion.peer.Message) -> str needs { std.sys.Clock, std.sys.Fs } {
+    match m {
+        .Bitfield { bits } => {
+            let pieces = transfusion.peer.Pieces.of(bits, s.picker.count()) catch { transfusion.peer.WireError { msg } => return msg }
+            if s.peers[k].counted { s.picker.remove_peer(s.peers[k].pieces.clone()) }
+            s.picker.add_peer(pieces.clone())
+            s.peers[k].pieces = pieces
+            s.peers[k].counted = true
+        },
+        .Have { piece } => {
+            s.peers[k].pieces.set(piece) catch { transfusion.peer.WireError { msg } => return "\"have\" for $msg" }
+            if !s.peers[k].counted {
+                s.picker.add_peer(s.peers[k].pieces.clone())
+                s.peers[k].counted = true
+            } else {
+                s.picker.add_have(piece)
+            }
+        },
+        .Unchoke => {
+            s.peers[k].choked = false
+            s.peers[k].last_block = std.sys.Clock.now()
+        },
+        .Choke => {
+            s.peers[k].choked = true
+            for r in s.peers[k].asked { s.picker.release(r) }
+            s.peers[k].asked.clear()
+        },
+        .Piece { piece, begin, block } => {
+            let len = block.len()
+            let mine = false
+            let left: Vec<Req> = []
+            for r in s.peers[k].asked {
+                if r.piece == piece && r.begin == begin && !mine { mine = true } else { left.push(r) }
+            }
+            s.peers[k].asked = left
+            s.received = s.received + len
+            if !mine { return "" }
+            s.peers[k].got = s.peers[k].got + len
+            s.peers[k].last_block = std.sys.Clock.now()
+            match s.picker.got(piece, begin, block) {
+                .Whole { piece, data } => s.finish_piece(piece, data),
+                _ => {},
+            }
+        },
+        _ => {},
+    }
+    ""
+}
+
+/// A piece is whole: check it, write it, and cancel copies still asked.
+priv fn Session.finish_piece(mut s: Session, piece: u64, data: Vec<u8>) needs { std.sys.Fs } {
+    if std.crypto.sha1(data) != s.t.piece_hash(piece) {
+        s.bad = s.bad + 1
+        return
+    }
+    transfusion.storage.write_piece(s.dir, s.t, piece, data) catch {
+        std.sys.IoError { kind, path } => {
+            s.disk_error = "writing $path: ${kind.message()}"
+            return
+        },
+    }
+    s.picker.done(piece)
+    for j in 0..s.peers.len() {
+        let keep: Vec<Req> = []
+        let cancels: Vec<Req> = []
+        for r in s.peers[j].asked { if r.piece == piece { cancels.push(r) } else { keep.push(r) } }
+        s.peers[j].asked = keep
+        for r in cancels { queue(mut s.peers[j], .Cancel { piece: r.piece, begin: r.begin, length: r.len }) }
+    }
+}
+
+/// Keep peer `k`'s pipeline full while it is unchoked.
+priv fn Session.fill(mut s: Session, k: u64) {
+    if !(s.peers[k].stage is .Ready) || s.peers[k].choked { return }
+    while s.peers[k].asked.len() < s.limits.pipeline {
+        let has = s.peers[k].pieces.clone()
+        let mine = s.peers[k].asked.clone()
+        let r = match s.picker.next(has, mine) { .Some(r) => r, .None => return }
+        s.peers[k].asked.push(r)
+        queue(mut s.peers[k], .Request { piece: r.piece, begin: r.begin, length: r.len })
+    }
+}
+
+/// Time-based care for peer `k`: refill, flush, and give up on stalls.
+priv fn Session.tend(mut s: Session, k: u64, now: u64) -> str needs { std.sys.Net } {
+    let since = now - s.peers[k].since
+    match s.peers[k].stage {
+        .Connecting => if since > s.limits.connect_ns { return "no answer" },
+        .Hello => if since > s.limits.hello_ns { return "no handshake" },
+        .Ready => {
+            let quiet = now - s.peers[k].last_block
+            if s.peers[k].asked.len() > 0 && quiet > s.limits.snub_ns { return "stopped sending" }
+            if quiet > s.limits.idle_ns && s.pool.len() > 0 { return "nothing to give" }
+        },
+    }
+    let before = s.peers[k].asked.len()
+    s.fill(k)
+    if s.peers[k].asked.len() > before && before == 0 { s.peers[k].last_block = now }
+    let sent = try { flush(mut s.peers[k])?; "" } catch { transfusion.net.NetError { msg, .. } => msg }
+    sent
+}
+
+priv fn Session.drop_peer(mut s: Session, k: u64) needs { std.sys.Net } {
+    for r in s.peers[k].asked { s.picker.release(r) }
+    if s.peers[k].counted { s.picker.remove_peer(s.peers[k].pieces.clone()) }
+    transfusion.net.raw_close(s.peers[k].raw)
+    let _ = s.peers.swap_remove(k) ?? return
+}
+
+/// Close every connection.
+pub fn Session.close(mut s: Session) needs { std.sys.Net } {
+    while s.peers.len() > 0 { s.drop_peer(s.peers.len() - 1) }
+}

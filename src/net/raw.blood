@@ -1,0 +1,81 @@
+namespace transfusion.net
+
+// Sockets by number, for an event loop that keeps many in a list. An
+// `std.os.Fd` is linear (it must be closed on every path), which a list
+// that grows and shrinks cannot promise; so the loop keeps the raw number
+// and each call here lends it out as an `Fd` for one operation, then takes
+// it back. Only `raw_close` ends a socket.
+
+/// Start connecting to `addr` without waiting: the socket, and whether it
+/// is connected already (loopback often is).
+pub fn raw_connect(addr: std.sys.SocketAddr) -> (i32, bool) needs { std.sys.Net } fails { NetError } {
+    let started = std.sys.Net.connect_start(addr) catch { e => fail net_error(e, "connecting to ${addr.text()}") }
+    let (fd, now) = match started {
+        .Connected { fd } => (fd, true),
+        .InProgress { fd } => (fd, false),
+    }
+    let r = try { std.sys.Net.set_nonblocking(fd, true)?; true } catch { std.sys.IoError { .. } => false }
+    if !r {
+        std.sys.Net.close_quiet(move fd)
+        fail NetError { why: .Other, msg: "connecting to ${addr.text()}: could not make the socket non-blocking" }
+    }
+    (std.os.into_raw(move fd), now)
+}
+
+/// Finish a connect that `raw_connect` left in progress, once the socket
+/// is writable.
+pub fn raw_finish(raw: i32, addr: std.sys.SocketAddr) needs { std.sys.Net } fails { NetError } {
+    let fd = std.os.from_raw(raw)
+    let r: Result<bool, std.sys.IoError> = try { std.sys.Net.connect_finish(fd)?; .Ok(true) } catch { e => .Err(e) }
+    let _ = std.os.into_raw(move fd)
+    if r is .Err(e) { fail net_error(e, "connecting to ${addr.text()}") }
+}
+
+/// What has arrived on `raw`, up to `max` bytes, into `into`: 0 means
+/// nothing yet (it would block); the other side closing fails `Closed`.
+pub fn raw_recv(raw: i32, mut into: std.bytes.Bytes, max: u64) -> u64 needs { std.sys.Net } fails { NetError } {
+    let fd = std.os.from_raw(raw)
+    let r: Result<u64, std.sys.IoError> = try { .Ok(std.sys.Net.recv_upto(fd, mut into, max)?) } catch { e => .Err(e) }
+    let _ = std.os.into_raw(move fd)
+    match r {
+        .Ok(0) => fail NetError { why: .Closed, msg: "the other side closed the connection" },
+        .Ok(n) => n,
+        .Err(std.sys.IoError { kind: .WouldBlock, .. }) => 0,
+        .Err(e) => fail net_error(e, "receiving"),
+    }
+}
+
+/// Send what the socket takes of `tx` from `at` on; how much it took (0
+/// when its buffer is full).
+pub fn raw_send(raw: i32, tx: std.bytes.Bytes, at: u64) -> u64 needs { std.sys.Net } fails { NetError } {
+    let fd = std.os.from_raw(raw)
+    let r: Result<u64, std.sys.IoError> = try { .Ok(std.sys.Net.send_from(fd, tx, at)?) } catch { e => .Err(e) }
+    let _ = std.os.into_raw(move fd)
+    match r {
+        .Ok(n) => n,
+        .Err(std.sys.IoError { kind: .WouldBlock, .. }) => 0,
+        .Err(e) => fail net_error(e, "sending"),
+    }
+}
+
+/// End the socket `raw`.
+pub fn raw_close(raw: i32) needs { std.sys.Net } { std.sys.Net.close_quiet(std.os.from_raw(raw)) }
+
+/// Wait up to `timeout_ns` for any of `socks` (each a raw socket and
+/// whether we want to write) to be ready; the ready ones, as indexes into
+/// `socks` with what they are ready for.
+pub fn raw_wait(socks: [(i32, bool)], timeout_ns: u64) -> Vec<std.sys.PollEvent> needs { std.sys.Poll } fails { NetError } {
+    let r: Result<Vec<std.sys.PollEvent>, std.sys.IoError> = try {
+        let p = std.sys.Poll.open()?
+        defer std.sys.Poll.close(mut p) ?? ()
+        for k in 0..socks.len() {
+            let (raw, write) = socks[k]
+            let want = if write { std.sys.Interest.of(.Readable).with(.Writable) } else { std.sys.Interest.of(.Readable) }
+            std.sys.Poll.register(mut p, raw, std.sys.Token { raw: k }, want)?
+        }
+        let events: Vec<std.sys.PollEvent> = Vec.with_capacity(socks.len() + 1)
+        let _ = std.sys.Poll.wait(mut p, mut events, .Some(timeout_ns))?
+        .Ok(events)
+    } catch { e => .Err(e) }
+    match r { .Ok(ev) => ev, .Err(e) => fail net_error(e, "waiting") }
+}
