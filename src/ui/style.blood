@@ -35,12 +35,16 @@ pub fn rgb(hex: u64) -> batatui.Color {
     .Rgb((hex / 65536 % 256).to_u8(), (hex / 256 % 256).to_u8(), (hex % 256).to_u8())
 }
 
-/// The default synthwave palette.
-pub fn default_palette() -> Palette {
+/// Transfusion's own palette: blood. Clotted near-black, crimson
+/// borders, arterial red; download crimson (blood flowing in), upload the
+/// pale pink of oxygenated blood; plasma straw for headers and partial
+/// pieces so they stand out from the reds; seeding (donating) light rose;
+/// errors orange, as red would not.
+pub fn transfusion_palette() -> Palette {
     Palette {
-        bg: rgb(0x000000), surface: rgb(0x3d0b43), text: rgb(0xffffff), border: rgb(0x743ad5),
-        accent: rgb(0xf222ff), highlight: rgb(0xfc28a8), info: rgb(0x03edf9), emphasis: rgb(0xffd318),
-        muted: rgb(0x8c8c8c), selection: rgb(0xff008d), selected_text: rgb(0xffffff), ok: rgb(0x73c991), error: rgb(0xe4676b),
+        bg: rgb(0x0a0103), surface: rgb(0x2e070c), text: rgb(0xf3e4e4), border: rgb(0xc0243f),
+        accent: rgb(0xff1f3d), highlight: rgb(0xff9aa6), info: rgb(0xe3263f), emphasis: rgb(0xf2c46d),
+        muted: rgb(0x736768), selection: rgb(0x8a0b1c), selected_text: rgb(0xfff1f1), ok: rgb(0xffb8c6), error: rgb(0xff7b2e),
     }
 }
 

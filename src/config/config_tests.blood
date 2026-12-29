@@ -26,17 +26,17 @@ test "the file explains itself" {
     let text = encode(Settings {})
     assert text.starts_with("# Transfusion's settings.")
     assert text.contains("[ui]\n")
-    assert text.contains("theme = \"transfusion\"\n")
+    assert text.contains("theme = \"synthwave\"\n")
     assert text.contains("background = \"theme\"\n")
     assert text.contains("hidden_columns = []\n")
 }
 
 test "missing keys keep their defaults; wrong ones are reported and skipped" {
-    assert decode("").settings.theme == "transfusion"
+    assert decode("").settings.theme == "synthwave"
     assert decode("").problems.len() == 0
     let l = decode("[ui]\ntheme = 7\nbackground = \"plaid\"\nkey_hints = \"yes\"\ncolumns = [\"name\", 3]\ndetails = false\n")
     assert l.writable
-    assert l.settings.theme == "transfusion"
+    assert l.settings.theme == "synthwave"
     assert !l.settings.terminal_background
     assert l.settings.key_hints
     assert l.settings.columns.len() == 10
@@ -49,7 +49,7 @@ test "missing keys keep their defaults; wrong ones are reported and skipped" {
 test "a file that does not parse gives the defaults and is not written over" {
     let l = decode("[ui]\ntheme = \"nord\nkey_hints = true\n")
     assert !l.writable
-    assert l.settings.theme == "transfusion"
+    assert l.settings.theme == "synthwave"
     assert l.problems.len() == 1
     assert l.problems[0].starts_with("line ")
 }
@@ -87,7 +87,7 @@ test "save makes the folders, load reads it back, no file is the defaults" {
         let none = load(p)
         assert none.writable
         assert none.problems.len() == 0
-        assert none.settings.theme == "transfusion"
+        assert none.settings.theme == "synthwave"
         save(p, Settings { theme: "nord", hidden_columns: ["eta"] })?
         assert std.sys.Fs.exists("/home/ada/.config/transfusion")?
         let back = load(p)

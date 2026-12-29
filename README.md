@@ -53,9 +53,12 @@
 
 <table align="center">
 <tr>
-<td align="center" valign="top" width="33%"><img src="images/screen-outrun.png" width="250"><br><sub><b>Outrun</b><br>Hot pink and amber on near-black.</sub></td>
-<td align="center" valign="top" width="33%"><img src="images/screen-nord.png" width="250"><br><sub><b>Nord</b><br>The muted blue-grey end of the range.</sub></td>
-<td align="center" valign="top" width="34%"><img src="images/screen-latte.png" width="250"><br><sub><b>Catppuccin Latte</b><br>Light themes too: 19 in all, changed in F11 or Ctrl+P.</sub></td>
+<td align="center" valign="top" width="50%"><img src="images/screen-transfusion.png" width="380"><br><sub><b>Transfusion</b><br>Its own theme: crimson and arterial red on clotted black, plasma straw for headers.</sub></td>
+<td align="center" valign="top" width="50%"><img src="images/screen-outrun.png" width="380"><br><sub><b>Outrun</b><br>Hot pink and amber on near-black.</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><img src="images/screen-nord.png" width="380"><br><sub><b>Nord</b><br>The muted blue-grey end of the range.</sub></td>
+<td align="center" valign="top" width="50%"><img src="images/screen-latte.png" width="380"><br><sub><b>Catppuccin Latte</b><br>Light themes too: 19 in all, changed in F11 or Ctrl+P.</sub></td>
 </tr>
 </table>
 
@@ -65,7 +68,7 @@
 
 A torrent client is a blood bank: you take what the swarm gives and give back
 what you can. Transfusion is a terminal client in the spirit of qBittorrent -
-sidebar filters, a transfer list, details tabs, F-keys - lit in synthwave neon.
+sidebar filters, a transfer list, details tabs, F-keys - lit in synthwave neon by default, or its own blood red, or 17 more themes.
 
 Every themed word has a plain meaning beside it, so you never have to guess:
 

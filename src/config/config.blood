@@ -7,7 +7,7 @@ namespace transfusion.config
 /// What Transfusion keeps between runs.
 pub struct Settings {
     /// A theme's key: its name in lowercase, spaces as dashes.
-    pub theme: str = "transfusion",
+    pub theme: str = "synthwave",
     /// Keep the terminal's own background instead of the theme's.
     pub terminal_background: bool = false,
     pub key_hints: bool = true,

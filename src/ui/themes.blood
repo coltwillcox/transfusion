@@ -8,10 +8,16 @@ pub const THEMES: [str; 19] = [
     "Solarized Light", "Gruvbox Light", "Catppuccin Latte", "GitHub Light",
 ]
 
+/// The theme a first run starts in: Synthwave.
+pub const DEFAULT_THEME: u64 = 1
+
 /// Theme `i` of `THEMES`; anything past the end is the default.
 pub fn theme_palette(i: u64) -> Palette {
-    if i == 0 || i >= THEMES.len() { default_palette() } else { fm84_palette(i - 1) }
+    if i == 0 { transfusion_palette() } else if i < THEMES.len() { fm84_palette(i - 1) } else { fm84_palette(DEFAULT_THEME - 1) }
 }
+
+/// The default theme's palette.
+pub fn default_palette() -> Palette { theme_palette(DEFAULT_THEME) }
 
 /// fm84's 18 themes, in its order, mapped onto the twelve colors:
 /// highlight is fm84's directory color, emphasis its marker, info its
@@ -109,6 +115,6 @@ pub fn fm84_palette(i: u64) -> Palette {
             accent: rgb(0x8250df), highlight: rgb(0x0969da), info: rgb(0x1a7f37), emphasis: rgb(0xbc4c00),
             muted: rgb(0x848689), selection: rgb(0xc8e1ff), selected_text: rgb(0x1f2328), ok: rgb(0x1a7f37), error: rgb(0xcf222e),
         },
-        _ => default_palette(),
+        _ => transfusion_palette(),
     }
 }

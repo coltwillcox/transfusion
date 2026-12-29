@@ -85,7 +85,7 @@ pub struct App {
     /// Options (F11): the theme (an index into `THEMES`), whether to paint
     /// the background or keep the terminal's, key hints in the status bar,
     /// and asking before a removal (removing files always asks).
-    pub theme: u64 = 0,
+    pub theme: u64 = DEFAULT_THEME,
     pub paint_bg: bool = true,
     pub show_hints: bool = true,
     pub confirm_remove: bool = true,

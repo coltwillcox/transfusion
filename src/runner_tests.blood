@@ -54,3 +54,24 @@ test "with nowhere to keep settings, the UI says so" {
         assert r.app.config_note.starts_with("Not saved: no folder")
     }
 }
+
+test "the demo warm-up runs time ahead before the first draw" {
+    let r = Runner.new()
+    let before = r.app.snap.totals.downloaded
+    r.warm_up(90)
+    let after = r.app.snap.totals.downloaded
+    assert after > before
+    // Twice as long moves about twice as far.
+    let r2 = Runner.new()
+    r2.warm_up(180)
+    assert r2.app.snap.totals.downloaded - before > (after - before) * 3 / 2
+    provide { std.sys.Env.Test } {
+        assert warm_up_seconds() == 0
+        std.sys.Env.Test.set("TRANSFUSION_DEMO_WARMUP", "45")
+        assert warm_up_seconds() == 45
+        std.sys.Env.Test.set("TRANSFUSION_DEMO_WARMUP", "99999")
+        assert warm_up_seconds() == 3600
+        std.sys.Env.Test.set("TRANSFUSION_DEMO_WARMUP", "soon")
+        assert warm_up_seconds() == 0
+    }
+}

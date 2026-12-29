@@ -16,13 +16,16 @@
 #   pieces   images/screen-pieces.png   Debian's piece map
 #   vitals   images/screen-vitals.png   Debian's speed graph, 90 s in
 #   add      images/screen-add.png      a magnet pasted, the Add dialog
+#   transfusion images/screen-transfusion.png the main scene in Transfusion's own blood theme
 #   outrun   images/screen-outrun.png   the main scene in Outrun
 #   nord     images/screen-nord.png     the main scene in Nord
 #   latte    images/screen-latte.png    the main scene in Catppuccin Latte
 #
 # Every shot is of the demo engine: seven pretend torrents, no network, no
-# files written. The demo is deterministic, but runs on the clock, so the
-# numbers differ a little from run to run.
+# files written. Each window starts with the demo already run some seconds
+# ahead (TRANSFUSION_DEMO_WARMUP), so nothing waits for it to fill in. The
+# demo is deterministic, but runs on the clock once open, so the numbers
+# differ a little from run to run.
 #
 # The window must fit on the screen, below any bar: kitty sizes it in cells,
 # so how many pixels that is depends on your kitty font.
@@ -45,7 +48,7 @@ out=${OUT:-$root/images}
 class="transfusion-screenshot"
 socket="${XDG_RUNTIME_DIR:-/tmp}/$class.sock"
 
-all=(main palette options content pieces vitals add outrun nord latte)
+all=(main palette options content pieces vitals add transfusion outrun nord latte)
 wanted=("$@")
 [[ ${#wanted[@]} -eq 0 ]] && wanted=("${all[@]}")
 for shot in "${wanted[@]}"; do
@@ -67,20 +70,19 @@ echo "Building..."
 
 remote() { kitten @ --to "unix:$socket" "$@"; }
 # A key as kitty sends it (`ctrl+p`, `down`, `f11`...), then a pause for
-# Transfusion to draw it.
-key() { remote send-key "$1" >/dev/null; sleep "${2:-0.15}"; }
-keys() { local n=$1; shift; for _ in $(seq "$n"); do key "$@" 0.05; done; }
-type_() { remote send-text -- "$1" >/dev/null; sleep 0.3; }
-paste() { remote send-text --bracketed-paste=enable -- "$1" >/dev/null; sleep 0.3; }
+# Transfusion to draw it: it redraws on every key, so a short one.
+key() { remote send-key "$1" >/dev/null; sleep "${2:-0.05}"; }
+type_() { remote send-text -- "$1" >/dev/null; sleep 0.1; }
+paste() { remote send-text --bracketed-paste=enable -- "$1" >/dev/null; sleep 0.1; }
 screen_text() { remote get-text 2>/dev/null || true; }
 
 # Waits for `text` to show in the window, up to `seconds`; false if it
 # never does.
 wait_for() {
     local text=$1 seconds=${2:-10}
-    for _ in $(seq $((seconds * 5))); do
+    for _ in $(seq $((seconds * 20))); do
         screen_text | grep -qF -- "$text" && return 0
-        sleep 0.2
+        sleep 0.05
     done
     return 1
 }
@@ -98,9 +100,9 @@ for c in json.load(sys.stdin):
 
 close() {
     remote close-window --match all >/dev/null 2>&1 || true
-    for _ in $(seq 25); do
+    for _ in $(seq 100); do
         [[ -z $(geometry) ]] && break
-        sleep 0.2
+        sleep 0.05
     done
     rm -f "$socket"
 }
@@ -124,10 +126,10 @@ fi
 # --- driving the window ------------------------------------------------------
 
 # Transfusion in a floating window sized in cells, a solid background and no
-# padding, so the capture is Transfusion and nothing else. Returns once the
-# title bar shows and the demo has run `settle` seconds.
+# padding, so the capture is Transfusion and nothing else, its demo `warmup`
+# seconds in from the start. Returns once the title bar shows.
 start() {
-    local settle=${1:-6}
+    local warmup=${1:-6}
     rm -rf "$scratch/xdg"
     mkdir -p "$scratch/xdg/config" "$scratch/xdg/data" "$scratch/xdg/state"
     rm -f "$socket"
@@ -148,21 +150,20 @@ start() {
         "XDG_CONFIG_HOME=$scratch/xdg/config" \
         "XDG_DATA_HOME=$scratch/xdg/data" \
         "XDG_STATE_HOME=$scratch/xdg/state" \
+        "TRANSFUSION_DEMO_WARMUP=$warmup" \
         "$bin")
     if $lua; then
         hyprctl dispatch "hl.dsp.exec_cmd([[$command]])" >/dev/null
     else
         hyprctl dispatch exec "[float; center] $command" >/dev/null
     fi
-    for _ in $(seq 50); do
+    for _ in $(seq 200); do
         [[ -S $socket && -n $(geometry) ]] && break
-        sleep 0.2
+        sleep 0.05
     done
     [[ -S $socket ]] || { echo "screenshots: kitty did not start" >&2; exit 1; }
     wait_for "TRANSFUSION" 10 || { echo "screenshots: Transfusion did not draw" >&2; exit 1; }
     check_size
-    # Let the demo move: speeds, peers, progress and the graph fill in.
-    sleep "$settle"
 }
 
 # Once, on the first window: did it come out the size asked for? A tiling
@@ -195,12 +196,12 @@ find_torrent() {
 run() {
     key ctrl+p
     type_ "$1"
-    key enter 0.4
+    key enter 0.1
 }
 
 capture() {
     local name=$1 geo
-    sleep 1   # the last key drawn, and one more tick of the demo
+    sleep 0.3   # the last key drawn, and a tick of the demo (4 a second)
     geo=$(geometry)
     # Kept aside till the end, so a run that fails halfway leaves images/
     # as it was.
@@ -264,6 +265,12 @@ shot_add() { # a magnet pasted anywhere opens Add with it
     ward
     paste "magnet:?xt=urn:btih:5a8062c076fa85e8056451c0d9aa04349ae27909&dn=Night+of+the+Living+Dead"
     capture add
+}
+
+shot_transfusion() { # Transfusion's own theme: blood
+    ward
+    run "theme: transfusion"
+    capture transfusion
 }
 
 shot_outrun() { # the main scene in another of the dark themes

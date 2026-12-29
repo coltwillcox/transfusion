@@ -53,6 +53,23 @@ pub fn Runner.handle(mut r: Runner, event: batatui.Event) -> batatui.Action {
     action
 }
 
+/// Run the demo `seconds` ahead before anything is drawn, as if it had been
+/// open that long: speeds, peers and the vitals graph already filled in.
+/// For screenshots (`TRANSFUSION_DEMO_WARMUP`); goes with the demo engine.
+pub fn Runner.warm_up(mut r: Runner, seconds: u64) {
+    for _ in 0..seconds * 1000 / TICK_MS { let _ = r.handle(.Tick) }
+}
+
+/// `TRANSFUSION_DEMO_WARMUP`'s seconds, at most an hour; 0 if unset or not a number.
+pub fn warm_up_seconds() -> u64 needs { std.sys.Env } {
+    let text = match std.sys.Env.var("TRANSFUSION_DEMO_WARMUP") { .Some(t) => t, .None => return 0 }
+    let n = std.text.parse_u64(text) catch {
+        std.Malformed { .. } => return 0,
+        std.Overflow { .. } => return 3600,
+    }
+    if n > 3600 { 3600 } else { n }
+}
+
 /// Read config.toml into the UI and say where settings will go. Returns the
 /// file to write on the way out, or `None` when there is no folder for it or
 /// it did not parse (writing would lose what is in it).
@@ -131,6 +148,7 @@ pub fn main() fails { std.sys.IoError } {
             },
         }
         let r = Runner.new()
+        r.warm_up(warm_up_seconds())
         let file = r.load_settings()
         let before = transfusion.config.encode(r.app.settings())
         // On the way out, even when the terminal fails.

@@ -2,8 +2,8 @@
 /// dialogs. Reads `App` state and records where things landed for the mouse.
 namespace transfusion.ui
 
-/// A panel: rounded, accent border and pink title when focused, violet
-/// border and cyan title when not.
+/// A panel: rounded, accent border and highlight title when focused, the
+/// plain border and info title when not.
 pub fn App.panel(app: App, title: str, focused: bool) -> batatui.Block {
     batatui.Block {
         title: " $title ", kind: .Rounded,

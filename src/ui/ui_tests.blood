@@ -517,8 +517,11 @@ test "the palette moves, scrolls, edits, takes clicks and pastes, and closes" {
 
 test "there are nineteen themes, each its own, light ones with dark text" {
     assert THEMES.len() == 19
-    assert theme_palette(0) == default_palette()
+    assert theme_palette(0) == transfusion_palette()
     assert theme_palette(99) == default_palette()
+    assert default_palette() == theme_palette(DEFAULT_THEME)
+    assert THEMES[DEFAULT_THEME] == "Synthwave"
+    assert App.new().theme == DEFAULT_THEME
     for i in 1..THEMES.len() {
         assert theme_palette(i) != theme_palette(i - 1)
     }
@@ -535,13 +538,13 @@ test "F11 options change in place: the theme repaints at once" {
     assert r.app.dialog == .Options
     let s = screen(mut r, 140, 36)
     assert s.contains("╭ Options ")
-    assert s.contains("◂ Transfusion ▸")
-    assert s.contains("1/19")
+    assert s.contains("◂ Synthwave ▸")
+    assert s.contains("2/19")
     press(mut r, ["\x1b[C"])
-    assert r.app.theme == 1
-    assert r.app.p == theme_palette(1)
-    assert screen(mut r, 140, 36).contains("◂ Synthwave ▸")
-    press(mut r, ["\x1b[D", "\x1b[D"])
+    assert r.app.theme == 2
+    assert r.app.p == theme_palette(2)
+    assert screen(mut r, 140, 36).contains("◂ Outrun ▸")
+    press(mut r, ["\x1b[D", "\x1b[D", "\x1b[D"])
     assert r.app.theme == 18
     let f = frame_of(mut r, 140, 36)
     assert style_at(f, 3, 0).bg == theme_palette(18).accent
@@ -770,7 +773,7 @@ test "unknown names in the file are reported and leave the defaults" {
         theme: "plaid", sort: "colour", columns: ["name", "size", "mood"], hidden_columns: ["vibes"],
     })
     assert problems == ["no theme \"plaid\"", "no column \"colour\" to sort by", "no column \"mood\"", "no column \"vibes\" to hide"]
-    assert app.theme == 0
+    assert app.theme == DEFAULT_THEME
     assert app.sort == 0
     assert app.col_order == [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
     app.report_settings(problems)
