@@ -1,0 +1,144 @@
+namespace transfusion.tracker
+
+priv fn udp_request() -> Request {
+    let r: Vec<u8> = Vec.filled(12, 7u8)
+    Request { info_hash: [0xabu8; 20], peer_id: peer_id("0.1.4", r), port: 6881, left: 1000, downloaded: 5, uploaded: 9, event: .Started }
+}
+
+priv fn be(v: u64, n: u64) -> Vec<u8> {
+    let out: Vec<u8> = []
+    for k in 0..n { out.push(((v >> ((n - 1 - k) * 8)) & 0xff).to_u8()) }
+    out
+}
+
+priv fn cat(parts: [Vec<u8>]) -> Vec<u8> {
+    let out: Vec<u8> = []
+    for p in parts { for b in p { out.push(b) } }
+    out
+}
+
+priv fn reply_why(b: [u8], tid: u64) -> (Why, str) {
+    let _ = parse_reply(b, tid, 4) catch { TrackerError { why, msg } => return (why, msg) }
+    (.Unsupported, "")
+}
+
+test "connect and announce packets are laid out as BEP 15 says" {
+    assert connect_packet(0x01020304) == [0x00u8, 0x00, 0x04, 0x17, 0x27, 0x10, 0x19, 0x80, 0, 0, 0, 0, 1, 2, 3, 4]
+    let p = announce_packet(0x1122334455667788, 7, 0xcafe, udp_request())
+    assert p.len() == 98
+    assert p[0..8] == be(0x1122334455667788, 8)[0..8]
+    assert p[8..16] == cat([be(1, 4), be(7, 4)])[0..8]
+    assert p[16..36] == [0xabu8; 20][0..20]
+    assert std.bytes.to_str(p[36..44])? == "-TF0140-"
+    assert p[56..64] == cat([be(5, 8), be(1000, 8), be(9, 8)])[0..24][0..8]
+    assert p[64..72] == be(1000, 8)[0..8]
+    assert p[72..80] == be(9, 8)[0..8]
+    assert p[80..84] == be(2, 4)[0..4]
+    assert p[88..92] == be(0xcafe, 4)[0..4]
+    assert p[92..96] == be(50, 4)[0..4]
+    assert p[96..98] == be(6881, 2)[0..2]
+}
+
+test "replies: a connection, peers, a refusal, and strays ignored" {
+    assert parse_reply(cat([be(0, 4), be(9, 4), be(0xdead, 8)]), 9, 4)? is .Connected { conn: 0xdead }
+    let ann = cat([be(1, 4), be(9, 4), be(1200, 4), be(3, 4), be(40, 4), [192u8, 0, 2, 1, 0x1a, 0xe1], [10u8, 0, 0, 7, 0, 80], [1u8, 2]])
+    match parse_reply(ann, 9, 4)? {
+        .Announced { resp } => {
+            assert resp.interval == 1200
+            assert resp.leechers is .Some(3)
+            assert resp.seeders is .Some(40)
+            assert resp.peers.len() == 2
+            assert resp.peers[0].text() == "192.0.2.1:6881"
+            assert resp.peers[1].text() == "10.0.0.7:80"
+            assert resp.skipped == 1
+        },
+        _ => assert false,
+    }
+    let six = cat([be(1, 4), be(9, 4), be(60, 4), be(0, 4), be(1, 4), [0x20u8, 0x01, 0x0d, 0xb8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0xc8, 0xd5]])
+    match parse_reply(six, 9, 16)? {
+        .Announced { resp } => assert resp.peers[0].text() == "[2001:db8::1]:51413",
+        _ => assert false,
+    }
+    let refused = cat([be(3, 4), be(9, 4), std.bytes.of_str("torrent not registered")])
+    assert reply_why(refused, 9) == (.Refused, "torrent not registered")
+    // Another transaction's answer, or a scrap, is not ours.
+    assert parse_reply(cat([be(0, 4), be(8, 4), be(1, 8)]), 9, 4)? is .Other
+    assert parse_reply([1u8, 2, 3], 9, 4)? is .Other
+    assert udp_event(.Regular) == 0 && udp_event(.Completed) == 1 && udp_event(.Stopped) == 3
+}
+
+/// A fake UDP tracker on `fd`: drops the first `drop` datagrams it gets (as
+/// a lossy network would), answers a connect with ID 77 and an announce
+/// with one peer, and returns what it saw ("connect", "announce 98").
+priv fn serve_udp(fd: std.os.Fd, drop: u64) -> str needs { std.sys.Net } {
+    let seen = ""
+    let dropped: u64 = 0
+    try {
+        for _ in 0..(2 + drop) {
+            let got = std.bytes.Bytes.with_capacity(2048)
+            let info = std.sys.Net.recv_from(fd, mut got, 2048)?
+            let b = got.view_of()
+            if dropped < drop {
+                dropped = dropped + 1
+                seen.push("dropped ")
+                continue
+            }
+            let tid = be(0, 0)
+            for k in 12..16 { tid.push(b[k]) }
+            if b.len() == 16 {
+                seen.push("connect ")
+                let _ = std.sys.Net.send_to(fd, info.addr, cat([be(0, 4), tid, be(77, 8)]))?
+            } else {
+                let conn: u64 = 0
+                for k in 0..8 { conn = (conn << 8) | b[k].to_u64() }
+                seen.push("announce ${b.len()} conn $conn")
+                let _ = std.sys.Net.send_to(fd, info.addr, cat([be(1, 4), tid, be(900, 4), be(0, 4), be(1, 4), [127u8, 0, 0, 1, 0x1a, 0xe1]]))?
+            }
+        }
+        seen
+    } catch {
+        std.sys.IoError { .. } => "ERROR io",
+    }
+}
+
+priv fn udp_server() -> std.os.Fd needs { std.sys.Net } fails { std.sys.IoError } {
+    let fd = std.sys.Net.socket(.V4, .Datagram)?
+    std.sys.Net.bind(fd, std.sys.SocketAddr.localhost(0)) catch {
+        e => {
+            std.sys.Net.close_quiet(move fd)
+            fail e
+        },
+    }
+    fd
+}
+
+test "announce to a UDP tracker over the real loopback, a lost packet sent again" {
+    provide { std.sys.Host, std.tasks.PoolTasks } {
+        let server = udp_server()?
+        defer std.sys.Net.close_quiet(move server)
+        let port = std.sys.Net.local_port(server)?
+        let (seen, got) = scope {
+            let task = fork { serve_udp(server, 1) }
+            let got = try announce_udp("udp://127.0.0.1:$port/announce", udp_request(), [300u64, 600, 1200])
+            (std.tasks.Task.join_ok(move task), got)
+        }
+        assert seen == "dropped connect announce 98 conn 77"
+        let resp = got?
+        assert resp.interval == 900
+        assert resp.seeders is .Some(1)
+        assert resp.peers.len() == 1
+        assert resp.peers[0].text() == "127.0.0.1:6881"
+    }
+}
+
+test "a silent UDP tracker times out after every wait" {
+    provide { std.sys.Host } {
+        let server = udp_server()?
+        defer std.sys.Net.close_quiet(move server)
+        let port = std.sys.Net.local_port(server)?
+        let start = std.sys.Clock.now()
+        let why = try { let _ = announce_udp("udp://127.0.0.1:$port", udp_request(), [50u64, 100])?; Why.Refused } catch { TrackerError { why, .. } => why }
+        assert why == .Unreachable
+        assert std.sys.Clock.now() - start >= 150 * transfusion.net.MS
+    }
+}

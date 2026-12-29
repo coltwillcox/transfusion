@@ -1,0 +1,197 @@
+namespace transfusion.tracker
+
+// UDP trackers (BEP 15): what most public torrents list. Two round trips,
+// each one datagram out and one back: "connect" gets a connection ID (proof
+// we can receive at our address), then "announce" uses it. UDP loses
+// packets, so each is sent again on silence, waiting longer every time.
+
+/// The magic that opens every connect request.
+pub const UDP_PROTOCOL_ID: u64 = 0x41727101980
+
+/// How long to wait for an answer before sending again, in milliseconds.
+/// BEP 15 says 15 s doubling up to 8 times, an hour in all; a command line
+/// tool gives up sooner, and the engine will announce again on its own.
+pub const UDP_WAITS_MS: [u64; 3] = [2_000, 4_000, 8_000]
+
+// ---------------------------------------------------------------- packets
+
+priv fn put_be(mut out: Vec<u8>, v: u64, bytes: u64) {
+    for k in 0..bytes { out.push(((v >> ((bytes - 1 - k) * 8)) & 0xff).to_u8()) }
+}
+
+priv fn get_be(b: [u8], at: u64, bytes: u64) -> u64 {
+    let v: u64 = 0
+    for k in 0..bytes { v = (v << 8) | b[at + k].to_u64() }
+    v
+}
+
+/// BEP 15's numbers for events, which are not the order HTTP lists them.
+pub fn udp_event(e: Event) -> u64 {
+    match e { .Regular => 0, .Completed => 1, .Started => 2, .Stopped => 3 }
+}
+
+/// Step one: ask for a connection ID.
+pub fn connect_packet(tid: u64) -> Vec<u8> {
+    let out: Vec<u8> = []
+    put_be(mut out, UDP_PROTOCOL_ID, 8)
+    put_be(mut out, 0, 4)
+    put_be(mut out, tid, 4)
+    out
+}
+
+/// Step two: the announce, under connection `conn`. `key` stays the same
+/// for a whole run, so the tracker knows us if our address changes.
+pub fn announce_packet(conn: u64, tid: u64, key: u64, r: Request) -> Vec<u8> {
+    let out: Vec<u8> = []
+    put_be(mut out, conn, 8)
+    put_be(mut out, 1, 4)
+    put_be(mut out, tid, 4)
+    for b in r.info_hash { out.push(b) }
+    for b in r.peer_id { out.push(b) }
+    put_be(mut out, r.downloaded, 8)
+    put_be(mut out, r.left, 8)
+    put_be(mut out, r.uploaded, 8)
+    put_be(mut out, udp_event(r.event), 4)
+    // Our address: 0 means "where this came from".
+    put_be(mut out, 0, 4)
+    put_be(mut out, key, 4)
+    put_be(mut out, r.numwant, 4)
+    put_be(mut out, r.port.to_u64(), 2)
+    out
+}
+
+/// What a datagram from the tracker is.
+pub enum Reply {
+    /// Not for this request (another transaction, too short): wait on.
+    Other,
+    Connected { conn: u64 },
+    Announced { resp: Response },
+}
+
+/// A reply to transaction `tid`; peers are `ip_len` address bytes (4 over
+/// IPv4, 16 over IPv6) and a port each.
+pub fn parse_reply(b: [u8], tid: u64, ip_len: u64) -> Reply fails { TrackerError } {
+    if b.len() < 8 || get_be(b, 4, 4) != tid { return .Other }
+    let action = get_be(b, 0, 4)
+    if action == 3 {
+        let msg = std.text.from_utf8_lossy(b[8..b.len()])
+        fail TrackerError { why: .Refused, msg: if msg == "" { "refused, no reason given" } else { msg } }
+    }
+    if action == 0 {
+        if b.len() < 16 { return .Other }
+        return .Connected { conn: get_be(b, 8, 8) }
+    }
+    if action != 1 || b.len() < 20 { return .Other }
+    let r = Response { interval: get_be(b, 8, 4), leechers: .Some(get_be(b, 12, 4)), seeders: .Some(get_be(b, 16, 4)) }
+    if r.interval == 0 { r.interval = 1800 }
+    let step = ip_len + 2
+    let at: u64 = 20
+    while at + step <= b.len() {
+        let port = get_be(b, at + ip_len, 2)
+        let text = if ip_len == 4 { ipv4_text(b, at) } else { ipv6_text(b, at) }
+        add_peer(text, port, mut r)
+        at = at + step
+    }
+    if at != b.len() { r.skipped = r.skipped + 1 }
+    .Announced { resp: r }
+}
+
+// ---------------------------------------------------------------- network
+
+priv fn rand_u32() -> u64 needs { std.sys.Random, std.sys.Clock } {
+    let b = std.sys.Random.bytes(4) catch { std.os.Errno { .. } => return std.sys.Clock.now() & 0xffffffff }
+    get_be(b, 0, 4)
+}
+
+/// Send `packet` to `addr` until an answer to `tid` comes, each try waiting
+/// a step of `waits_ms` longer.
+priv fn exchange(fd: std.os.Fd, addr: std.sys.SocketAddr, packet: [u8], tid: u64, ip_len: u64, waits_ms: [u64])
+    -> Reply needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { TrackerError } {
+    for wait in waits_ms {
+        let _ = std.sys.Net.send_to(fd, addr, packet) catch {
+            e => fail TrackerError { why: .Unreachable, msg: transfusion.net.net_error(e, "sending to ${addr.text()}").msg },
+        }
+        let deadline = transfusion.net.deadline_in(wait * transfusion.net.MS)
+        loop {
+            let waited = try { transfusion.net.wait_for(fd, .Readable, deadline)?; true } catch {
+                transfusion.net.NetError { why: .TimedOut, .. } => false,
+                transfusion.net.NetError { msg, .. } => fail TrackerError { why: .Unreachable, msg },
+            }
+            if !waited { break }
+            let got = std.bytes.Bytes.with_capacity(2048)
+            let info = std.sys.Net.recv_from(fd, mut got, 2048) catch {
+                std.sys.IoError { kind: .WouldBlock, .. } => continue,
+                e => {
+                    let ne = transfusion.net.net_error(e, "receiving from ${addr.text()}")
+                    // A refusal arrives as an ICMP error on the next read.
+                    if ne.why == .Refused { fail TrackerError { why: .Unreachable, msg: "nobody answers at ${addr.text()}" } }
+                    continue
+                },
+            }
+            if info.addr != addr { continue }
+            let reply = parse_reply(got.view_of(), tid, ip_len)?
+            if reply is .Other { continue }
+            return reply
+        }
+    }
+    fail TrackerError { why: .Unreachable, msg: "timed out" }
+}
+
+/// Announce `r` at one address of a UDP tracker.
+pub fn announce_udp_at(addr: std.sys.SocketAddr, r: Request, waits_ms: [u64]) -> Response
+    needs { std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Random } fails { TrackerError } {
+    let family = addr.ip().family()
+    let ip_len: u64 = if family == .V4 { 4 } else { 16 }
+    let fd = std.sys.Net.socket(family, .Datagram) catch {
+        e => fail TrackerError { why: .Unreachable, msg: transfusion.net.net_error(e, "opening a UDP socket").msg },
+    }
+    defer std.sys.Net.close_quiet(move fd)
+    std.sys.Net.set_nonblocking(fd, true) catch {
+        e => fail TrackerError { why: .Unreachable, msg: transfusion.net.net_error(e, "opening a UDP socket").msg },
+    }
+    let tid = rand_u32()
+    let conn = match exchange(fd, addr, connect_packet(tid), tid, ip_len, waits_ms)? {
+        .Connected { conn } => conn,
+        _ => fail TrackerError { why: .BadReply, msg: "answered the connect with something else" },
+    }
+    let tid2 = rand_u32()
+    match exchange(fd, addr, announce_packet(conn, tid2, rand_u32(), r), tid2, ip_len, waits_ms)? {
+        .Announced { resp } => resp,
+        _ => fail TrackerError { why: .BadReply, msg: "answered the announce with something else" },
+    }
+}
+
+/// Announce `r` to the tracker at `url`, over HTTP(S) or UDP as it says.
+pub fn announce_to(url: str, r: Request) -> Response
+    needs { http.Client, std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Random, std.sys.Dns } fails { TrackerError } {
+    let lower = std.text.ascii_lower_str(url)
+    if lower.starts_with("wss://") || lower.starts_with("ws://") {
+        fail TrackerError { why: .Unsupported, msg: "a WebTorrent tracker, for browser peers only" }
+    }
+    if lower.starts_with("udp://") { announce_udp(url, r, UDP_WAITS_MS)? } else { announce(url, r)? }
+}
+
+/// Announce `r` to the UDP tracker at `url` (`udp://host:port[/...]`),
+/// trying its IPv4 addresses before IPv6 ones.
+pub fn announce_udp(url: str, r: Request, waits_ms: [u64]) -> Response
+    needs { std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Random, std.sys.Dns } fails { TrackerError } {
+    let u = transfusion.net.parse_url(url) catch {
+        transfusion.net.NetError { msg, .. } => fail TrackerError { why: .Unsupported, msg },
+    }
+    let addrs = transfusion.net.resolve(transfusion.net.HostPort { host: u.host, port: u.port }) catch {
+        transfusion.net.NetError { msg, .. } => fail TrackerError { why: .Unreachable, msg },
+    }
+    let ordered: Vec<std.sys.SocketAddr> = []
+    for a in addrs { if a.ip().family() == .V4 { ordered.push(a) } }
+    for a in addrs { if a.ip().family() == .V6 { ordered.push(a) } }
+    let last = TrackerError { why: .Unreachable, msg: "no address" }
+    for a in ordered {
+        let got: Result<Response, TrackerError> = try { .Ok(announce_udp_at(a, r, waits_ms)?) } catch { e => .Err(e) }
+        match got {
+            .Ok(resp) => return resp,
+            // The tracker itself said no: another address will say the same.
+            .Err(e) => if e.why == .Refused { fail e } else { last = e },
+        }
+    }
+    fail last
+}

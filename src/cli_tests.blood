@@ -125,19 +125,22 @@ test "each tracker's answer, or why there was none" {
     let text = tracker_text("http://t.example/a", .Ok(ok))
     assert text.starts_with("  http://t.example/a\n    12 peers, 30 seeding, 4 downloading; next announce in 30m\n    warning: be nice\n    10.0.0.0:6881\n")
     assert text.ends_with("    10.0.0.9:6881\n    and 2 more\n")
-    let no = tracker_text("udp://t.example:1", .Err(transfusion.tracker.TrackerError { why: .Unsupported, msg: "only HTTP trackers so far" }))
-    assert no == "  udp://t.example:1\n    skipped: only HTTP trackers so far\n"
+    let no = tracker_text("wss://t.example:1", .Err(transfusion.tracker.TrackerError { why: .Unsupported, msg: "not an HTTP tracker" }))
+    assert no == "  wss://t.example:1\n    skipped: not an HTTP tracker\n"
 }
 
 test "announce asks each tracker and reports" {
-    provide { std.sys.MemFs, std.sys.Stdio.Capture, std.sys.Random.Fixed, http.Client.Stub(.empty()) } {
-        std.sys.Fs.write("/t.torrent", sample())?
-        http.ClientStubCtrl.on_get("/announce", 200, "d8:intervali900e5:peers6:\u{7f}\u{0}\u{0}\u{1}\u{1a}\u{e}e")
-        assert run_announce("/t.torrent") == 0
-        let out = std.sys.Stdio.CaptureControl.stdout_text()?
-        assert out.starts_with("Announcing sample (")
-        assert out.contains(") as -TF")
-        assert out.contains("  http://one.example/announce\n    1 peer; next announce in 15m\n    127.0.0.1:6670\n")
-        assert out.contains("  udp://two.example:6969\n    skipped: only HTTP trackers so far")
+    // The host's sockets and clock; files, DNS and HTTP are fakes.
+    provide { std.sys.Host } {
+        provide { std.sys.MemFs, std.sys.Stdio.Capture, std.sys.Random.Fixed, std.sys.Dns.Memory, http.Client.Stub(.empty()) } {
+            std.sys.Fs.write("/t.torrent", sample())?
+            http.ClientStubCtrl.on_get("/announce", 200, "d8:intervali900e5:peers6:\u{7f}\u{0}\u{0}\u{1}\u{1a}\u{e}e")
+            assert run_announce("/t.torrent") == 0
+            let out = std.sys.Stdio.CaptureControl.stdout_text()?
+            assert out.starts_with("Announcing sample (")
+            assert out.contains(") as -TF")
+            assert out.contains("  http://one.example/announce\n    1 peer; next announce in 15m\n    127.0.0.1:6670\n")
+            assert out.contains("  udp://two.example:6969\n    no answer: no address for two.example\n")
+        }
     }
 }

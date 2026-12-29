@@ -25,7 +25,7 @@ pub const USAGE: str = "usage: transfusion [command]
                       check which pieces of it are in DIR, the folder it is
                       saved in; exits 0 if all, 3 if some are missing
   announce FILE.torrent
-                      ask its HTTP trackers for peers, then sign off
+                      ask its trackers (HTTP and UDP) for peers, then sign off
   -V, --version       print the version
   -h, --help          print this
 "
@@ -231,7 +231,7 @@ priv fn say(s: str) needs { std.sys.Stdio } { std.sys.Stdio.write_out(std.bytes.
 /// Ask the torrent at `path`'s trackers for peers; exit 0 if any answered.
 /// Each that does is sent "stopped" after, so it does not go on listing a
 /// peer that never connects.
-pub fn run_announce(path: str) -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Random, http.Client } {
+pub fn run_announce(path: str) -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Random, http.Client, std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Dns } {
     let t = match load_torrent(path) { .Some(t) => t, .None => return 1 }
     let random = std.sys.Random.bytes(12) catch { std.os.Errno { .. } => Vec.filled(12, 0u8) }
     let id = transfusion.tracker.peer_id(VERSION, random)
@@ -242,11 +242,11 @@ pub fn run_announce(path: str) -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.
     let any = false
     for url in urls {
         let req = transfusion.tracker.Request { info_hash: t.info_hash, peer_id: id, port: 6881, left: t.size, event: .Started }
-        let result: Result<transfusion.tracker.Response, transfusion.tracker.TrackerError> = try { .Ok(transfusion.tracker.announce(url, req)?) } catch { e => .Err(e) }
+        let result: Result<transfusion.tracker.Response, transfusion.tracker.TrackerError> = try { .Ok(transfusion.tracker.announce_to(url, req)?) } catch { e => .Err(e) }
         if result is .Ok(r) {
             any = true
             let bye = transfusion.tracker.Request { info_hash: t.info_hash, peer_id: id, port: 6881, left: t.size, event: .Stopped, tracker_id: r.tracker_id.clone() }
-            let _ = try { let _ = transfusion.tracker.announce(url, bye)?; true } catch { transfusion.tracker.TrackerError { .. } => false }
+            let _ = try { let _ = transfusion.tracker.announce_to(url, bye)?; true } catch { transfusion.tracker.TrackerError { .. } => false }
         }
         say(tracker_text(url, result))
     }

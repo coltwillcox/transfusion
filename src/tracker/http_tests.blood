@@ -92,7 +92,7 @@ test "announce over a stubbed client, and schemes not spoken yet" {
         http.ClientStubCtrl.on_get("/gone", 404, "nope")
         let gone = try { let _ = announce("http://t.example/gone", request())?; Why.Refused } catch { TrackerError { why, .. } => why }
         assert gone == .Unreachable
-        let udp = try { let _ = announce("udp://t.example:1337", request())?; Why.Refused } catch { TrackerError { why, .. } => why }
+        let udp = try { let _ = announce("wss://t.example:1337", request())?; Why.Refused } catch { TrackerError { why, .. } => why }
         assert udp == .Unsupported
     }
 }

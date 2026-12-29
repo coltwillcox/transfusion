@@ -248,7 +248,7 @@ pub fn unreachable_text(described: str) -> str {
 pub fn announce(url: str, r: Request) -> Response needs { http.Client } fails { TrackerError } {
     let lower = std.text.ascii_lower_str(url)
     if !lower.starts_with("http://") && !lower.starts_with("https://") {
-        fail TrackerError { why: .Unsupported, msg: "only HTTP trackers so far: $url" }
+        fail TrackerError { why: .Unsupported, msg: "not an HTTP tracker: $url" }
     }
     let req = http.ClientRequest.get(announce_url(url, r))
         .with_timeout(http.ClientTimeout { connect_ms: 5_000, total_ms: 30_000 })
