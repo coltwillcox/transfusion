@@ -1,0 +1,101 @@
+# 🩸 Changelog
+
+All notable changes to Transfusion will be documented in this file.
+
+*The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).*
+
+---
+
+## [Unreleased]
+
+### ✨ Added
+- 📖 **A man page** - `doc/transfusion.1`: the commands and their options, the keys, the files kept, the environment and the exit codes. `man ./doc/transfusion.1` reads it from a checkout; release archives carry it too
+- 📼 **This changelog**, from 0.1.0 on
+- 📦 **Install notes** - `doc/INSTALL.md`: which archive to take, where to put the binary, what macOS and Windows say about an unsigned program and how to get past it, and building from source
+
+## [0.5.0] - 2026-12-29
+
+### ✨ Added
+- 🌍 **Languages** - the whole interface in English or Serbian, in Latin or Cyrillic script: filters, columns, tabs, statuses, dialogs, notices, help, the command palette, the EKG and the donor card. Picked from `LANGUAGE`, `LC_ALL`, `LC_MESSAGES` and `LANG`, as fm84 reads them (`sr_RS` is Cyrillic, `sr_RS@latin` Latin), or chosen on F11's new Language row and kept as `ui.language` in `config.toml`. Sentences with numbers in them take Serbian's three plural forms
+- 🔤 **Translations in `lang/*.lang`** - fm84's format, the English as the key. `tools/lang.py` makes the Cyrillic from the Latin letter by letter, keeping key names and `{names}`, and builds both into the binary; `--check` fails when one is out of date or a string the interface shows is not translated, and the release workflow runs it
+
+### 🛠️ Changed
+- 📸 **The screenshots** taken again, with the EKG and the blood bags
+
+## [0.4.1] - 2026-12-29
+
+Released again, with no changes to the program.
+
+## [0.4.0] - 2026-12-29
+
+### ✨ Added
+- 💓 **EKG vitals** - the Vitals tab is a heart monitor: a trace that sweeps left, each beat as tall as the speed was then, faint squares behind it as on monitor paper. The heart rate is 60 BPM at rest and 20 more for each doubling over 16 KiB/s, up to 180; the line goes flat and red when no peer is connected and nothing moves
+- 🩸 **Blood bag progress** - each torrent's progress fills an IV bag, its tube and walls drawn, in eighths of a cell. While it downloads, the blood runs dark to arterial red in the Transfusion theme and magenta to cyan in Synthwave, Outrun and Vaporwave; every other status keeps its own color
+- 🏅 **The donor card** - **b** shows everything given and taken since the first run, kept in `donor.txt` between runs: donated, received, the lifetime ratio, awards at 1, 10, 50, 100, 500 and 1024 GiB donated as for blood donors, a bag filling toward the next, and the best speeds as arcade high scores
+
+## [0.3.0] - 2026-12-29
+
+### ✨ Added
+- 🧲 **Magnet links** - added like .torrent files, pasted anywhere; the info dictionary is fetched from peers (BEP 9 and 10), kept as a .torrent, and served to peers that ask. A bare info-hash, hex or base32, is taken as a magnet
+- 🔁 **Peer exchange** - peers are told of others and tell us of theirs every minute (BEP 11); not for private torrents
+- 🕸️ **The DHT** - peers found without a tracker (BEP 5): its own routing table, kept in `dht.txt` between runs, bootstrapped from the well-known routers, asked every 5 minutes while downloading and 30 while seeding. The status bar counts its nodes
+- 🔒 **Protocol encryption** - RC4 with a Diffie-Hellman handshake (MSE/PE), tried first, with plain connections still accepted and retried when a peer refuses; the Peers tab marks an encrypted peer **E**
+- 🚦 **Queueing** - at most so many downloading, seeding and active at once (3, 3 and 5 to start with, set on F11), the rest waiting in Triage; the **#** column shows each place, **Ctrl+Up**/**Ctrl+Down** (or **K**/**J**), **Ctrl+Home** and **Ctrl+End** move them
+- ⏩ **Sequential download** and **first and last pieces first**, from the command palette, for watching while it downloads
+- 🚪 **Port mapping** - the router is asked to forward port 6881 by NAT-PMP, or else UPnP, at start and every 20 minutes; the status bar says whether it is open
+- ⏰ **The speed limit scheduler** - the alternative limits switch on and off by themselves at set times and days (every day, weekdays, weekends or one day), set in F9's Limits dialog; a switch by hand holds until the next edge, as in qBittorrent
+- 🧪 **`transfusion create PATH`** - a new .torrent of a file or folder, with trackers, web seeds, a comment, the private flag and the piece size; read back and described when written, and never written over one already there
+
+## [0.2.0] - 2026-12-29
+
+### ✨ Added
+- 📡 **Trackers** - announces over HTTP and UDP, compact peer lists, trackers asked from the first tiers; **`transfusion announce`** asks a torrent's trackers and reports
+- 🤝 **The peer wire** - the handshake, messages and bitfields, clients named from their peer ids; **`transfusion peers`** meets a torrent's peers and says what they have
+- ⬇️ **Downloading and seeding** - pieces picked rarest first, checked, and written into their files; **`transfusion get`** downloads a torrent from the command line
+- 🖥️ **The interface on the real engine** - `a` adds a .torrent file, checked against what is already in the save path, then downloaded with live speeds, peers, pieces, files and trackers; pause, resume, recheck and remove, with or without the files. Announces run on worker tasks, so a dead tracker holds nothing up
+- 💾 **Kept between runs** - torrents in `torrents/` beside `config.toml`, back on the next start, checked again, paused or not as they were
+- 🐢 **Speed limits** that hold both ways, shared between the running torrents, and **skipped files** never fetched
+
+## [0.1.4] - 2026-12-29
+
+### 🐛 Fixed
+- 🪟 **Paths on Windows** use `\`, where `/` mixed in
+
+## [0.1.3] - 2026-12-29
+
+### 🐛 Fixed
+- 🪟 **Saving settings on Windows**
+
+## [0.1.2] - 2026-12-29
+
+### 🐛 Fixed
+- 🪟 **The tests on Windows**, so a release can be cut there
+
+## [0.1.1] - 2026-12-29
+
+### 🐛 Fixed
+- 🏗️ **The release workflow** on fresh runners
+
+## [0.1.0] - 2026-12-29
+
+### ✨ Added
+- 🗂️ **The ward** - qBittorrent's layout in the terminal, on a demo engine of seven pretend torrents: sidebar filters by status, category, tag and tracker, with counts; the transfer list sorted by any column; details in General, Trackers, Peers, Content, Pieces and Vitals tabs
+- 🔍 **Find by name** on **Ctrl+S** or **/**, **file priorities** in Content, **speed limits** on F9, normal and alternative
+- ⌨️ **A command palette** on **Ctrl+P**: every action, filter, tab and sort, found by typing
+- 🎨 **Nineteen themes** on F11, Synthwave first; Transfusion's own is blood red
+- 🧱 **Columns** shown, hidden and ordered with **C** or a right-click on the header
+- ⚙️ **Settings in `config.toml`**, in each platform's folder, kept between runs
+- 📄 **`transfusion info`** describes a .torrent file, and **`transfusion check`** hashes its data on every core and says what is there
+- 📦 **Release binaries** for Linux, macOS and Windows, built when a tag is pushed
+
+[Unreleased]: https://github.com/coltwillcox/transfusion/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/coltwillcox/transfusion/compare/v0.4.1...v0.5.0
+[0.4.1]: https://github.com/coltwillcox/transfusion/compare/v0.4.0...v0.4.1
+[0.4.0]: https://github.com/coltwillcox/transfusion/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/coltwillcox/transfusion/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/coltwillcox/transfusion/compare/v0.1.4...v0.2.0
+[0.1.4]: https://github.com/coltwillcox/transfusion/compare/v0.1.3...v0.1.4
+[0.1.3]: https://github.com/coltwillcox/transfusion/compare/v0.1.2...v0.1.3
+[0.1.2]: https://github.com/coltwillcox/transfusion/compare/v0.1.1...v0.1.2
+[0.1.1]: https://github.com/coltwillcox/transfusion/compare/v0.1.0...v0.1.1
+[0.1.0]: https://github.com/coltwillcox/transfusion/releases/tag/v0.1.0

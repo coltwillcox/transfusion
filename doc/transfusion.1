@@ -1,0 +1,236 @@
+.\" Manual page for Transfusion. View with: man ./doc/transfusion.1
+.TH TRANSFUSION 1 "2026-12-29" "transfusion 0.5.0" "User Commands"
+.SH NAME
+transfusion \- a synthwave BitTorrent client for the terminal
+.SH SYNOPSIS
+.B transfusion
+.br
+.B transfusion
+.I command
+.RI [ arguments ]
+.SH DESCRIPTION
+.B transfusion
+is a BitTorrent client with a terminal interface in the line of qBittorrent:
+a sidebar of filters, the list of torrents, and a details panel under it.
+It downloads and seeds .torrent files, magnet links and bare info\-hashes,
+finds peers through HTTP and UDP trackers, the DHT and peer exchange, and
+talks to them with or without protocol encryption.
+.PP
+With no command it opens the interface.
+The commands are small tools that print and exit.
+.PP
+Its words come from blood donation: a download is
+.BR "Transfusing" ,
+a seed
+.BR "Donating" ,
+a stalled torrent
+.BR "Clotted" ,
+a recheck a
+.BR "Blood test" ,
+a queued one in
+.BR "Triage" ,
+a paused one
+.BR "On ice" ,
+and one in error a
+.BR Hemorrhage .
+.SH COMMANDS
+.TP
+.BI info " FILE.torrent"
+Describe a torrent: name, info\-hash, size and pieces, whether it is
+private, its trackers by tier, web seeds and files.
+.TP
+.BI check " FILE.torrent DIR"
+Hash the torrent's data in
+.IR DIR ,
+the folder it is saved in, on every core, and say which pieces and files
+are there.
+Exits 0 if all of it is, 3 if some is missing.
+.TP
+.BI announce " FILE.torrent"
+Ask the torrent's trackers, HTTP and UDP, for peers, then sign off.
+.TP
+.BI peers " FILE.torrent"
+Meet some of the torrent's peers and say what each runs, which pieces it
+has, and whether it would send.
+.TP
+.BI get " FILE.torrent DIR"
+Download the torrent into
+.IR DIR ,
+keeping what is there already.
+Exits 0 when it is complete, 4 if it could not finish.
+.TP
+.BI create " PATH \fR[\fIoptions\fR]"
+Make a .torrent of a file or folder.
+Files and folders whose names start with a dot are left out, links are not
+followed, and the files go in sorted by path, so the same folder always makes
+the same torrent.
+The new file is read back and described as
+.B info
+would.
+It is never written over one already there.
+.RS
+.TP
+.BI \-o " FILE"
+Where to write it; the default is
+.IB NAME .torrent
+in the current folder.
+.TP
+.BI \-t " URL"
+A tracker, each in a tier of its own; again for more.
+With none, peers come only from the DHT.
+.TP
+.BI \-w " URL"
+A web seed; again for more.
+.TP
+.BI \-c " TEXT"
+A comment.
+.TP
+.BR \-p ", " \-\-private
+Peers from its trackers only: no DHT and no peer exchange.
+.TP
+.BI \-s " KIB"
+The piece size in KiB, a power of two from 16 to 65536.
+The default gives about 1500 pieces.
+.TP
+.B \-\-hidden
+Take in names that start with a dot.
+.TP
+.B \-\-no\-date
+Leave the creation date out.
+.RE
+.TP
+.BR \-V ", " \-\-version
+Print the version.
+.TP
+.BR \-h ", " \-\-help
+Print a summary of the commands.
+.SH KEYS
+F1 in the interface lists every key; Ctrl+P finds any action, filter, tab
+or sort by name.
+.TP
+.BR F2 ", " a ", or a paste"
+Add a torrent: a magnet link, a URL, an info\-hash or a .torrent file.
+.TP
+.BR F4 ", " p
+Pause (on ice).
+.TP
+.BR F5 ", " s
+Resume.
+.TP
+.BR F6 ", " c
+Recheck (blood test).
+.TP
+.BR F8 ", " Del ", " d
+Remove;
+.B D
+or Shift+Del removes the files too.
+.TP
+.BR Space ", " Insert
+Mark rows, for pause, resume, recheck and remove to act on them all;
+Esc clears the marks.
+.TP
+.BR Ctrl+Up ", " Ctrl+Down ", " K ", " J ", " Ctrl+Home ", " Ctrl+End
+Move in the queue.
+.TP
+.BR Ctrl+S ", " /
+Find by name.
+.TP
+.B F9
+Speed limits, normal and alternative, and their schedule.
+.TP
+.B t
+Alternative limits on or off.
+.TP
+.B F11
+Options: theme, background, key hints, asking before removing, language and
+queueing.
+.TP
+.B C
+Columns: show, hide and order; also a right\-click on the header.
+.TP
+.B b
+The donor card: lifetime totals, awards and high scores.
+.TP
+.BR Tab ", " Shift+Tab
+Move between the filters, the list and the details.
+.TP
+.BR "\(<- \(->" ", " "[ ]"
+The previous or next details tab: General, Trackers, Peers, Content, Pieces
+and Vitals.
+.TP
+.BR "+ \- Space"
+In Content: a file's priority up, down, or skipped.
+.TP
+.BR "< >" ", " r
+Sort by another column, or reverse the sort.
+.TP
+.BR i ", " Enter
+Show or hide the details.
+.TP
+.BR q ", " F10
+Quit.
+.SH FILES
+The settings folder is
+.I $XDG_CONFIG_HOME/transfusion
+(or
+.IR ~/.config/transfusion )
+on Linux,
+.I ~/Library/Application Support/transfusion
+on macOS, and
+.I %APPDATA%\etransfusion
+on Windows.
+.TP
+.I config.toml
+The settings: theme, language, columns, sort, queueing and the schedule.
+Rewritten on quit when they changed, so edits made while it runs are lost.
+A key it does not know is dropped; a value it cannot use is reported and
+the default used.
+.TP
+.I torrents/
+The torrents added, as
+.I .torrent
+and
+.I .magnet
+files named by info\-hash, with
+.I session.txt
+(each one's save path, whether it is paused, its file priorities and queue
+place),
+.I dht.txt
+(the DHT's id and nodes) and
+.I donor.txt
+(the donor card's totals).
+.SH ENVIRONMENT
+.TP
+.BR LANGUAGE ", " LC_ALL ", " LC_MESSAGES ", " LANG
+The language, when the setting is
+.BR auto :
+.B sr_RS
+is Serbian in Cyrillic,
+.B sr_RS@latin
+in Latin; anything else is English.
+.TP
+.B TRANSFUSION_DEMO
+Set, the interface runs on a demo engine of seven pretend torrents: no
+network, no files written.
+.TP
+.B TRANSFUSION_DEMO_WARMUP
+Seconds to run the demo ahead before it opens, as the screenshots do.
+.SH NETWORK
+Transfusion listens on port 6881, TCP for peers and UDP for the DHT (another
+port if that one is taken), and
+asks the router to forward it by NAT\-PMP or else UPnP, at start and every
+twenty minutes.
+The status bar says whether the port is open.
+Where neither works, forward 6881 by hand so that peers can reach you.
+.SH EXIT STATUS
+0 on success, 1 on an error it reports, 2 when the arguments make no sense,
+3 when
+.B check
+finds pieces missing, 4 when
+.B get
+cannot finish.
+.SH SEE ALSO
+.BR qbittorrent (1),
+.BR transmission\-cli (1)
+.PP
+https://github.com/coltwillcox/transfusion

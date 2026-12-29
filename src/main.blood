@@ -321,3 +321,13 @@ pub fn main() fails { std.sys.IoError } {
 test "banner names the version" {
     assert banner() == "transfusion 0.5.0\n"
 }
+
+test "the man page and the changelog name the version" {
+    provide { std.sys.Host } {
+        // A version update that leaves them behind fails here.
+        let man = std.sys.Fs.read_text("doc/transfusion.1")?
+        assert man.contains("\"transfusion $VERSION\"")
+        let log = std.sys.Fs.read_text("CHANGELOG.md")?
+        assert log.contains("## [$VERSION] - ") && log.contains("[$VERSION]: https://")
+    }
+}

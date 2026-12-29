@@ -140,7 +140,9 @@ jobs:
       - name: Prepare artifacts (Unix)
         if: runner.os != 'Windows'
         run: |
-          cp README.md LICENSE dist/
+          cp README.md LICENSE CHANGELOG.md dist/
+          mkdir -p dist/doc
+          cp doc/transfusion.1 doc/INSTALL.md dist/doc/
           cd dist
           tar -czvf ../transfusion-${{ github.ref_name }}-${{ matrix.target }}.tar.gz *
 
@@ -148,7 +150,9 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          Copy-Item README.md, LICENSE dist/
+          Copy-Item README.md, LICENSE, CHANGELOG.md dist/
+          New-Item -ItemType Directory -Force dist/doc | Out-Null
+          Copy-Item doc/transfusion.1, doc/INSTALL.md dist/doc/
           Compress-Archive -Path dist/* -DestinationPath transfusion-${{ github.ref_name }}-${{ matrix.target }}.zip
 
       - name: Upload artifacts

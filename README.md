@@ -201,6 +201,11 @@ blood lint                                  # check the style
 
 `transfusion --version` prints the version, `transfusion --help` the commands.
 
+### 📚 Documentation
+- [doc/INSTALL.md](doc/INSTALL.md) - the archives, where to put them, macOS's and Windows's warnings about an unsigned program, the port, building
+- [doc/transfusion.1](doc/transfusion.1) - the man page: `man ./doc/transfusion.1`; in a release archive it is `doc/transfusion.1`
+- [CHANGELOG.md](CHANGELOG.md) - what each release brought
+
 ### 📁 Layout
 
 | Path | What |
