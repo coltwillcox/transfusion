@@ -4,9 +4,10 @@ test "settings load at the start and save on the way out, only when changed" {
     provide { std.sys.MemFs, std.sys.Env.Test, std.sys.Stdio.Capture } {
         // Every platform's folder under the home: ~/.config, Application
         // Support, AppData.
-        std.sys.Env.Test.set("HOME", "/home/ada")
-        std.sys.Env.Test.set("USERPROFILE", "/home/ada")
-        std.sys.Env.Test.set("APPDATA", "/home/ada/AppData/Roaming")
+        let home = if std.os.target() is .Windows { "C:\\Users\\ada" } else { "/home/ada" }
+        std.sys.Env.Test.set("HOME", home)
+        std.sys.Env.Test.set("USERPROFILE", home)
+        std.sys.Env.Test.set("APPDATA", std.path.join(home, "AppData/Roaming"))
         let file = transfusion.config.path() ?? ""
         assert file.ends_with("config.toml")
         // First run: no file, nothing changed, nothing written.
@@ -23,6 +24,8 @@ test "settings load at the start and save on the way out, only when changed" {
         r.app.set_theme(10)
         r.app.toggle_column(4)
         save_settings(where, before, r.app.settings())
+        // Whatever stopped a save is on stderr: shown here if it fails.
+        assert std.sys.Stdio.CaptureControl.stderr_text()? == ""
         assert std.sys.Fs.exists(file)?
         // Next run starts that way.
         let again = Runner.new()
