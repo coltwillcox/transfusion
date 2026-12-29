@@ -49,7 +49,7 @@
 <td align="center" valign="top" width="50%"><img src="images/screen-pieces.png" width="380"><br><sub><b>Pieces</b><br>Debian's piece map: what it has, what is on the way, what is missing, and what nobody has.</sub></td>
 </tr>
 <tr>
-<td align="center" valign="top" width="50%"><img src="images/screen-vitals.png" width="380"><br><sub><b>Vitals</b><br>A minute and a half of Debian: the download, then the drop to seeding once it is done.</sub></td>
+<td align="center" valign="top" width="50%"><img src="images/screen-vitals.png" width="380"><br><sub><b>Vitals</b><br>Debian on the heart monitor: each beat as tall as its speed was then, 160 BPM while it seeds.</sub></td>
 <td align="center" valign="top" width="50%"><img src="images/screen-add.png" width="380"><br><sub><b>Paste a magnet</b><br>Anywhere: the Add dialog opens with it, the save path and a start-paused box below.</sub></td>
 </tr>
 </table>
