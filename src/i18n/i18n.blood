@@ -14,9 +14,8 @@ pub struct Lang {
     pub strs: std.BTreeMap<str, str> = std.BTreeMap.new(),
 }
 
-/// The languages there are, by code, in the order Options shows them.
-pub const CODES: [str; 3] = ["en", "sr", "sr-cyrl"]
-pub const NAMES: [str; 3] = ["English", "Srpski (latinica)", "Српски (ћирилица)"]
+// CODES and NAMES, the languages there are in the order Options shows
+// them, are in langs.blood with the files.
 
 /// Language `code`, English when there is no such language.
 pub fn lang(code: str) -> Lang {
@@ -91,29 +90,50 @@ pub fn Lang.tn(l: Lang, one: str, other: str, n: u64, args: Vec<(str, str)>) -> 
     fill(picked, all)
 }
 
-/// The plural form `n` takes in language `code`: "one", "few" or "other".
-/// Serbian's: one for 1, 21, 31... (not 11), few for 2-4, 22-24... (not
-/// 12-14), other for the rest.
+/// The plural form `n` takes in language `code`, by its own rule, as fm84
+/// has them: "one", "two", "few", "many" or "other".
 pub fn plural_form(code: str, n: u64) -> str {
-    if code == "sr" || code == "sr-cyrl" {
-        if n % 10 == 1 && n % 100 != 11 { return "one" }
-        if n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) { return "few" }
+    let tens = n % 100
+    let last = n % 10
+    // Zero counts as one too: "0 fichier", like "1 fichier".
+    if code == "fr" || code == "pt" { return if n <= 1 { "one" } else { "other" } }
+    // 1, 21, 101 one; 2-4, 22-24 few; the rest, and 11-14, other.
+    if code == "sr" || code == "sr-cyrl" || code == "hr" {
+        if last == 1 && tens != 11 { return "one" }
+        if last >= 2 && last <= 4 && (tens < 12 || tens > 14) { return "few" }
         return "other"
     }
+    // By the last two digits: 1 one, 2 two, 3 and 4 few.
+    if code == "sl" { return if tens == 1 { "one" } else if tens == 2 { "two" } else if tens == 3 || tens == 4 { "few" } else { "other" } }
+    if code == "mk" { return if last == 1 && tens != 11 { "one" } else { "other" } }
+    // 1 one; 2, 3 and 4 few; everything else, 21 too, other.
+    if code == "cs" || code == "sk" { return if n == 1 { "one" } else if n >= 2 && n <= 4 { "few" } else { "other" } }
+    // 1 alone one; 2-4, 22-24 few, but not 12-14; the rest, 21 too, other.
+    if code == "pl" {
+        if n == 1 { return "one" }
+        return if last >= 2 && last <= 4 && (tens < 12 || tens > 14) { "few" } else { "other" }
+    }
+    // 1 one; 0, and 1 to 19 by the last two digits, few; the rest other.
+    if code == "ro" { return if n == 1 { "one" } else if n == 0 || (tens >= 1 && tens <= 19) { "few" } else { "other" } }
+    // By the whole number: 1 one, 2 two, 3-6 few, 7-10 many, the rest other.
+    if code == "ga" { return if n == 1 { "one" } else if n == 2 { "two" } else if n >= 3 && n <= 6 { "few" } else if n >= 7 && n <= 10 { "many" } else { "other" } }
     if n == 1 { "one" } else { "other" }
 }
 
-/// The language a locale like "sr_RS.UTF-8" or "sr_RS@latin" asks for:
-/// Serbian is Cyrillic unless it says Latin. "" when there is none of ours.
+/// The language a locale names ("sr_RS.UTF-8", "sr@latin", "de-AT"), as fm84
+/// reads it: Serbian is Latin unless the locale asks for Cyrillic, as
+/// "sr@cyrillic" or "sr-Cyrl" do; Norwegian "no" is Bokmål. "en" for C and
+/// POSIX; "" for a language there is no translation of.
 pub fn code_of_locale(locale: str) -> str {
     let l = std.text.ascii_lower_str(locale)
-    if l == "" || l == "c" || l == "posix" { return "" }
+    if l == "" { return "" }
     // The language part: up to the first "_", ".", "@" or "-".
     let end: u64 = 0
     while end < l.len() && l.byte(end) != '_' && l.byte(end) != '.' && l.byte(end) != '@' && l.byte(end) != '-' { end = end + 1 }
     let lang = l[0..end].clone()
-    if lang == "sr" { return if l.contains("latin") || l.contains("latn") { "sr" } else { "sr-cyrl" } }
-    if lang == "en" { return "en" }
+    if lang == "c" || lang == "posix" || lang == "en" { return "en" }
+    let code = if lang == "sr" { if l.contains("cyrillic") || l.contains("cyrl") { "sr-cyrl" } else { "sr" } } else if lang == "no" { "nb" } else { lang }
+    for c in CODES { if c == code { return code } }
     ""
 }
 
@@ -121,11 +141,16 @@ pub fn code_of_locale(locale: str) -> str {
 pub const ENV_VARS: [str; 4] = ["LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG"]
 
 /// The language the environment asks for, as fm84 reads it, from the
-/// values of `ENV_VARS`: LANGUAGE (a list, the first ours wins), then the
-/// first set of LC_ALL, LC_MESSAGES, LANG; else English.
+/// values of `ENV_VARS`: the first set of LC_ALL, LC_MESSAGES and LANG is the
+/// locale; LANGUAGE's list (the first entry there is a translation of) comes
+/// first, but only when the locale is not C, as in gettext; else the
+/// locale's language, or English.
 pub fn code_of_env(values: Vec<str>) -> str {
     if values.len() != ENV_VARS.len() { return "en" }
-    for l in std.text.split(values[0], ":") { if code_of_locale(l) != "" { return code_of_locale(l) } }
-    for k in 1..values.len() { if values[k] != "" { return if code_of_locale(values[k]) == "" { "en" } else { code_of_locale(values[k]) } } }
-    "en"
+    let locale = ""
+    for k in 1..values.len() { if locale == "" && values[k] != "" { locale = values[k].clone() } }
+    let plain_c = locale == "" || locale == "C" || locale == "POSIX" || locale.starts_with("C.")
+    if !plain_c { for l in std.text.split(values[0], ":") { if code_of_locale(l) != "" { return code_of_locale(l) } } }
+    let code = code_of_locale(locale)
+    if code == "" { "en" } else { code }
 }

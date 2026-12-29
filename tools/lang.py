@@ -4,13 +4,18 @@ files, so each language's text goes in as a string. sr-cyrl.lang is made
 from sr.lang first, letter by letter, keeping {names}, keys and codes.
 
 Run it after changing a .lang file:  python3 tools/lang.py
-With --check it only says whether the generated files are current."""
+With --check it only says whether the generated files are current and every
+language has every string; --ids lists the strings."""
 import os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LANG = os.path.join(ROOT, "lang")
 OUT = os.path.join(ROOT, "src", "i18n", "langs.blood")
-CODES = ["sr", "sr-cyrl"]
+# The languages, in the order Options shows them (fm84's), each with its name
+# in itself. sr-cyrl is made from sr; the rest are files of their own.
+LANGS = [("en", "English"), ("sr", "Srpski (latinica)"), ("de", "Deutsch"), ("it", "Italiano"),
+         ("fr", "Français"), ("es", "Español"), ("pt", "Português (Brasil)"), ("sr-cyrl", "Српски (ћирилица)")]
+SOURCES_LANG = [c for c, _ in LANGS if c not in ("en", "sr-cyrl")]
 
 PAIRS = [("Lj", "Љ"), ("LJ", "Љ"), ("lj", "љ"), ("Nj", "Њ"), ("NJ", "Њ"), ("nj", "њ"),
          ("Dž", "Џ"), ("DŽ", "Џ"), ("dž", "џ")]
@@ -56,15 +61,21 @@ def blood_string(s):
 
 
 def generate():
-    latin = open(os.path.join(LANG, "sr.lang"), encoding="utf-8").read()
-    files = {os.path.join(LANG, "sr-cyrl.lang"): make_cyrillic(latin)}
-    texts = {"sr": latin, "sr-cyrl": files[os.path.join(LANG, "sr-cyrl.lang")]}
+    texts = {c: open(os.path.join(LANG, c + ".lang"), encoding="utf-8").read() for c in SOURCES_LANG}
+    texts["sr-cyrl"] = make_cyrillic(texts["sr"])
+    files = {os.path.join(LANG, "sr-cyrl.lang"): texts["sr-cyrl"]}
+    n = len(LANGS)
     body = ["namespace transfusion.i18n", "",
             "// Made by tools/lang.py from lang/*.lang: change those, then run it.", "",
+            "/// The languages there are, by code, in the order Options shows them,",
+            "/// and each one's name in itself.",
+            f"pub const CODES: [str; {n}] = [" + ", ".join(blood_string(c) for c, _ in LANGS) + "]",
+            f"pub const NAMES: [str; {n}] = [" + ", ".join(blood_string(m) for _, m in LANGS) + "]", "",
             "/// The `.lang` text of language `code`; \"\" for English and unknowns.",
             "pub fn source_of(code: str) -> str {"]
-    for c in CODES:
-        body.append(f"    if code == \"{c}\" {{ return {blood_string(texts[c])} }}")
+    for c, _ in LANGS:
+        if c != "en":
+            body.append(f"    if code == \"{c}\" {{ return {blood_string(texts[c])} }}")
     body += ["    \"\"", "}", ""]
     files[OUT] = "\n".join(body)
     return files
@@ -72,7 +83,7 @@ def generate():
 
 # Where the interface's English is: calls that translate what they get, and
 # the lists of labels. `--ids` prints it all; `--check` also fails when
-# sr.lang lacks any of it.
+# a language's file lacks any of it.
 SOURCES = ["src/ui/view.blood", "src/ui/app.blood", "src/ui/settings.blood", "src/model/model.blood"]
 CALLS = re.compile(r"\b(?:app\.(?:t|tf|tn|say|muted_line|field|checkbox|panel|dialog_box|field_label|limits_label)|small_table)\(")
 LISTS = {"STATUS_FILTERS": 1, "COLUMNS": 1, "OPTION_LABELS": 1, "BADGE_NAMES": 1, "HINTS": 2, "HELP_KEYS": 2,
@@ -143,8 +154,8 @@ def ids():
     return sorted(found - others, key=str.lower)
 
 
-def translated():
-    text = open(os.path.join(LANG, "sr.lang"), encoding="utf-8").read()
+def translated(code):
+    text = open(os.path.join(LANG, code + ".lang"), encoding="utf-8").read()
     return {line.split(None, 1)[1] for line in text.splitlines() if line.startswith("msgid ") and len(line.split(None, 1)) > 1}
 
 
@@ -158,9 +169,14 @@ def main():
     if "--check" in sys.argv:
         for p in stale:
             print("stale:", os.path.relpath(p, ROOT))
-        missing = [s for s in ids() if s not in translated()]
-        for s in missing:
-            print("not in sr.lang:", s)
+        wanted_ids = ids()
+        missing = []
+        for code in SOURCES_LANG:
+            have = translated(code)
+            for s in wanted_ids:
+                if s not in have:
+                    missing.append(s)
+                    print(f"not in {code}.lang:", s)
         sys.exit(1 if stale or missing else 0)
     for p in stale:
         open(p, "w", encoding="utf-8").write(files[p])

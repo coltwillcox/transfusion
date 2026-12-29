@@ -25,14 +25,33 @@ test "Serbian plural forms" {
 }
 
 test "the language from the environment, as fm84 reads it" {
-    assert code_of_locale("sr_RS.UTF-8") == "sr-cyrl"
-    assert code_of_locale("sr_RS@latin") == "sr" && code_of_locale("sr-Latn-RS") == "sr"
-    assert code_of_locale("en_US.UTF-8") == "en" && code_of_locale("de_DE.UTF-8") == "" && code_of_locale("C") == ""
-    assert code_of_env(["de:sr_RS@latin", "", "", "en_US.UTF-8"]) == "sr"
-    assert code_of_env(["", "", "", "sr_RS.UTF-8"]) == "sr-cyrl"
+    // Serbian is Latin unless the locale asks for Cyrillic.
+    assert code_of_locale("sr_RS.UTF-8") == "sr" && code_of_locale("sr_RS@latin") == "sr"
+    assert code_of_locale("sr_RS@cyrillic") == "sr-cyrl" && code_of_locale("sr-Cyrl-RS") == "sr-cyrl"
+    assert code_of_locale("de_AT.UTF-8") == "de" && code_of_locale("pt_BR.UTF-8") == "pt" && code_of_locale("fr") == "fr"
+    assert code_of_locale("en_US.UTF-8") == "en" && code_of_locale("C") == "en" && code_of_locale("POSIX") == "en"
+    // A language with no translation here.
+    assert code_of_locale("ja_JP.UTF-8") == ""
+    assert code_of_env(["ja:it_IT", "", "", "en_US.UTF-8"]) == "it"
+    assert code_of_env(["", "", "", "es_ES.UTF-8"]) == "es"
     // LC_ALL wins over LANG, even when it is not ours.
-    assert code_of_env(["", "de_DE.UTF-8", "", "sr_RS.UTF-8"]) == "en"
+    assert code_of_env(["", "ja_JP.UTF-8", "", "sr_RS.UTF-8"]) == "en"
+    // LANGUAGE counts only when the locale is not C, as in gettext.
+    assert code_of_env(["de", "", "", "C.UTF-8"]) == "en"
+    assert code_of_env(["de", "", "", ""]) == "en"
     assert code_of_env(["", "", "", ""]) == "en"
+}
+
+test "every plural rule fm84 has" {
+    // French and Portuguese count zero as one.
+    assert plural_form("fr", 0) == "one" && plural_form("pt", 1) == "one" && plural_form("fr", 2) == "other"
+    assert plural_form("de", 0) == "other" && plural_form("de", 1) == "one"
+    assert plural_form("cs", 3) == "few" && plural_form("cs", 22) == "other"
+    assert plural_form("pl", 22) == "few" && plural_form("pl", 21) == "other" && plural_form("pl", 12) == "other"
+    assert plural_form("sl", 102) == "two" && plural_form("sl", 103) == "few" && plural_form("sl", 5) == "other"
+    assert plural_form("ro", 0) == "few" && plural_form("ro", 119) == "few" && plural_form("ro", 20) == "other"
+    assert plural_form("ga", 2) == "two" && plural_form("ga", 7) == "many" && plural_form("ga", 11) == "other"
+    assert plural_form("mk", 21) == "one" && plural_form("hr", 3) == "few"
 }
 
 test "the built-in languages load, and Cyrillic is made from Latin" {
@@ -42,4 +61,9 @@ test "the built-in languages load, and Cyrillic is made from Latin" {
     assert cy.t("Pause") == "Пауза" && cy.t("Find by name; Enter keeps it, Esc clears") == "Тражи по имену; Enter га задржава, Esc брише"
     assert cy.tn("{count} torrent", "{count} torrents", 5, []) == "5 торената"
     assert lang("xx").code == "en" && lang("en").strs.len() == 0
+    // The rest: each knows every string, by its own plural rule.
+    assert lang("de").t("Pause") == "Pause" && lang("de").t("Resume") == "Fortsetzen"
+    assert lang("fr").tn("{count} torrent", "{count} torrents", 0, []) == "0 torrent"
+    assert lang("es").tn("{count} torrent", "{count} torrents", 2, []) == "2 torrents"
+    assert lang("it").t("On ice") == "In ghiaccio" && lang("pt").name == "Português (Brasil)"
 }

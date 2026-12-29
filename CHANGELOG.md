@@ -11,7 +11,12 @@ All notable changes to Transfusion will be documented in this file.
 ### ✨ Added
 - 📖 **A man page** - `doc/transfusion.1`: the commands and their options, the keys, the files kept, the environment and the exit codes. `man ./doc/transfusion.1` reads it from a checkout; release archives carry it too
 - 📼 **This changelog**, from 0.1.0 on
+- 🌍 **German, Italian, French, Spanish and Brazilian Portuguese** - every string, with each language's plural forms (French and Portuguese count 0 as one)
 - 📦 **Install notes** - `doc/INSTALL.md`: which archive to take, where to put the binary, what macOS and Windows say about an unsigned program and how to get past it, and building from source
+
+### 🛠️ Changed
+- 🔤 **The locale is read as fm84 reads it** - `sr_RS.UTF-8` is now Serbian in Latin script; Cyrillic takes `sr_RS@cyrillic`. `LANGUAGE` no longer counts when the locale is C, as in gettext, and every plural rule fm84 has is in, ready for the languages to come
+- 🧰 **`tools/lang.py`** builds any number of languages and the list Options shows; `--check` names what each one lacks
 
 ## [0.5.0] - 2026-12-29
 

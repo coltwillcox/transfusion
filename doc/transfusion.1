@@ -203,11 +203,21 @@ place),
 .TP
 .BR LANGUAGE ", " LC_ALL ", " LC_MESSAGES ", " LANG
 The language, when the setting is
-.BR auto :
-.B sr_RS
-is Serbian in Cyrillic,
-.B sr_RS@latin
-in Latin; anything else is English.
+.BR auto .
+The first of
+.BR LC_ALL ", " LC_MESSAGES " and " LANG
+that is set is the locale;
+.BR LANGUAGE ,
+a list such as
+.BR de:fr ,
+comes before it unless the locale is C.
+English, Serbian, German, Italian, French, Spanish and Brazilian Portuguese
+are there; anything else is English.
+Serbian is in Latin script, as
+.BR sr_RS.UTF-8 ,
+unless the locale asks for Cyrillic, as
+.B sr_RS@cyrillic
+does.
 .TP
 .B TRANSFUSION_DEMO
 Set, the interface runs on a demo engine of seven pretend torrents: no
