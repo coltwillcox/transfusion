@@ -11,7 +11,7 @@ pub enum Focus { Sidebar, List, Details }
 pub enum Section { Status, Category, Tag, Tracker }
 
 @derive(Copy, Eq)
-pub enum DialogKind { None, Add, Remove, Help, Limits, Palette, Options, Columns }
+pub enum DialogKind { None, Add, Remove, Help, Limits, Palette, Options, Columns, Donor }
 
 /// Status filters. As in qBittorrent they overlap: Full bag counts every
 /// complete torrent, so it includes Donating.
@@ -544,6 +544,8 @@ pub fn App.key(mut app: App, raw: str) -> batatui.Action {
         .Palette => return app.palette_key(k),
         .Options => { app.options_key(k); return .Redraw }
         .Columns => { app.columns_key(k); return .Redraw }
+        // Any key puts the card away.
+        .Donor => { app.dialog = .None; return .Redraw }
         .None => {}
     }
     if app.searching {
@@ -586,6 +588,7 @@ pub fn App.key(mut app: App, raw: str) -> batatui.Action {
         "C-P" => app.open_palette(),
         "F11" => { app.options_cursor = 0; app.dialog = .Options },
         "C" => app.open_columns(),
+        "b" => app.dialog = .Donor,
         "C-A" => { app.marked = []; for i in app.view() { app.marked.push(app.snap.rows[i].id) } },
         "t" => app.toggle_alt(),
         "C-Up" | "K" => app.queue_move(.Up),
@@ -804,7 +807,7 @@ pub struct PaletteItem {
 }
 
 /// Label, the key shown, and the key replayed.
-pub const PALETTE_COMMANDS: [str; 69] = [
+pub const PALETTE_COMMANDS: [str; 72] = [
     "Add a torrent", "F2", "F2",
     "Pause (on ice)", "F4", "F4",
     "Resume", "F5", "F5",
@@ -821,6 +824,7 @@ pub const PALETTE_COMMANDS: [str; 69] = [
     "Speed limits", "F9", "F9",
     "Options", "F11", "F11",
     "Columns", "C", "C",
+    "Donor card: lifetime totals, awards, high scores", "b", "b",
     "Alternative limits on or off", "t", "t",
     "Mark all shown", "Ctrl+A", "C-A",
     "Clear marks or the name filter", "Esc", "Esc",

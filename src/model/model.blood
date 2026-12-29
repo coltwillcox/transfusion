@@ -124,6 +124,52 @@ pub struct Totals {
     pub alt_down_limit: u64 = 0,
     pub alt_up_limit: u64 = 0,
     pub alt_speed: bool = false,
+    /// Everything given and taken since the first run.
+    pub donor: Donor = Donor {},
+}
+
+/// The donor card: totals since `since` (seconds since 1970; 0 not known)
+/// and the best speeds seen, all torrents together.
+@derive(Copy, Eq)
+pub struct Donor {
+    pub uploaded: u64 = 0,
+    pub downloaded: u64 = 0,
+    pub peak_up: u64 = 0,
+    pub peak_down: u64 = 0,
+    pub since: u64 = 0,
+}
+
+/// The awards, as for blood donors: the GiB donated that earn each.
+pub const BADGE_GIB: [u64; 6] = [1, 10, 50, 100, 500, 1024]
+pub const BADGE_NAMES: [str; 6] = ["First drop", "Bronze", "Silver", "Gold", "Platinum", "Diamond"]
+
+/// How many awards `uploaded` bytes have earned.
+pub fn badges_earned(uploaded: u64) -> u64 {
+    let n: u64 = 0
+    for g in BADGE_GIB { if uploaded >= g * 1_073_741_824 { n = n + 1 } }
+    n
+}
+
+/// Lifetime ratio in thousandths; none with nothing downloaded.
+pub fn Donor.ratio_permille(d: Donor) -> Option<u64> {
+    if d.downloaded == 0 { .None } else { .Some(d.uploaded * 1000 / d.downloaded) }
+}
+
+/// `donor.txt`: one "key value" a line.
+pub fn Donor.text(d: Donor) -> str {
+    "uploaded ${d.uploaded}\ndownloaded ${d.downloaded}\npeak_up ${d.peak_up}\npeak_down ${d.peak_down}\nsince ${d.since}\n"
+}
+
+/// The card back from `Donor.text`; what cannot be read is zero.
+pub fn donor_of(text: str) -> Donor {
+    let d = Donor {}
+    for line in std.text.split(text, "\n") {
+        let parts = std.text.split(std.text.trim(line), " ")
+        if parts.len() != 2 { continue }
+        let v = std.text.parse_u64(parts[1]) ?? 0
+        if parts[0] == "uploaded" { d.uploaded = v } else if parts[0] == "downloaded" { d.downloaded = v } else if parts[0] == "peak_up" { d.peak_up = v } else if parts[0] == "peak_down" { d.peak_down = v } else if parts[0] == "since" { d.since = v }
+    }
+    d
 }
 
 /// The limits in force: the alternative ones when `alt_speed` is on.

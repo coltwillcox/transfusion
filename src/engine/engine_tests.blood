@@ -693,3 +693,38 @@ test "the schedule switches the alternative limits at its edges, and a hand swit
         }
     }
 }
+
+test "the donor card counts upward, keeps the best speeds, and lasts between runs" {
+    provide { std.sys.Host } {
+    provide { std.sys.MemFs, std.tasks.Tasks.Deterministic } {
+        std.sys.Fs.make_dir_all("/s")?
+        std.sys.Fs.write("/t.torrent", torrent_bytes(Vec.filled(40_000, 7u8)))?
+        let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
+        defer std.sync.Channel.release(move jobs)
+        let e = engine()
+        e.store = "/s"
+        e.apply(.Add { source: "/t.torrent", save_path: "/dl", paused: true }, jobs)
+        e.count_donor(1_700_000_000)
+        assert e.donor.since == 1_700_000_000 && e.donor.uploaded == 0
+        e.items[0].session.uploaded = 5_000
+        e.items[0].session.received = 2_000
+        e.items[0].up_rate = 900
+        e.count_donor(1)
+        e.items[0].session.uploaded = 7_000
+        e.items[0].up_rate = 100
+        e.count_donor(1)
+        let d = e.snapshot().totals.donor
+        assert d.uploaded == 7_000 && d.downloaded == 2_000 && d.peak_up == 900 && d.since == 1_700_000_000
+        // Removed: its counts go, the card keeps them.
+        e.items = []
+        e.count_donor(1)
+        assert e.donor.uploaded == 7_000
+        e.keep()
+        let b = engine()
+        b.store = "/s"
+        b.count_donor(1_800_000_000)
+        assert b.donor == transfusion.model.Donor { uploaded: 7_000, downloaded: 2_000, peak_up: 900, since: 1_700_000_000 }
+        jobs.close()
+    }
+}
+}

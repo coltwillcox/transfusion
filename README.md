@@ -98,6 +98,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 - **Sidebar filters** by status, category, tag and tracker, combined as in qBittorrent, with counts
 - **Transfer list** sorted by any column, by key or header click; columns drop as the window narrows, the name never
 - **Blood bag progress**: each torrent fills an IV bag in eighths of a cell; while it downloads, the blood runs dark to arterial red in Transfusion, magenta to cyan in the neon themes
+- **Donor card** (`b`): everything given and taken since the first run, kept between runs; awards at 1, 10, 50, 100, 500 and 1024 GiB donated, as for blood donors, with a bag filling toward the next; the best speeds as arcade high scores
 - **Columns** shown, hidden and reordered with `C` or a right-click on the header
 - **Marks** with Space or Insert, so pause, resume, recheck and remove act on many at once; Ctrl+A marks all
 - **Find by name** with Ctrl+S or `/`
@@ -151,7 +152,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 3. ~~**The ward on the real engine** - this interface, with resume data~~ done
 4. ~~**Magnets and the swarm** - magnet links, peer exchange, DHT, protocol encryption~~ done
 5. **qBittorrent parity** - ~~queueing, sequential download, port mapping, scheduler, creating torrents~~ done
-6. **Synthwave theatrics** - ~~an EKG for vitals, a blood bag for progress~~ done; a donor card next
+6. **Synthwave theatrics** - ~~an EKG for vitals, a blood bag for progress, a donor card~~ done
 7. **Release** - languages, binaries for Linux, macOS and Windows
 
 ---
@@ -172,6 +173,7 @@ F1 lists them all inside Transfusion.
 | `F9` / `t` | Speed limits / alternative limits on or off |
 | `F11` | Options |
 | `C` | Columns |
+| `b` | Donor card |
 | `Ctrl+S` / `/` | Find by name |
 | `Space` / `Insert` | Mark rows; `Esc` clears |
 | `Tab` / `Shift+Tab` | Filters, transfers, details |

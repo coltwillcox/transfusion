@@ -447,6 +447,8 @@ pub fn Demo.snapshot(d: Demo) -> transfusion.model.Snapshot {
     let totals = transfusion.model.Totals {
         downloaded: d.downloaded, uploaded: d.uploaded, dht_nodes: .Some(312 + d.clock_ms / 1000 % 40), free_space: 412 * 1024 * MIB,
         down_limit: d.down_limit, up_limit: d.up_limit, alt_down_limit: d.alt_down, alt_up_limit: d.alt_up, alt_speed: d.alt,
+        // A seasoned donor: Gold, on the way to Platinum.
+        donor: transfusion.model.Donor { uploaded: 187 * 1024 * MIB + d.uploaded, downloaded: 96 * 1024 * MIB + d.downloaded, peak_up: 9 * MIB, peak_down: 38 * MIB, since: 1_735_689_600 },
     }
     for t in d.torrents {
         let r = t.row.clone()

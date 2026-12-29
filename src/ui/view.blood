@@ -118,6 +118,7 @@ pub fn App.draw(mut app: App, mut f: batatui.Frame) {
         .Palette => app.draw_palette(mut f, area),
         .Options => app.draw_options(mut f, area),
         .Columns => app.draw_columns(mut f, area),
+        .Donor => app.draw_donor(mut f, area),
         .None => {}
     }
 }
@@ -652,7 +653,7 @@ pub fn App.draw_remove(app: App, mut f: batatui.Frame, area: batatui.Rect) {
     f.render_widget(app.keys_line(["Enter", "Remove", "Tab", "Toggle files", "Esc", "Cancel"]), inner.row(inner.h - 1))
 }
 
-pub const HELP_KEYS: [str; 48] = [
+pub const HELP_KEYS: [str; 50] = [
     "Ctrl+P", "Commands: every action, filter, tab and sort",
     "F2  a  paste", "Add a torrent (or just paste a magnet)",
     "F4  p", "Pause (on ice)",
@@ -668,6 +669,7 @@ pub const HELP_KEYS: [str; 48] = [
     "F11", "Options: theme, background, hints, removing",
     "C  right-click header", "Columns: show, hide and order",
     "t", "Alternative limits on or off",
+    "b", "Donor card: what you have given, and the awards",
     "+ -  Space", "In Content: file priority up, down, skip",
     "f / F", "Next / previous status filter",
     "< >  , .", "Sort by previous / next column",
@@ -835,6 +837,51 @@ pub fn App.draw_columns(mut app: App, mut f: batatui.Frame, area: batatui.Rect) 
         if note != "" { f.render_widget(line_at([batatui.span("$note ", if on { base } else { batatui.fg(app.p.muted) })], .Right), y) }
     }
     f.render_widget(app.keys_line(["Space", "Show", "⇧↑↓", "Move", "R", "Reset", "Esc", "Close"]), inner.row(inner.h - 1))
+}
+
+/// The donor card: lifetime totals, the awards earned and the next one,
+/// and the best speeds as an arcade's high scores.
+pub fn App.draw_donor(app: App, mut f: batatui.Frame, area: batatui.Rect) {
+    let d = app.snap.totals.donor
+    let inner = app.dialog_box(mut f, "Donor Card", centered(area, 70, 19))
+    if inner.h < 15 || inner.w < 66 { return }
+    let since = if d.since == 0 { "" } else { "  ·  since ${transfusion.date_of(d.since.to_i64())}" }
+    f.render_widget(line_at([batatui.span("🩸 BLOOD DONOR", bold(app.p.accent)), batatui.span(since, batatui.fg(app.p.muted))], .Center), inner.row(0))
+    let ratio = match d.ratio_permille() { .Some(r) => "${r / 1000}.${pad_left("${r % 1000 / 10}", 2).replace(" ", "0")}", .None => if d.uploaded == 0 { "-" } else { "∞" } }
+    f.render_widget(app.field("Donated", bytes(d.uploaded)), inner.row(2))
+    f.render_widget(app.field("Received", bytes(d.downloaded)), inner.row(3))
+    f.render_widget(app.field("Ratio", ratio), inner.row(4))
+    // The awards: earned ones lit, the rest hollow.
+    let earned = transfusion.model.badges_earned(d.uploaded)
+    let medals: Vec<batatui.Span> = []
+    for k in 0..transfusion.model.BADGE_NAMES.len() {
+        let on = k < earned
+        medals.push(batatui.span(if on { "◆ " } else { "◇ " }, if on { bold(app.p.emphasis) } else { batatui.fg(app.p.muted) }))
+        medals.push(batatui.span("${transfusion.model.BADGE_NAMES[k]}  ", if on { batatui.fg(app.p.text) } else { batatui.fg(app.p.muted) }))
+    }
+    f.render_widget(batatui.rich(medals), inner.row(6))
+    if earned < transfusion.model.BADGE_GIB.len() {
+        let goal = transfusion.model.BADGE_GIB[earned] * 1_073_741_824
+        let from = if earned == 0 { 0 } else { transfusion.model.BADGE_GIB[earned - 1] * 1_073_741_824 }
+        let permille = std.num.min(1000, (d.uploaded - from) * 1000 / (goal - from))
+        f.render_widget(app.muted_line("Next: ${transfusion.model.BADGE_NAMES[earned]} at ${bytes(goal)} donated"), inner.row(7))
+        f.render_widget(batatui.rich(app.bag(permille, inner.w, app.p.info)), inner.row(8))
+    } else {
+        f.render_widget(batatui.rich([batatui.span("Every award earned. Legendary.", bold(app.p.emphasis))]), inner.row(7))
+    }
+    f.render_widget(line_at([batatui.span("★  HIGH SCORES  ★", bold(app.p.highlight))], .Center), inner.row(10))
+    let scores = [("1ST", "PEAK DOWNLOAD", speed_or_zero(d.peak_down)), ("2ND", "PEAK UPLOAD", speed_or_zero(d.peak_up)), ("3RD", "MOST DONATED", bytes(d.uploaded))]
+    for k in 0..scores.len() {
+        let (place, what, value) = scores[k]
+        let dots = batatui.sub(inner.w, 6 + batatui.width(what) + batatui.width(value) + 2)
+        f.render_widget(batatui.rich([
+            batatui.span("  $place ", bold(app.p.accent)),
+            batatui.span(what, batatui.fg(app.p.info)),
+            batatui.span(" ${batatui.repeat(".", dots)} ", batatui.fg(app.p.border)),
+            batatui.span(value, bold(app.p.emphasis)),
+        ]), inner.row(11 + k))
+    }
+    f.render_widget(app.muted_line("Any key closes this"), inner.row(inner.h - 1))
 }
 
 pub fn App.draw_help(app: App, mut f: batatui.Frame, area: batatui.Rect) {

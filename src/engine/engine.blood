@@ -235,6 +235,13 @@ pub struct Engine {
     pub dht: transfusion.dht.Dht,
     pub dht_resolving: bool = false,
     pub dht_saved: u64 = 0,
+    /// The donor card, whether it was read from `donor.txt`, and the
+    /// torrents' summed counters at the last look (counted from there on).
+    pub donor: transfusion.model.Donor = transfusion.model.Donor {},
+    pub donor_loaded: bool = false,
+    pub donor_saved: u64 = 0,
+    pub seen_up: u64 = 0,
+    pub seen_down: u64 = 0,
     /// Encrypt when dialling (falling back to plain text if allowed), and
     /// accept peers that do not encrypt.
     pub encrypt: bool = true,
@@ -879,6 +886,11 @@ pub fn Engine.tick(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync
         e.portmap_next = std.sys.Clock.now() + PORTMAP_NS
         let _ = jobs.send(Job { torrent: 0, url: PORTMAP, req: transfusion.tracker.Request { info_hash: [0u8; 20], peer_id: e.peer_id, port: e.port.to_u16(), left: 0 } })
     }
+    e.count_donor((std.sys.Clock.wall().ns / 1_000_000_000).to_u64())
+    if std.sys.Clock.now() - e.donor_saved > DHT_SAVE_NS {
+        e.donor_saved = std.sys.Clock.now()
+        e.save_donor()
+    }
     if e.dht_on() {
         let now = std.sys.Clock.now()
         if !e.dht_resolving && e.dht.nodes() < transfusion.dht.LOW {
@@ -998,7 +1010,51 @@ pub fn Engine.close(mut e: Engine, jobs: std.sync.Channel<Job>) needs { std.sys.
 }
 
 /// Write down what is worth starting from next time (the DHT's nodes).
-pub fn Engine.keep(mut e: Engine) needs { std.sys.Fs } { e.save_dht() }
+pub fn Engine.keep(mut e: Engine) needs { std.sys.Fs } {
+    e.save_dht()
+    e.save_donor()
+}
+
+/// Bytes given and taken by the torrents there now, rates summed.
+priv fn Engine.sums(e: Engine) -> (u64, u64, u64, u64) {
+    let up: u64 = 0
+    let down: u64 = 0
+    let up_rate: u64 = 0
+    let down_rate: u64 = 0
+    for it in e.items {
+        up = up + it.uploaded_earlier + it.session.uploaded
+        down = down + it.received_earlier + it.session.received
+        up_rate = up_rate + it.up_rate
+        down_rate = down_rate + it.down_rate
+    }
+    (up, down, up_rate, down_rate)
+}
+
+/// Add what moved since the last look to the donor card; `since` (seconds
+/// since 1970) dates a new card. A torrent removed takes its counts away
+/// with it, which is no loss: it is counted only upward.
+pub fn Engine.count_donor(mut e: Engine, since: u64) needs { std.sys.Fs } {
+    let (up, down, up_rate, down_rate) = e.sums()
+    if !e.donor_loaded {
+        e.donor_loaded = true
+        let text = if e.store == "" { "" } else { std.sys.Fs.read_text(std.path.join_in(std.path.host_flavor(), e.store, "donor.txt")) ?? "" }
+        e.donor = transfusion.model.donor_of(text)
+        if e.donor.since == 0 { e.donor.since = since }
+        e.seen_up = up
+        e.seen_down = down
+    }
+    if up > e.seen_up { e.donor.uploaded = e.donor.uploaded + up - e.seen_up }
+    if down > e.seen_down { e.donor.downloaded = e.donor.downloaded + down - e.seen_down }
+    e.seen_up = up
+    e.seen_down = down
+    if up_rate > e.donor.peak_up { e.donor.peak_up = up_rate }
+    if down_rate > e.donor.peak_down { e.donor.peak_down = down_rate }
+}
+
+priv fn Engine.save_donor(mut e: Engine) needs { std.sys.Fs } {
+    if e.store == "" || !e.donor_loaded { return }
+    std.sys.Fs.write_atomic(std.path.join_in(std.path.host_flavor(), e.store, "donor.txt"), std.bytes.of_str(e.donor.text())) ?? ()
+}
 
 /// Listen for peers on the first free port from `first` (ten tried).
 pub fn Engine.listen(mut e: Engine, first: u64) needs { std.sys.Net } {
@@ -1259,6 +1315,7 @@ pub fn Engine.snapshot(e: Engine) -> transfusion.model.Snapshot {
         down_limit: e.down_limit, up_limit: e.up_limit, alt_down_limit: e.alt_down, alt_up_limit: e.alt_up, alt_speed: e.alt,
         dht_nodes: if e.dht_on() { .Some(e.dht.nodes()) } else { .None },
         port: if e.listener >= 0 { e.port } else { 0 }, port_mapped: e.port_mapped, port_note: e.port_note.clone(),
+        donor: e.donor,
     }
     let rows: Vec<transfusion.model.Row> = []
     for it in e.items {

@@ -972,3 +972,24 @@ test "the bag's fill runs magenta to cyan in Synthwave, plain when not downloadi
     assert mix(rgb(0x000000), rgb(0xffffff), 1, 2) == rgb(0x7f7f7f)
     assert mix(.Red, .Blue, 1, 4) == .Red && mix(.Red, .Blue, 3, 4) == .Blue
 }
+
+test "donor awards, the card's file, and the ratio" {
+    let g: u64 = 1_073_741_824
+    assert transfusion.model.badges_earned(0) == 0 && transfusion.model.badges_earned(g) == 1
+    assert transfusion.model.badges_earned(99 * g) == 3 && transfusion.model.badges_earned(2048 * g) == 6
+    let d = transfusion.model.Donor { uploaded: 3 * g, downloaded: 2 * g, peak_up: 5, peak_down: 6, since: 7 }
+    assert transfusion.model.donor_of(d.text()) == d
+    assert transfusion.model.donor_of("garbage\nuploaded x\n") == transfusion.model.Donor {}
+    assert d.ratio_permille() == .Some(1500) && transfusion.model.Donor {}.ratio_permille().is_none()
+}
+
+test "b shows the donor card: totals, awards earned, the next one, high scores" {
+    let r = transfusion.Runner.new()
+    let _ = r.handle(.Key("b"))
+    let s = screen(mut r, 140, 36)
+    for want in ["Donor Card", "🩸 BLOOD DONOR", "since 2025-01-01", "Donated", "187.", "Ratio", "◆ Gold", "◇ Platinum", "◇ Diamond", "Next: Platinum at 500.00 GiB donated", "★  HIGH SCORES  ★", "1ST PEAK DOWNLOAD", "38.00 MiB/s"] {
+        assert s.contains(want)
+    }
+    let _ = r.handle(.Key("x"))
+    assert !screen(mut r, 140, 36).contains("Donor Card")
+}
