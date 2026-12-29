@@ -2,14 +2,20 @@ namespace transfusion
 
 test "settings load at the start and save on the way out, only when changed" {
     provide { std.sys.MemFs, std.sys.Env.Test, std.sys.Stdio.Capture } {
+        // Every platform's folder under the home: ~/.config, Application
+        // Support, AppData.
         std.sys.Env.Test.set("HOME", "/home/ada")
-        let file = "/home/ada/.config/transfusion/config.toml"
+        std.sys.Env.Test.set("USERPROFILE", "/home/ada")
+        std.sys.Env.Test.set("APPDATA", "/home/ada/AppData/Roaming")
+        let file = transfusion.config.path() ?? ""
+        assert file.ends_with("config.toml")
         // First run: no file, nothing changed, nothing written.
         let r = Runner.new()
         let where = r.load_settings()
         assert where is .Some(w) && w == file
         assert r.app.config_note == "Saved on quit to"
-        assert r.app.config_file == "~/.config/transfusion/config.toml"
+        assert r.app.config_file == transfusion.config.tilde(file)
+        assert r.app.config_file.starts_with("~")
         let before = transfusion.config.encode(r.app.settings())
         save_settings(where, before, r.app.settings())
         assert !std.sys.Fs.exists(file)?
@@ -30,20 +36,23 @@ test "settings load at the start and save on the way out, only when changed" {
 test "a broken file is reported, its defaults used, and never written over" {
     provide { std.sys.MemFs, std.sys.Env.Test, std.sys.Stdio.Capture } {
         std.sys.Env.Test.set("XDG_CONFIG_HOME", "/cfg")
+        std.sys.Env.Test.set("APPDATA", "/cfg")
+        std.sys.Env.Test.set("HOME", "/home/ada")
+        let file = transfusion.config.path() ?? ""
         std.sys.Fs.create_dir("/cfg")?
-        std.sys.Fs.create_dir("/cfg/transfusion")?
+        std.sys.Fs.create_dir(std.path.parent(file)?)?
         let broken = "[ui]\ntheme = \"nord\n"
-        std.sys.Fs.write("/cfg/transfusion/config.toml", std.bytes.of_str(broken))?
+        std.sys.Fs.write(file, std.bytes.of_str(broken))?
         let r = Runner.new()
         let where = r.load_settings()
         assert where is .None
         assert r.app.notice_error
         assert r.app.notice.starts_with("config.toml: line ")
         assert r.app.config_note == "Not saved: fix or remove"
-        assert r.app.config_file == "/cfg/transfusion/config.toml"
+        assert r.app.config_file == file
         r.app.set_theme(3)
         save_settings(where, "", r.app.settings())
-        assert std.sys.Fs.read_text("/cfg/transfusion/config.toml")? == broken
+        assert std.sys.Fs.read_text(file)? == broken
     }
 }
 

@@ -92,7 +92,8 @@ pub fn connect_refused() -> std.sys.IoKind needs { std.sys.Net } {
         e => return e.kind
     }
     try {
-        let fd = std.sys.Net.connect(std.sys.SocketAddr.localhost(port), .Some(timeout_ms(1000)))?
+        // Windows retries a refused connection for about 2 s first.
+        let fd = std.sys.Net.connect(std.sys.SocketAddr.localhost(port), .Some(timeout_ms(5000)))?
         std.sys.Net.close_quiet(move fd)
         std.sys.IoKind.Invalid
     } catch {

@@ -198,7 +198,8 @@ test "a refused connection says so" {
             std.sys.Net.local_port(l)?
         } catch { std.sys.IoError { .. } => 1 }
         let why = try {
-            let fd = dial(std.sys.SocketAddr.localhost(port), 1000 * MS)?
+            // Windows retries a refused connection for about 2 s first.
+            let fd = dial(std.sys.SocketAddr.localhost(port), 5000 * MS)?
             std.sys.Net.close_quiet(move fd)
             Why.Other
         } catch { NetError { why, .. } => why }

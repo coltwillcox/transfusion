@@ -1,0 +1,6 @@
+# LF everywhere, Windows checkouts included: tests compare multi-line string
+# literals with what the program prints, and Git's CRLF conversion would put
+# \r into the literals.
+* text=auto eol=lf
+*.png binary
+*.ico binary
