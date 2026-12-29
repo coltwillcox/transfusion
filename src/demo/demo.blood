@@ -404,7 +404,7 @@ pub fn eta(r: transfusion.model.Row) -> Option<u64> {
     .Some((r.size - r.done) / r.down_rate)
 }
 
-pub const CLIENTS: [str; 6] = ["qBittorrent/5.1.2", "Transmission 4.0.6", "Deluge 2.1.1", "libtorrent/2.0.11", "rTorrent 0.15.1", "Transfusion 0.2.0"]
+pub const CLIENTS: [str; 6] = ["qBittorrent/5.1.2", "Transmission 4.0.6", "Deluge 2.1.1", "libtorrent/2.0.11", "rTorrent 0.15.1", "Transfusion 0.3.0"]
 
 pub fn Demo.detail(d: Demo, t: Fake, tab: transfusion.model.Tab) -> transfusion.model.Detail {
     let out = transfusion.model.Detail { id: t.row.id, tab }
