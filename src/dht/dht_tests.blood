@@ -1,0 +1,117 @@
+namespace transfusion.dht
+
+priv fn id(n: u64) -> [u8; 20] { std.crypto.sha1(std.bytes.of_str("node $n")) }
+
+priv fn at(port: u64) -> std.sys.SocketAddr { std.sys.SocketAddr.localhost(port.to_u16()) }
+
+test "queries and replies read back as written" {
+    let me = id(1)
+    let hash = id(99)
+    match parse(query([1u8, 2], .AnnouncePeer, me, hash, 6881, [7u8, 7, 7]))? {
+        .Query { t, method, id: who, target, port, token, .. } => {
+            assert t == [1u8, 2] && method is .AnnouncePeer && who == me && target == hash && port == 6881 && token == [7u8, 7, 7]
+        },
+        _ => assert false,
+    }
+    match parse(query([3u8], .Ping, me, hash, 0, []))? {
+        .Query { method, .. } => assert method is .Ping,
+        _ => assert false,
+    }
+    let nodes = [Node { id: id(2), addr: at(4000) }, Node { id: id(3), addr: at(4001) }]
+    match parse(reply([9u8], me, nodes, [at(51413)], [5u8, 5]))? {
+        .Reply { t, id: who, nodes: back, values, token } => {
+            assert t == [9u8] && who == me && token == [5u8, 5]
+            assert back == nodes.to_vec()
+            assert values == [at(51413)]
+        },
+        _ => assert false,
+    }
+    match parse(fault([4u8], 203, "bad token"))? {
+        .Fault { code, text, .. } => assert code == 203 && text == "bad token",
+        _ => assert false,
+    }
+    let why = try { let _ = parse(std.bytes.of_str("d1:t1:a1:y1:qe"))?; "" } catch { KrpcError { msg } => msg }
+    assert why == "no body"
+}
+
+test "distances, and a table that keeps K nodes a bucket" {
+    let a: [u8; 20] = [0u8; 20]
+    let b: [u8; 20] = [0u8; 20]
+    b[0] = 0x10u8
+    assert shared_bits(a, b) == 3
+    assert shared_bits(a, a) == 160
+    assert closer(distance(a, a), distance(a, b))
+    let t = Table { me: a }
+    // Ids whose first bit differs from ours: all in one bucket.
+    for n in 0..12u64 {
+        let x: [u8; 20] = [0u8; 20]
+        x[0] = 0x80u8
+        x[19] = n.to_u8()
+        t.heard(Node { id: x, addr: at(5000 + n) }, 1)
+    }
+    assert t.len() == K
+    // A failing node gives up its place.
+    t.failed(at(5000))
+    t.failed(at(5000))
+    let y: [u8; 20] = [0u8; 20]
+    y[0] = 0x80u8
+    y[19] = 200u8
+    t.heard(Node { id: y, addr: at(6000) }, 2)
+    assert t.len() == K
+    assert t.closest(y, 1)[0].addr == at(6000)
+    // Closest first.
+    let near: [u8; 20] = [0u8; 20]
+    near[0] = 0x80u8
+    near[19] = 3u8
+    let c = t.closest(near, 3)
+    assert c.len() == 3 && c[0].id == near
+}
+
+test "the table kept as text comes back" {
+    let d = Dht.new(id(1), [1u8])
+    d.table.heard(Node { id: id(2), addr: at(4000) }, 1)
+    let (me, addrs) = kept_of(d.text())
+    assert me == id(1)
+    assert addrs == [at(4000)]
+}
+
+priv fn step_all(mut nodes: Vec<Dht>, ms: u64) needs { std.sys.Net, std.sys.Clock, std.sys.Poll } {
+    let until = transfusion.net.deadline_in(ms * transfusion.net.MS)
+    while std.sys.Clock.now() < until {
+        let now = std.sys.Clock.now()
+        for k in 0..nodes.len() { nodes[k].step(now) }
+        let _ = transfusion.net.raw_wait([], 1_000_000) ?? []
+    }
+}
+
+test "six nodes: one announces, another finds it" {
+    provide { std.sys.Host } {
+        let nodes: Vec<Dht> = []
+        for n in 0..6u64 {
+            let d = Dht.new(id(n), [n.to_u8()])
+            assert d.open(0)
+            nodes.push(d)
+        }
+        let first = at(nodes[0].port)
+        let now = std.sys.Clock.now()
+        for k in 1..nodes.len() { nodes[k].add_bootstrap([first], now) }
+        step_all(mut nodes, 500)
+        for k in 0..nodes.len() { assert nodes[k].nodes() >= 2 }
+        let hash = id(1000)
+        nodes[3].lookup(hash, 7777, std.sys.Clock.now())
+        let until = transfusion.net.deadline_in(5_000 * transfusion.net.MS)
+        while !nodes[3].idle(hash) && std.sys.Clock.now() < until { step_all(mut nodes, 20) }
+        assert nodes[3].idle(hash)
+        // The announce needs a moment to land.
+        step_all(mut nodes, 200)
+        nodes[5].lookup(hash, 0, std.sys.Clock.now())
+        let found: Vec<std.sys.SocketAddr> = []
+        let until2 = transfusion.net.deadline_in(5_000 * transfusion.net.MS)
+        while found.len() == 0 && std.sys.Clock.now() < until2 {
+            step_all(mut nodes, 20)
+            for a in nodes[5].take_peers(hash) { found.push(a) }
+        }
+        for k in 0..nodes.len() { nodes[k].close() }
+        assert found == [at(7777)]
+    }
+}

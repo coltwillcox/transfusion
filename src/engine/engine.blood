@@ -47,6 +47,10 @@ pub fn worker(jobs: std.sync.Channel<Job>, answers: std.sync.Channel<Answer>)
     loop {
         let job = jobs.recv() catch { std.sync.ChannelClosed { .. } => return }
         let event = job.req.event
+        if job.url == BOOTSTRAP {
+            let _ = answers.send(Answer { torrent: 0, url: BOOTSTRAP, event, resp: transfusion.tracker.Response { peers: bootstrap_addrs() }, error: "" })
+            continue
+        }
         let a = try {
             Answer { torrent: job.torrent, url: job.url.clone(), event, resp: transfusion.tracker.announce_to(job.url, job.req)?, error: "" }
         } catch {
@@ -55,6 +59,40 @@ pub fn worker(jobs: std.sync.Channel<Job>, answers: std.sync.Channel<Answer>)
         let _ = answers.send(a)
     }
 }
+
+/// The job that resolves the DHT's bootstrap nodes (DNS can be slow: not
+/// on the interface's loop).
+pub const BOOTSTRAP: str = "dht:bootstrap"
+
+/// Well-known DHT nodes that answer anyone, to start from.
+pub const BOOTSTRAP_HOSTS: [str; 3] = ["router.bittorrent.com", "dht.transmissionbt.com", "router.utorrent.com"]
+
+pub fn bootstrap_addrs() -> Vec<std.sys.SocketAddr> needs { std.sys.Dns } {
+    let out: Vec<std.sys.SocketAddr> = []
+    for h in BOOTSTRAP_HOSTS {
+        // A host that does not resolve is skipped: the others may.
+        let ips = std.sys.Dns.resolve(h) catch {
+            std.sys.DnsError.InvalidHost { .. } => continue,
+            std.sys.DnsError.NotFound { .. } => continue,
+            std.sys.DnsError.TemporaryFailure { .. } => continue,
+            std.sys.DnsError.ServerFailure { .. } => continue,
+            std.sys.DnsError.OutOfMemory { .. } => continue,
+            std.sys.DnsError.Platform { .. } => continue,
+        }
+        for ip in ips {
+            let a = std.sys.SocketAddr.parse_ip(ip, 6881u16) catch { std.Malformed { .. } => continue }
+            if a.is_v4() { out.push(a) }
+        }
+    }
+    out
+}
+
+/// How often a torrent asks the DHT for peers: often while it fetches,
+/// less once it seeds.
+pub const DHT_FETCHING_NS: u64 = 300_000_000_000
+pub const DHT_SEEDING_NS: u64 = 1_800_000_000_000
+/// How often the DHT's nodes are written down.
+pub const DHT_SAVE_NS: u64 = 120_000_000_000
 
 pub struct Tracker {
     pub url: str,
@@ -102,6 +140,8 @@ pub struct Item {
     pub up_rate: u64 = 0,
     pub sent_before: u64 = 0,
     pub uploaded_earlier: u64 = 0,
+    /// When to ask the DHT for peers next.
+    pub dht_next: u64 = 0,
 }
 
 /// A peer that connected to us, its handshake not read yet.
@@ -162,12 +202,46 @@ pub struct Engine {
     pub last_turn: u64 = 0,
     pub down_carry: u64 = 0,
     pub up_carry: u64 = 0,
+    /// The DHT node; its socket is -1 when it is off.
+    pub dht: transfusion.dht.Dht,
+    pub dht_resolving: bool = false,
+    pub dht_saved: u64 = 0,
 }
 
 pub fn Engine.new(home: str, peer_id: [u8; 20]) -> Engine {
     let downloads = if home == "" { "Downloads" } else { std.path.join_in(std.path.host_flavor(), home, "Downloads") }
-    Engine { peer_id, home: home.clone(), default_dir: downloads }
+    Engine { peer_id, home: home.clone(), default_dir: downloads, dht: transfusion.dht.Dht.new([0u8; 20], []) }
 }
+
+/// Whether the DHT is running.
+pub fn Engine.dht_on(e: Engine) -> bool { e.dht.raw >= 0 }
+
+/// Start the DHT on our port (or any, if that is taken), with the id and
+/// nodes kept by the last run; `random` seeds a new id and the tokens.
+pub fn Engine.start_dht(mut e: Engine, random: [u8]) needs { std.sys.Net, std.sys.Fs, std.sys.Clock } {
+    let text = if e.store == "" { "" } else {
+        std.sys.Fs.read_text(std.path.join_in(std.path.host_flavor(), e.store, "dht.txt")) ?? ""
+    }
+    let (kept, addrs) = transfusion.dht.kept_of(text)
+    let me = if kept == [0u8; 20] {
+        let seed = e.peer_id.to_vec()
+        for b in random { seed.push(b) }
+        std.crypto.sha1(seed)
+    } else { kept }
+    e.dht = transfusion.dht.Dht.new(me, random)
+    if !e.dht.open(e.port) && !e.dht.open(0) { return }
+    let now = std.sys.Clock.now()
+    e.dht_saved = now
+    e.dht.add_bootstrap(addrs, now)
+}
+
+priv fn Engine.save_dht(mut e: Engine) needs { std.sys.Fs } {
+    if e.store == "" || !e.dht_on() || e.dht.nodes() == 0 { return }
+    std.sys.Fs.write_atomic(std.path.join_in(std.path.host_flavor(), e.store, "dht.txt"), std.bytes.of_str(e.dht.text())) ?? ()
+}
+
+/// 40 hex digits or 32 base32 letters: an info-hash on its own.
+pub fn is_hash(s: str) -> bool { (s.len() == 40 || s.len() == 32) && transfusion.meta.hash_of(s) is .Some(_) }
 
 /// `~` and `~/x` under the home folder; other paths as they are.
 pub fn Engine.expand(e: Engine, path: str) -> str {
@@ -189,11 +263,6 @@ pub fn Engine.find(e: Engine, id: u64) -> Option<u64> {
 pub fn not_a_file(source: str) -> str {
     let s = std.text.ascii_lower_str(std.text.trim(source))
     if s.starts_with("http://") || s.starts_with("https://") { return "torrent URLs come later: download the .torrent file and add that" }
-    if s.len() == 40 || s.len() == 32 {
-        let hex = true
-        for i in 0..s.len() { let c = s.byte(i); if !((c >= '0' && c <= '9') || (c >= 'a' && c <= 'z')) { hex = false } }
-        if hex { return "info hashes need the DHT, which comes later: add the .torrent file for now" }
-    }
     ""
 }
 
@@ -211,6 +280,7 @@ priv fn Engine.add(mut e: Engine, source: str, save_path: str, paused: bool) nee
     let dir = e.expand(save_path)
     let src = std.text.trim(source)
     if std.text.ascii_lower_str(src).starts_with("magnet:") { return e.add_magnet(src, dir, paused, now) }
+    if is_hash(src) { return e.add_magnet("magnet:?xt=urn:btih:$src", dir, paused, now) }
     let why = not_a_file(src)
     if why != "" { return e.add_failed(transfusion.demo.name_of(src), why, dir, now) }
     let path = e.expand(src)
@@ -260,7 +330,7 @@ priv fn Engine.add_magnet(mut e: Engine, link: str, dir: str, paused: bool, now:
         transfusion.meta.Error { msg } => return e.add_failed(transfusion.demo.name_of(link), msg, dir, now),
     }
     for it in e.items { if it.t.info_hash == m.info_hash && (it.t.size > 0 || it.magnet != "") { return } }
-    if m.trackers.len() == 0 { return e.add_failed(if m.name == "" { transfusion.meta.hex(m.info_hash) } else { m.name.clone() }, "this magnet names no trackers, and finding peers without them needs the DHT, which comes later", dir, now) }
+    if m.trackers.len() == 0 && !e.dht_on() { return e.add_failed(if m.name == "" { transfusion.meta.hex(m.info_hash) } else { m.name.clone() }, "this magnet names no trackers, and finding peers without them needs the DHT, which comes later", dir, now) }
     let s = transfusion.download.Session.for_magnet(m.info_hash, dir, e.peer_id)
     s.t.name = if m.name == "" { transfusion.meta.hex(m.info_hash) } else { m.name.clone() }
     let item = Item { id: e.next_id, t: s.t.clone(), magnet: std.text.trim(link), dir: dir.clone(), added: now, session: s, paused }
@@ -524,11 +594,15 @@ pub fn Engine.apply(mut e: Engine, cmd: transfusion.model.Command, jobs: std.syn
 }
 
 /// Take in what the workers found.
-priv fn Engine.take_answers(mut e: Engine, answers: std.sync.Channel<Answer>) needs { std.sys.Clock } {
+priv fn Engine.take_answers(mut e: Engine, answers: std.sync.Channel<Answer>) needs { std.sys.Clock, std.sys.Net } {
     let got: Vec<Answer> = []
     let _ = answers.drain(mut got)
     let now = std.sys.Clock.now()
     for a in got {
+        if a.torrent == 0 && a.url == BOOTSTRAP {
+            e.dht.add_bootstrap(a.resp.peers, now)
+            continue
+        }
         let k = match e.find(a.torrent) { .Some(k) => k, .None => continue }
         for j in 0..e.items[k].trackers.len() {
             if e.items[k].trackers[j].url != a.url { continue }
@@ -586,6 +660,18 @@ pub fn Engine.tick(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync
     needs { std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Fs, std.tasks.Tasks } {
     e.take_answers(answers)
     e.take_incoming()
+    if e.dht_on() {
+        let now = std.sys.Clock.now()
+        if !e.dht_resolving && e.dht.nodes() < transfusion.dht.LOW {
+            e.dht_resolving = true
+            let _ = jobs.send(Job { torrent: 0, url: BOOTSTRAP, req: transfusion.tracker.Request { info_hash: [0u8; 20], peer_id: e.peer_id, port: 0, left: 0 } })
+        }
+        e.dht.step(now)
+        if now - e.dht_saved > DHT_SAVE_NS {
+            e.dht_saved = now
+            e.save_dht()
+        }
+    }
     let running: u64 = 0
     for it in e.items { if !it.paused && it.error == "" && it.check.is_none() { running = running + 1 } }
     let wait = if running == 0 { 0 } else { 8_000_000 / running }
@@ -621,6 +707,7 @@ pub fn Engine.tick(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync
             }
         }
         e.announce_due(k, jobs)
+        e.ask_dht(k)
         e.items[k].session.down_allow = down_share
         e.items[k].session.up_allow = up_share
         e.items[k].session.limits.turn_ns = wait
@@ -655,6 +742,19 @@ pub fn Engine.tick(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync
     }
 }
 
+/// Torrent `k`'s turn with the DHT: peers found go to its session, and a
+/// new lookup starts when one is due (never for private torrents).
+priv fn Engine.ask_dht(mut e: Engine, k: u64) needs { std.sys.Net, std.sys.Clock } {
+    if !e.dht_on() || e.items[k].t.private { return }
+    let hash = e.items[k].t.info_hash
+    let found = e.dht.take_peers(hash)
+    if found.len() > 0 { let _ = e.items[k].session.add_addrs(found) }
+    let now = std.sys.Clock.now()
+    if now < e.items[k].dht_next { return }
+    e.items[k].dht_next = now + if e.items[k].session.done() { DHT_SEEDING_NS } else { DHT_FETCHING_NS }
+    e.dht.lookup(hash, e.port, now)
+}
+
 /// Close every connection and say goodbye to the trackers.
 pub fn Engine.close(mut e: Engine, jobs: std.sync.Channel<Job>) needs { std.sys.Net } {
     for k in 0..e.items.len() { if !e.items[k].paused { e.halt(k, jobs) } }
@@ -662,7 +762,11 @@ pub fn Engine.close(mut e: Engine, jobs: std.sync.Channel<Job>) needs { std.sys.
     e.incoming = []
     if e.listener >= 0 { transfusion.net.raw_close(e.listener) }
     e.listener = -1
+    e.dht.close()
 }
+
+/// Write down what is worth starting from next time (the DHT's nodes).
+pub fn Engine.keep(mut e: Engine) needs { std.sys.Fs } { e.save_dht() }
 
 /// Listen for peers on the first free port from `first` (ten tried).
 pub fn Engine.listen(mut e: Engine, first: u64) needs { std.sys.Net } {
@@ -863,6 +967,7 @@ priv fn file_done(it: Item, f: u64) -> u64 {
 pub fn Engine.snapshot(e: Engine) -> transfusion.model.Snapshot {
     let totals = transfusion.model.Totals {
         down_limit: e.down_limit, up_limit: e.up_limit, alt_down_limit: e.alt_down, alt_up_limit: e.alt_up, alt_speed: e.alt,
+        dht_nodes: if e.dht_on() { .Some(e.dht.nodes()) } else { .None },
     }
     let rows: Vec<transfusion.model.Row> = []
     for it in e.items {

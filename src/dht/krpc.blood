@@ -1,0 +1,170 @@
+namespace transfusion.dht
+
+// KRPC, the DHT's messages (BEP 5): bencoded dictionaries over UDP. A query
+// is `{t, y: "q", q: method, a: {id, ...}}`, a reply `{t, y: "r", r: {id,
+// ...}}`, an error `{t, y: "e", e: [code, text]}`. `t` pairs a reply with
+// its query. Nodes travel compact: 20 id bytes, 4 address bytes and a port.
+
+/// A DHT node: its 160-bit id and where it listens.
+@derive(Copy, Eq)
+pub struct Node {
+    pub id: [u8; 20],
+    pub addr: std.sys.SocketAddr,
+}
+
+@derive(Copy, Eq)
+pub enum Method { Ping, FindNode, GetPeers, AnnouncePeer }
+
+/// What a datagram says.
+pub enum Msg {
+    Query { t: Vec<u8>, method: Method, id: [u8; 20], target: [u8; 20], port: u64, implied_port: bool, token: Vec<u8> },
+    Reply { t: Vec<u8>, id: [u8; 20], nodes: Vec<Node>, values: Vec<std.sys.SocketAddr>, token: Vec<u8> },
+    Fault { t: Vec<u8>, code: i64, text: str },
+}
+
+pub struct KrpcError { pub msg: str }
+
+/// The most nodes or peers one reply is read for.
+pub const MAX_LIST: u64 = 100
+
+priv fn b(s: str) -> transfusion.bencode.Value { transfusion.bencode.Value.str(s) }
+priv fn raw(v: [u8]) -> transfusion.bencode.Value { transfusion.bencode.Value.Bytes { v: v.to_vec() } }
+priv fn int(v: u64) -> transfusion.bencode.Value { transfusion.bencode.Value.Int { v: v.to_i64() } }
+
+priv fn method_name(m: Method) -> str {
+    match m { .Ping => "ping", .FindNode => "find_node", .GetPeers => "get_peers", .AnnouncePeer => "announce_peer" }
+}
+
+/// A query. `target` is the node sought (find_node) or the info-hash
+/// (get_peers, announce_peer); `port` and `token` are announce_peer's.
+pub fn query(t: [u8], method: Method, id: [u8; 20], target: [u8; 20], port: u64, token: [u8]) -> Vec<u8> {
+    let a: Vec<(str, transfusion.bencode.Value)> = [("id", raw(id))]
+    match method {
+        .Ping => {},
+        .FindNode => a.push(("target", raw(target))),
+        .GetPeers => a.push(("info_hash", raw(target))),
+        .AnnouncePeer => {
+            a.push(("info_hash", raw(target)))
+            a.push(("port", int(port)))
+            a.push(("token", raw(token)))
+        },
+    }
+    transfusion.bencode.encode(transfusion.bencode.Value.dict([
+        ("a", transfusion.bencode.Value.dict(a)), ("q", b(method_name(method))), ("t", raw(t)), ("y", b("q")),
+    ]))
+}
+
+/// A reply: `nodes` closest to what was asked, `values` peers (get_peers),
+/// `token` for a later announce (get_peers; empty for none).
+pub fn reply(t: [u8], id: [u8; 20], nodes: [Node], values: [std.sys.SocketAddr], token: [u8]) -> Vec<u8> {
+    let r: Vec<(str, transfusion.bencode.Value)> = [("id", raw(id))]
+    if nodes.len() > 0 { r.push(("nodes", raw(compact_nodes(nodes)))) }
+    if token.len() > 0 { r.push(("token", raw(token))) }
+    if values.len() > 0 {
+        let vs: Vec<transfusion.bencode.Value> = []
+        for v in values { if compact_addr(v) is .Some(c) { vs.push(raw(c)) } }
+        r.push(("values", transfusion.bencode.Value.List { items: vs }))
+    }
+    transfusion.bencode.encode(transfusion.bencode.Value.dict([("r", transfusion.bencode.Value.dict(r)), ("t", raw(t)), ("y", b("r"))]))
+}
+
+/// An error reply: 201 generic, 203 protocol, 204 method unknown.
+pub fn fault(t: [u8], code: u64, text: str) -> Vec<u8> {
+    transfusion.bencode.encode(transfusion.bencode.Value.dict([
+        ("e", transfusion.bencode.Value.List { items: [int(code), b(text)] }), ("t", raw(t)), ("y", b("e")),
+    ]))
+}
+
+/// An IPv4 address in 6 bytes; IPv6 has no place in this table.
+pub fn compact_addr(a: std.sys.SocketAddr) -> Option<Vec<u8>> {
+    match a.ip() {
+        .V4(ip) => {
+            let out = ip.octets().to_vec()
+            let port = a.port().to_u64()
+            out.push((port >> 8).to_u8())
+            out.push((port & 0xff).to_u8())
+            .Some(out)
+        },
+        .V6(_) => .None,
+    }
+}
+
+pub fn compact_nodes(nodes: [Node]) -> Vec<u8> {
+    let out: Vec<u8> = []
+    for n in nodes {
+        if compact_addr(n.addr) is .Some(c) {
+            for x in n.id { out.push(x) }
+            for x in c { out.push(x) }
+        }
+    }
+    out
+}
+
+priv fn addr_at(bytes: [u8], at: u64) -> std.sys.SocketAddr {
+    let port = bytes[at + 4].to_u64() * 256 + bytes[at + 5].to_u64()
+    std.sys.SocketAddr.v4(std.sys.Ipv4Addr.from_octets([bytes[at], bytes[at + 1], bytes[at + 2], bytes[at + 3]]), port.to_u16())
+}
+
+priv fn id_of(v: [u8]) -> Option<[u8; 20]> {
+    if v.len() != 20 { return .None }
+    let id: [u8; 20] = [0u8; 20]
+    for i in 0..20 { id[i] = v[i] }
+    .Some(id)
+}
+
+priv fn bad(msg: str) -> KrpcError { KrpcError { msg: msg.clone() } }
+
+/// A datagram read.
+pub fn parse(data: [u8]) -> Msg fails { KrpcError } {
+    let d = transfusion.bencode.decode(data.to_vec()) catch { transfusion.bencode.Error { msg, .. } => fail bad(msg) }
+    let root = transfusion.bencode.ROOT
+    if d.kind(root) != .Dict { fail bad("not a dictionary") }
+    let t = match d.get(root, "t") { .Some(n) => d.bytes(n), .None => fail bad("no transaction id") }
+    let y = match d.get(root, "y") { .Some(n) => d.text(n), .None => fail bad("no message type") }
+    if y == "e" {
+        let (code, text) = match d.get(root, "e") {
+            .Some(n) => {
+                let kids = d.children(n)
+                (if kids.len() > 0 { d.int_of(kids[0]) ?? 0 } else { 0 }, if kids.len() > 1 { d.text(kids[1]) } else { "" })
+            },
+            .None => (0i64, ""),
+        }
+        return .Fault { t, code, text }
+    }
+    let body_key = if y == "q" { "a" } else if y == "r" { "r" } else { fail bad("message type \"$y\"") }
+    let body = match d.get(root, body_key) { .Some(n) => n, .None => fail bad("no body") }
+    if d.kind(body) != .Dict { fail bad("body not a dictionary") }
+    let id = match d.get(body, "id") { .Some(n) => id_of(d.bytes(n)) ?? fail bad("bad node id"), .None => fail bad("no node id") }
+    let token = match d.get(body, "token") { .Some(n) => d.bytes(n), .None => [] }
+    if y == "q" {
+        let name = match d.get(root, "q") { .Some(n) => d.text(n), .None => fail bad("no method") }
+        let method: Method = if name == "ping" { .Ping } else if name == "find_node" { .FindNode } else if name == "get_peers" { .GetPeers } else if name == "announce_peer" { .AnnouncePeer } else { fail bad("method \"$name\"") }
+        let key = if name == "find_node" { "target" } else { "info_hash" }
+        let target: [u8; 20] = match d.get(body, key) { .Some(n) => id_of(d.bytes(n)) ?? fail bad("bad $key"), .None => if method is .Ping { [0u8; 20] } else { fail bad("no $key") } }
+        let port = match d.get(body, "port") { .Some(n) => d.int_of(n) ?? 0, .None => 0 }
+        let implied = match d.get(body, "implied_port") { .Some(n) => (d.int_of(n) ?? 0) != 0, .None => false }
+        return .Query { t, method, id, target, port: if port > 0 && port < 65536 { port.to_u64() } else { 0 }, implied_port: implied, token }
+    }
+    let nodes: Vec<Node> = []
+    if d.get(body, "nodes") is .Some(n) {
+        let bytes = d.bytes(n)
+        let at: u64 = 0
+        while at + 26 <= bytes.len() && nodes.len() < MAX_LIST {
+            let nid = id_of(bytes[at..at + 20]) ?? [0u8; 20]
+            let addr = addr_at(bytes, at + 20)
+            if addr.port() != 0u16 { nodes.push(Node { id: nid, addr }) }
+            at = at + 26
+        }
+    }
+    let values: Vec<std.sys.SocketAddr> = []
+    if d.get(body, "values") is .Some(n) {
+        for v in d.children(n) {
+            let bytes = d.bytes(v)
+            if bytes.len() == 6 && values.len() < MAX_LIST {
+                let a = addr_at(bytes, 0)
+                if a.port() != 0u16 { values.push(a) }
+            }
+        }
+    }
+    .Reply { t, id, nodes, values, token }
+}

@@ -41,7 +41,7 @@ priv fn settle(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync.Cha
 test "sources that are not files say what to do instead" {
     assert not_a_file("magnet:?xt=urn:btih:abc") == ""
     assert not_a_file("https://example.org/a.torrent").starts_with("torrent URLs come later")
-    assert not_a_file("0123456789abcdef0123456789abcdef01234567").starts_with("info hashes need the DHT")
+    assert is_hash("0123456789abcdef0123456789abcdef01234567") && !is_hash("0123")
     assert not_a_file("/home/ada/a.torrent") == ""
     let e = engine()
     assert e.expand("") == std.path.join_in(std.path.host_flavor(), "/home/ada", "Downloads")
@@ -487,6 +487,57 @@ test "a magnet without trackers, or with a bad hash, says why" {
             assert rows[0].name == "Bunny" && rows[0].status == .Hemorrhage && rows[0].error.contains("needs the DHT")
             assert rows[1].status == .Hemorrhage && rows[1].error.starts_with("the info-hash in this magnet")
             jobs.close()
+        }
+    }
+}
+
+test "with the DHT on, a magnet without trackers finds its seed" {
+    provide { std.sys.Host, std.tasks.PoolTasks } {
+        provide { std.sys.MemFs } {
+            let all = content()
+            std.sys.Fs.write("/t.torrent", torrent_bytes(all))?
+            std.sys.Fs.create_dir("/dl")?
+            std.sys.Fs.write("/dl/movie.bin", all)?
+            let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
+            defer std.sync.Channel.release(move jobs)
+            let answers: std.sync.Channel<Answer> = std.sync.Channel.unbounded()
+            defer std.sync.Channel.release(move answers)
+            // A third node, where both start: the DHT's whole world here.
+            let hub = transfusion.dht.Dht.new(std.crypto.sha1(std.bytes.of_str("hub")), [9u8])
+            assert hub.open(0)
+            let hub_addr = std.sys.SocketAddr.localhost(hub.port.to_u16())
+            let a = engine()
+            a.listen(48013)
+            a.start_dht([1u8, 2, 3])
+            assert a.dht_on()
+            a.apply(.Add { source: "/t.torrent", save_path: "/dl", paused: false }, jobs)
+            settle(mut a, jobs, answers)
+            let hash = transfusion.meta.hex(a.items[0].t.info_hash)
+            let b = Engine.new("/home/b", [0x62u8; 20])
+            b.listen(48113)
+            b.start_dht([4u8, 5, 6])
+            b.apply(.Add { source: hash, save_path: "/dl2", paused: false }, jobs)
+            assert b.snapshot().rows[0].status == .Metadata
+            let now = std.sys.Clock.now()
+            a.dht.add_bootstrap([hub_addr], now)
+            b.dht.add_bootstrap([hub_addr], now)
+            let until = transfusion.net.deadline_in(20_000 * transfusion.net.MS)
+            while b.snapshot().rows[0].status != .Donating && std.sys.Clock.now() < until {
+                hub.step(std.sys.Clock.now())
+                a.tick(jobs, answers)
+                b.tick(jobs, answers)
+                // Look again as soon as a lookup ends, not minutes later.
+                if b.dht.idle(b.items[0].t.info_hash) { b.items[0].dht_next = 0 }
+                if a.dht.idle(a.items[0].t.info_hash) { a.items[0].dht_next = 0 }
+            }
+            assert b.snapshot().rows[0].status == .Donating
+            assert std.sys.Fs.read("/dl2/movie.bin")? == all
+            assert b.snapshot().totals.dht_nodes is .Some(_)
+            a.close(jobs)
+            b.close(jobs)
+            hub.close()
+            jobs.close()
+            answers.close()
         }
     }
 }

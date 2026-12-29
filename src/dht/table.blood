@@ -1,0 +1,110 @@
+namespace transfusion.dht
+
+// The routing table (Kademlia): nodes kept by how many leading bits their
+// id shares with ours, at most K for each count. Many close nodes and few
+// far ones: a lookup gets about one bit closer with each answer. A full
+// bucket makes room only by dropping a node that stopped answering.
+
+pub const K: u64 = 8
+/// Failures in a row before a node counts as gone.
+pub const MAX_FAILS: u64 = 2
+
+pub struct Entry {
+    pub node: Node,
+    pub seen: u64,
+    pub fails: u64 = 0,
+}
+
+pub struct Table {
+    pub me: [u8; 20],
+    pub entries: Vec<Entry> = [],
+}
+
+/// `a` xor `b`: the distance between two ids.
+pub fn distance(a: [u8; 20], b: [u8; 20]) -> [u8; 20] {
+    let out: [u8; 20] = [0u8; 20]
+    for i in 0..20 { out[i] = a[i] ^ b[i] }
+    out
+}
+
+/// Whether distance `a` is smaller than `b` (both from `distance`).
+pub fn closer(a: [u8; 20], b: [u8; 20]) -> bool {
+    for i in 0..20 {
+        if a[i] != b[i] { return a[i] < b[i] }
+    }
+    false
+}
+
+/// How many leading bits `a` and `b` share (160 when equal).
+pub fn shared_bits(a: [u8; 20], b: [u8; 20]) -> u64 {
+    for i in 0..20 {
+        let x = a[i] ^ b[i]
+        if x != 0u8 {
+            let n: u64 = 0
+            let m: u8 = 0x80u8
+            while (x & m) == 0u8 {
+                n = n + 1
+                m = m >> 1
+            }
+            return i * 8 + n
+        }
+    }
+    160
+}
+
+pub fn Table.len(t: Table) -> u64 { t.entries.len() }
+
+/// A node was heard from (it queried us, or answered). Kept if its bucket
+/// has room, or a node there that stopped answering gives its place.
+pub fn Table.heard(mut t: Table, n: Node, now: u64) {
+    if n.id == t.me { return }
+    let bucket = shared_bits(t.me, n.id)
+    let count: u64 = 0
+    let worst: Option<u64> = .None
+    for i in 0..t.entries.len() {
+        if t.entries[i].node.id == n.id {
+            t.entries[i].node = n
+            t.entries[i].seen = now
+            t.entries[i].fails = 0
+            return
+        }
+        if shared_bits(t.me, t.entries[i].node.id) == bucket {
+            count = count + 1
+            if t.entries[i].fails >= MAX_FAILS { worst = .Some(i) }
+        }
+    }
+    if count < K {
+        t.entries.push(Entry { node: n, seen: now })
+        return
+    }
+    if worst is .Some(i) { t.entries[i] = Entry { node: n, seen: now } }
+}
+
+/// A query to the node at `addr` went unanswered.
+pub fn Table.failed(mut t: Table, addr: std.sys.SocketAddr) {
+    for i in 0..t.entries.len() {
+        if t.entries[i].node.addr == addr { t.entries[i].fails = t.entries[i].fails + 1 }
+    }
+}
+
+/// The `n` good nodes closest to `target`, closest first.
+pub fn Table.closest(t: Table, target: [u8; 20], n: u64) -> Vec<Node> {
+    let out: Vec<Node> = []
+    for e in t.entries {
+        if e.fails >= MAX_FAILS { continue }
+        let d = distance(e.node.id, target)
+        // Insert in order; the list stays short.
+        let at = out.len()
+        for j in 0..out.len() {
+            if closer(d, distance(out[j].id, target)) {
+                at = j
+                break
+            }
+        }
+        if at < n {
+            out.insert(at, e.node) ?? ()
+            if out.len() > n { let _ = out.pop() ?? e.node }
+        }
+    }
+    out
+}

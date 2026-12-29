@@ -1,0 +1,413 @@
+namespace transfusion.dht
+
+// One DHT node (BEP 5) on a non-blocking UDP socket, run a step at a time
+// from the engine's loop, like the sessions.
+//
+// It answers others' queries (ping, find_node, get_peers, announce_peer),
+// keeps the routing table filled from the nodes that answer, and runs
+// lookups: for an info-hash, ask the closest nodes known for peers, then
+// the closer nodes they name, until the closest K have all answered; then
+// announce to them, so others find us too.
+
+/// Queries in flight for one lookup.
+pub const ALPHA: u64 = 4
+/// An unanswered query gives up after this.
+pub const QUERY_NS: u64 = 3_000_000_000
+/// A lookup ends after this, whatever is left.
+pub const LOOKUP_NS: u64 = 60_000_000_000
+/// Peers announced to us are kept this long.
+pub const STORE_NS: u64 = 1_800_000_000_000
+/// Below this many nodes, the table is filled from the bootstrap nodes.
+pub const LOW: u64 = 32
+/// The most queries in flight in all.
+pub const MAX_PENDING: u64 = 256
+
+pub struct Pending {
+    pub t: Vec<u8>,
+    pub addr: std.sys.SocketAddr,
+    pub sent: u64,
+    /// The lookup it is for (0 for none).
+    pub lookup: u64,
+}
+
+pub struct Cand {
+    pub node: Node,
+    pub asked: bool = false,
+    pub answered: bool = false,
+    pub failed: bool = false,
+    pub token: Vec<u8> = [],
+}
+
+pub struct Lookup {
+    pub id: u64,
+    pub hash: [u8; 20],
+    /// The port to announce at the end; 0 for none.
+    pub port: u64,
+    /// Closest first.
+    pub cands: Vec<Cand> = [],
+    pub found: Vec<std.sys.SocketAddr> = [],
+    /// Found and not yet taken.
+    pub fresh: Vec<std.sys.SocketAddr> = [],
+    pub started: u64,
+    pub done: bool = false,
+}
+
+pub struct Stored {
+    pub hash: [u8; 20],
+    pub peers: Vec<(std.sys.SocketAddr, u64)> = [],
+}
+
+pub struct Dht {
+    pub raw: i32 = -1,
+    pub port: u64 = 0,
+    pub table: Table,
+    pub secret: Vec<u8>,
+    pub pending: Vec<Pending> = [],
+    pub lookups: Vec<Lookup> = [],
+    pub stored: Vec<Stored> = [],
+    pub bootstrap: Vec<std.sys.SocketAddr> = [],
+    pub next_t: u64 = 1,
+    pub next_lookup: u64 = 1,
+    pub last_fill: u64 = 0,
+    /// Datagrams in and out, for the status bar.
+    pub got: u64 = 0,
+    pub sent: u64 = 0,
+}
+
+/// A node with id `me`; `secret` makes the tokens it hands out.
+pub fn Dht.new(me: [u8; 20], secret: [u8]) -> Dht {
+    Dht { table: Table { me }, secret: secret.to_vec() }
+}
+
+/// Bind the UDP socket on `port` (every IPv4 address); false if taken.
+pub fn Dht.open(mut d: Dht, port: u64) -> bool needs { std.sys.Net } {
+    let fd = std.sys.Net.socket(.V4, .Datagram) catch { std.sys.IoError { .. } => return false }
+    let ok = try {
+        std.sys.Net.bind(fd, std.sys.SocketAddr.unspecified(port.to_u16()))?
+        std.sys.Net.set_nonblocking(fd, true)?
+        true
+    } catch { std.sys.IoError { .. } => false }
+    if !ok {
+        std.sys.Net.close_quiet(move fd)
+        return false
+    }
+    let bound = std.sys.Net.local_port(fd) catch { std.sys.IoError { .. } => port.to_u16() }
+    d.port = bound.to_u64()
+    d.raw = std.os.into_raw(move fd)
+    true
+}
+
+pub fn Dht.close(mut d: Dht) needs { std.sys.Net } {
+    if d.raw >= 0 { std.sys.Net.close_quiet(std.os.from_raw(d.raw)) }
+    d.raw = -1
+}
+
+priv fn Dht.send(mut d: Dht, addr: std.sys.SocketAddr, bytes: [u8]) needs { std.sys.Net } {
+    if d.raw < 0 { return }
+    let fd = std.os.from_raw(d.raw)
+    let _ = std.sys.Net.send_to(fd, addr, bytes) ?? 0
+    let _ = std.os.into_raw(move fd)
+    d.sent = d.sent + 1
+}
+
+priv fn Dht.ask(mut d: Dht, addr: std.sys.SocketAddr, method: Method, target: [u8; 20], port: u64, token: [u8], lookup: u64, now: u64) needs { std.sys.Net } {
+    if d.pending.len() >= MAX_PENDING { return }
+    let t: Vec<u8> = [((d.next_t >> 8) & 0xff).to_u8(), (d.next_t & 0xff).to_u8()]
+    d.next_t = if d.next_t >= 0xffff { 1 } else { d.next_t + 1 }
+    d.send(addr, query(t, method, d.table.me, target, port, token))
+    if !(method is .AnnouncePeer) { d.pending.push(Pending { t, addr, sent: now, lookup }) }
+}
+
+/// Where to start when the table is empty: well-known nodes, resolved by
+/// the caller. They are asked for the nodes closest to us.
+pub fn Dht.add_bootstrap(mut d: Dht, addrs: [std.sys.SocketAddr], now: u64) needs { std.sys.Net } {
+    for a in addrs { if a.is_v4() && !d.bootstrap.contains(a) { d.bootstrap.push(a) } }
+    d.fill(now)
+}
+
+/// Ask nodes we know of (and some the table may lack) for ones near us.
+priv fn Dht.fill(mut d: Dht, now: u64) needs { std.sys.Net } {
+    d.last_fill = now
+    let me = d.table.me
+    for a in d.bootstrap.clone() { d.ask(a, .FindNode, me, 0, [], 0, now) }
+    for n in d.table.closest(me, K) { d.ask(n.addr, .FindNode, me, 0, [], 0, now) }
+}
+
+/// Nodes known, for the status bar and the session file.
+pub fn Dht.nodes(d: Dht) -> u64 { d.table.len() }
+
+/// Look for peers of `hash`, announcing at the end that we have it on
+/// `port` (0 for no announce). A lookup still running is left alone.
+pub fn Dht.lookup(mut d: Dht, hash: [u8; 20], port: u64, now: u64) needs { std.sys.Net } {
+    let keep: Vec<Lookup> = []
+    for l in d.lookups {
+        if l.hash == hash && !l.done { return }
+        if l.hash != hash { keep.push(l.clone()) }
+    }
+    let l = Lookup { id: d.next_lookup, hash, port, started: now }
+    d.next_lookup = d.next_lookup + 1
+    for n in d.table.closest(hash, K * 2) { l.cands.push(Cand { node: n }) }
+    keep.push(l)
+    d.lookups = keep
+    if d.table.len() < LOW && now - d.last_fill > 10_000_000_000 { d.fill(now) }
+}
+
+/// Peers found for `hash` since the last call.
+pub fn Dht.take_peers(mut d: Dht, hash: [u8; 20]) -> Vec<std.sys.SocketAddr> {
+    for k in 0..d.lookups.len() {
+        if d.lookups[k].hash == hash {
+            let out = d.lookups[k].fresh.clone()
+            d.lookups[k].fresh = []
+            return out
+        }
+    }
+    []
+}
+
+/// Whether the lookup for `hash` is over (or there is none).
+pub fn Dht.idle(d: Dht, hash: [u8; 20]) -> bool {
+    for l in d.lookups { if l.hash == hash { return l.done } }
+    true
+}
+
+/// One step: read what came, give up on silence, move lookups along.
+pub fn Dht.step(mut d: Dht, now: u64) needs { std.sys.Net } {
+    if d.raw < 0 { return }
+    for _ in 0..256 {
+        let fd = std.os.from_raw(d.raw)
+        let buf = std.bytes.Bytes.with_capacity(2048)
+        let r: Result<std.sys.DatagramInfo, std.sys.IoError> = try { .Ok(std.sys.Net.recv_from(fd, mut buf, 2048)?) } catch { e => .Err(e) }
+        let _ = std.os.into_raw(move fd)
+        let info = match r { .Ok(i) => i, .Err(_) => break }
+        d.got = d.got + 1
+        let msg = parse(buf.view_of()) catch { KrpcError { .. } => continue }
+        d.handle(info.addr, msg, now)
+    }
+    // Silence: the node is failing, and its lookup asks another.
+    let keep: Vec<Pending> = []
+    for p in d.pending {
+        if now - p.sent < QUERY_NS {
+            keep.push(p.clone())
+            continue
+        }
+        d.table.failed(p.addr)
+        if p.lookup > 0 { d.mark(p.lookup, p.addr, false, []) }
+    }
+    d.pending = keep
+    for k in 0..d.lookups.len() { d.advance(k, now) }
+    if d.table.len() < LOW && now - d.last_fill > 30_000_000_000 { d.fill(now) }
+    if d.table.len() >= LOW && now - d.last_fill > 900_000_000_000 { d.fill(now) }
+}
+
+/// The token for a peer at `addr`: only it can announce with it.
+priv fn Dht.token_for(d: Dht, addr: std.sys.SocketAddr) -> Vec<u8> {
+    let input = d.secret.clone()
+    for b in std.bytes.of_str(addr.ip().text()) { input.push(b) }
+    std.crypto.sha1(input)[0..8].to_vec()
+}
+
+priv fn Dht.handle(mut d: Dht, from: std.sys.SocketAddr, msg: Msg, now: u64) needs { std.sys.Net } {
+    match msg {
+        .Query { t, method, id, target, port, implied_port, token } => {
+            d.table.heard(Node { id, addr: from }, now)
+            let me = d.table.me
+            match method {
+                .Ping => d.send(from, reply(t, me, [], [], [])),
+                .FindNode => d.send(from, reply(t, me, d.table.closest(target, K), [], [])),
+                .GetPeers => {
+                    let values = d.peers_of(target, now)
+                    let nodes = if values.len() > 0 { [] } else { d.table.closest(target, K) }
+                    d.send(from, reply(t, me, nodes, values, d.token_for(from)))
+                },
+                .AnnouncePeer => {
+                    if token != d.token_for(from) {
+                        d.send(from, fault(t, 203, "bad token"))
+                        return
+                    }
+                    let p = if implied_port || port == 0 { from.port().to_u64() } else { port }
+                    d.store(target, from.with_port(p.to_u16()), now)
+                    d.send(from, reply(t, me, [], [], []))
+                },
+            }
+        },
+        .Reply { t, id, nodes, values, token } => {
+            let at = d.pending_of(t, from) ?? return
+            let p = d.pending.swap_remove(at) ?? return
+            d.table.heard(Node { id, addr: from }, now)
+            if p.lookup > 0 {
+                d.mark(p.lookup, from, true, token)
+                d.learn(p.lookup, nodes, values)
+            } else if d.table.len() < LOW * 4 {
+                // Filling the table: ask the nodes named in turn.
+                let me = d.table.me
+                for n in nodes {
+                    if d.pending.len() >= MAX_PENDING / 2 { break }
+                    let known = false
+                    for e in d.table.entries { if e.node.id == n.id { known = true } }
+                    if !known { d.ask(n.addr, .FindNode, me, 0, [], 0, now) }
+                }
+            }
+        },
+        .Fault { t, .. } => {
+            let at = d.pending_of(t, from) ?? return
+            let p = d.pending.swap_remove(at) ?? return
+            if p.lookup > 0 { d.mark(p.lookup, from, false, []) }
+        },
+    }
+}
+
+priv fn Dht.pending_of(d: Dht, t: [u8], from: std.sys.SocketAddr) -> Option<u64> {
+    for i in 0..d.pending.len() {
+        if d.pending[i].t == t.to_vec() && d.pending[i].addr == from { return .Some(i) }
+    }
+    .None
+}
+
+priv fn Dht.lookup_index(d: Dht, id: u64) -> Option<u64> {
+    for k in 0..d.lookups.len() { if d.lookups[k].id == id { return .Some(k) } }
+    .None
+}
+
+/// The candidate at `addr` of lookup `id` answered (with `token`) or not.
+priv fn Dht.mark(mut d: Dht, id: u64, addr: std.sys.SocketAddr, answered: bool, token: [u8]) {
+    let k = d.lookup_index(id) ?? return
+    for c in 0..d.lookups[k].cands.len() {
+        if d.lookups[k].cands[c].node.addr == addr {
+            if answered {
+                d.lookups[k].cands[c].answered = true
+                d.lookups[k].cands[c].token = token.to_vec()
+            } else {
+                d.lookups[k].cands[c].failed = true
+            }
+        }
+    }
+}
+
+/// What a node told lookup `id`: closer nodes to ask, and peers.
+priv fn Dht.learn(mut d: Dht, id: u64, nodes: [Node], values: [std.sys.SocketAddr]) {
+    let k = d.lookup_index(id) ?? return
+    for v in values {
+        if !d.lookups[k].found.contains(v) {
+            d.lookups[k].found.push(v)
+            d.lookups[k].fresh.push(v)
+        }
+    }
+    let hash = d.lookups[k].hash
+    for n in nodes {
+        if n.id == d.table.me { continue }
+        let seen = false
+        for c in d.lookups[k].cands { if c.node.id == n.id || c.node.addr == n.addr { seen = true } }
+        if seen { continue }
+        let dn = distance(n.id, hash)
+        let at = d.lookups[k].cands.len()
+        for j in 0..d.lookups[k].cands.len() {
+            if closer(dn, distance(d.lookups[k].cands[j].node.id, hash)) {
+                at = j
+                break
+            }
+        }
+        if at < 64 { d.lookups[k].cands.insert(at, Cand { node: n }) ?? () }
+        if d.lookups[k].cands.len() > 64 { let _ = d.lookups[k].cands.pop() ?? Cand { node: n } }
+    }
+}
+
+/// Keep lookup `k` asking; when its closest K have all answered (or it ran
+/// out of time), announce to those that gave tokens, and end it.
+priv fn Dht.advance(mut d: Dht, k: u64, now: u64) needs { std.sys.Net } {
+    if d.lookups[k].done { return }
+    let id = d.lookups[k].id
+    let inflight: u64 = 0
+    for p in d.pending { if p.lookup == id { inflight = inflight + 1 } }
+    // The closest K still in the running.
+    let settled = true
+    let counted: u64 = 0
+    for c in d.lookups[k].cands {
+        if c.failed { continue }
+        if !c.answered { settled = false }
+        counted = counted + 1
+        if counted >= K { break }
+    }
+    let late = now - d.lookups[k].started > LOOKUP_NS
+    if (settled && inflight == 0 && (counted > 0 || d.table.len() > 0)) || late {
+        d.lookups[k].done = true
+        if d.lookups[k].port > 0 {
+            let hash = d.lookups[k].hash
+            let port = d.lookups[k].port
+            let told: u64 = 0
+            for c in d.lookups[k].cands.clone() {
+                if told >= K { break }
+                if c.answered && c.token.len() > 0 {
+                    d.ask(c.node.addr, .AnnouncePeer, hash, port, c.token, 0, now)
+                    told = told + 1
+                }
+            }
+        }
+        return
+    }
+    // Nobody to ask yet: take the table's closest when it has some.
+    if d.lookups[k].cands.len() == 0 {
+        for n in d.table.closest(d.lookups[k].hash, K * 2) { d.lookups[k].cands.push(Cand { node: n }) }
+    }
+    let hash = d.lookups[k].hash
+    let looked: u64 = 0
+    for c in 0..d.lookups[k].cands.len() {
+        if inflight >= ALPHA { break }
+        if d.lookups[k].cands[c].failed { continue }
+        looked = looked + 1
+        // Only the closest few are worth asking.
+        if looked > K * 2 { break }
+        if d.lookups[k].cands[c].asked { continue }
+        d.lookups[k].cands[c].asked = true
+        let addr = d.lookups[k].cands[c].node.addr
+        d.ask(addr, .GetPeers, hash, 0, [], id, now)
+        inflight = inflight + 1
+    }
+}
+
+priv fn Dht.peers_of(mut d: Dht, hash: [u8; 20], now: u64) -> Vec<std.sys.SocketAddr> {
+    let out: Vec<std.sys.SocketAddr> = []
+    for s in d.stored {
+        if s.hash != hash { continue }
+        for (a, when) in s.peers { if now - when < STORE_NS && out.len() < 50 { out.push(a) } }
+    }
+    out
+}
+
+priv fn Dht.store(mut d: Dht, hash: [u8; 20], peer: std.sys.SocketAddr, now: u64) {
+    for k in 0..d.stored.len() {
+        if d.stored[k].hash != hash { continue }
+        let keep: Vec<(std.sys.SocketAddr, u64)> = [(peer, now)]
+        for (a, when) in d.stored[k].peers { if a != peer && now - when < STORE_NS && keep.len() < 100 { keep.push((a, when)) } }
+        d.stored[k].peers = keep
+        return
+    }
+    if d.stored.len() >= 100 { let _ = d.stored.swap_remove(0) ?? Stored { hash } }
+    d.stored.push(Stored { hash, peers: [(peer, now)] })
+}
+
+// ---------------------------------------------------------------- keeping
+
+/// The table as text, to start from next run: our id, then a node a line.
+pub fn Dht.text(d: Dht) -> str {
+    let out = "id ${transfusion.meta.hex(d.table.me)}\n"
+    for e in d.table.entries { if e.fails < MAX_FAILS { out.push("${transfusion.meta.hex(e.node.id)} ${e.node.addr.text()}\n") } }
+    out
+}
+
+/// Our id and the nodes from `text` (as `Dht.text` wrote it); the nodes
+/// are asked at once, and kept as they answer.
+pub fn kept_of(text: str) -> ([u8; 20], Vec<std.sys.SocketAddr>) {
+    let me: [u8; 20] = [0u8; 20]
+    let addrs: Vec<std.sys.SocketAddr> = []
+    for line in std.text.split(text, "\n") {
+        let f = std.text.split(std.text.trim(line), " ")
+        if f.len() != 2 { continue }
+        if f[0] == "id" {
+            if transfusion.meta.hash_of(f[1]) is .Some(h) { me = h }
+            continue
+        }
+        let a = std.sys.SocketAddr.parse(f[1]) catch { std.Malformed { .. } => continue }
+        if a.is_v4() { addrs.push(a) }
+    }
+    (me, addrs)
+}

@@ -25,10 +25,9 @@
 >
 > *It takes and it gives now!*
 >
-> Add a .torrent file or a magnet link and Transfusion fetches it from the
-> swarm, then seeds it. Magnets need trackers in them until the DHT comes,
-> and peers behind a router need its port forwarded by hand (6881) until
-> port mapping comes.
+> Add a .torrent file, a magnet link or a bare info-hash and Transfusion
+> fetches it from the swarm, then seeds it. Peers behind a router need its
+> port forwarded by hand (6881, TCP and UDP) until port mapping comes.
 > The screenshots show the demo engine: `TRANSFUSION_DEMO=1` runs it.
 > Trust no one. Not even this README.
 >
@@ -124,6 +123,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 - **Donating**: finished torrents keep seeding; peers that come to us (port 6881, or the next free one) are routed to their torrent by its info-hash; every ten seconds the interested peers that give us most (or, seeding, take most) are unchoked, plus one at random every thirty
 - **Speed limits** (F9), normal and alternative, hold both ways, shared between the running torrents
 - **Magnet links** with trackers: the info dictionary is fetched from peers (BEP 9 and 10), checked against the info-hash, and kept as a .torrent; Transfusion gives its own to peers that ask
+- **DHT** (BEP 5): peers without trackers, so magnets without them and bare info-hashes work too; on the same port as TCP, its nodes kept between runs, the count in the status bar; not for private torrents
 - **Peer exchange** (BEP 11): peers tell each other of more peers once a minute, so a swarm keeps growing between announces; not for private torrents
 - **File priorities** in the Content tab: skipped files are never fetched and do not count toward size or progress, high ones come first; kept between runs
 - **`transfusion info FILE.torrent`** - name, info-hash, size and pieces, privacy, trackers by tier, web seeds and files
@@ -142,7 +142,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 1. ~~**Plasma** - bencode, .torrent parsing, the info-hash, rechecking data on disk, network groundwork~~ done
 2. ~~**First donation** - trackers (HTTP and UDP), the peer wire, downloading and seeding a real torrent~~ done
 3. ~~**The ward on the real engine** - this interface, with resume data~~ done
-4. **Magnets and the swarm** - ~~magnet links, peer exchange~~ done; DHT, protocol encryption next
+4. **Magnets and the swarm** - ~~magnet links, peer exchange, DHT~~ done; protocol encryption next
 5. **qBittorrent parity** - queueing, scheduler, sequential download, creating torrents, port mapping
 6. **Synthwave theatrics** - an EKG for vitals, a blood bag for progress, a donor card
 7. **Release** - languages, binaries for Linux, macOS and Windows
@@ -214,6 +214,7 @@ Tags with `alpha`, `beta` or `rc` in them are marked pre-release.
 | `src/net/` | Network groundwork: message framing, socket calls with deadlines, sockets for the event loop, addresses, DNS |
 | `src/tracker/` | Trackers: HTTP and UDP announces, compact peer lists |
 | `src/peer/` | The peer wire: handshake, messages, bitfields, client names, meeting a peer |
+| `src/dht/` | The DHT: its messages, the routing table, and the node that answers queries and looks up peers |
 | `src/download/` | The swarm: the piece picker, and the session that downloads from and seeds to many peers in one loop |
 | `src/cli.blood` | The command line: `info`, `check`, `get`, `announce`, `peers`, `--help`, `--version` |
 | `spikes/` | Phase 0 experiments: network, disk, hashing, HTTP |

@@ -179,6 +179,7 @@ pub fn run_live(mut r: Runner, file: Option<str>, before: str) needs { std.sys.T
         for _ in 0..WORKERS { workers.push(fork { transfusion.engine.worker(jobs, answers) }) }
         let got: Result<bool, std.sys.IoError> = try { ui_loop(mut r, jobs, answers)?; .Ok(true) } catch { e => .Err(e) }
         if std.mem.take(mut r.live) is .Some(e) {
+            e.keep()
             e.close(jobs)
             r.live = .Some(move e)
         }
@@ -299,6 +300,7 @@ pub fn main() fails { std.sys.IoError } {
         let up = std.path.parent_in(std.path.host_flavor(), cfg) ?? ""
         if up != "" { engine.open_store(std.path.join_in(std.path.host_flavor(), up, "torrents")) }
         engine.listen(6881)
+        engine.start_dht(random)
         let r = Runner.live(move engine)
         let file = r.load_settings()
         let before = transfusion.config.encode(r.app.settings())
