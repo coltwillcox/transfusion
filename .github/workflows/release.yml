@@ -124,6 +124,12 @@ jobs:
         if: ${{ !matrix.cross }}
         run: blood test
 
+      # The generated languages match lang/*.lang, and Serbian has every
+      # string the interface shows.
+      - name: Check languages
+        if: ${{ !matrix.cross && runner.os == 'Linux' }}
+        run: python3 tools/lang.py --check
+
       - name: Build
         run: |
           mkdir -p dist

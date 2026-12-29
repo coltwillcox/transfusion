@@ -160,6 +160,11 @@ pub struct App {
     pub notice_ms: u64 = 0,
     /// Time since start, for what moves on its own (the EKG's sweep).
     pub clock_ms: u64 = 0,
+    /// The language chosen ("auto" follows the environment), the one the
+    /// environment asks for, and the one in use.
+    pub language: str = "auto",
+    pub env_language: str = "en",
+    pub l: transfusion.i18n.Lang = transfusion.i18n.Lang {},
     pub outbox: Vec<transfusion.model.Command> = [],
     pub sidebar_area: batatui.Rect = batatui.Rect {},
     pub table_area: batatui.Rect = batatui.Rect {},
@@ -399,21 +404,43 @@ pub fn App.targets(app: App) -> Vec<u64> {
     match app.selected { .Some(id) => [id], .None => [] }
 }
 
+/// `s` in the language in use.
+pub fn App.t(app: App, s: str) -> str { app.l.t(s) }
+
+/// `s` in the language in use, its `{names}` filled from `args`.
+pub fn App.tf(app: App, s: str, args: Vec<(str, str)>) -> str { app.l.tf(s, args) }
+
+/// A sentence with a count: `one` for 1, `other` for the rest (English).
+pub fn App.tn(app: App, one: str, other: str, n: u64, args: Vec<(str, str)>) -> str { app.l.tn(one, other, n, args) }
+
+/// Use language `choice` ("auto": the environment's).
+pub fn App.set_language(mut app: App, choice: str) {
+    app.language = choice.clone()
+    let code = if choice == "auto" { app.env_language.clone() } else { choice.clone() }
+    if code != app.l.code { app.l = transfusion.i18n.lang(code) }
+}
+
 pub fn App.say(mut app: App, text: str, error: bool) {
-    app.notice = text.clone()
+    app.notice = app.t(text)
     app.notice_error = error
     app.notice_ms = NOTICE_MS
 }
 
 pub fn count_text(n: u64) -> str { if n == 1 { "1 torrent" } else { "$n torrents" } }
 
+/// "1 torrent", "5 torrents", in the language in use.
+pub fn App.count_text(app: App, n: u64) -> str { app.tn("{count} torrent", "{count} torrents", n, []) }
+
+/// `s` with `{count}` filled by "N torrents".
+priv fn App.with_count(app: App, s: str, n: u64) -> str { app.tf(s, [("torrents", app.count_text(n))]) }
+
 pub fn App.act(mut app: App, what: str) {
     let ids = app.targets()
     if ids.len() == 0 { app.say("Nothing selected", true); return }
     match what {
-        "pause" => { app.outbox.push(.Pause(ids.clone())); app.say("On ice: ${count_text(ids.len())}", false) }
-        "resume" => { app.outbox.push(.Resume(ids.clone())); app.say("Resumed ${count_text(ids.len())}", false) }
-        _ => { app.outbox.push(.Recheck(ids.clone())); app.say("Blood test: ${count_text(ids.len())}", false) }
+        "pause" => { app.outbox.push(.Pause(ids.clone())); app.say(app.with_count("On ice: {torrents}", ids.len()), false) }
+        "resume" => { app.outbox.push(.Resume(ids.clone())); app.say(app.with_count("Resumed {torrents}", ids.len()), false) }
+        _ => { app.outbox.push(.Recheck(ids.clone())); app.say(app.with_count("Blood test: {torrents}", ids.len()), false) }
     }
 }
 
@@ -422,8 +449,8 @@ pub fn App.queue_move(mut app: App, to: transfusion.model.QueueMove) {
     let ids = app.targets()
     if ids.len() == 0 { app.say("Nothing selected", true); return }
     app.outbox.push(.Queue { ids: ids.clone(), to })
-    let where = match to { .Up => "up", .Down => "down", .Top => "to the top", .Bottom => "to the bottom" }
-    app.say("Moved $where in the queue: ${count_text(ids.len())}", false)
+    let what = match to { .Up => "Moved up in the queue: {torrents}", .Down => "Moved down in the queue: {torrents}", .Top => "Moved to the top of the queue: {torrents}", .Bottom => "Moved to the bottom of the queue: {torrents}" }
+    app.say(app.with_count(what, ids.len()), false)
 }
 
 /// Sequential download, or first and last pieces first, on or off for the
@@ -434,10 +461,10 @@ pub fn App.toggle_order(mut app: App, ends: bool) {
     let now = match app.current() { .Some(r) => if ends { r.first_last } else { r.sequential }, .None => false }
     if ends {
         app.outbox.push(.SetFirstLast { ids: ids.clone(), on: !now })
-        app.say("First and last pieces first ${if now { "off" } else { "on" }}: ${count_text(ids.len())}", false)
+        app.say(app.with_count(if now { "First and last pieces first off: {torrents}" } else { "First and last pieces first on: {torrents}" }, ids.len()), false)
     } else {
         app.outbox.push(.SetSequential { ids: ids.clone(), on: !now })
-        app.say("Sequential download ${if now { "off" } else { "on" }}: ${count_text(ids.len())}", false)
+        app.say(app.with_count(if now { "Sequential download off: {torrents}" } else { "Sequential download on: {torrents}" }, ids.len()), false)
     }
 }
 
@@ -632,7 +659,7 @@ pub fn App.add_key(mut app: App, k: str) {
             let source = std.text.trim(app.add_source)
             if source == "" { app.say("Paste a magnet link, URL, info hash or .torrent path", true); return }
             app.outbox.push(.Add { source: source.clone(), save_path: std.text.trim(app.add_path), paused: app.add_paused })
-            app.say("Added ${transfusion.demo.name_of(source)}", false)
+            app.say(app.tf("Added {name}", [("name", transfusion.demo.name_of(source))]), false)
             app.dialog = .None
         }
         "Backspace" => {
@@ -659,7 +686,7 @@ pub fn App.remove_key(mut app: App, k: str) {
         "Enter" | "y" => {
             let n = app.remove_ids.len()
             app.outbox.push(.Remove { ids: app.remove_ids.clone(), with_files: app.remove_files })
-            app.say(if app.remove_files { "Removed ${count_text(n)} and their files" } else { "Removed ${count_text(n)}" }, false)
+            app.say(app.with_count(if app.remove_files { "Removed {torrents} and their files" } else { "Removed {torrents}" }, n), false)
             app.marked = []
             app.dialog = .None
         }
@@ -693,7 +720,7 @@ pub fn App.set_file_priority(mut app: App, priority: transfusion.model.Priority)
     if app.file_cursor >= files.len() { return }
     if app.selected is .Some(id) {
         app.outbox.push(.SetPriority { id, file: app.file_cursor, priority })
-        app.say("${fit(files[app.file_cursor].path, 40)}: ${priority.label()}", false)
+        app.say("${fit(files[app.file_cursor].path, 40)}: ${app.t(priority.label())}", false)
     }
 }
 
@@ -725,6 +752,8 @@ pub fn kib_value(s: str) -> u64 {
 
 /// "5.00 MiB/s" or "none".
 pub fn limit_text(rate: u64) -> str { if rate == 0 { "none" } else { "${bytes(rate)}/s" } }
+
+pub fn App.limit_text(app: App, rate: u64) -> str { if rate == 0 { app.t("none") } else { "${bytes(rate)}/s" } }
 
 pub fn App.open_limits(mut app: App) {
     let t = app.snap.totals
@@ -769,7 +798,8 @@ pub fn App.limits_key(mut app: App, k: str) {
             let up = kib_value(app.limit_inputs[1])
             app.outbox.push(.SetLimits { down, up, alt_down: kib_value(app.limit_inputs[2]), alt_up: kib_value(app.limit_inputs[3]) })
             if app.limits_alt != app.snap.totals.alt_speed { app.outbox.push(.SetAltSpeed(app.limits_alt)) }
-            app.say("Limits: ↓ ${limit_text(down)}  ↑ ${limit_text(up)}${if app.limits_alt { "  (alternative on)" } else { "" }}", false)
+            let args: Vec<(str, str)> = [("down", app.limit_text(down)), ("up", app.limit_text(up))]
+            app.say(app.tf(if app.limits_alt { "Limits: ↓ {down}  ↑ {up}  (alternative on)" } else { "Limits: ↓ {down}  ↑ {up}" }, args), false)
             app.dialog = .None
         }
         "Backspace" => if f < 4 { app.limit_inputs[f] = drop_last(app.limit_inputs[f]) } else if f == 6 { app.sched_from = drop_last(app.sched_from) } else if f == 7 { app.sched_to = drop_last(app.sched_to) },
@@ -790,7 +820,7 @@ pub fn App.toggle_alt(mut app: App) {
     let on = !app.snap.totals.alt_speed
     app.outbox.push(.SetAltSpeed(on))
     let t = app.snap.totals
-    app.say(if on { "Alternative limits on: ↓ ${limit_text(t.alt_down_limit)}  ↑ ${limit_text(t.alt_up_limit)}" } else { "Alternative limits off" }, false)
+    app.say(if on { app.tf("Alternative limits on: ↓ {down}  ↑ {up}", [("down", app.limit_text(t.alt_down_limit)), ("up", app.limit_text(t.alt_up_limit))]) } else { app.t("Alternative limits off") }, false)
 }
 
 // ---------------------------------------------------------------- palette
@@ -838,32 +868,32 @@ pub const PALETTE_COMMANDS: [str; 72] = [
 pub fn App.palette_items(app: App) -> Vec<PaletteItem> {
     let out: Vec<PaletteItem> = []
     for k in 0..PALETTE_COMMANDS.len() / 3 {
-        out.push(PaletteItem { label: PALETTE_COMMANDS[3 * k].clone(), hint: PALETTE_COMMANDS[3 * k + 1].clone(), act: .Key(PALETTE_COMMANDS[3 * k + 2].clone()) })
+        out.push(PaletteItem { label: app.t(PALETTE_COMMANDS[3 * k]), hint: PALETTE_COMMANDS[3 * k + 1].clone(), act: .Key(PALETTE_COMMANDS[3 * k + 2].clone()) })
     }
     let side = app.side_items()
     for i in 0..side.len() {
         let it = side[i].clone()
         if it.heading { continue }
         let label = match it.section {
-            .Status => "Status: ${it.label}",
-            .Category => "Category: ${it.label}",
-            .Tag => if it.value is .Some(v) && v != "" { "Tag: #${it.label}" } else { "Tag: ${it.label}" },
-            .Tracker => if it.value is .Some(v) && v != "" { "Tracker: @${it.label}" } else { "Tracker: ${it.label}" },
+            .Status => app.tf("Status: {name}", [("name", app.t(it.label))]),
+            .Category => app.tf("Category: {name}", [("name", if it.value is .Some(v) && v != "" { it.label.clone() } else { app.t(it.label) })]),
+            .Tag => app.tf("Tag: {name}", [("name", if it.value is .Some(v) && v != "" { "#${it.label}" } else { app.t(it.label) })]),
+            .Tracker => app.tf("Tracker: {name}", [("name", if it.value is .Some(v) && v != "" { "@${it.label}" } else { app.t(it.label) })]),
         }
         out.push(PaletteItem { label, hint: "(${it.count})", act: .Side(i) })
     }
     for k in 0..transfusion.model.TABS.len() {
-        out.push(PaletteItem { label: "Details: ${transfusion.model.TABS[k].label()}", act: .Tab(k) })
+        out.push(PaletteItem { label: app.tf("Details: {tab}", [("tab", app.t(transfusion.model.TABS[k].label()))]), act: .Tab(k) })
     }
     for c in 0..COLUMNS.len() {
         let hint = if c == app.sort { if app.ascending { "▲" } else { "▼" } } else { "" }
-        out.push(PaletteItem { label: "Sort by ${COLUMNS[c]}", hint, act: .Sort(c) })
+        out.push(PaletteItem { label: app.tf("Sort by {column}", [("column", app.t(COLUMNS[c]))]), hint, act: .Sort(c) })
     }
     for c in 1..COLUMNS.len() {
-        out.push(PaletteItem { label: "${if app.col_hidden[c] { "Show" } else { "Hide" }} column: ${COLUMNS[c]}", act: .Column(c) })
+        out.push(PaletteItem { label: app.tf(if app.col_hidden[c] { "Show column: {column}" } else { "Hide column: {column}" }, [("column", app.t(COLUMNS[c]))]), act: .Column(c) })
     }
     for t in 0..THEMES.len() {
-        out.push(PaletteItem { label: "Theme: ${THEMES[t]}", hint: if t == app.theme { "●" } else { "" }, act: .Theme(t) })
+        out.push(PaletteItem { label: app.tf("Theme: {name}", [("name", THEMES[t].clone())]), hint: if t == app.theme { "●" } else { "" }, act: .Theme(t) })
     }
     out
 }
@@ -980,7 +1010,9 @@ pub fn App.palette_mouse(mut app: App, button: u64, x: u64, y: u64) -> batatui.A
 
 // ---------------------------------------------------------------- options
 
-pub const OPTION_ROWS: u64 = 8
+pub const OPTION_ROWS: u64 = 9
+/// The first of the queue's option rows.
+pub const QUEUE_ROW: u64 = 5
 
 pub fn App.set_theme(mut app: App, t: u64) {
     app.theme = t % THEMES.len()
@@ -991,17 +1023,25 @@ pub fn App.set_theme(mut app: App, t: u64) {
 pub fn App.option_value(app: App, k: u64) -> str {
     match k {
         0 => THEMES[app.theme].clone(),
-        1 => if app.paint_bg { "Painted" } else { "Terminal's own" },
-        2 => if app.show_hints { "Shown" } else { "Hidden" },
-        3 => if app.confirm_remove { "Ask" } else { "Only for files" },
-        4 => if app.queueing.on { "On" } else { "Off" },
-        5 => count_or_none(app.queueing.downloads),
-        6 => count_or_none(app.queueing.uploads),
-        _ => count_or_none(app.queueing.active),
+        1 => app.t(if app.paint_bg { "Painted" } else { "Terminal's own" }),
+        2 => app.t(if app.show_hints { "Shown" } else { "Hidden" }),
+        3 => app.t(if app.confirm_remove { "Ask" } else { "Only for files" }),
+        4 => if app.language == "auto" { app.tf("Automatic ({language})", [("language", app.l.name.clone())]) } else { app.l.name.clone() },
+        5 => app.t(if app.queueing.on { "On" } else { "Off" }),
+        6 => app.count_or_none(app.queueing.downloads),
+        7 => app.count_or_none(app.queueing.uploads),
+        _ => app.count_or_none(app.queueing.active),
     }
 }
 
-priv fn count_or_none(n: u64) -> str { if n == 0 { "No limit" } else { "$n" } }
+priv fn App.count_or_none(app: App, n: u64) -> str { if n == 0 { app.t("No limit") } else { "$n" } }
+
+/// The language choices in order: automatic, then each language.
+pub fn language_choices() -> Vec<str> {
+    let out: Vec<str> = ["auto"]
+    for c in transfusion.i18n.CODES { out.push(c.clone()) }
+    out
+}
 
 /// One step up or down for a queue limit: 0 (no limit) to 99, around.
 priv fn step_count(n: u64, step: i64) -> u64 {
@@ -1015,12 +1055,18 @@ pub fn App.change_option(mut app: App, k: u64, step: i64) {
         1 => app.paint_bg = !app.paint_bg,
         2 => app.show_hints = !app.show_hints,
         3 => app.confirm_remove = !app.confirm_remove,
-        4 => app.queueing.on = !app.queueing.on,
-        5 => app.queueing.downloads = step_count(app.queueing.downloads, step),
-        6 => app.queueing.uploads = step_count(app.queueing.uploads, step),
+        4 => {
+            let all = language_choices()
+            let at: u64 = 0
+            for i in 0..all.len() { if all[i] == app.language { at = i } }
+            app.set_language(all[if step < 0 { (at + all.len() - 1) % all.len() } else { (at + 1) % all.len() }])
+        },
+        5 => app.queueing.on = !app.queueing.on,
+        6 => app.queueing.downloads = step_count(app.queueing.downloads, step),
+        7 => app.queueing.uploads = step_count(app.queueing.uploads, step),
         _ => app.queueing.active = step_count(app.queueing.active, step),
     }
-    if k >= 4 { app.outbox.push(.SetQueueing(app.queueing)) }
+    if k >= QUEUE_ROW { app.outbox.push(.SetQueueing(app.queueing)) }
 }
 
 pub fn App.options_key(mut app: App, k: str) {
@@ -1069,7 +1115,7 @@ pub fn App.open_columns(mut app: App) {
 pub fn App.toggle_column(mut app: App, c: u64) {
     if c == 0 || c >= COLUMNS.len() { app.say("The name always shows", true); return }
     app.col_hidden[c] = !app.col_hidden[c]
-    app.say("${COLUMNS[c]} ${if app.col_hidden[c] { "hidden" } else { "shown" }}", false)
+    app.say(app.tf(if app.col_hidden[c] { "{column} hidden" } else { "{column} shown" }, [("column", app.t(COLUMNS[c]))]), false)
 }
 
 /// Move the column under the picker's cursor up or down one place; the name

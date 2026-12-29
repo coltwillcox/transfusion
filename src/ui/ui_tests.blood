@@ -869,18 +869,18 @@ test "queue keys, the piece-order toggles and the queue options send commands" {
     assert key_name("\x1b[1;5A") == "C-Up" && key_name("\x1b[1;5F") == "C-End"
     // Options: queueing off, and one more download at once.
     app.outbox = []
-    app.change_option(4, 1)
     app.change_option(5, 1)
-    app.change_option(7, -1)
-    assert app.option_value(4) == "Off" && app.option_value(5) == "4" && app.option_value(7) == "4"
+    app.change_option(6, 1)
+    app.change_option(8, -1)
+    assert app.option_value(5) == "Off" && app.option_value(6) == "4" && app.option_value(8) == "4"
     match app.outbox[app.outbox.len() - 1] {
         .SetQueueing(q) => assert !q.on && q.downloads == 4 && q.uploads == 3 && q.active == 4,
         _ => assert false,
     }
     // 0 is no limit, and the steps go around.
     app.queueing.uploads = 0
-    assert app.option_value(6) == "No limit"
-    app.change_option(6, -1)
+    assert app.option_value(7) == "No limit"
+    app.change_option(7, -1)
     assert app.queueing.uploads == 99
     let s = app.settings()
     assert !s.queueing && s.max_downloads == 4 && s.max_uploads == 99
@@ -992,4 +992,30 @@ test "b shows the donor card: totals, awards earned, the next one, high scores" 
     }
     let _ = r.handle(.Key("x"))
     assert !screen(mut r, 140, 36).contains("Donor Card")
+}
+
+test "the interface in Serbian, chosen in Options and kept in the settings" {
+    let r = transfusion.Runner.new()
+    for _ in 0..4 { let _ = r.handle(.Tick) }
+    r.app.env_language = "en"
+    r.app.set_language("auto")
+    assert r.app.option_value(4) == "Automatic (English)"
+    r.app.change_option(4, 1)
+    assert r.app.language == "en"
+    r.app.change_option(4, 1)
+    assert r.app.language == "sr" && r.app.option_value(4) == "Srpski (latinica)"
+    let s = screen(mut r, 140, 36)
+    for want in ["Filteri", "Prenosi · Svi (7)", "Ime ▲", "Veličina", "Transfuzija", "Opšte │ Trekeri │ Peerovi", "F1 Pomoć", "DHT: 3"] {
+        assert s.contains(want)
+    }
+    assert r.app.settings().language == "sr"
+    r.app.change_option(4, 1)
+    assert r.app.language == "sr-cyrl"
+    assert screen(mut r, 140, 36).contains("Филтери")
+    r.app.change_option(4, -1)
+    r.app.change_option(4, -1)
+    r.app.change_option(4, -1)
+    assert r.app.language == "auto"
+    let _ = r.app.apply_settings(transfusion.config.Settings { language: "sr-cyrl" })
+    assert r.app.l.code == "sr-cyrl"
 }

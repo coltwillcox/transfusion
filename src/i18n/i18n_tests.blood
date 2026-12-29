@@ -1,0 +1,45 @@
+namespace transfusion.i18n
+
+test "a .lang file: notes, contexts, plain and plural entries" {
+    let m = parse("# a note\n\nmsgid  Pause\nmsgstr Pauza\n\nmsgctxt job\nmsgid   Check\nmsgstr  Provera\n\nmsgid  {count} torrent\nmsgstr[one]   {count} torent\nmsgstr[few]   {count} torenta\nmsgstr[other] {count} torenata\n\nmsgid  Empty\nmsgstr\n")
+    let l = Lang { code: "sr", strs: m }
+    assert l.t("Pause") == "Pauza"
+    // Unknown, or with no msgstr: the English.
+    assert l.t("Resume") == "Resume" && l.t("Empty") == "Empty"
+    assert l.tc("job", "Check") == "Provera" && l.t("Check") == "Check"
+    assert l.tn("{count} torrent", "{count} torrents", 1, []) == "1 torent"
+    assert l.tn("{count} torrent", "{count} torrents", 3, []) == "3 torenta"
+    assert l.tn("{count} torrent", "{count} torrents", 11, []) == "11 torenata"
+    assert l.tn("{count} torrent", "{count} torrents", 21, []) == "21 torent"
+    let en = Lang {}
+    assert en.tn("{count} torrent", "{count} torrents", 1, []) == "1 torrent"
+    assert en.tn("{count} torrent", "{count} torrents", 2, []) == "2 torrents"
+    assert fill("Port {port} open, {port}", [("port", "6881")]) == "Port 6881 open, 6881"
+}
+
+test "Serbian plural forms" {
+    let want = ["other", "one", "few", "few", "few", "other", "other"]
+    for n in 0..7 { assert plural_form("sr", n) == want[n] }
+    assert plural_form("sr", 11) == "other" && plural_form("sr", 12) == "other" && plural_form("sr", 22) == "few" && plural_form("sr", 101) == "one"
+    assert plural_form("en", 1) == "one" && plural_form("en", 0) == "other"
+}
+
+test "the language from the environment, as fm84 reads it" {
+    assert code_of_locale("sr_RS.UTF-8") == "sr-cyrl"
+    assert code_of_locale("sr_RS@latin") == "sr" && code_of_locale("sr-Latn-RS") == "sr"
+    assert code_of_locale("en_US.UTF-8") == "en" && code_of_locale("de_DE.UTF-8") == "" && code_of_locale("C") == ""
+    assert code_of_env(["de:sr_RS@latin", "", "", "en_US.UTF-8"]) == "sr"
+    assert code_of_env(["", "", "", "sr_RS.UTF-8"]) == "sr-cyrl"
+    // LC_ALL wins over LANG, even when it is not ours.
+    assert code_of_env(["", "de_DE.UTF-8", "", "sr_RS.UTF-8"]) == "en"
+    assert code_of_env(["", "", "", ""]) == "en"
+}
+
+test "the built-in languages load, and Cyrillic is made from Latin" {
+    let sr = lang("sr")
+    let cy = lang("sr-cyrl")
+    assert sr.code == "sr" && sr.strs.len() > 200 && sr.t("Pause") == "Pauza"
+    assert cy.t("Pause") == "Пауза" && cy.t("Find by name; Enter keeps it, Esc clears") == "Тражи по имену; Enter га задржава, Esc брише"
+    assert cy.tn("{count} torrent", "{count} torrents", 5, []) == "5 торената"
+    assert lang("xx").code == "en" && lang("en").strs.len() == 0
+}

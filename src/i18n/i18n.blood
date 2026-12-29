@@ -1,0 +1,131 @@
+namespace transfusion.i18n
+
+// Languages. The English the code has is the key: a language maps it to
+// what is shown instead, and anything it does not know shows in English.
+// The files are fm84's `.lang` format (lang/*.lang), turned into Blood by
+// tools/lang.py, since a Blood binary cannot carry files.
+
+/// One language: its code, its name in itself, and its strings.
+pub struct Lang {
+    pub code: str = "en",
+    pub name: str = "English",
+    /// msgid (with "ctx\u{4}" before it for a msgctxt, and "[one]",
+    /// "[few]" or "[other]" after it for a plural form) to msgstr.
+    pub strs: std.BTreeMap<str, str> = std.BTreeMap.new(),
+}
+
+/// The languages there are, by code, in the order Options shows them.
+pub const CODES: [str; 3] = ["en", "sr", "sr-cyrl"]
+pub const NAMES: [str; 3] = ["English", "Srpski (latinica)", "Српски (ћирилица)"]
+
+/// Language `code`, English when there is no such language.
+pub fn lang(code: str) -> Lang {
+    for k in 0..CODES.len() {
+        if CODES[k] == code && code != "en" {
+            return Lang { code: code.clone(), name: NAMES[k].clone(), strs: parse(source_of(code)) }
+        }
+    }
+    Lang {}
+}
+
+/// The strings of a `.lang` file. Lines starting with `#` are notes; an
+/// entry is `msgctxt` (optional), `msgid`, then `msgstr` or the plural
+/// `msgstr[one]`, `msgstr[few]`, `msgstr[other]`.
+pub fn parse(text: str) -> std.BTreeMap<str, str> {
+    let out: std.BTreeMap<str, str> = std.BTreeMap.new()
+    let ctx = ""
+    let id = ""
+    for raw in std.text.lines(text) {
+        let line = std.text.trim_end(raw)
+        if line == "" || line.starts_with("#") { continue }
+        let (word, rest) = split_word(line)
+        if word == "msgctxt" {
+            ctx = rest
+        } else if word == "msgid" {
+            id = if ctx == "" { rest } else { "$ctx\u{4}$rest" }
+            ctx = ""
+        } else if word == "msgstr" {
+            if id != "" && rest != "" { out.insert(id.clone(), rest) }
+        } else if word.starts_with("msgstr[") && word.ends_with("]") {
+            let form = word[6..word.len()].clone()
+            if id != "" && rest != "" { out.insert("$id$form", rest) }
+        }
+    }
+    out
+}
+
+/// "msgid  Some text" as ("msgid", "Some text").
+priv fn split_word(line: str) -> (str, str) {
+    let i: u64 = 0
+    while i < line.len() && line.byte(i) != ' ' { i = i + 1 }
+    let word = line[0..i].clone()
+    while i < line.len() && line.byte(i) == ' ' { i = i + 1 }
+    (word, line[i..line.len()].clone())
+}
+
+/// `s` in this language.
+pub fn Lang.t(l: Lang, s: str) -> str { l.strs.get_cloned(s) ?? s.clone() }
+
+/// `s` in this language, as used in `ctx` (the same English can need a
+/// different word in another place).
+pub fn Lang.tc(l: Lang, ctx: str, s: str) -> str { l.strs.get_cloned("$ctx\u{4}$s") ?? l.t(s) }
+
+/// `s` with each `{name}` filled from `args`.
+pub fn fill(s: str, args: Vec<(str, str)>) -> str {
+    let out = s.clone()
+    for (k, v) in args { out = std.text.replace(out, "{$k}", v) }
+    out
+}
+
+/// `s` in this language, filled from `args`.
+pub fn Lang.tf(l: Lang, s: str, args: Vec<(str, str)>) -> str { fill(l.t(s), args) }
+
+/// A sentence with a count `n` in it: `one` is the English for 1, `other`
+/// for the rest, and the key. `{count}` is filled with `n`; `args` fill
+/// the rest.
+pub fn Lang.tn(l: Lang, one: str, other: str, n: u64, args: Vec<(str, str)>) -> str {
+    let form = plural_form(l.code, n)
+    let picked = l.strs.get_cloned("$one[$form]") ?? (l.strs.get_cloned("$one[other]") ?? (if n == 1 { one.clone() } else { other.clone() }))
+    let all = args.clone()
+    all.push(("count", "$n"))
+    fill(picked, all)
+}
+
+/// The plural form `n` takes in language `code`: "one", "few" or "other".
+/// Serbian's: one for 1, 21, 31... (not 11), few for 2-4, 22-24... (not
+/// 12-14), other for the rest.
+pub fn plural_form(code: str, n: u64) -> str {
+    if code == "sr" || code == "sr-cyrl" {
+        if n % 10 == 1 && n % 100 != 11 { return "one" }
+        if n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) { return "few" }
+        return "other"
+    }
+    if n == 1 { "one" } else { "other" }
+}
+
+/// The language a locale like "sr_RS.UTF-8" or "sr_RS@latin" asks for:
+/// Serbian is Cyrillic unless it says Latin. "" when there is none of ours.
+pub fn code_of_locale(locale: str) -> str {
+    let l = std.text.ascii_lower_str(locale)
+    if l == "" || l == "c" || l == "posix" { return "" }
+    // The language part: up to the first "_", ".", "@" or "-".
+    let end: u64 = 0
+    while end < l.len() && l.byte(end) != '_' && l.byte(end) != '.' && l.byte(end) != '@' && l.byte(end) != '-' { end = end + 1 }
+    let lang = l[0..end].clone()
+    if lang == "sr" { return if l.contains("latin") || l.contains("latn") { "sr" } else { "sr-cyrl" } }
+    if lang == "en" { return "en" }
+    ""
+}
+
+/// The variables `code_of_env` reads, in its order.
+pub const ENV_VARS: [str; 4] = ["LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG"]
+
+/// The language the environment asks for, as fm84 reads it, from the
+/// values of `ENV_VARS`: LANGUAGE (a list, the first ours wins), then the
+/// first set of LC_ALL, LC_MESSAGES, LANG; else English.
+pub fn code_of_env(values: Vec<str>) -> str {
+    if values.len() != ENV_VARS.len() { return "en" }
+    for l in std.text.split(values[0], ":") { if code_of_locale(l) != "" { return code_of_locale(l) } }
+    for k in 1..values.len() { if values[k] != "" { return if code_of_locale(values[k]) == "" { "en" } else { code_of_locale(values[k]) } } }
+    "en"
+}

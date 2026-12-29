@@ -91,6 +91,10 @@ pub fn warm_up_seconds() -> u64 needs { std.sys.Env } {
 /// file to write on the way out, or `None` when there is no folder for it or
 /// it did not parse (writing would lose what is in it).
 pub fn Runner.load_settings(mut r: Runner) -> Option<str> needs { std.sys.Env, std.sys.Fs } {
+    let values: Vec<str> = []
+    for v in transfusion.i18n.ENV_VARS { values.push(std.sys.Env.var(v) ?? "") }
+    r.app.env_language = transfusion.i18n.code_of_env(values)
+    r.app.set_language(r.app.language.clone())
     let file = match transfusion.config.path() {
         .Some(p) => p,
         .None => {

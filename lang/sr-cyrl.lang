@@ -1,0 +1,776 @@
+# Transfusion на српском, ћирилицом (made from sr.lang by tools/lang.py).
+#
+# Each msgid is the English as the code has it, and the msgstr under it what
+# is shown in its place. A sentence with a count in it has a msgstr for each
+# form the count takes: [one] for 1, 21, 31..., [few] for 2-4, 22-24...,
+# [other] for the rest. {name} is a place the program fills, kept as it is.
+# The keys to press - F1, Esc, Ctrl and the like - stay as they are.
+# sr-cyrl.lang is made from this file by tools/lang.py: change this one.
+
+
+msgid  Active
+msgstr Активни
+
+msgid  Active downloads
+msgstr Преузимања
+
+msgid  Active torrents
+msgstr Активни торенти
+
+msgid  Active uploads
+msgstr Слања
+
+msgid  Add
+msgstr Додај
+
+msgid  Add a torrent
+msgstr Додај торент
+
+msgid  Add a torrent (or just paste a magnet)
+msgstr Додај торент (или само налепи магнет)
+
+msgid  Add on ice (paused)
+msgstr Додај на лед (паузиран)
+
+msgid  Add Torrent
+msgstr Додавање торента
+
+msgid  Added {name}
+msgstr Додат {name}
+
+msgid  Address
+msgstr Адреса
+
+msgid  All
+msgstr Сви
+
+msgid  Also delete the files
+msgstr Обриши и датотеке
+
+msgid  ALT LIMITS
+msgstr АЛТ. ОГРАНИЧЕЊА
+
+msgid  Alternative limits off
+msgstr Алтернативна ограничења искључена
+
+msgid  Alternative limits on or off
+msgstr Алтернативна ограничења укључи или искључи
+
+msgid  Alternative limits on: ↓ {down}  ↑ {up}
+msgstr Алтернативна ограничења укључена: ↓ {down}  ↑ {up}
+
+msgid  always
+msgstr увек
+
+msgid  and {count} more
+msgstr и још {count}
+
+msgid  Any key closes this
+msgstr Било који тастер затвара
+
+msgid  Apply
+msgstr Примени
+
+msgid  Ask
+msgstr Питај
+
+msgid  Automatic ({language})
+msgstr Аутоматски ({language})
+
+msgid  Background
+msgstr Позадина
+
+msgid  Before removing
+msgstr Пре уклањања
+
+msgid  BLOOD DONOR
+msgstr ДАВАЛАЦ КРВИ
+
+msgid  Blood test
+msgstr Анализа крви
+
+msgid  Blood test: {torrents}
+msgstr Анализа крви: {torrents}
+
+msgid  Bronze
+msgstr Бронза
+
+msgid  C  right-click header
+msgstr C  десни клик на заглавље
+
+msgid  Cancel
+msgstr Откажи
+
+msgid  Categories
+msgstr Категорије
+
+msgid  Category
+msgstr Категорија
+
+msgid  Category: {name}
+msgstr Категорија: {name}
+
+msgid  Change
+msgstr Промени
+
+msgid  Checking
+msgstr Провера
+
+msgid  Clear marks or the name filter
+msgstr Поништи ознаке или филтер по имену
+
+msgid  Click filters, rows, headers and tabs; scroll
+msgstr Клик на филтере, редове, заглавља и картице; точкић
+
+msgid  Client
+msgstr Клијент
+
+msgid  Close
+msgstr Затвори
+
+msgid  Clotted
+msgstr Згрушано
+
+msgid  Colors
+msgstr Боје
+
+msgid  Columns
+msgstr Колоне
+
+msgid  Columns back to the defaults
+msgstr Колоне враћене на подразумеване
+
+msgid  Columns: show, hide and order
+msgstr Колоне: приказ, скривање и редослед
+
+msgid  Commands
+msgstr Команде
+
+msgid  Commands: every action, filter, tab and sort
+msgstr Команде: свака радња, филтер, картица и сортирање
+
+msgid  Content
+msgstr Садржај
+
+msgid  Days
+msgstr Дани
+
+msgid  Delete
+msgstr Обриши
+
+msgid  Details: {tab}
+msgstr Детаљи: {tab}
+
+msgid  DHT: off
+msgstr DHT: искључен
+
+msgid  DHT: {count} node
+msgstr[one] DHT: {count} чвор
+msgstr[few] DHT: {count} чвора
+msgstr[other] DHT: {count} чворова
+
+msgid  Diamond
+msgstr Дијамант
+
+msgid  Donated
+msgstr Донирано
+
+msgid  Donating
+msgstr Донира
+
+msgid  Donor Card
+msgstr Донорска картица
+
+msgid  Donor card: lifetime totals, awards, high scores
+msgstr Донорска картица: укупно, награде, рекорди
+
+msgid  Donor card: what you have given, and the awards
+msgstr Донорска картица: колико сте дали, и награде
+
+msgid  Down
+msgstr Преузимање
+
+msgid  Downloading
+msgstr Преузима
+
+msgid  Error
+msgstr Грешка
+
+msgid  ETA
+msgstr ETA
+
+msgid  Every award earned. Legendary.
+msgstr Све награде освојене. Легендарно.
+
+msgid  Every day
+msgstr Сваки дан
+
+msgid  F2  a  paste
+msgstr F2  a  налепи
+
+msgid  Fetching metadata
+msgstr Преузима метаподатке
+
+msgid  Filters
+msgstr Филтери
+
+msgid  Find
+msgstr Тражи
+
+msgid  Find by name
+msgstr Тражи по имену
+
+msgid  Find by name; Enter keeps it, Esc clears
+msgstr Тражи по имену; Enter га задржава, Esc брише
+
+msgid  First / last
+msgstr Први / последњи
+
+msgid  First and last pieces first off: {torrents}
+msgstr Први и последњи делови прво, искључено: {torrents}
+
+msgid  First and last pieces first on or off
+msgstr Први и последњи делови прво, укључи или искључи
+
+msgid  First and last pieces first on: {torrents}
+msgstr Први и последњи делови прво, укључено: {torrents}
+
+msgid  First drop
+msgstr Прва кап
+
+msgid  Flags
+msgstr Ознаке
+
+msgid  FLATLINE: no peers connected
+msgstr РАВНА ЛИНИЈА: ниједан peer није повезан
+
+msgid  Focus
+msgstr Фокус
+
+msgid  For this session only
+msgstr Само за ову сесију
+
+msgid  Friday
+msgstr Петак
+
+msgid  From
+msgstr Од
+
+msgid  Full bag
+msgstr Пуна кеса
+
+msgid  General
+msgstr Опште
+
+msgid  Gold
+msgstr Злато
+
+msgid  Help
+msgstr Помоћ
+
+msgid  Hemorrhage
+msgstr Крварење
+
+msgid  hidden
+msgstr скривено
+
+msgid  Hidden
+msgstr Скривени
+
+msgid  Hide column: {column}
+msgstr Сакриј колону: {column}
+
+msgid  High
+msgstr Висок
+
+msgid  HIGH SCORES
+msgstr РЕКОРДИ
+
+msgid  In Content: file priority up, down, skip
+msgstr U Садржају: приоритет датотеке горе, доле, прескочи
+
+msgid  Inactive
+msgstr Неактивни
+
+msgid  Info hash
+msgstr Инфо хеш
+
+msgid  Key hints
+msgstr Тастери
+
+msgid  Keys
+msgstr Тастери
+
+msgid  KiB/s; empty is unlimited
+msgstr KiB/с; празно је без ограничења
+
+msgid  Language
+msgstr Језик
+
+msgid  last {seconds} s
+msgstr последњих {seconds} с
+
+msgid  Limits
+msgstr Ограничења
+
+msgid  Limits: ↓ {down}  ↑ {up}
+msgstr Ограничења: ↓ {down}  ↑ {up}
+
+msgid  Limits: ↓ {down}  ↑ {up}  (alternative on)
+msgstr Ограничења: ↓ {down}  ↑ {up}  (алтернативна укључена)
+
+msgid  Loading…
+msgstr Учитава се…
+
+msgid  Low
+msgstr Низак
+
+msgid  Magnet link, URL, info hash or .torrent file:
+msgstr Магнет линк, URL, инфо хеш или .torrent датотека:
+
+msgid  Mark
+msgstr Означи
+
+msgid  Mark all shown
+msgstr Означи све приказане
+
+msgid  Mark rows for a batch action; Esc clears
+msgstr Означи редове за групну радњу; Esc поништава
+
+msgid  Message
+msgstr Порука
+
+msgid  Metadata
+msgstr Метаподаци
+
+msgid  Monday
+msgstr Понедељак
+
+msgid  MOST DONATED
+msgstr НАЈВИШЕ ДОНИРАНО
+
+msgid  Mouse
+msgstr Миш
+
+msgid  Move
+msgstr Помери
+
+msgid  Move down in the queue
+msgstr Помери доле у реду
+
+msgid  Move to the bottom of the queue
+msgstr Помери на дно реда
+
+msgid  Move to the top of the queue
+msgstr Помери на врх реда
+
+msgid  Move up in the queue
+msgstr Помери горе у реду
+
+msgid  Moved down in the queue: {torrents}
+msgstr Померено доле у реду: {torrents}
+
+msgid  Moved to the bottom of the queue: {torrents}
+msgstr Померено на дно реда: {torrents}
+
+msgid  Moved to the top of the queue: {torrents}
+msgstr Померено на врх реда: {torrents}
+
+msgid  Moved up in the queue: {torrents}
+msgstr Померено горе у реду: {torrents}
+
+msgid  Name
+msgstr Име
+
+msgid  Next
+msgstr Следеће
+
+msgid  Next / previous status filter
+msgstr Следећи / претходни филтер статуса
+
+msgid  Next field
+msgstr Следеће поље
+
+msgid  Next: {award} at {bytes} donated
+msgstr Следећа: {award} на {bytes} донирано
+
+msgid  No limit
+msgstr Без ограничења
+
+msgid  No matches
+msgstr Нема поклапања
+
+msgid  No peers connected
+msgstr Ниједан peer није повезан
+
+msgid  no room
+msgstr нема места
+
+msgid  No torrents here
+msgstr Овде нема торената
+
+msgid  none
+msgstr без
+
+msgid  Normal
+msgstr Нормалан
+
+msgid  Not contacted
+msgstr Није контактиран
+
+msgid  Not saved: fix or remove
+msgstr Не чува се: исправите или уклоните
+
+msgid  Not saved: no folder for settings (is HOME set?)
+msgstr Не чува се: нема фасцикле за подешавања (да ли је ХОМЕ постављен?)
+
+msgid  Not working
+msgstr Не ради
+
+msgid  Nothing selected
+msgstr Ништа није изабрано
+
+msgid  Off
+msgstr Искључено
+
+msgid  On
+msgstr Укључено
+
+msgid  On ice
+msgstr На леду
+
+msgid  On ice: {torrents}
+msgstr На леду: {torrents}
+
+msgid  Only for files
+msgstr Само за датотеке
+
+msgid  Options
+msgstr Опције
+
+msgid  Options: theme, background, hints, removing
+msgstr Опције: тема, позадина, тастери, уклањање
+
+msgid  or paste a magnet link to add one
+msgstr или налепите магнет линк да додате торент
+
+msgid  Painted
+msgstr Обојена
+
+msgid  Paste a magnet link, URL, info hash or .torrent path
+msgstr Налепите магнет линк, URL, инфо хеш или путању до .torrent
+
+msgid  Path
+msgstr Путања
+
+msgid  Pause
+msgstr Пауза
+
+msgid  Pause (on ice)
+msgstr Пауза (на лед)
+
+msgid  Paused
+msgstr Паузиран
+
+msgid  PEAK DOWNLOAD
+msgstr НАЈБРЖЕ ПРЕУЗИМАЊЕ
+
+msgid  PEAK UPLOAD
+msgstr НАЈБРЖЕ СЛАЊЕ
+
+msgid  Peers
+msgstr Peerови
+
+msgid  Pieces
+msgstr Делови
+
+msgid  Platinum
+msgstr Платина
+
+msgid  Port {port}
+msgstr Порт {port}
+
+msgid  Port {port} not mapped
+msgstr Порт {port} није прослеђен
+
+msgid  Port {port} open
+msgstr Порт {port} отворен
+
+msgid  Previous / next details tab
+msgstr Претходна / следећа картица детаља
+
+msgid  Priority
+msgstr Приоритет
+
+msgid  Progress
+msgstr Напредак
+
+msgid  Queued
+msgstr U реду
+
+msgid  Queueing
+msgstr Ред чекања
+
+msgid  Quit
+msgstr Излаз
+
+msgid  Ratio
+msgstr Однос
+
+msgid  Received
+msgstr Примљено
+
+msgid  Recheck
+msgstr Провери
+
+msgid  Recheck (blood test)
+msgstr Поновна провера (анализа крви)
+
+msgid  Remove
+msgstr Уклони
+
+msgid  Remove (D or Shift+Del: with files)
+msgstr Уклони (D или Shift+Del: са датотекама)
+
+msgid  Remove this torrent from the list?
+msgstr[one] Уклонити {count} торент са листе?
+msgstr[few] Уклонити {count} торента са листе?
+msgstr[other] Уклонити {count} торената са листе?
+
+msgid  Remove Torrent
+msgstr Уклањање торента
+
+msgid  Remove with files
+msgstr Уклони са датотекама
+
+msgid  Removed {torrents}
+msgstr Уклоњено: {torrents}
+
+msgid  Removed {torrents} and their files
+msgstr Уклоњено са датотекама: {torrents}
+
+msgid  Reset
+msgstr Врати
+
+msgid  Resume
+msgstr Настави
+
+msgid  Resumed {torrents}
+msgstr Настављено: {torrents}
+
+msgid  Reverse the sort
+msgstr Обрни сортирање
+
+msgid  Run
+msgstr Покрени
+
+msgid  Saturday
+msgstr Субота
+
+msgid  Save path
+msgstr Путања
+
+msgid  Save to:
+msgstr Сачувај у:
+
+msgid  Saved on quit to
+msgstr Чува се при изласку у
+
+msgid  Seeding
+msgstr Дели
+
+msgid  Seeds
+msgstr Seedови
+
+msgid  Sequential download off: {torrents}
+msgstr Редом преузимање искључено: {torrents}
+
+msgid  Sequential download on or off
+msgstr Преузимање редом укључи или искључи
+
+msgid  Sequential download on: {torrents}
+msgstr Редом преузимање укључено: {torrents}
+
+msgid  Show
+msgstr Прикажи
+
+msgid  Show column: {column}
+msgstr Прикажи колону: {column}
+
+msgid  Show or hide details
+msgstr Прикажи или сакриј детаље
+
+msgid  shown
+msgstr приказано
+
+msgid  Shown
+msgstr Приказани
+
+msgid  Silver
+msgstr Сребро
+
+msgid  since {date}
+msgstr од {date}
+
+msgid  Size
+msgstr Величина
+
+msgid  Skip
+msgstr Прескочи
+
+msgid  Sort by previous / next column
+msgstr Сортирај по претходној / следећој колони
+
+msgid  Sort by {column}
+msgstr Сортирај по: {column}
+
+msgid  Speed
+msgstr Брзина
+
+msgid  Speed limits
+msgstr Ограничења брзине
+
+msgid  Speed Limits
+msgstr Ограничења брзине
+
+msgid  Speed limits (normal and alternative)
+msgstr Ограничења брзине (обична и алтернативна)
+
+msgid  Stalled
+msgstr Застао
+
+msgid  Status
+msgstr Статус
+
+msgid  Status: {name}
+msgstr Статус: {name}
+
+msgid  Sunday
+msgstr Недеља
+
+msgid  Switch between filters, transfers and details
+msgstr Пребацивање између филтера, преноса и детаља
+
+msgid  Tag: {name}
+msgstr Ознака: {name}
+
+msgid  Tags
+msgstr Ознаке
+
+msgid  Terminal's own
+msgstr Терминалова
+
+msgid  The name always shows
+msgstr Име се увек приказује
+
+msgid  Theme
+msgstr Тема
+
+msgid  Theme: {name}
+msgstr Тема: {name}
+
+msgid  This help
+msgstr Ова помоћ
+
+msgid  Thursday
+msgstr Четвртак
+
+msgid  Tier
+msgstr Ниво
+
+msgid  Times are hours and minutes, like 08:00 or 23:30
+msgstr Време је у сатима и минутима, нпр. 08:00 или 23:30
+
+msgid  To
+msgstr До
+
+msgid  Toggle files
+msgstr Датотеке да/не
+
+msgid  Tracker: {name}
+msgstr Трекер: {name}
+
+msgid  Trackerless
+msgstr Без трекера
+
+msgid  Trackers
+msgstr Трекери
+
+msgid  Transfers · {filter} ({count})
+msgstr Преноси · {filter} ({count})
+
+msgid  Transfused
+msgstr Преузето
+
+msgid  Transfusing
+msgstr Трансфузија
+
+msgid  Triage
+msgstr Тријажа
+
+msgid  Tuesday
+msgstr Уторак
+
+msgid  Uncategorized
+msgstr Без категорије
+
+msgid  Untagged
+msgstr Без ознаке
+
+msgid  Up
+msgstr Слање
+
+msgid  Updating
+msgstr Ажурира се
+
+msgid  URL
+msgstr URL
+
+msgid  Use the alternative limits now
+msgstr Користи алтернативна ограничења сада
+
+msgid  Use them on a schedule
+msgstr Користи их по распореду
+
+msgid  Vitals
+msgstr Витални знаци
+
+msgid  Wednesday
+msgstr Среда
+
+msgid  Weekdays
+msgstr Радним данима
+
+msgid  Weekends
+msgstr Викендом
+
+msgid  Working
+msgstr Ради
+
+msgid  {bytes}   ratio {ratio}
+msgstr {bytes}   однос {ratio}
+
+msgid  {column} hidden
+msgstr {column}: скривена
+
+msgid  {column} shown
+msgstr {column}: приказана
+
+msgid  {count} torrent
+msgstr[one] {count} торент
+msgstr[few] {count} торента
+msgstr[other] {count} торената
+
+msgid  {done} of {size}
+msgstr {done} од {size}
+
+msgid  {seeds} donors, {peers} connected
+msgstr {seeds} донора, {peers} повезано
+
+msgctxt column
+msgid  Seeds
+msgstr Seed
+
+msgctxt column
+msgid  Peers
+msgstr Peer

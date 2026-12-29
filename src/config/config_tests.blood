@@ -117,3 +117,10 @@ test "the schedule's settings round-trip, and bad ones are reported" {
     assert l.problems == ["schedule.from must be a time like \"08:00\"", "schedule.to must be a time like \"08:00\"", "schedule.days must be every, weekdays, weekends, or mon to sun"]
     assert l.settings.schedule && l.settings.schedule_from == "08:00" && l.settings.schedule_days == "every"
 }
+
+test "the language setting round-trips, and an unknown one is reported" {
+    assert decode(encode(Settings { language: "sr" })).settings.language == "sr"
+    assert decode(encode(Settings {})).settings.language == "auto"
+    let l = decode("[ui]\nlanguage = \"klingon\"\n")
+    assert l.settings.language == "auto" && l.problems.len() == 1 && l.problems[0].starts_with("ui.language must be")
+}

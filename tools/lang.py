@@ -1,0 +1,170 @@
+#!/usr/bin/env python3
+"""Turn lang/*.lang into src/i18n/langs.blood: a Blood binary cannot carry
+files, so each language's text goes in as a string. sr-cyrl.lang is made
+from sr.lang first, letter by letter, keeping {names}, keys and codes.
+
+Run it after changing a .lang file:  python3 tools/lang.py
+With --check it only says whether the generated files are current."""
+import os, re, sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+LANG = os.path.join(ROOT, "lang")
+OUT = os.path.join(ROOT, "src", "i18n", "langs.blood")
+CODES = ["sr", "sr-cyrl"]
+
+PAIRS = [("Lj", "Љ"), ("LJ", "Љ"), ("lj", "љ"), ("Nj", "Њ"), ("NJ", "Њ"), ("nj", "њ"),
+         ("Dž", "Џ"), ("DŽ", "Џ"), ("dž", "џ")]
+ONE = dict(zip("ABVGDĐEŽZIJKLMNOPRSTĆUFHCČŠabvgdđežzijklmnoprstćufhcčš",
+               "АБВГДЂЕЖЗИЈКЛМНОПРСТЋУФХЦЧШабвгдђежзијклмнопрстћуфхцчш"))
+# Kept as written: {names}, key names, units and words that stay Latin.
+KEEP = re.compile(r"\{[a-z_]+\}|\b(?:F\d+|Esc|Ctrl|Shift|Alt|Tab|Enter|Space|Del|Ins|Home|End|PgUp|PgDn|"
+                  r"Backspace|DHT|PEX|UPnP|NAT-PMP|TCP|UDP|HTTP|BPM|GiB|MiB|KiB|B/s|KiB/s|MiB/s|ETA|"
+                  r"IP|URL|UTF-8|Transfusion|qBittorrent|Synthwave|[A-Z])\b|\.torrent\b|\b[Pp]eer|\b[Ss]eed|(?<=  )[a-z](?=  )")
+
+
+def cyrillic(text):
+    out, at = [], 0
+    for m in KEEP.finditer(text):
+        out.append(letters(text[at:m.start()]))
+        out.append(m.group(0))
+        at = m.end()
+    out.append(letters(text[at:]))
+    return "".join(out)
+
+
+def letters(s):
+    for a, b in PAIRS:
+        s = s.replace(a, b)
+    return "".join(ONE.get(c, c) for c in s)
+
+
+def make_cyrillic(latin):
+    lines = []
+    for line in latin.splitlines():
+        if line.startswith("msgstr"):
+            word, _, rest = line.partition(" ")
+            lines.append(word + " " + cyrillic(rest.lstrip(" ")) if rest else line)
+        elif line.startswith("# Transfusion na srpskom, latinicom."):
+            lines.append("# Transfusion на српском, ћирилицом (made from sr.lang by tools/lang.py).")
+        else:
+            lines.append(line)
+    return "\n".join(lines) + "\n"
+
+
+def blood_string(s):
+    return '"' + s.replace("\\", "\\\\").replace('"', '\\"').replace("$", "\\$").replace("\n", "\\n") + '"'
+
+
+def generate():
+    latin = open(os.path.join(LANG, "sr.lang"), encoding="utf-8").read()
+    files = {os.path.join(LANG, "sr-cyrl.lang"): make_cyrillic(latin)}
+    texts = {"sr": latin, "sr-cyrl": files[os.path.join(LANG, "sr-cyrl.lang")]}
+    body = ["namespace transfusion.i18n", "",
+            "// Made by tools/lang.py from lang/*.lang: change those, then run it.", "",
+            "/// The `.lang` text of language `code`; \"\" for English and unknowns.",
+            "pub fn source_of(code: str) -> str {"]
+    for c in CODES:
+        body.append(f"    if code == \"{c}\" {{ return {blood_string(texts[c])} }}")
+    body += ["    \"\"", "}", ""]
+    files[OUT] = "\n".join(body)
+    return files
+
+
+# Where the interface's English is: calls that translate what they get, and
+# the lists of labels. `--ids` prints it all; `--check` also fails when
+# sr.lang lacks any of it.
+SOURCES = ["src/ui/view.blood", "src/ui/app.blood", "src/ui/settings.blood", "src/model/model.blood"]
+CALLS = re.compile(r"\b(?:app\.(?:t|tf|tn|say|muted_line|field|checkbox|panel|dialog_box|field_label|limits_label)|small_table)\(")
+LISTS = {"STATUS_FILTERS": 1, "COLUMNS": 1, "OPTION_LABELS": 1, "BADGE_NAMES": 1, "HINTS": 2, "HELP_KEYS": 2,
+         "PALETTE_COMMANDS": 3, "SCHEDULE_DAYS": 1}
+LITERAL = re.compile(r'"((?:[^"\\]|\\.)*)"')
+
+
+def call_args(text, at):
+    """The text of the call's arguments from `at` (just past "("), and
+    whether a `[(` (the {name} values of tf and tn) starts inside."""
+    depth, i = 1, at
+    while i < len(text) and depth:
+        c = text[i]
+        if c == '"':
+            i += 1
+            while i < len(text) and text[i] != '"':
+                i += 2 if text[i] == "\\" else 1
+        elif c in "([{":
+            depth += 1
+        elif c in ")]}":
+            depth -= 1
+        i += 1
+    return text[at:i - 1]
+
+
+def wanted(s):
+    return re.search(r"[A-Za-z]{2}", s) and not re.fullmatch(r"[A-Z]-[A-Za-z]+|[a-z_]+|\{[a-z_]+\}", s)
+
+
+# What the patterns above miss: words passed around before they are shown.
+EXTRA = ["PEAK DOWNLOAD", "PEAK UPLOAD", "MOST DONATED", "Working", "Not working", "Updating", "Not contacted",
+         "Categories", "Path", "Priority", "always", "none", "hidden", "shown", "Colors",
+         "For this session only", "Not saved: no folder for settings (is HOME set?)", "Not saved: fix or remove", "Saved on quit to",
+         "F2  a  paste", "C  right-click header", "Mouse"]
+
+
+def ids():
+    found = set(EXTRA)
+    others = set()
+    for path in SOURCES:
+        text = open(os.path.join(ROOT, path), encoding="utf-8").read()
+        for m in CALLS.finditer(text):
+            args = call_args(text, m.end())
+            # Not the names in tf's [("name", value)] list.
+            args = re.sub(r"\[\(.*", "", args, flags=re.S)
+            for lit in LITERAL.findall(args):
+                if "$" not in lit and wanted(lit):
+                    found.add(lit)
+        for name, step in LISTS.items():
+            # Up to the "]" that closes the list: one ending a line, or the
+            # line itself for a one-line list (key names can hold a "]").
+            m = re.search(r"pub const " + name + r": \[str; \d+\] = \[(.*?)(?:\n\]|\]\n)", text, re.S)
+            if m:
+                lits = LITERAL.findall(m.group(1))
+                for k, lit in enumerate(lits):
+                    take = k % step == (1 if step == 2 else 0)
+                    if take and wanted(lit):
+                        found.add(lit)
+        for m in re.finditer(r"(?:\.[A-Z][A-Za-z]* => |status = )\"([A-Z][^\"]*)\"", text):
+            found.add(m.group(1))
+        for keys in re.finditer(r"keys_line\(\[(.*?)\]\)", text):
+            lits = LITERAL.findall(keys.group(1))
+            for k in range(1, len(lits), 2):
+                found.add(lits[k])
+        # tn's second string is the English plural, not an entry of its own.
+        for m in re.finditer(r'app\.tn\("(?:[^"\\\\]|\\\\.)*", "((?:[^"\\\\]|\\\\.)*)"', text):
+            others.add(m.group(1))
+    return sorted(found - others, key=str.lower)
+
+
+def translated():
+    text = open(os.path.join(LANG, "sr.lang"), encoding="utf-8").read()
+    return {line.split(None, 1)[1] for line in text.splitlines() if line.startswith("msgid ") and len(line.split(None, 1)) > 1}
+
+
+def main():
+    if "--ids" in sys.argv:
+        for s in ids():
+            print(s)
+        return
+    files = generate()
+    stale = [p for p, t in files.items() if not os.path.exists(p) or open(p, encoding="utf-8").read() != t]
+    if "--check" in sys.argv:
+        for p in stale:
+            print("stale:", os.path.relpath(p, ROOT))
+        missing = [s for s in ids() if s not in translated()]
+        for s in missing:
+            print("not in sr.lang:", s)
+        sys.exit(1 if stale or missing else 0)
+    for p in stale:
+        open(p, "w", encoding="utf-8").write(files[p])
+        print("wrote", os.path.relpath(p, ROOT))
+
+
+main()

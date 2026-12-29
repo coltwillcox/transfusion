@@ -118,6 +118,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 ### 🖱️ Everywhere
 - F-keys, vim keys and the mouse, with the wheel
 - Resizes down to tiny terminals without falling over
+- **Languages**: English and Serbian (Latin and Cyrillic), picked from `LANGUAGE`, `LC_ALL`, `LC_MESSAGES` and `LANG` or chosen in F11; translations live in `lang/*.lang` (fm84's format), and `tools/lang.py` builds them in
 
 ### 🧪 The first of the engine
 - **In the interface**, `a` adds a .torrent file: it is checked against what is already in the save path, then downloaded, with live speeds, peers, pieces, files and trackers in the details; pause, resume, recheck and remove (with or without its files) work on it
@@ -153,7 +154,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 4. ~~**Magnets and the swarm** - magnet links, peer exchange, DHT, protocol encryption~~ done
 5. **qBittorrent parity** - ~~queueing, sequential download, port mapping, scheduler, creating torrents~~ done
 6. **Synthwave theatrics** - ~~an EKG for vitals, a blood bag for progress, a donor card~~ done
-7. **Release** - languages, binaries for Linux, macOS and Windows
+7. **Release** - ~~languages (English, Serbian)~~ started; more languages, binaries for Linux, macOS and Windows
 
 ---
 
@@ -209,15 +210,17 @@ blood lint                                  # check the style
 | `src/demo/` | The demo engine: seven pretend torrents for screenshots and a look around |
 | `src/ui/` | The interface: state, keys, drawing, themes |
 | `src/config/` | Settings in `config.toml`, in each platform's folder |
+| `src/i18n/` | Languages: the lookup, plural forms, the locale; `langs.blood` is generated from `lang/` |
+| `lang/` | Translations in fm84's `.lang` format; `sr-cyrl.lang` is made from `sr.lang` by `tools/lang.py` |
 | `src/bencode/` | Bencode: a lenient reader that keeps every value's bytes, a canonical writer |
 | `src/meta/` | .torrent files: pieces, files, trackers, safe names, the info-hash; magnets; making new ones |
 | `src/storage/` | Data on disk: recheck, and writing checked pieces into their files |
-| `src/net/` | Network groundwork: message framing, socket calls with deadlines, sockets for the event loop, addresses, DNS |
+| `src/net/` | Network groundwork: message framing, socket calls with deadlines, sockets for the event loop, addresses, DNS, port mapping |
 | `src/tracker/` | Trackers: HTTP and UDP announces, compact peer lists |
 | `src/peer/` | The peer wire: handshake, messages, bitfields, client names, meeting a peer |
 | `src/dht/` | The DHT: its messages, the routing table, and the node that answers queries and looks up peers |
 | `src/download/` | The swarm: the piece picker, and the session that downloads from and seeds to many peers in one loop |
-| `src/cli.blood` | The command line: `info`, `check`, `get`, `announce`, `peers`, `--help`, `--version` |
+| `src/cli.blood` | The command line: `info`, `check`, `get`, `announce`, `peers`, `create`, `--help`, `--version` |
 | `spikes/` | Phase 0 experiments: network, disk, hashing, HTTP |
 | `vendor/batatui/` | Batatui, vendored with a Windows console fix ([VENDORED.md](vendor/batatui/VENDORED.md)) |
 
