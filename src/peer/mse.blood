@@ -1,0 +1,429 @@
+namespace transfusion.peer
+
+// Message stream encryption (MSE/PE, the "encryption" other clients offer).
+// It hides BitTorrent from networks that block it, not secrets from anyone:
+// a Diffie-Hellman exchange over a fixed 768-bit prime, then RC4 both ways
+// (the first 1024 bytes of each key stream thrown away), keyed by the shared
+// secret and the info-hash. The side that connects says which torrent by
+// hashes only the peer that has it can recognise.
+//
+// Both sides are state machines fed what arrives, giving back what to send,
+// so the session's loop drives them like everything else.
+
+/// The prime (and generator 2) every client uses.
+pub const PRIME_HEX: str = "FFFFFFFFFFFFFFFFC90FDAA22168C234C4C6628B80DC1CD129024E088A67CC74020BBEA63B139B22514A08798E3404DDEF9519B3CD3A431B302B0A6DF25F14374FE1356D6D51C245E485B576625E7EC6F44C42E9A63A36210000000000090563"
+/// Public keys and the secret are this long.
+pub const KEY_LEN: u64 = 96
+/// Random padding is at most this long, so sync is found within it.
+pub const MAX_PAD: u64 = 512
+/// What each side may ask for: plain text after the handshake, or RC4.
+pub const PROVIDE_PLAIN: u64 = 1
+pub const PROVIDE_RC4: u64 = 2
+
+// ---------------------------------------------------------------- RC4
+
+pub struct Rc4 {
+    pub s: Vec<u8>,
+    pub i: u64 = 0,
+    pub j: u64 = 0,
+}
+
+/// RC4 keyed with `key`, its first 1024 bytes already spent (as MSE wants).
+pub fn Rc4.new(key: [u8]) -> Rc4 {
+    let r = Rc4.plain(key)
+    let _ = r.apply(Vec.filled(1024, 0u8))
+    r
+}
+
+/// RC4 keyed with `key`, from the start of its stream.
+pub fn Rc4.plain(key: [u8]) -> Rc4 {
+    let s: Vec<u8> = []
+    for i in 0..256u64 { s.push(i.to_u8()) }
+    let j: u64 = 0
+    for i in 0..256u64 {
+        j = (j + s[i].to_u64() + key[i % key.len()].to_u64()) & 0xff
+        let t = s[i]
+        s[i] = s[j]
+        s[j] = t
+    }
+    Rc4 { s }
+}
+
+/// `data` encrypted (or decrypted: it is the same) with what comes next of
+/// the key stream.
+pub fn Rc4.apply(mut r: Rc4, data: [u8]) -> Vec<u8> {
+    let out: Vec<u8> = []
+    for b in data {
+        r.i = (r.i + 1) & 0xff
+        r.j = (r.j + r.s[r.i].to_u64()) & 0xff
+        let t = r.s[r.i]
+        r.s[r.i] = r.s[r.j]
+        r.s[r.j] = t
+        out.push(b ^ r.s[(r.s[r.i].to_u64() + r.s[r.j].to_u64()) & 0xff])
+    }
+    out
+}
+
+/// A connection's two streams once the handshake is over; with `on` false
+/// the two sides agreed on plain text from there.
+pub struct Cipher {
+    pub enc: Rc4,
+    pub dec: Rc4,
+    pub on: bool,
+}
+
+pub fn Cipher.seal(mut c: Cipher, data: [u8]) -> Vec<u8> { if c.on { c.enc.apply(data) } else { data.to_vec() } }
+pub fn Cipher.open(mut c: Cipher, data: [u8]) -> Vec<u8> { if c.on { c.dec.apply(data) } else { data.to_vec() } }
+
+// ---------------------------------------------------------------- numbers
+
+priv fn prime() -> std.bigint.BigInt { std.bigint.BigInt.parse_radix(PRIME_HEX, 16) ?? std.bigint.BigInt.one() }
+
+priv fn big_of(bytes: [u8]) -> std.bigint.BigInt {
+    if bytes.len() == 0 { return std.bigint.BigInt.zero() }
+    std.bigint.BigInt.parse_radix(transfusion.meta.hex(bytes), 16) ?? std.bigint.BigInt.zero()
+}
+
+/// `x` as exactly KEY_LEN big-endian bytes.
+priv fn key_bytes(x: std.bigint.BigInt) -> Vec<u8> {
+    let h = x.to_str_radix(16)
+    let full = ""
+    for _ in h.len()..KEY_LEN * 2 { full.push("0") }
+    full.push(h)
+    let out: Vec<u8> = []
+    let i: u64 = 0
+    while i + 1 < full.len() {
+        out.push(nibble(full.byte(i)) * 16u8 + nibble(full.byte(i + 1)))
+        i = i + 2
+    }
+    out
+}
+
+priv fn nibble(c: u8) -> u8 {
+    if c >= '0' && c <= '9' { return c - '0' }
+    if c >= 'a' && c <= 'f' { return c - 'a' + 10u8 }
+    if c >= 'A' && c <= 'F' { return c - 'A' + 10u8 }
+    0u8
+}
+
+/// `base` to the power `exp` (big-endian bytes), modulo the prime.
+pub fn mod_pow(base: [u8], exp: [u8]) -> Vec<u8> {
+    let p = prime()
+    let b = big_of(base).rem(p) ?? std.bigint.BigInt.zero()
+    let r = std.bigint.BigInt.one()
+    for byte in exp {
+        let m: u8 = 0x80u8
+        while m != 0u8 {
+            r = r.mul(r).rem(p) ?? r
+            if (byte & m) != 0u8 { r = r.mul(b).rem(p) ?? r }
+            m = m >> 1
+        }
+    }
+    key_bytes(r)
+}
+
+/// Our public key for private key `x`: 2^x mod p.
+pub fn public_key(x: [u8]) -> Vec<u8> { mod_pow(key_bytes(std.bigint.BigInt.from_u64(2)), x) }
+
+priv fn mse_hash(label: str, a: [u8], b: [u8]) -> [u8; 20] {
+    let input: Vec<u8> = std.bytes.of_str(label)
+    for x in a { input.push(x) }
+    for x in b { input.push(x) }
+    std.crypto.sha1(input)
+}
+
+priv fn find_in(hay: [u8], needle: [u8], from: u64) -> Option<u64> {
+    if needle.len() == 0 || hay.len() < needle.len() { return .None }
+    let at = from
+    while at + needle.len() <= hay.len() {
+        if hay[at..at + needle.len()] == needle { return .Some(at) }
+        at = at + 1
+    }
+    .None
+}
+
+priv fn u16_be(n: u64) -> Vec<u8> { [((n >> 8) & 0xff).to_u8(), (n & 0xff).to_u8()] }
+priv fn u32_be(n: u64) -> Vec<u8> { [((n >> 24) & 0xff).to_u8(), ((n >> 16) & 0xff).to_u8(), ((n >> 8) & 0xff).to_u8(), (n & 0xff).to_u8()] }
+priv fn be(b: [u8]) -> u64 {
+    let n: u64 = 0
+    for x in b { n = n * 256 + x.to_u64() }
+    n
+}
+
+// ---------------------------------------------------------------- handshake
+
+@derive(Copy, Eq)
+pub enum Role { Initiator, Responder }
+
+pub struct Mse {
+    pub role: Role,
+    /// Our private key, and the public key sent.
+    pub x: Vec<u8>,
+    pub y: Vec<u8>,
+    pub secret: Vec<u8> = [],
+    /// The info-hash: known to the side that connects, found by the other.
+    pub skey: [u8; 20] = [0u8; 20],
+    /// The info-hashes a responder can recognise.
+    pub hashes: Vec<[u8; 20]> = [],
+    /// What the initiator sends inside the handshake (its BitTorrent
+    /// handshake, to save a round trip).
+    pub ia: Vec<u8> = [],
+    /// What it allows: PROVIDE_PLAIN, PROVIDE_RC4, or both.
+    pub provide: u64,
+    /// Arrived and not yet used.
+    pub buf: Vec<u8> = [],
+    pub step: u64 = 0,
+    pub enc: Option<Rc4> = .None,
+    pub dec: Option<Rc4> = .None,
+    /// Padding length still to read (and drop) before the next field.
+    pub pad: u64 = 0,
+    pub chosen: u64 = 0,
+    /// Set when it is over: either `failed` says why, or `done` and what
+    /// followed the handshake is in `plain`, decrypted.
+    pub done: bool = false,
+    pub failed: str = "",
+    pub plain: Vec<u8> = [],
+}
+
+/// The side that connects, for torrent `skey`: what to send first, and the
+/// state to feed. `random` gives the private key (20 bytes) and padding.
+pub fn Mse.initiator(skey: [u8; 20], ia: [u8], provide: u64, random: [u8]) -> (Mse, Vec<u8>) {
+    let x = random[0..20].to_vec()
+    let y = public_key(x)
+    let m = Mse { role: .Initiator, x, y: y.clone(), skey, ia: ia.to_vec(), provide }
+    let first = y
+    for b in padding(random) { first.push(b) }
+    (m, first)
+}
+
+/// The side that was dialled, knowing torrents `hashes`.
+pub fn Mse.responder(hashes: [[u8; 20]], provide: u64, random: [u8]) -> Mse {
+    let x = random[0..20].to_vec()
+    Mse { role: .Responder, x: x.clone(), y: public_key(x), hashes: hashes.to_vec(), provide }
+}
+
+/// Up to 15 bytes of padding from what `random` has left after the key.
+priv fn padding(random: [u8]) -> Vec<u8> {
+    if random.len() <= 21 { return [] }
+    let n = random[20].to_u64() % 16
+    let out: Vec<u8> = []
+    for i in 0..n { out.push(random[(21 + i) % random.len()]) }
+    out
+}
+
+/// The handshake's cipher: only once it is `done`.
+pub fn Mse.cipher(m: Mse) -> Option<Cipher> {
+    let e = match m.enc { .Some(e) => e.clone(), .None => return .None }
+    let d = match m.dec { .Some(d) => d.clone(), .None => return .None }
+    .Some(Cipher { enc: e, dec: d, on: m.chosen == PROVIDE_RC4 })
+}
+
+priv fn Mse.fail(mut m: Mse, why: str) -> Vec<u8> {
+    m.failed = why.clone()
+    []
+}
+
+/// `data` arrived: what to send back.
+pub fn Mse.feed(mut m: Mse, data: [u8]) -> Vec<u8> {
+    if m.done || m.failed != "" { return [] }
+    for b in data { m.buf.push(b) }
+    let out: Vec<u8> = []
+    loop {
+        let before = m.step
+        let sent = match m.role { .Initiator => m.initiate(), .Responder => m.respond() }
+        for b in sent { out.push(b) }
+        if m.done || m.failed != "" || m.step == before { break }
+    }
+    out
+}
+
+/// Take `n` bytes from the front of what arrived.
+priv fn Mse.take(mut m: Mse, n: u64) -> Vec<u8> {
+    let head = m.buf[0..n].to_vec()
+    m.buf = m.buf[n..m.buf.len()].to_vec()
+    head
+}
+
+/// The initiator's keys, from the responder's public key `yb`.
+priv fn Mse.keys(mut m: Mse, yb: [u8]) {
+    m.secret = mod_pow(yb, m.x)
+    m.enc = .Some(Rc4.new(mse_hash("keyA", m.secret, m.skey)))
+    m.dec = .Some(Rc4.new(mse_hash("keyB", m.secret, m.skey)))
+}
+
+priv fn Mse.seal(mut m: Mse, data: [u8]) -> Vec<u8> {
+    match std.mem.take(mut m.enc) {
+        .Some(e) => {
+            let out = e.apply(data)
+            m.enc = .Some(e)
+            out
+        },
+        .None => data.to_vec(),
+    }
+}
+
+priv fn Mse.open(mut m: Mse, data: [u8]) -> Vec<u8> {
+    match std.mem.take(mut m.dec) {
+        .Some(d) => {
+            let out = d.apply(data)
+            m.dec = .Some(d)
+            out
+        },
+        .None => data.to_vec(),
+    }
+}
+
+/// Over: what is left is the connection's own bytes.
+priv fn Mse.finish(mut m: Mse) {
+    let rest = m.take(m.buf.len())
+    m.plain = if m.chosen == PROVIDE_RC4 { m.open(rest) } else { rest }
+    m.done = true
+}
+
+priv fn Mse.initiate(mut m: Mse) -> Vec<u8> {
+    match m.step {
+        // Their key: then the secret, and our request, already encrypted.
+        0 => {
+            if m.buf.len() < KEY_LEN { return [] }
+            let yb = m.take(KEY_LEN)
+            m.keys(yb)
+            let out: Vec<u8> = mse_hash("req1", m.secret, []).to_vec()
+            let r2 = mse_hash("req2", m.skey, [])
+            let r3 = mse_hash("req3", m.secret, [])
+            for i in 0..20 { out.push(r2[i] ^ r3[i]) }
+            let body: Vec<u8> = Vec.filled(8, 0u8)
+            for b in u32_be(m.provide) { body.push(b) }
+            for b in u16_be(0) { body.push(b) }
+            for b in u16_be(m.ia.len()) { body.push(b) }
+            for b in m.ia { body.push(b) }
+            for b in m.seal(body) { out.push(b) }
+            m.step = 1
+            out
+        },
+        // Their padding, then the verification constant: eight zeros,
+        // encrypted, which is where their stream starts.
+        1 => {
+            let vc = m.open(Vec.filled(8, 0u8))
+            let at = match find_in(m.buf, vc, 0) {
+                .Some(at) => at,
+                .None => {
+                    if m.buf.len() > MAX_PAD + 8 { return m.fail("no encryption handshake") }
+                    // Not here yet: the key stream must not move on.
+                    m.dec = .Some(Rc4.new(mse_hash("keyB", m.secret, m.skey)))
+                    return []
+                },
+            }
+            let _ = m.take(at + 8)
+            m.step = 2
+            []
+        },
+        // What they chose, and their padding's length.
+        2 => {
+            if m.buf.len() < 6 { return [] }
+            let f = m.open(m.take(6))
+            m.chosen = be(f[0..4])
+            m.pad = be(f[4..6])
+            if (m.chosen != PROVIDE_PLAIN && m.chosen != PROVIDE_RC4) || (m.chosen & m.provide) == 0 { return m.fail("the peer chose an encryption we did not offer") }
+            if m.pad > MAX_PAD { return m.fail("too much padding") }
+            m.step = 3
+            []
+        },
+        3 => {
+            if m.buf.len() < m.pad { return [] }
+            let _ = m.open(m.take(m.pad))
+            m.finish()
+            []
+        },
+        _ => [],
+    }
+}
+
+priv fn Mse.respond(mut m: Mse) -> Vec<u8> {
+    match m.step {
+        // Their key: send ours (with padding of our own).
+        0 => {
+            if m.buf.len() < KEY_LEN { return [] }
+            let ya = m.take(KEY_LEN)
+            m.secret = mod_pow(ya, m.x)
+            m.step = 1
+            let out = m.y.clone()
+            for b in padding(m.x) { out.push(b) }
+            out
+        },
+        // Past their padding: HASH("req1", S), then which torrent.
+        1 => {
+            let sync = mse_hash("req1", m.secret, [])
+            let at = match find_in(m.buf, sync, 0) {
+                .Some(at) => at,
+                .None => {
+                    if m.buf.len() > MAX_PAD + 20 { return m.fail("no encryption handshake") }
+                    return []
+                },
+            }
+            if m.buf.len() < at + 40 { return [] }
+            let _ = m.take(at + 20)
+            let mixed = m.take(20)
+            let r3 = mse_hash("req3", m.secret, [])
+            let r2: Vec<u8> = []
+            for i in 0..20 { r2.push(mixed[i] ^ r3[i]) }
+            let found = false
+            for h in m.hashes {
+                if mse_hash("req2", h, []).to_vec() == r2 {
+                    m.skey = h
+                    found = true
+                }
+            }
+            if !found { return m.fail("it asked for a torrent we do not have") }
+            let a = mse_hash("keyA", m.secret, m.skey)
+            let b = mse_hash("keyB", m.secret, m.skey)
+            m.enc = .Some(Rc4.new(b))
+            m.dec = .Some(Rc4.new(a))
+            m.step = 2
+            []
+        },
+        // The constant, what they offer, and their padding's length.
+        2 => {
+            if m.buf.len() < 14 { return [] }
+            let f = m.open(m.take(14))
+            if f[0..8] != Vec.filled(8, 0u8) { return m.fail("bad encryption handshake") }
+            let offered = be(f[8..12])
+            m.pad = be(f[12..14])
+            if m.pad > MAX_PAD { return m.fail("too much padding") }
+            m.chosen = if (offered & m.provide & PROVIDE_RC4) != 0 { PROVIDE_RC4 } else if (offered & m.provide & PROVIDE_PLAIN) != 0 { PROVIDE_PLAIN } else { 0 }
+            if m.chosen == 0 { return m.fail("no encryption both sides allow") }
+            m.step = 3
+            []
+        },
+        // Their padding, and the length of what they send inside.
+        3 => {
+            if m.buf.len() < m.pad + 2 { return [] }
+            let _ = m.open(m.take(m.pad))
+            m.pad = be(m.open(m.take(2)))
+            m.step = 4
+            []
+        },
+        // Inside the handshake: then our answer, and we are through.
+        4 => {
+            if m.buf.len() < m.pad { return [] }
+            let ia = m.open(m.take(m.pad))
+            let answer: Vec<u8> = Vec.filled(8, 0u8)
+            for b in u32_be(m.chosen) { answer.push(b) }
+            for b in u16_be(0) { answer.push(b) }
+            let out = m.seal(answer)
+            m.finish()
+            let all = ia
+            for b in m.plain { all.push(b) }
+            m.plain = all
+            out
+        },
+        _ => [],
+    }
+}
+
+/// Whether the first bytes a peer sent are a plain BitTorrent handshake
+/// (else, if there are 20 or more, an encrypted one is coming).
+pub fn looks_plain(first: [u8]) -> bool {
+    let want = handshake([0u8; 20], [0u8; 20])
+    let n = if first.len() < 20 { first.len() } else { 20 }
+    first[0..n] == want[0..n]
+}

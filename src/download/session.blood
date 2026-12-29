@@ -21,6 +21,8 @@ pub const UNLIMITED: u64 = 0xffff_ffff_ffff_ffff
 pub enum Stage {
     /// TCP connect under way.
     Connecting,
+    /// The encryption handshake under way (our hello goes inside it).
+    Crypto,
     /// Handshake sent, theirs not in yet.
     Hello,
     /// Messages flowing.
@@ -72,6 +74,10 @@ pub struct Peer {
     pub ut_pex: u64 = 0,
     pub pex_at: u64 = 0,
     pub pex_told: Vec<std.sys.SocketAddr> = [],
+    /// The encryption handshake under way, and once it is over the
+    /// streams that wrap every byte (plain if both chose plain text).
+    pub mse: Option<transfusion.peer.Mse> = .None,
+    pub cipher: Option<transfusion.peer.Cipher> = .None,
 }
 
 /// How often a peer is told of the peers we met since: once a minute (BEP 11).
@@ -139,6 +145,12 @@ pub struct Session {
     pub meta_got: Vec<bool> = [],
     /// Per metadata piece: when it was asked (0 not asked).
     pub meta_when: Vec<u64> = [],
+    /// Encryption: try it first when dialling, and whether plain text is
+    /// still allowed (to fall back to, and to accept).
+    pub encrypt: bool = true,
+    pub allow_plain: bool = true,
+    /// Peers that hung up on an encrypted hello, to be dialled plain.
+    pub plain_only: Vec<std.sys.SocketAddr> = [],
 }
 
 /// How long a metadata piece waits for an answer before it is asked again.
@@ -207,19 +219,86 @@ priv fn Session.connect_more(mut s: Session) needs { std.sys.Net, std.sys.Clock 
             pieces: transfusion.peer.Pieces.empty(s.picker.count()), last_block: std.sys.Clock.now(),
         }
         s.next_id = s.next_id + 1
-        if now { start_hello(mut p, s.t.info_hash, s.peer_id) }
         s.peers.push(p)
+        if now { s.begin(s.peers.len() - 1) }
     }
 }
 
 priv fn start_hello(mut p: Peer, info_hash: [u8; 20], peer_id: [u8; 20]) needs { std.sys.Clock } {
     p.stage = .Hello
     p.since = std.sys.Clock.now()
-    for b in transfusion.peer.handshake(info_hash, peer_id) { p.out.push(b) }
+    push_out(mut p, transfusion.peer.handshake(info_hash, peer_id))
+}
+
+/// Connected to peer `k`: say hello, encrypted unless it hung up on that.
+priv fn Session.begin(mut s: Session, k: u64) needs { std.sys.Clock } {
+    let addr = s.peers[k].addr
+    if !s.encrypt || s.plain_only.contains(addr) {
+        start_hello(mut s.peers[k], s.t.info_hash, s.peer_id)
+        return
+    }
+    let provide = if s.allow_plain { transfusion.peer.PROVIDE_RC4 | transfusion.peer.PROVIDE_PLAIN } else { transfusion.peer.PROVIDE_RC4 }
+    let hello = transfusion.peer.handshake(s.t.info_hash, s.peer_id)
+    let (m, first) = transfusion.peer.Mse.initiator(s.t.info_hash, hello, provide, s.random_bytes(40))
+    s.peers[k].stage = .Crypto
+    s.peers[k].since = std.sys.Clock.now()
+    s.peers[k].mse = .Some(m)
+    for b in first { s.peers[k].out.push(b) }
+}
+
+/// `n` bytes for keys and padding.
+priv fn Session.random_bytes(mut s: Session, n: u64) -> Vec<u8> {
+    let out: Vec<u8> = []
+    while out.len() < n {
+        let r = s.random()
+        for i in 0..8u64 { if out.len() < n { out.push(((r >> (i * 8)) & 0xff).to_u8()) } }
+    }
+    out
+}
+
+/// Bytes for peer `p`, encrypted if its connection is.
+priv fn push_out(mut p: Peer, bytes: [u8]) {
+    let sealed = match std.mem.take(mut p.cipher) {
+        .Some(c) => {
+            let out = c.seal(bytes)
+            p.cipher = .Some(c)
+            out
+        },
+        .None => bytes.to_vec(),
+    }
+    for b in sealed { p.out.push(b) }
 }
 
 priv fn queue(mut p: Peer, m: transfusion.peer.Message) {
-    for b in transfusion.peer.encode(m) { p.out.push(b) }
+    push_out(mut p, transfusion.peer.encode(m))
+}
+
+/// Bytes from peer `k`'s socket: through the encryption handshake, or
+/// decrypted, into its inbox. A reason if it must go.
+priv fn Session.take_in(mut s: Session, k: u64, bytes: [u8]) -> str needs { std.sys.Clock } {
+    if std.mem.take(mut s.peers[k].mse) is .Some(m) {
+        let reply = m.feed(bytes)
+        for b in reply { s.peers[k].out.push(b) }
+        if m.failed != "" { return "encryption: ${m.failed}" }
+        if !m.done {
+            s.peers[k].mse = .Some(m)
+            return ""
+        }
+        // Through: our hello went inside; theirs comes next.
+        s.peers[k].cipher = m.cipher()
+        s.peers[k].stage = .Hello
+        s.peers[k].since = std.sys.Clock.now()
+        s.peers[k].inbox.push(m.plain)
+        return ""
+    }
+    match std.mem.take(mut s.peers[k].cipher) {
+        .Some(c) => {
+            s.peers[k].inbox.push(c.open(bytes))
+            s.peers[k].cipher = .Some(c)
+        },
+        .None => s.peers[k].inbox.push(bytes),
+    }
+    ""
 }
 
 /// Send what the socket takes of `p`'s queue.
@@ -273,7 +352,7 @@ priv fn Session.serve(mut s: Session, k: u64, readable: bool, writable: bool) ->
         let addr = s.peers[k].addr
         let ok = try { transfusion.net.raw_finish(s.peers[k].raw, addr)?; "" } catch { transfusion.net.NetError { msg, .. } => msg }
         if ok != "" { return ok }
-        start_hello(mut s.peers[k], s.t.info_hash, s.peer_id)
+        s.begin(k)
     }
     let closed = ""
     if readable {
@@ -290,7 +369,8 @@ priv fn Session.serve(mut s: Session, k: u64, readable: bool, writable: bool) ->
                 },
             }
             if n == 0 { break }
-            s.peers[k].inbox.push(got.view_of())
+            let why = s.take_in(k, got.view_of())
+            if why != "" { return why }
             if s.down_allow != UNLIMITED { s.down_allow = if n >= s.down_allow { 0 } else { s.down_allow - n } }
             if n >= budget { break }
             budget = budget - n
@@ -452,6 +532,7 @@ priv fn Session.tend(mut s: Session, k: u64, now: u64) -> str needs { std.sys.Ne
     let since = now - s.peers[k].since
     match s.peers[k].stage {
         .Connecting => if since > s.limits.connect_ns { return "no answer" },
+        .Crypto => if since > s.limits.hello_ns { return "no encryption handshake" },
         .Hello => if since > s.limits.hello_ns { return "no handshake" },
         .Ready => {
             let quiet = now - s.peers[k].last_block
@@ -471,6 +552,12 @@ priv fn Session.tend(mut s: Session, k: u64, now: u64) -> str needs { std.sys.Ne
 }
 
 priv fn Session.drop_peer(mut s: Session, k: u64) needs { std.sys.Net } {
+    // Hung up on our encrypted hello: maybe it speaks only plain text.
+    let p = s.peers[k]
+    if p.stage is .Crypto && !p.inbound && s.allow_plain && !s.plain_only.contains(p.addr) {
+        s.plain_only.push(p.addr)
+        s.pool.push(p.addr)
+    }
     if s.peers[k].meta_asked is .Some(i) { if i < s.meta_when.len() { s.meta_when[i] = 0 } }
     for r in s.peers[k].asked { s.picker.release(r) }
     if s.peers[k].counted { s.picker.remove_peer(s.peers[k].pieces.clone()) }
@@ -612,7 +699,7 @@ priv fn Session.greet(mut s: Session, k: u64) {
 /// A peer that connected to us, its handshake read already (and naming this
 /// torrent): it joins with ours sent back. `rest` is what came after its
 /// handshake. False if there is no room; the socket is closed then.
-pub fn Session.add_incoming(mut s: Session, raw: i32, addr: std.sys.SocketAddr, hello: transfusion.peer.Hello, rest: [u8]) -> bool
+pub fn Session.add_incoming(mut s: Session, raw: i32, addr: std.sys.SocketAddr, hello: transfusion.peer.Hello, rest: [u8], cipher: Option<transfusion.peer.Cipher>) -> bool
     needs { std.sys.Net, std.sys.Clock } {
     if s.peers.len() >= s.limits.max_peers + s.limits.max_peers / 4 || hello.peer_id == s.peer_id {
         transfusion.net.raw_close(raw)
@@ -622,11 +709,11 @@ pub fn Session.add_incoming(mut s: Session, raw: i32, addr: std.sys.SocketAddr, 
     let p = Peer {
         id: s.next_id, raw, addr, stage: .Ready, since: now, inbound: true,
         pieces: transfusion.peer.Pieces.empty(s.picker.count()), last_block: now, client: transfusion.peer.client_of(hello.peer_id),
-        ext: transfusion.peer.speaks_extensions(hello.reserved),
+        ext: transfusion.peer.speaks_extensions(hello.reserved), cipher: cipher.clone(),
     }
     s.next_id = s.next_id + 1
     p.inbox.push(rest)
-    for b in transfusion.peer.handshake(s.t.info_hash, s.peer_id) { p.out.push(b) }
+    push_out(mut p, transfusion.peer.handshake(s.t.info_hash, s.peer_id))
     s.peers.push(p)
     let k = s.peers.len() - 1
     s.greet(k)

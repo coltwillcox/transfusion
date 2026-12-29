@@ -124,6 +124,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 - **Speed limits** (F9), normal and alternative, hold both ways, shared between the running torrents
 - **Magnet links** with trackers: the info dictionary is fetched from peers (BEP 9 and 10), checked against the info-hash, and kept as a .torrent; Transfusion gives its own to peers that ask
 - **DHT** (BEP 5): peers without trackers, so magnets without them and bare info-hashes work too; on the same port as TCP, its nodes kept between runs, the count in the status bar; not for private torrents
+- **Encryption** (MSE/PE): connections are encrypted first (RC4 after a Diffie-Hellman handshake), falling back to plain text for peers that hang up on it; peers that come to us may use either; the Peers tab marks encrypted ones with E
 - **Peer exchange** (BEP 11): peers tell each other of more peers once a minute, so a swarm keeps growing between announces; not for private torrents
 - **File priorities** in the Content tab: skipped files are never fetched and do not count toward size or progress, high ones come first; kept between runs
 - **`transfusion info FILE.torrent`** - name, info-hash, size and pieces, privacy, trackers by tier, web seeds and files
@@ -142,7 +143,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 1. ~~**Plasma** - bencode, .torrent parsing, the info-hash, rechecking data on disk, network groundwork~~ done
 2. ~~**First donation** - trackers (HTTP and UDP), the peer wire, downloading and seeding a real torrent~~ done
 3. ~~**The ward on the real engine** - this interface, with resume data~~ done
-4. **Magnets and the swarm** - ~~magnet links, peer exchange, DHT~~ done; protocol encryption next
+4. ~~**Magnets and the swarm** - magnet links, peer exchange, DHT, protocol encryption~~ done
 5. **qBittorrent parity** - queueing, scheduler, sequential download, creating torrents, port mapping
 6. **Synthwave theatrics** - an EKG for vitals, a blood bag for progress, a donor card
 7. **Release** - languages, binaries for Linux, macOS and Windows

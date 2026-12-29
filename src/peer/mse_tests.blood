@@ -1,0 +1,78 @@
+namespace transfusion.peer
+
+test "RC4 matches the published test vectors" {
+    let a = Rc4.plain(std.bytes.of_str("Key"))
+    assert transfusion.meta.hex(a.apply(std.bytes.of_str("Plaintext"))) == "bbf316e8d940af0ad3"
+    let b = Rc4.plain(std.bytes.of_str("Secret"))
+    assert transfusion.meta.hex(b.apply(std.bytes.of_str("Attack at dawn"))) == "45a01f645fc35b383552544b9bf5"
+}
+
+test "both sides of a key exchange reach the same secret" {
+    let a = std.crypto.sha1(std.bytes.of_str("a")).to_vec()
+    let b = std.crypto.sha1(std.bytes.of_str("b")).to_vec()
+    let ya = public_key(a)
+    let yb = public_key(b)
+    assert ya.len() == KEY_LEN && yb.len() == KEY_LEN
+    assert mod_pow(yb, a) == mod_pow(ya, b)
+    assert ya != yb
+}
+
+/// Run an initiator and a responder against each other, in memory, a few
+/// bytes at a time as a network would.
+priv fn talk(mut i: Mse, first: [u8], mut r: Mse) {
+    let to_r = first.to_vec()
+    let to_i: Vec<u8> = []
+    for _ in 0..200 {
+        if (i.done || i.failed != "") && (r.done || r.failed != "") { return }
+        let n = if to_r.len() < 37 { to_r.len() } else { 37 }
+        for b in r.feed(to_r[0..n]) { to_i.push(b) }
+        to_r = to_r[n..to_r.len()].to_vec()
+        let k = if to_i.len() < 29 { to_i.len() } else { 29 }
+        for b in i.feed(to_i[0..k]) { to_r.push(b) }
+        to_i = to_i[k..to_i.len()].to_vec()
+    }
+}
+
+priv fn random(seed: str) -> Vec<u8> {
+    let out = std.crypto.sha1(std.bytes.of_str(seed)).to_vec()
+    for b in std.crypto.sha1(std.bytes.of_str("$seed more")) { out.push(b) }
+    out
+}
+
+test "an encrypted handshake: the torrent found, the hello inside, then RC4 both ways" {
+    let hash: [u8; 20] = [0x42u8; 20]
+    let hello = handshake(hash, [0x41u8; 20])
+    let (i, first) = Mse.initiator(hash, hello, PROVIDE_RC4 | PROVIDE_PLAIN, random("i"))
+    let r = Mse.responder([[0x11u8; 20], hash], PROVIDE_RC4 | PROVIDE_PLAIN, random("r"))
+    talk(mut i, first, mut r)
+    assert i.failed == "" && r.failed == ""
+    assert i.done && r.done
+    assert r.skey == hash
+    // The initiator's handshake came through inside.
+    assert r.plain == hello
+    let ci = i.cipher() ?? Cipher { enc: Rc4.plain([1u8]), dec: Rc4.plain([1u8]), on: false }
+    let cr = r.cipher() ?? Cipher { enc: Rc4.plain([2u8]), dec: Rc4.plain([2u8]), on: false }
+    assert ci.on && cr.on
+    let msg = std.bytes.of_str("a block of a piece")
+    let sealed = ci.seal(msg)
+    assert sealed != msg
+    assert cr.open(sealed) == msg
+    assert ci.open(cr.seal(msg)) == msg
+}
+
+test "plain text is chosen when that is all one side allows; strangers are turned away" {
+    let hash: [u8; 20] = [0x42u8; 20]
+    let (i, first) = Mse.initiator(hash, [], PROVIDE_RC4 | PROVIDE_PLAIN, random("i2"))
+    let r = Mse.responder([hash], PROVIDE_PLAIN, random("r2"))
+    talk(mut i, first, mut r)
+    assert i.done && r.done
+    let ci = i.cipher() ?? Cipher { enc: Rc4.plain([1u8]), dec: Rc4.plain([1u8]), on: true }
+    assert !ci.on
+    assert ci.seal([1u8, 2]) == [1u8, 2]
+    // A torrent the responder does not have.
+    let (i3, first3) = Mse.initiator([0x99u8; 20], [], PROVIDE_RC4, random("i3"))
+    let r3 = Mse.responder([hash], PROVIDE_RC4, random("r3"))
+    talk(mut i3, first3, mut r3)
+    assert r3.failed == "it asked for a torrent we do not have"
+    assert looks_plain(handshake(hash, hash)) && !looks_plain(first3)
+}

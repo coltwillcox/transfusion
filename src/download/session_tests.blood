@@ -80,6 +80,7 @@ test "two seeds over loopback: every piece arrives, checked, in the right files"
             defer std.sys.Net.close_quiet(move b)
             let addrs = [std.sys.SocketAddr.localhost(std.sys.Net.local_port(a)?), std.sys.SocketAddr.localhost(std.sys.Net.local_port(b)?)]
             let s = Session.new(t, "/dl", [0x55u8; 20], [false, false, false, false, false])
+            s.encrypt = false
             assert s.add_addrs(addrs) == 2
             assert s.add_addrs(addrs) == 0
             let (from_a, from_b) = scope {
@@ -108,6 +109,7 @@ test "pieces already on disk are not asked for" {
             let a = std.sys.Net.listen(std.sys.SocketAddr.localhost(0), std.sys.ListenOptions {})?
             defer std.sys.Net.close_quiet(move a)
             let s = Session.new(t, "/dl", [0x55u8; 20], [true, true, true, true, false])
+            s.encrypt = false
             let _ = s.add_addrs([std.sys.SocketAddr.localhost(std.sys.Net.local_port(a)?)])
             let served = scope {
                 let ta = fork { seed(a, all, false) }
@@ -131,6 +133,7 @@ test "a piece that fails its hash is fetched again" {
             let a = std.sys.Net.listen(std.sys.SocketAddr.localhost(0), std.sys.ListenOptions {})?
             defer std.sys.Net.close_quiet(move a)
             let s = Session.new(t, "/dl", [0x55u8; 20], [true, true, false, true, true])
+            s.encrypt = false
             let _ = s.add_addrs([std.sys.SocketAddr.localhost(std.sys.Net.local_port(a)?)])
             let served = scope {
                 // Its first block is garbage, so piece 2 fails once.
@@ -219,7 +222,7 @@ priv fn hand_over(mut s: Session, listener: std.os.Fd) -> bool needs { std.sys.N
         transfusion.peer.WireError { .. } => .Err(false),
     }
     match got {
-        .Ok(hello) => s.add_incoming(std.os.into_raw(move conn), std.sys.SocketAddr.localhost(1), hello, []),
+        .Ok(hello) => s.add_incoming(std.os.into_raw(move conn), std.sys.SocketAddr.localhost(1), hello, [], .None),
         .Err(_) => {
             std.sys.Net.close_quiet(move conn)
             false
@@ -244,6 +247,7 @@ test "seeding: a peer that asks is unchoked and gets every block, right" {
             let listener = std.sys.Net.listen(std.sys.SocketAddr.localhost(0), std.sys.ListenOptions {})?
             defer std.sys.Net.close_quiet(move listener)
             let s = Session.new(t, "/dl", [0x55u8; 20], [true, true, true, true, true])
+            s.encrypt = false
             assert s.done()
             let _ = s.add_addrs([std.sys.SocketAddr.localhost(std.sys.Net.local_port(listener)?)])
             let got = scope {
@@ -270,6 +274,7 @@ test "a peer that came to us is served too" {
             defer std.sys.Net.close_quiet(move listener)
             let port = std.sys.Net.local_port(listener)?
             let s = Session.new(t, "/dl", [0x55u8; 20], [true, true, true, true, true])
+            s.encrypt = false
             let got = scope {
                 // The leecher dials us; we read its handshake, as the
                 // engine's listener does, and hand the socket over.
@@ -335,6 +340,7 @@ test "peer exchange: addresses heard are tried, and ours are told" {
             let pa = std.sys.Net.local_port(a)?
             let pb = std.sys.Net.local_port(b)?
             let s = Session.new(t, "/dl", [0x55u8; 20], [false, false, false, false, false])
+            s.encrypt = false
             // Exchanges come at once here, not after a minute.
             let told = scope {
                 // A tells us of B (and of two that are not there); B tells
@@ -360,6 +366,49 @@ test "peer exchange: addresses heard are tried, and ours are told" {
             }
             assert s.known.len() == 4
             assert told == 1
+        }
+    }
+}
+
+/// A plain-only seed that hangs up on anything else, twice: the first
+/// dial (encrypted) is refused, the second (plain) served.
+priv fn picky_seed(listener: std.os.Fd, all: [u8]) -> u64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } {
+    let first = std.sys.Net.accept(listener) catch { std.sys.IoError { .. } => return 0 }
+    let hung = try {
+        std.sys.Net.set_nonblocking(first, true)?
+        let inbox = transfusion.net.Inbox {}
+        let b = transfusion.net.read_exact(first, mut inbox, 20, transfusion.net.deadline_in(5_000 * transfusion.net.MS))?
+        !transfusion.peer.looks_plain(b)
+    } catch {
+        std.sys.IoError { .. } => false,
+        transfusion.net.NetError { .. } => false,
+    }
+    std.sys.Net.close_quiet(move first)
+    if !hung { return 0 }
+    seed(listener, all, false)
+}
+
+test "a peer that will not encrypt is dialled again in plain text" {
+    provide { std.sys.Host, std.tasks.PoolTasks } {
+        provide { std.sys.MemFs } {
+            let all = data()
+            let t = torrent(all)
+            transfusion.storage.prepare("/dl", t)?
+            let listener = std.sys.Net.listen(std.sys.SocketAddr.localhost(0), std.sys.ListenOptions {})?
+            defer std.sys.Net.close_quiet(move listener)
+            let port = std.sys.Net.local_port(listener)?
+            let s = Session.new(t, "/dl", [0x55u8; 20], [false, false, false, false, false])
+            assert s.encrypt
+            let sent = scope {
+                let task = fork { picky_seed(listener, all) }
+                let _ = s.add_addrs([std.sys.SocketAddr.localhost(port)])
+                run(mut s)
+                s.close()
+                std.tasks.Task.join_ok(move task)
+            }
+            assert s.done()
+            assert sent > 0
+            assert s.plain_only == [std.sys.SocketAddr.localhost(port)]
         }
     }
 }

@@ -28,7 +28,13 @@ priv fn torrent_bytes(all: [u8]) -> Vec<u8> {
     ]))
 }
 
-priv fn engine() -> Engine { Engine.new("/home/ada", [0x54u8; 20]) }
+/// An engine whose peers in these tests are fakes speaking plain text
+/// (the engines that talk to each other below encrypt).
+priv fn engine() -> Engine {
+    let e = Engine.new("/home/ada", [0x54u8; 20])
+    e.encrypt = false
+    e
+}
 
 /// Turn the engine until `done` says so or 300 turns pass.
 priv fn settle(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync.Channel<Answer>) needs { std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Fs, std.tasks.Tasks } {
@@ -456,11 +462,16 @@ test "a magnet gets its info from a peer, then downloads and is kept" {
             assert row.status == .Metadata && row.name == "Movie" && row.info_hash == hash
             let _ = b.items[0].session.add_addrs([std.sys.SocketAddr.localhost(a.port.to_u16())])
             let until = transfusion.net.deadline_in(15_000 * transfusion.net.MS)
+            // B dials A: two engines, so the connection is RC4 both ways.
+            let encrypted = false
             while b.snapshot().rows[0].status != .Donating && std.sys.Clock.now() < until {
                 a.tick(jobs, answers)
                 b.tick(jobs, answers)
+                for p in b.items[0].session.peers { if p.cipher is .Some(c) && c.on { encrypted = true } }
             }
             assert b.snapshot().rows[0].status == .Donating
+            assert encrypted
+            assert b.items[0].session.plain_only.len() == 0
             assert b.snapshot().rows[0].size == all.len()
             assert std.sys.Fs.read("/dl2/movie.bin")? == all
             b.save()

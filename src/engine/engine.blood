@@ -147,8 +147,14 @@ pub struct Item {
 /// A peer that connected to us, its handshake not read yet.
 pub struct Incoming {
     pub raw: i32,
+    /// What it sent, decrypted if it encrypts.
     pub inbox: transfusion.net.Inbox = transfusion.net.Inbox {},
     pub since: u64,
+    /// Its encryption handshake, while that runs; its streams after.
+    pub mse: Option<transfusion.peer.Mse> = .None,
+    pub cipher: Option<transfusion.peer.Cipher> = .None,
+    /// Whether it was seen to encrypt or not (after 20 bytes).
+    pub decided: bool = false,
 }
 
 /// Where peers that came to us are shown to be: their address is not known.
@@ -206,6 +212,11 @@ pub struct Engine {
     pub dht: transfusion.dht.Dht,
     pub dht_resolving: bool = false,
     pub dht_saved: u64 = 0,
+    /// Encrypt when dialling (falling back to plain text if allowed), and
+    /// accept peers that do not encrypt.
+    pub encrypt: bool = true,
+    pub allow_plain: bool = true,
+    pub rng: u64 = 0,
 }
 
 pub fn Engine.new(home: str, peer_id: [u8; 20]) -> Engine {
@@ -708,6 +719,8 @@ pub fn Engine.tick(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync
         }
         e.announce_due(k, jobs)
         e.ask_dht(k)
+        e.items[k].session.encrypt = e.encrypt
+        e.items[k].session.allow_plain = e.allow_plain
         e.items[k].session.down_allow = down_share
         e.items[k].session.up_allow = up_share
         e.items[k].session.limits.turn_ns = wait
@@ -776,8 +789,9 @@ pub fn Engine.listen(mut e: Engine, first: u64) needs { std.sys.Net } {
     }
 }
 
-/// Newcomers: accept them, read their handshakes, and hand each to the
-/// torrent it names (if we have it and it is running).
+/// Newcomers: accept them, read their handshakes (through an encryption
+/// handshake first if they encrypt), and hand each to the torrent it names
+/// (if we have it and it is running).
 priv fn Engine.take_incoming(mut e: Engine) needs { std.sys.Net, std.sys.Clock } {
     if e.listener < 0 { return }
     let now = std.sys.Clock.now()
@@ -789,27 +803,32 @@ priv fn Engine.take_incoming(mut e: Engine) needs { std.sys.Net, std.sys.Clock }
         }
         e.incoming.push(Incoming { raw, since: now })
     }
+    let hashes: Vec<[u8; 20]> = []
+    for it in e.items { if (it.t.size > 0 || it.magnet != "") && !it.paused && it.error == "" { hashes.push(it.t.info_hash) } }
     let keep: Vec<Incoming> = []
-    for n in e.incoming {
-        let inbox = n.inbox.clone()
+    for n0 in e.incoming {
+        let n = n0.clone()
         let gone = false
         loop {
             let got = std.bytes.Bytes.with_capacity(4096)
             let c = transfusion.net.raw_recv(n.raw, mut got, 4096) catch { transfusion.net.NetError { .. } => { gone = true; break } }
             if c == 0 { break }
-            inbox.push(got.view_of())
-            if inbox.len() >= transfusion.peer.HANDSHAKE_LEN { break }
+            if !e.newcomer_read(mut n, got.view_of(), hashes) {
+                gone = true
+                break
+            }
+            if n.inbox.len() >= transfusion.peer.HANDSHAKE_LEN { break }
         }
         if gone {
             transfusion.net.raw_close(n.raw)
             continue
         }
-        if inbox.len() < transfusion.peer.HANDSHAKE_LEN {
-            if now - n.since > HELLO_NS { transfusion.net.raw_close(n.raw) } else { keep.push(Incoming { raw: n.raw, inbox, since: n.since }) }
+        if n.mse is .Some(_) || n.inbox.len() < transfusion.peer.HANDSHAKE_LEN {
+            if now - n.since > HELLO_NS { transfusion.net.raw_close(n.raw) } else { keep.push(n) }
             continue
         }
-        let head = inbox.take(transfusion.peer.HANDSHAKE_LEN) ?? []
-        let rest = inbox.take(inbox.len()) ?? []
+        let head = n.inbox.take(transfusion.peer.HANDSHAKE_LEN) ?? []
+        let rest = n.inbox.take(n.inbox.len()) ?? []
         let hello = transfusion.peer.parse_handshake(head) catch {
             transfusion.peer.WireError { .. } => {
                 transfusion.net.raw_close(n.raw)
@@ -822,11 +841,60 @@ priv fn Engine.take_incoming(mut e: Engine) needs { std.sys.Net, std.sys.Clock }
             if (it.t.size > 0 || it.magnet != "") && it.t.info_hash == hello.info_hash && !it.paused && it.error == "" && it.check.is_none() { home = .Some(k) }
         }
         match home {
-            .Some(k) => { let _ = e.items[k].session.add_incoming(n.raw, incoming_addr(), hello, rest) },
+            .Some(k) => { let _ = e.items[k].session.add_incoming(n.raw, incoming_addr(), hello, rest, n.cipher) },
             .None => transfusion.net.raw_close(n.raw),
         }
     }
     e.incoming = keep
+}
+
+/// Bytes from newcomer `n`: decide whether it encrypts, run its encryption
+/// handshake (sending our side of it), or decrypt. False if it must go.
+priv fn Engine.newcomer_read(mut e: Engine, mut n: Incoming, bytes: [u8], hashes: [[u8; 20]]) -> bool needs { std.sys.Net, std.sys.Clock } {
+    if std.mem.take(mut n.mse) is .Some(m) {
+        let reply = m.feed(bytes)
+        if reply.len() > 0 { let _ = transfusion.net.raw_send(n.raw, std.bytes.Bytes.from_vec(reply), 0) ?? 0 }
+        if m.failed != "" { return false }
+        if m.done {
+            n.cipher = m.cipher()
+            n.inbox.push(m.plain)
+        } else {
+            n.mse = .Some(m)
+        }
+        return true
+    }
+    match std.mem.take(mut n.cipher) {
+        .Some(c) => {
+            n.inbox.push(c.open(bytes))
+            n.cipher = .Some(c)
+            return true
+        },
+        .None => n.inbox.push(bytes),
+    }
+    if n.decided || n.inbox.len() < 20 { return true }
+    n.decided = true
+    let first = n.inbox.take(n.inbox.len()) ?? []
+    if transfusion.peer.looks_plain(first) {
+        if !e.allow_plain { return false }
+        n.inbox.push(first)
+        return true
+    }
+    // Not a plain hello: an encryption handshake has begun.
+    let provide = if e.allow_plain { transfusion.peer.PROVIDE_RC4 | transfusion.peer.PROVIDE_PLAIN } else { transfusion.peer.PROVIDE_RC4 }
+    n.mse = .Some(transfusion.peer.Mse.responder(hashes, provide, e.random_bytes(40)))
+    e.newcomer_read(mut n, first, hashes)
+}
+
+/// `n` bytes for keys and padding: not secret, only unpredictable.
+priv fn Engine.random_bytes(mut e: Engine, n: u64) -> Vec<u8> needs { std.sys.Clock } {
+    let out: Vec<u8> = []
+    while out.len() < n {
+        e.rng = e.rng + 1
+        let seed = e.peer_id.to_vec()
+        for b in std.bytes.of_str("${std.sys.Clock.now()} ${e.rng}") { seed.push(b) }
+        for b in std.crypto.sha1(seed) { if out.len() < n { out.push(b) } }
+    }
+    out
 }
 
 /// This turn's byte allowances for each of `running` torrents, from the
@@ -913,11 +981,13 @@ priv fn Engine.detail(e: Engine, it: Item, tab: transfusion.model.Tab) -> transf
             if !(p.stage is .Ready) { continue }
             let have = p.pieces.total()
             // qBittorrent's letters: D/d we download (or would, if not
-            // choked), U/u we upload (or would), I it came to us.
+            // choked), U/u we upload (or would), I it came to us, E the
+            // connection is encrypted.
             let flags = ""
             if p.told_interest { flags.push(if !p.choked { "D" } else { "d" }) }
             if p.interested { flags.push(if flags == "" { "" } else { " " }); flags.push(if !p.choking { "U" } else { "u" }) }
             if p.inbound { flags.push(if flags == "" { "I" } else { " I" }) }
+            if p.cipher is .Some(c) && c.on { flags.push(if flags == "" { "E" } else { " E" }) }
             out.peers.push(transfusion.model.PeerRow {
                 address: if p.inbound { "incoming" } else { p.addr.text() }, client: if p.client == "" { "?" } else { p.client.clone() }, flags,
                 permille: if count == 0 { 0 } else { have * 1000 / count }, down_rate: p.rate, up_rate: p.up_rate,
