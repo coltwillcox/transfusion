@@ -1,0 +1,29 @@
+namespace transfusion.meta
+
+priv fn magnet_error(link: str) -> str {
+    let _ = parse_magnet(link) catch { Error { msg } => return msg }
+    ""
+}
+
+test "a magnet's hash, name and trackers" {
+    let m = parse_magnet("magnet:?xt=urn:btih:dd8255ecdc7ca55fb0bbf81323d87062db1f6d1c&dn=Big+Buck+Bunny&tr=udp%3A%2F%2Fexplodie.org%3A6969&tr=udp%3A%2F%2Ftracker.opentrackr.org%3A1337&tr=udp%3A%2F%2Fexplodie.org%3A6969")?
+    assert hex(m.info_hash) == "dd8255ecdc7ca55fb0bbf81323d87062db1f6d1c"
+    assert m.name == "Big Buck Bunny"
+    assert m.trackers == ["udp://explodie.org:6969", "udp://tracker.opentrackr.org:1337"]
+}
+
+test "base32 hashes, upper-case hex, and no name" {
+    // The same hash in base32.
+    let b32 = parse_magnet("magnet:?xt=urn:btih:3WBFL3G4PSSV7MF37AJSHWDQMLNR63I4")?
+    assert hex(b32.info_hash) == "dd8255ecdc7ca55fb0bbf81323d87062db1f6d1c"
+    let up = parse_magnet("  MAGNET:?XT=urn:btih:DD8255ECDC7CA55FB0BBF81323D87062DB1F6D1C ")?
+    assert hex(up.info_hash) == "dd8255ecdc7ca55fb0bbf81323d87062db1f6d1c"
+    assert up.name == "" && up.trackers.len() == 0
+}
+
+test "what is not a usable magnet says why" {
+    assert magnet_error("https://example.org") == "not a magnet link"
+    assert magnet_error("magnet:?dn=x") == "this magnet has no BitTorrent info-hash (xt=urn:btih:...)"
+    assert magnet_error("magnet:?xt=urn:btih:1234").starts_with("the info-hash in this magnet")
+    assert percent_decoded("a%20b+c%zz%4") == "a b c%zz%4"
+}

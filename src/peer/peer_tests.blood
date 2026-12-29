@@ -35,7 +35,7 @@ test "the handshake is 68 bytes and reads back" {
     let back = parse_handshake(h)?
     assert back.info_hash == hash()
     assert back.peer_id == our_id()
-    assert back.reserved == [0u8; 8]
+    assert speaks_extensions(back.reserved)
     let wrong = h.clone()
     wrong[5] = 'X'
     let msg = try { let _ = parse_handshake(wrong)?; "" } catch { WireError { msg } => msg }
@@ -173,4 +173,33 @@ test "a peer with \"have\"s and no unchoke, then one for another torrent" {
             .Err(e) => assert e.msg == "a bitfield of 1 bytes for 11 pieces (should be 2)",
         }
     }
+}
+
+test "the extension handshake and ut_metadata messages" {
+    let hello = ext_hello(31337, "Transfusion 0.2.0")
+    match hello {
+        .Other { id, body } => {
+            assert id == EXTENDED && body[0] == 0u8
+            let h = parse_ext_hello(body[1..body.len()])?
+            assert h.ut_metadata == UT_METADATA && h.metadata_size == 31337 && h.client == "Transfusion 0.2.0"
+        },
+        _ => assert false,
+    }
+    match metadata_request(7, 2) {
+        .Other { body, .. } => {
+            assert body[0] == 7u8
+            assert parse_meta(body[1..body.len()])? is .Request { piece: 2 }
+        },
+        _ => assert false,
+    }
+    // Data: the dictionary, then the bytes.
+    let data: Vec<u8> = std.bytes.of_str("d8:msg_typei1e5:piecei1e10:total_sizei20000ee")
+    for b in [1u8, 2, 3] { data.push(b) }
+    match parse_meta(data)? {
+        .Data { piece, total, bytes } => assert piece == 1 && total == 20000 && bytes == [1u8, 2, 3],
+        _ => assert false,
+    }
+    assert parse_meta(std.bytes.of_str("d8:msg_typei2e5:piecei4ee"))? is .Reject { piece: 4 }
+    let bad = try { let _ = parse_meta(std.bytes.of_str("d8:msg_typei1e5:piecei0ee"))?; "" } catch { WireError { msg } => msg }
+    assert bad == "ut_metadata: data without a total size"
 }

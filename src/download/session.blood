@@ -63,6 +63,11 @@ pub struct Peer {
     pub sent: u64 = 0,
     pub sent_before: u64 = 0,
     pub up_rate: u64 = 0,
+    /// It speaks the extension protocol; its id for ut_metadata (0 none).
+    pub ext: bool = false,
+    pub ut_metadata: u64 = 0,
+    /// The metadata piece asked of it, if any.
+    pub meta_asked: Option<u64> = .None,
 }
 
 pub struct Limits {
@@ -117,14 +122,45 @@ pub struct Session {
     pub optimistic: u64 = 0,
     pub next_optimistic: u64 = 0,
     pub rng: u64 = 0x9e37_79b9_7f4a_7c15,
+    /// The info dictionary, as its bytes: what the info-hash is of. Given
+    /// to peers that ask; for a magnet, fetched from them first.
+    pub info: Vec<u8> = [],
+    /// A magnet waiting for its info dictionary.
+    pub needs_meta: bool = false,
+    pub meta_size: u64 = 0,
+    pub meta_buf: Vec<u8> = [],
+    pub meta_got: Vec<bool> = [],
+    /// Per metadata piece: when it was asked (0 not asked).
+    pub meta_when: Vec<u64> = [],
 }
+
+/// How long a metadata piece waits for an answer before it is asked again.
+pub const META_WAIT_NS: u64 = 15_000_000_000
 
 pub fn Session.new(t: transfusion.meta.Torrent, dir: str, peer_id: [u8; 20], have: [bool]) -> Session {
     let picker = Picker.new(t.piece_length, t.size, have)
     Session { t: t.clone(), dir: dir.clone(), peer_id, picker, limits: Limits {} }
 }
 
-pub fn Session.done(s: Session) -> bool { s.picker.missing == 0 }
+/// A session for a magnet: no pieces yet, only the info-hash; peers are
+/// asked for the info dictionary (see `info`).
+pub fn Session.for_magnet(info_hash: [u8; 20], dir: str, peer_id: [u8; 20]) -> Session {
+    let t = transfusion.meta.Torrent { name: "", info_hash, piece_length: 16384, hashes: [], files: [], size: 0, single: true }
+    let s = Session.new(t, dir, peer_id, [])
+    s.needs_meta = true
+    s
+}
+
+pub fn Session.done(s: Session) -> bool { !s.needs_meta && s.picker.missing == 0 }
+
+/// How much of the info dictionary is here, in permille (a magnet's).
+pub fn Session.meta_permille(s: Session) -> u64 {
+    if !s.needs_meta { return 1000 }
+    if s.meta_got.len() == 0 { return 0 }
+    let n: u64 = 0
+    for g in s.meta_got { if g { n = n + 1 } }
+    n * 1000 / s.meta_got.len()
+}
 
 /// New addresses to try; ones seen before are skipped.
 pub fn Session.add_addrs(mut s: Session, addrs: [std.sys.SocketAddr]) -> u64 {
@@ -270,6 +306,8 @@ priv fn Session.read_messages(mut s: Session, k: u64) -> str needs { std.sys.Clo
         if hello.info_hash != s.t.info_hash { return "it serves another torrent" }
         if hello.peer_id == s.peer_id { return "that is us" }
         s.peers[k].client = transfusion.peer.client_of(hello.peer_id)
+        s.peers[k].ext = transfusion.peer.speaks_extensions(hello.reserved)
+        if s.needs_meta && !s.peers[k].ext { return "it cannot give metadata" }
         s.peers[k].stage = .Ready
         s.peers[k].since = std.sys.Clock.now()
         s.peers[k].last_block = std.sys.Clock.now()
@@ -288,7 +326,10 @@ priv fn Session.read_messages(mut s: Session, k: u64) -> str needs { std.sys.Clo
 }
 
 priv fn Session.on_message(mut s: Session, k: u64, m: transfusion.peer.Message) -> str needs { std.sys.Clock, std.sys.Fs } {
+    // Without the info dictionary there are no pieces to speak of.
+    if s.needs_meta && (m is .Bitfield { .. } || m is .Have { .. }) { return "" }
     match m {
+        .Other { id, body } => if id == transfusion.peer.EXTENDED && body.len() > 0 { return s.on_extended(k, body[0].to_u64(), body[1..body.len()]) },
         .Bitfield { bits } => {
             let pieces = transfusion.peer.Pieces.of(bits, s.picker.count()) catch { transfusion.peer.WireError { msg } => return msg }
             if s.peers[k].counted { s.picker.remove_peer(s.peers[k].pieces.clone()) }
@@ -413,6 +454,7 @@ priv fn Session.tend(mut s: Session, k: u64, now: u64) -> str needs { std.sys.Ne
         },
     }
     s.give(k)
+    s.ask_meta(k, now)
     let before = s.peers[k].asked.len()
     s.fill(k)
     if s.peers[k].asked.len() > before && before == 0 { s.peers[k].last_block = now }
@@ -421,6 +463,7 @@ priv fn Session.tend(mut s: Session, k: u64, now: u64) -> str needs { std.sys.Ne
 }
 
 priv fn Session.drop_peer(mut s: Session, k: u64) needs { std.sys.Net } {
+    if s.peers[k].meta_asked is .Some(i) { if i < s.meta_when.len() { s.meta_when[i] = 0 } }
     for r in s.peers[k].asked { s.picker.release(r) }
     if s.peers[k].counted { s.picker.remove_peer(s.peers[k].pieces.clone()) }
     transfusion.net.raw_close(s.peers[k].raw)
@@ -434,8 +477,95 @@ pub fn Session.pieces(s: Session) -> transfusion.peer.Pieces {
     p
 }
 
+/// An extension message: `which` is 0 for the extension handshake, else
+/// our id for the extension it belongs to.
+priv fn Session.on_extended(mut s: Session, k: u64, which: u64, body: [u8]) -> str needs { std.sys.Clock } {
+    if which == 0 {
+        let h = transfusion.peer.parse_ext_hello(body) catch { transfusion.peer.WireError { msg } => return msg }
+        s.peers[k].ut_metadata = h.ut_metadata
+        if s.needs_meta && s.meta_size == 0 && h.metadata_size > 0 && h.metadata_size <= transfusion.peer.MAX_METADATA {
+            s.meta_size = h.metadata_size
+            let n = (h.metadata_size + transfusion.peer.METADATA_PIECE - 1) / transfusion.peer.METADATA_PIECE
+            s.meta_buf = Vec.filled(h.metadata_size, 0u8)
+            s.meta_got = Vec.filled(n, false)
+            s.meta_when = Vec.filled(n, 0u64)
+        }
+        if s.needs_meta && h.ut_metadata == 0 { return "it cannot give metadata" }
+        return ""
+    }
+    if which != transfusion.peer.UT_METADATA { return "" }
+    let msg = transfusion.peer.parse_meta(body) catch { transfusion.peer.WireError { msg } => return msg }
+    match msg {
+        .Request { piece } => {
+            let their = s.peers[k].ut_metadata
+            if their == 0 { return "" }
+            let start = piece * transfusion.peer.METADATA_PIECE
+            if s.needs_meta || start >= s.info.len() {
+                queue(mut s.peers[k], meta_reply(their, 2, piece, 0, []))
+            } else {
+                let end = if start + transfusion.peer.METADATA_PIECE < s.info.len() { start + transfusion.peer.METADATA_PIECE } else { s.info.len() }
+                queue(mut s.peers[k], meta_reply(their, 1, piece, s.info.len(), s.info[start..end]))
+            }
+        },
+        .Reject { piece } => {
+            if s.peers[k].meta_asked == .Some(piece) { s.peers[k].meta_asked = .None }
+            if piece < s.meta_when.len() { s.meta_when[piece] = 0 }
+        },
+        .Data { piece, total, bytes } => {
+            if s.peers[k].meta_asked == .Some(piece) { s.peers[k].meta_asked = .None }
+            if !s.needs_meta || total != s.meta_size || piece >= s.meta_got.len() || s.meta_got[piece] { return "" }
+            let start = piece * transfusion.peer.METADATA_PIECE
+            let want = if start + transfusion.peer.METADATA_PIECE < total { transfusion.peer.METADATA_PIECE } else { total - start }
+            if bytes.len() != want { return "sent a metadata piece of ${bytes.len()} bytes" }
+            for i in 0..want { s.meta_buf[start + i] = bytes[i] }
+            s.meta_got[piece] = true
+            s.received = s.received + want
+            s.peers[k].last_block = std.sys.Clock.now()
+            for g in s.meta_got { if !g { return "" } }
+            if std.crypto.sha1(s.meta_buf) == s.t.info_hash {
+                s.info = s.meta_buf.clone()
+                s.needs_meta = false
+            } else {
+                // Someone lied: start over.
+                s.bad = s.bad + 1
+                s.meta_got = Vec.filled(s.meta_got.len(), false)
+                s.meta_when = Vec.filled(s.meta_when.len(), 0u64)
+            }
+        },
+    }
+    ""
+}
+
+/// A ut_metadata message for a peer whose id for it is `their`: `kind` 1
+/// data (with `total` and `bytes`), 2 reject.
+priv fn meta_reply(their: u64, kind: u64, piece: u64, total: u64, bytes: [u8]) -> transfusion.peer.Message {
+    let pairs: Vec<(str, transfusion.bencode.Value)> = [
+        ("msg_type", transfusion.bencode.Value.Int { v: kind.to_i64() }),
+        ("piece", transfusion.bencode.Value.Int { v: piece.to_i64() }),
+    ]
+    if kind == 1 { pairs.push(("total_size", transfusion.bencode.Value.Int { v: total.to_i64() })) }
+    let body: Vec<u8> = [their.to_u8()]
+    for b in transfusion.bencode.encode(transfusion.bencode.Value.dict(pairs)) { body.push(b) }
+    for b in bytes { body.push(b) }
+    .Other { id: transfusion.peer.EXTENDED, body }
+}
+
+/// A magnet: ask peer `k` for a metadata piece nobody is answering.
+priv fn Session.ask_meta(mut s: Session, k: u64, now: u64) {
+    if !s.needs_meta || s.peers[k].ut_metadata == 0 || s.meta_got.len() == 0 || !(s.peers[k].stage is .Ready) { return }
+    if s.peers[k].meta_asked is .Some(_) { return }
+    for i in 0..s.meta_got.len() {
+        if s.meta_got[i] || (s.meta_when[i] > 0 && now - s.meta_when[i] < META_WAIT_NS) { continue }
+        s.meta_when[i] = now
+        s.peers[k].meta_asked = .Some(i)
+        queue(mut s.peers[k], transfusion.peer.metadata_request(s.peers[k].ut_metadata, i))
+        return
+    }
+}
+
 /// Right after the handshakes: say what we have, and that we want more.
 priv fn Session.greet(mut s: Session, k: u64) {
+    if s.peers[k].ext { queue(mut s.peers[k], transfusion.peer.ext_hello(s.info.len(), "Transfusion")) }
     if s.picker.have_bytes() > 0 { queue(mut s.peers[k], .Bitfield { bits: s.pieces().bits }) }
     if !s.done() {
         queue(mut s.peers[k], .Interested)
@@ -456,6 +586,7 @@ pub fn Session.add_incoming(mut s: Session, raw: i32, addr: std.sys.SocketAddr, 
     let p = Peer {
         id: s.next_id, raw, addr, stage: .Ready, since: now, inbound: true,
         pieces: transfusion.peer.Pieces.empty(s.picker.count()), last_block: now, client: transfusion.peer.client_of(hello.peer_id),
+        ext: transfusion.peer.speaks_extensions(hello.reserved),
     }
     s.next_id = s.next_id + 1
     p.inbox.push(rest)

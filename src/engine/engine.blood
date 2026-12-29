@@ -74,7 +74,13 @@ pub struct Tracker {
 
 pub struct Item {
     pub id: u64,
+    /// For a magnet still fetching its info dictionary: a stand-in, with
+    /// only the info-hash and name.
     pub t: transfusion.meta.Torrent,
+    /// The magnet link, until the info dictionary is here; "" after.
+    pub magnet: str = "",
+    /// The info dictionary's bytes, for peers that ask for it.
+    pub info: Vec<u8> = [],
     pub dir: str,
     pub added: u64,
     pub session: transfusion.download.Session,
@@ -182,7 +188,6 @@ pub fn Engine.find(e: Engine, id: u64) -> Option<u64> {
 /// What a source the Add dialog gave is, if not a .torrent file we read.
 pub fn not_a_file(source: str) -> str {
     let s = std.text.ascii_lower_str(std.text.trim(source))
-    if s.starts_with("magnet:") { return "magnet links come later: add the .torrent file for now" }
     if s.starts_with("http://") || s.starts_with("https://") { return "torrent URLs come later: download the .torrent file and add that" }
     if s.len() == 40 || s.len() == 32 {
         let hex = true
@@ -205,6 +210,7 @@ priv fn Engine.add(mut e: Engine, source: str, save_path: str, paused: bool) nee
     let now = (std.sys.Clock.wall().ns / 1_000_000_000).to_u64()
     let dir = e.expand(save_path)
     let src = std.text.trim(source)
+    if std.text.ascii_lower_str(src).starts_with("magnet:") { return e.add_magnet(src, dir, paused, now) }
     let why = not_a_file(src)
     if why != "" { return e.add_failed(transfusion.demo.name_of(src), why, dir, now) }
     let path = e.expand(src)
@@ -214,14 +220,14 @@ priv fn Engine.add(mut e: Engine, source: str, save_path: str, paused: bool) nee
     let t = transfusion.meta.parse(data.clone(), transfusion.meta.Rules.host()) catch {
         transfusion.meta.Error { msg } => return e.add_failed(std.path.file_name(path) ?? path.clone(), "not a torrent: $msg", dir, now),
     }
-    for it in e.items { if it.t.info_hash == t.info_hash && it.t.size > 0 { return } }
+    for it in e.items { if it.t.info_hash == t.info_hash && (it.t.size > 0 || it.magnet != "") { return } }
     let s = transfusion.download.Session.new(t, dir, e.peer_id, Vec.filled(t.piece_count(), false))
     if e.store != "" {
         let kept = std.path.join_in(std.path.host_flavor(), e.store, "${transfusion.meta.hex(t.info_hash)}.torrent")
         std.sys.Fs.write_atomic(kept, data) ?? ()
     }
     e.unsaved = true
-    let item = Item { id: e.next_id, t: t.clone(), dir: dir.clone(), added: now, session: s, paused, prios: Vec.filled(t.files.len(), transfusion.model.Priority.Normal) }
+    let item = Item { id: e.next_id, t: t.clone(), dir: dir.clone(), added: now, session: s, paused, prios: Vec.filled(t.files.len(), transfusion.model.Priority.Normal), info: info_of(data) }
     let tier: u64 = 0
     for urls in t.trackers {
         for u in urls { if item.trackers.len() < MAX_TRACKERS { item.trackers.push(Tracker { url: u.clone(), tier }) } }
@@ -233,6 +239,82 @@ priv fn Engine.add(mut e: Engine, source: str, save_path: str, paused: bool) nee
     }
     if item.error == "" { item.check = .Some(transfusion.storage.Check.start(dir, t)) }
     e.items.push(item)
+}
+
+/// The bytes of the info dictionary in a .torrent file's `data`.
+pub fn info_of(data: [u8]) -> Vec<u8> {
+    let d = transfusion.bencode.decode(data.to_vec()) catch { transfusion.bencode.Error { .. } => return [] }
+    match d.get(transfusion.bencode.ROOT, "info") {
+        .Some(n) => {
+            let (start, end) = d.span(n)
+            data[start..end].to_vec()
+        },
+        .None => [],
+    }
+}
+
+/// A magnet link: shown at once, under its name if it gives one, while
+/// peers from its trackers are asked for the info dictionary.
+priv fn Engine.add_magnet(mut e: Engine, link: str, dir: str, paused: bool, now: u64) needs { std.sys.Fs } {
+    let m = transfusion.meta.parse_magnet(link) catch {
+        transfusion.meta.Error { msg } => return e.add_failed(transfusion.demo.name_of(link), msg, dir, now),
+    }
+    for it in e.items { if it.t.info_hash == m.info_hash && (it.t.size > 0 || it.magnet != "") { return } }
+    if m.trackers.len() == 0 { return e.add_failed(if m.name == "" { transfusion.meta.hex(m.info_hash) } else { m.name.clone() }, "this magnet names no trackers, and finding peers without them needs the DHT, which comes later", dir, now) }
+    let s = transfusion.download.Session.for_magnet(m.info_hash, dir, e.peer_id)
+    s.t.name = if m.name == "" { transfusion.meta.hex(m.info_hash) } else { m.name.clone() }
+    let item = Item { id: e.next_id, t: s.t.clone(), magnet: std.text.trim(link), dir: dir.clone(), added: now, session: s, paused }
+    for u in m.trackers { if item.trackers.len() < MAX_TRACKERS { item.trackers.push(Tracker { url: u.clone(), tier: 0 }) } }
+    if e.store != "" {
+        let kept = std.path.join_in(std.path.host_flavor(), e.store, "${transfusion.meta.hex(m.info_hash)}.magnet")
+        std.sys.Fs.write_atomic(kept, std.bytes.of_str(item.magnet)) ?? ()
+    }
+    e.next_id = e.next_id + 1
+    e.unsaved = true
+    e.items.push(item)
+}
+
+/// A magnet's info dictionary arrived: it becomes a torrent like any
+/// other (kept as a .torrent with its trackers), checked against the disk,
+/// and its peers asked back.
+priv fn Engine.got_info(mut e: Engine, k: u64) needs { std.sys.Fs, std.sys.Net } {
+    let info = e.items[k].session.info.clone()
+    let tiers: Vec<transfusion.bencode.Value> = []
+    for tr in e.items[k].trackers { tiers.push(transfusion.bencode.Value.List { items: [transfusion.bencode.Value.str(tr.url)] }) }
+    // Keys in order: "announce-list" before "info"; the info bytes as they came.
+    let data: Vec<u8> = std.bytes.of_str("d13:announce-list")
+    for b in transfusion.bencode.encode(transfusion.bencode.Value.List { items: tiers }) { data.push(b) }
+    for b in std.bytes.of_str("4:info") { data.push(b) }
+    for b in info { data.push(b) }
+    data.push('e')
+    let t = transfusion.meta.parse(data.clone(), transfusion.meta.Rules.host()) catch {
+        transfusion.meta.Error { msg } => {
+            e.items[k].error = "the info dictionary peers gave is not usable: $msg"
+            e.items[k].session.close()
+            return
+        },
+    }
+    let hash = transfusion.meta.hex(t.info_hash)
+    if e.store != "" {
+        std.sys.Fs.write_atomic(std.path.join_in(std.path.host_flavor(), e.store, "$hash.torrent"), data) ?? ()
+        std.sys.Fs.remove(std.path.join_in(std.path.host_flavor(), e.store, "$hash.magnet")) ?? ()
+    }
+    let known = e.items[k].session.known.clone()
+    e.items[k].session.close()
+    e.items[k].session = transfusion.download.Session.new(t, e.items[k].dir, e.peer_id, Vec.filled(t.piece_count(), false))
+    e.items[k].session.known = known
+    e.items[k].t = t.clone()
+    e.items[k].magnet = ""
+    e.items[k].info = info
+    e.items[k].prios = Vec.filled(t.files.len(), transfusion.model.Priority.Normal)
+    e.unsaved = true
+    transfusion.storage.prepare(e.items[k].dir, t) catch {
+        std.sys.IoError { kind, path: p } => {
+            e.items[k].error = "$p: ${kind.message()}"
+            return
+        },
+    }
+    e.items[k].check = .Some(transfusion.storage.Check.start(e.items[k].dir, t))
 }
 
 /// The session file's lines: one torrent each, its fields tab-separated
@@ -292,7 +374,19 @@ pub fn Engine.open_store(mut e: Engine, store: str) needs { std.sys.Fs, std.sys.
     }
     for k in session_of(text) {
         let file = std.path.join_in(std.path.host_flavor(), store, "${k.hash}.torrent")
-        e.add(file, k.save_path, k.paused)
+        // A magnet whose info had not come yet is kept as its link.
+        let link = std.path.join_in(std.path.host_flavor(), store, "${k.hash}.magnet")
+        let have_file = try { let _ = std.sys.Fs.stat(file)?; true } catch { std.sys.IoError { .. } => false }
+        let have_link = try { let _ = std.sys.Fs.stat(link)?; true } catch { std.sys.IoError { .. } => false }
+        let magnet: Option<str> = if have_file || !have_link { .None } else {
+            try { .Some(std.sys.Fs.read_text(link)?) } catch { std.sys.IoError { .. } => .None, std.Malformed { .. } => .None }
+        }
+        match magnet {
+            .Some(m) => e.add(m, k.save_path, k.paused),
+            .None => e.add(file, k.save_path, k.paused),
+        }
+        let n = e.items.len()
+        if n > 0 && e.items[n - 1].magnet != "" && transfusion.meta.hex(e.items[n - 1].t.info_hash) == k.hash { e.items[n - 1].added = k.added }
         let n = e.items.len()
         if n > 0 && e.items[n - 1].t.size > 0 && transfusion.meta.hex(e.items[n - 1].t.info_hash) == k.hash {
             e.items[n - 1].added = k.added
@@ -309,7 +403,7 @@ pub fn Engine.save(mut e: Engine) needs { std.sys.Fs } {
     if e.store == "" || !e.unsaved { return }
     let kept: Vec<Kept> = []
     for it in e.items {
-        if it.t.size == 0 { continue }
+        if it.t.size == 0 && it.magnet == "" { continue }
         let digits = ""
         let any = false
         for p in it.prios {
@@ -349,7 +443,9 @@ priv fn Engine.request(e: Engine, k: u64, j: u64, event: transfusion.tracker.Eve
     let it = e.items[k]
     transfusion.tracker.Request {
         info_hash: it.t.info_hash, peer_id: e.peer_id, port: e.port.to_u16(), event,
-        downloaded: it.received_earlier + it.session.received, left: it.t.size - it.session.picker.have_bytes(),
+        downloaded: it.received_earlier + it.session.received,
+        // A magnet's size is not known: anything but 0, which says "seed".
+        left: if it.magnet != "" { 16384 } else { it.t.size - it.session.picker.have_bytes() },
         uploaded: it.uploaded_earlier + it.session.uploaded,
         tracker_id: it.trackers[j].tracker_id.clone(),
     }
@@ -500,7 +596,11 @@ pub fn Engine.tick(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync
             let c2 = c.clone()
             c2.step(e.items[k].t, CHECK_STEP)
             if c2.done() {
+                let known = e.items[k].session.known.clone()
                 e.items[k].session = transfusion.download.Session.new(e.items[k].t, e.items[k].dir, e.peer_id, c2.have)
+                e.items[k].session.info = e.items[k].info.clone()
+                // Peers met while fetching a magnet's info are asked back.
+                let _ = e.items[k].session.add_addrs(known)
                 e.items[k].check = .None
                 e.apply_prios(k)
                 e.items[k].completed_sent = e.items[k].session.done()
@@ -525,6 +625,10 @@ pub fn Engine.tick(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync
         e.items[k].session.up_allow = up_share
         e.items[k].session.limits.turn_ns = wait
         e.items[k].session.turn()
+        if e.items[k].magnet != "" && !e.items[k].session.needs_meta {
+            e.got_info(k)
+            continue
+        }
         if e.items[k].session.disk_error != "" {
             e.items[k].error = e.items[k].session.disk_error.clone()
             e.halt(k, jobs)
@@ -611,7 +715,7 @@ priv fn Engine.take_incoming(mut e: Engine) needs { std.sys.Net, std.sys.Clock }
         let home: Option<u64> = .None
         for k in 0..e.items.len() {
             let it = e.items[k]
-            if it.t.size > 0 && it.t.info_hash == hello.info_hash && !it.paused && it.error == "" && it.check.is_none() { home = .Some(k) }
+            if (it.t.size > 0 || it.magnet != "") && it.t.info_hash == hello.info_hash && !it.paused && it.error == "" && it.check.is_none() { home = .Some(k) }
         }
         match home {
             .Some(k) => { let _ = e.items[k].session.add_incoming(n.raw, incoming_addr(), hello, rest) },
@@ -652,6 +756,7 @@ priv fn status_of(it: Item) -> transfusion.model.Status {
     if it.error != "" { return .Hemorrhage }
     if it.check is .Some(_) { return .BloodTest }
     if it.paused { return .OnIce }
+    if it.magnet != "" { return .Metadata }
     if it.session.done() { return .Donating }
     if it.down_rate == 0 { .Clotted } else { .Transfusing }
 }
@@ -686,7 +791,7 @@ priv fn Engine.row(e: Engine, it: Item) -> transfusion.model.Row {
         up_rate: if status == .Transfusing || status == .Clotted || status == .Donating { it.up_rate } else { 0 },
         seeds, peers, downloaded: it.received_earlier + it.session.received, tracker,
         uploaded: it.uploaded_earlier + it.session.uploaded,
-        save_path: it.dir.clone(), info_hash: if it.t.size == 0 { "" } else { transfusion.meta.hex(it.t.info_hash) },
+        save_path: it.dir.clone(), info_hash: if it.t.size == 0 && it.magnet == "" { "" } else { transfusion.meta.hex(it.t.info_hash) },
         added: it.added, error: it.error.clone(),
     }
     if status == .Transfusing && r.down_rate > 0 && r.size > r.done { r.eta = .Some((r.size - r.done) / r.down_rate) }

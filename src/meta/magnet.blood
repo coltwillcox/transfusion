@@ -1,0 +1,101 @@
+namespace transfusion.meta
+
+// Magnet links (BEP 9): `magnet:?xt=urn:btih:<hash>&dn=<name>&tr=<tracker>`.
+// The hash is 40 hex digits or 32 base32 letters; the name and trackers are
+// optional, percent-encoded, and trackers may repeat. What a magnet lacks
+// (the info dictionary: files, pieces) is fetched from peers.
+
+pub struct Magnet {
+    pub info_hash: [u8; 20],
+    /// The `dn` name, "" if none.
+    pub name: str = "",
+    pub trackers: Vec<str> = [],
+}
+
+priv fn hex_digit(c: u8) -> Option<u8> {
+    if c >= '0' && c <= '9' { return .Some(c - '0') }
+    if c >= 'a' && c <= 'f' { return .Some(c - 'a' + 10u8) }
+    if c >= 'A' && c <= 'F' { return .Some(c - 'A' + 10u8) }
+    .None
+}
+
+/// `%XX` decoded, and `+` as a space (as forms write them).
+pub fn percent_decoded(s: str) -> str {
+    let out: Vec<u8> = []
+    let i: u64 = 0
+    while i < s.len() {
+        let c = s.byte(i)
+        if c == '%' && i + 2 < s.len() {
+            if hex_digit(s.byte(i + 1)) is .Some(h) && hex_digit(s.byte(i + 2)) is .Some(l) {
+                out.push(h * 16u8 + l)
+                i = i + 3
+                continue
+            }
+        }
+        out.push(if c == '+' { ' ' } else { c })
+        i = i + 1
+    }
+    std.text.from_utf8_lossy(out)
+}
+
+/// 20 bytes from 40 hex digits or 32 base32 letters (RFC 4648, no padding).
+pub fn hash_of(s: str) -> Option<[u8; 20]> {
+    let out: [u8; 20] = [0u8; 20]
+    if s.len() == 40 {
+        for i in 0..20 {
+            let h = hex_digit(s.byte(i * 2)) ?? return .None
+            let l = hex_digit(s.byte(i * 2 + 1)) ?? return .None
+            out[i] = h * 16u8 + l
+        }
+        return .Some(out)
+    }
+    if s.len() == 32 {
+        let bits: u64 = 0
+        let n: u64 = 0
+        let at: u64 = 0
+        for i in 0..32 {
+            let c = s.byte(i)
+            let v: u64 = if c >= 'A' && c <= 'Z' { (c - 'A').to_u64() } else if c >= 'a' && c <= 'z' { (c - 'a').to_u64() } else if c >= '2' && c <= '7' { (c - '2').to_u64() + 26 } else { return .None }
+            bits = ((bits << 5) | v) & 0xffff
+            n = n + 5
+            if n >= 8 {
+                out[at] = ((bits >> (n - 8)) & 0xff).to_u8()
+                at = at + 1
+                n = n - 8
+            }
+        }
+        return .Some(out)
+    }
+    .None
+}
+
+/// A magnet link, or why it is not one.
+pub fn parse_magnet(link: str) -> Magnet fails { Error } {
+    let s = std.text.trim(link)
+    if !std.text.ascii_lower_str(s).starts_with("magnet:?") { fail Error { msg: "not a magnet link" } }
+    let found: Option<[u8; 20]> = .None
+    let m = Magnet { info_hash: [0u8; 20] }
+    for pair in std.text.split(s[8..s.len()].clone(), "&") {
+        let eq = std.text.find_sub_in(pair, 0, pair.len(), "=") ?? continue
+        let key = std.text.ascii_lower_str(pair[0..eq].clone())
+        let value = pair[eq + 1..pair.len()].clone()
+        if key == "xt" {
+            let v = percent_decoded(value)
+            let lower = std.text.ascii_lower_str(v)
+            if lower.starts_with("urn:btih:") && found.is_none() {
+                found = hash_of(v[9..v.len()].clone())
+                if found.is_none() { fail Error { msg: "the info-hash in this magnet is neither 40 hex digits nor 32 base32 letters" } }
+            }
+        } else if key == "dn" {
+            m.name = percent_decoded(value)
+        } else if key == "tr" || key.starts_with("tr.") {
+            let t = percent_decoded(value)
+            if t != "" && !m.trackers.contains(t) { m.trackers.push(t) }
+        }
+    }
+    match found {
+        .Some(h) => m.info_hash = h,
+        .None => fail Error { msg: "this magnet has no BitTorrent info-hash (xt=urn:btih:...)" },
+    }
+    m
+}

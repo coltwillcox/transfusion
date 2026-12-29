@@ -12,9 +12,11 @@ pub const BLOCK: u64 = 16384
 /// a bitfield for a 2 million piece torrent fits too.
 pub const MAX_MESSAGE: u64 = 262_144 + 13
 
-/// Reserved bits we set: none yet. Extensions (BEP 10) and Fast (BEP 6)
-/// come with the engine.
-pub fn reserved() -> [u8; 8] { [0u8; 8] }
+/// Reserved bits we set: the extension protocol (BEP 10).
+pub fn reserved() -> [u8; 8] { [0u8, 0, 0, 0, 0, 0x10, 0, 0] }
+
+/// Whether a peer's reserved bits say it speaks the extension protocol.
+pub fn speaks_extensions(r: [u8; 8]) -> bool { (r[5] & 0x10u8) != 0u8 }
 
 /// Our side of the handshake.
 pub fn handshake(info_hash: [u8; 20], peer_id: [u8; 20]) -> Vec<u8> {
@@ -236,4 +238,86 @@ pub fn client_of(id: [u8; 20]) -> str {
     // Shadow style (T03I...) and Mainline (M7-2-0--) are rare now.
     if id[0] == 'M' && id[2] == '-' { return "Mainline" }
     ""
+}
+
+// ---------------------------------------------------------------- extensions
+
+/// Message id of every extension message (BEP 10); the byte after it says
+/// which: 0 the extension handshake, else an id from that handshake.
+pub const EXTENDED: u64 = 20
+/// Our id for ut_metadata (BEP 9): peers send its messages with this.
+pub const UT_METADATA: u64 = 3
+/// Metadata comes in pieces of this size.
+pub const METADATA_PIECE: u64 = 16384
+/// The biggest info dictionary we take: 16 MiB is a very large torrent.
+pub const MAX_METADATA: u64 = 16 * 1024 * 1024
+
+/// Our extension handshake: we speak ut_metadata; `size` is our metadata's
+/// size when we have it (0 for not yet).
+pub fn ext_hello(size: u64, client: str) -> Message {
+    let pairs: Vec<(str, transfusion.bencode.Value)> = [
+        ("m", transfusion.bencode.Value.dict([("ut_metadata", transfusion.bencode.Value.Int { v: UT_METADATA.to_i64() })])),
+        ("v", transfusion.bencode.Value.str(client)),
+    ]
+    if size > 0 { pairs.push(("metadata_size", transfusion.bencode.Value.Int { v: size.to_i64() })) }
+    let body: Vec<u8> = [0u8]
+    for b in transfusion.bencode.encode(transfusion.bencode.Value.dict(pairs)) { body.push(b) }
+    .Other { id: EXTENDED, body }
+}
+
+/// What a peer's extension handshake says.
+pub struct ExtHello {
+    /// Its id for ut_metadata; 0 if it does not speak it.
+    pub ut_metadata: u64 = 0,
+    /// Its metadata's size; 0 if it did not say.
+    pub metadata_size: u64 = 0,
+    pub client: str = "",
+}
+
+/// A peer's extension handshake, from the bytes after the 0.
+pub fn parse_ext_hello(b: [u8]) -> ExtHello fails { WireError } {
+    let d = transfusion.bencode.decode(b.to_vec()) catch { transfusion.bencode.Error { msg, .. } => fail wire("extension handshake: $msg") }
+    let root = transfusion.bencode.ROOT
+    if d.kind(root) != .Dict { fail wire("extension handshake: not a dictionary") }
+    let h = ExtHello {}
+    if d.get(root, "m") is .Some(m) && d.get(m, "ut_metadata") is .Some(u) && d.int_of(u) is .Some(v) && v > 0 && v < 256 { h.ut_metadata = v.to_u64() }
+    if d.get(root, "metadata_size") is .Some(n) && d.int_of(n) is .Some(v) && v > 0 { h.metadata_size = v.to_u64() }
+    if d.get(root, "v") is .Some(c) { h.client = d.text(c) }
+    h
+}
+
+/// Ask a peer (whose ut_metadata id is `their_id`) for metadata piece `piece`.
+pub fn metadata_request(their_id: u64, piece: u64) -> Message {
+    let body: Vec<u8> = [their_id.to_u8()]
+    for b in transfusion.bencode.encode(transfusion.bencode.Value.dict([
+        ("msg_type", transfusion.bencode.Value.Int { v: 0 }),
+        ("piece", transfusion.bencode.Value.Int { v: piece.to_i64() }),
+    ])) { body.push(b) }
+    .Other { id: EXTENDED, body }
+}
+
+/// A ut_metadata message.
+pub enum MetaMsg {
+    Request { piece: u64 },
+    Data { piece: u64, total: u64, bytes: Vec<u8> },
+    Reject { piece: u64 },
+}
+
+/// A ut_metadata message from the bytes after its id byte: a dictionary,
+/// and for data the piece's bytes right after it.
+pub fn parse_meta(b: [u8]) -> MetaMsg fails { WireError } {
+    let d = transfusion.bencode.decode(b.to_vec()) catch { transfusion.bencode.Error { msg, .. } => fail wire("ut_metadata: $msg") }
+    let root = transfusion.bencode.ROOT
+    if d.kind(root) != .Dict { fail wire("ut_metadata: not a dictionary") }
+    let kind = match d.get(root, "msg_type") { .Some(n) => d.int_of(n) ?? -1, .None => -1 }
+    let piece = match d.get(root, "piece") { .Some(n) => d.int_of(n) ?? -1, .None => -1 }
+    if piece < 0 { fail wire("ut_metadata: no piece") }
+    let p = piece.to_u64()
+    if kind == 0 { return .Request { piece: p } }
+    if kind == 2 { return .Reject { piece: p } }
+    if kind != 1 { fail wire("ut_metadata: message type $kind") }
+    let total = match d.get(root, "total_size") { .Some(n) => d.int_of(n) ?? -1, .None => -1 }
+    if total <= 0 { fail wire("ut_metadata: data without a total size") }
+    let (_, end) = d.span(root)
+    .Data { piece: p, total: total.to_u64(), bytes: b[end..b.len()].to_vec() }
 }

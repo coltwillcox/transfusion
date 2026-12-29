@@ -39,7 +39,7 @@ priv fn settle(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync.Cha
 }
 
 test "sources that are not files say what to do instead" {
-    assert not_a_file("magnet:?xt=urn:btih:abc").starts_with("magnet links come later")
+    assert not_a_file("magnet:?xt=urn:btih:abc") == ""
     assert not_a_file("https://example.org/a.torrent").starts_with("torrent URLs come later")
     assert not_a_file("0123456789abcdef0123456789abcdef01234567").starts_with("info hashes need the DHT")
     assert not_a_file("/home/ada/a.torrent") == ""
@@ -427,6 +427,66 @@ test "a peer that dials our port is routed to its torrent and served" {
             assert e.snapshot().rows[0].uploaded == 16384
             jobs.close()
             answers.close()
+        }
+    }
+}
+
+test "a magnet gets its info from a peer, then downloads and is kept" {
+    provide { std.sys.Host, std.tasks.PoolTasks } {
+        provide { std.sys.MemFs } {
+            let all = content()
+            std.sys.Fs.write("/t.torrent", torrent_bytes(all))?
+            std.sys.Fs.create_dir("/dl")?
+            std.sys.Fs.write("/dl/movie.bin", all)?
+            let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
+            defer std.sync.Channel.release(move jobs)
+            let answers: std.sync.Channel<Answer> = std.sync.Channel.unbounded()
+            defer std.sync.Channel.release(move answers)
+            // A seeds, listening; B has only the magnet.
+            let a = engine()
+            a.listen(47713)
+            a.apply(.Add { source: "/t.torrent", save_path: "/dl", paused: false }, jobs)
+            settle(mut a, jobs, answers)
+            assert a.snapshot().rows[0].status == .Donating
+            let hash = transfusion.meta.hex(a.items[0].t.info_hash)
+            let b = Engine.new("/home/b", [0x62u8; 20])
+            b.open_store("/store")
+            b.apply(.Add { source: "magnet:?xt=urn:btih:$hash&dn=Movie&tr=http%3A%2F%2F127.0.0.1%3A1%2Fannounce", save_path: "/dl2", paused: false }, jobs)
+            let row = b.snapshot().rows[0]
+            assert row.status == .Metadata && row.name == "Movie" && row.info_hash == hash
+            let _ = b.items[0].session.add_addrs([std.sys.SocketAddr.localhost(a.port.to_u16())])
+            let until = transfusion.net.deadline_in(15_000 * transfusion.net.MS)
+            while b.snapshot().rows[0].status != .Donating && std.sys.Clock.now() < until {
+                a.tick(jobs, answers)
+                b.tick(jobs, answers)
+            }
+            assert b.snapshot().rows[0].status == .Donating
+            assert b.snapshot().rows[0].size == all.len()
+            assert std.sys.Fs.read("/dl2/movie.bin")? == all
+            b.save()
+            // The store now holds a .torrent for it, and no magnet.
+            assert std.sys.Fs.read("/store/$hash.torrent")?.len() > 0
+            assert (try { let _ = std.sys.Fs.read("/store/$hash.magnet")?; true } catch { std.sys.IoError { .. } => false }) == false
+            a.close(jobs)
+            b.close(jobs)
+            jobs.close()
+            answers.close()
+        }
+    }
+}
+
+test "a magnet without trackers, or with a bad hash, says why" {
+    provide { std.sys.Host, std.tasks.PoolTasks } {
+        provide { std.sys.MemFs } {
+            let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
+            defer std.sync.Channel.release(move jobs)
+            let e = engine()
+            e.apply(.Add { source: "magnet:?xt=urn:btih:dd8255ecdc7ca55fb0bbf81323d87062db1f6d1c&dn=Bunny", save_path: "/dl", paused: false }, jobs)
+            e.apply(.Add { source: "magnet:?xt=urn:btih:nope", save_path: "/dl", paused: false }, jobs)
+            let rows = e.snapshot().rows
+            assert rows[0].name == "Bunny" && rows[0].status == .Hemorrhage && rows[0].error.contains("needs the DHT")
+            assert rows[1].status == .Hemorrhage && rows[1].error.starts_with("the info-hash in this magnet")
+            jobs.close()
         }
     }
 }

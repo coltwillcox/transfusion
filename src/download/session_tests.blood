@@ -160,6 +160,8 @@ priv fn leech(conn: std.os.Fd, all: [u8], we_first: bool) -> u64 needs { std.sys
         if theirs.info_hash != [0x42u8; 20] { return 0 }
         if !we_first { transfusion.net.send_all(conn, transfusion.peer.handshake([0x42u8; 20], [0x4cu8; 20]), deadline)? }
         let first = transfusion.peer.decode(transfusion.net.read_frame(conn, mut inbox, 1 << 16, deadline)?)?
+        // The extension handshake comes first: it says we speak ut_metadata.
+        if first is .Other { id, .. } && id == transfusion.peer.EXTENDED { first = transfusion.peer.decode(transfusion.net.read_frame(conn, mut inbox, 1 << 16, deadline)?)? }
         if !(first is .Bitfield { bits } && bits == [0xf8u8]) { return 0 }
         transfusion.net.send_all(conn, transfusion.peer.encode(.Interested), deadline)?
         loop {
