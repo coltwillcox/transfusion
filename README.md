@@ -26,8 +26,9 @@
 > *It takes and it gives now!*
 >
 > Add a .torrent file, a magnet link or a bare info-hash and Transfusion
-> fetches it from the swarm, then seeds it. Peers behind a router need its
-> port forwarded by hand (6881, TCP and UDP) until port mapping comes.
+> fetches it from the swarm, then seeds it. It asks the router to forward
+> its port (6881, TCP and UDP) by UPnP or NAT-PMP; without either, forward
+> it by hand so peers can reach you.
 > The screenshots show the demo engine: `TRANSFUSION_DEMO=1` runs it.
 > Trust no one. Not even this README.
 >
@@ -126,6 +127,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 - **DHT** (BEP 5): peers without trackers, so magnets without them and bare info-hashes work too; on the same port as TCP, its nodes kept between runs, the count in the status bar; not for private torrents
 - **Encryption** (MSE/PE): connections are encrypted first (RC4 after a Diffie-Hellman handshake), falling back to plain text for peers that hang up on it; peers that come to us may use either; the Peers tab marks encrypted ones with E
 - **Peer exchange** (BEP 11): peers tell each other of more peers once a minute, so a swarm keeps growing between announces; not for private torrents
+- **Port mapping**: the router is asked to forward the port, by NAT-PMP or else UPnP, at start and every twenty minutes; the status bar says whether it is open
 - **Queueing**: only so many torrents download, seed, and run at once (3, 3 and 5, set in F11); the rest wait as Triage, in the order of the `#` column; Ctrl+Up/Down (or K/J) and Ctrl+Home/End move them
 - **Sequential download** and **first and last pieces first**, per torrent, from the command palette (Ctrl+P)
 - **File priorities** in the Content tab: skipped files are never fetched and do not count toward size or progress, high ones come first; kept between runs
@@ -146,7 +148,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 2. ~~**First donation** - trackers (HTTP and UDP), the peer wire, downloading and seeding a real torrent~~ done
 3. ~~**The ward on the real engine** - this interface, with resume data~~ done
 4. ~~**Magnets and the swarm** - magnet links, peer exchange, DHT, protocol encryption~~ done
-5. **qBittorrent parity** - ~~queueing, sequential download~~ done; scheduler, creating torrents, port mapping next
+5. **qBittorrent parity** - ~~queueing, sequential download, port mapping~~ done; scheduler, creating torrents next
 6. **Synthwave theatrics** - an EKG for vitals, a blood bag for progress, a donor card
 7. **Release** - languages, binaries for Linux, macOS and Windows
 

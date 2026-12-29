@@ -164,7 +164,12 @@ pub fn App.new() -> App { App {} }
 /// Take a new snapshot: keep the cursor on the same torrent if it is still
 /// shown, and ask for the details the panel needs.
 pub fn App.update(mut app: App, move snap: transfusion.model.Snapshot) {
+    // How mapping the port went, said once when it changes.
+    let note = snap.totals.port_note.clone()
+    let failed = snap.totals.port_mapped == .Some(false)
+    let changed = note != "" && note != app.snap.totals.port_note
     app.snap = snap
+    if changed { app.say(note, failed) }
     let keep: Vec<u64> = []
     for id in app.marked { if app.row_index(id) is .Some(_) { keep.push(id) } }
     app.marked = keep

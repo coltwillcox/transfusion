@@ -110,6 +110,11 @@ pub struct Totals {
     pub uploaded: u64 = 0,
     /// `None` when DHT is off.
     pub dht_nodes: Option<u64> = .None,
+    /// The port we listen on (0 for none), whether the router forwards it
+    /// to us (`None` while not known), and how that went, in words.
+    pub port: u64 = 0,
+    pub port_mapped: Option<bool> = .None,
+    pub port_note: str = "",
     /// Free bytes where new torrents are saved.
     pub free_space: u64 = 0,
     /// Global speed limits in bytes per second; 0 is none.

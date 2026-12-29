@@ -300,6 +300,7 @@ pub fn main() fails { std.sys.IoError } {
         let up = std.path.parent_in(std.path.host_flavor(), cfg) ?? ""
         if up != "" { engine.open_store(std.path.join_in(std.path.host_flavor(), up, "torrents")) }
         engine.listen(6881)
+        engine.map_port = true
         engine.start_dht(random)
         let r = Runner.live(move engine)
         let file = r.load_settings()

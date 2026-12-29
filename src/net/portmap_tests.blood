@@ -1,0 +1,163 @@
+namespace transfusion.net
+
+priv fn ip4(a: u8, b: u8, c: u8, d: u8) -> std.sys.Ipv4Addr { std.sys.Ipv4Addr.from_octets([a, b, c, d]) }
+
+test "the gateway from the routing table, and guesses from local addresses" {
+    let routes = "Iface\tDestination\tGateway \tFlags\neno1\t00000000\t0100A8C0\t0003\neno1\t0000A8C0\t00000000\t0001\n"
+    assert gateway_of_routes(routes) == .Some(ip4(192, 168, 0, 1))
+    assert gateway_of_routes("") == .None
+    let locals = [ip4(127, 0, 0, 1), ip4(10, 1, 2, 30), ip4(192, 168, 0, 9)]
+    assert gateways(routes, locals) == [ip4(192, 168, 0, 1), ip4(10, 1, 2, 1)]
+    assert local_for(ip4(10, 1, 2, 1), locals) == .Some(ip4(10, 1, 2, 30))
+    assert local_for(ip4(8, 8, 8, 8), locals) == .Some(ip4(10, 1, 2, 30))
+    assert private_ip(ip4(172, 20, 0, 1)) && !private_ip(ip4(172, 40, 0, 1))
+}
+
+test "NAT-PMP packets and answers" {
+    assert natpmp_packet(0, 0, 0) == [0u8, 0]
+    assert natpmp_packet(2, 6881, 3600) == [0u8, 2, 0, 0, 0x1a, 0xe1, 0x1a, 0xe1, 0, 0, 0x0e, 0x10]
+    assert natpmp_reply(0, [0u8, 128, 0, 0, 0, 0, 0, 1, 203, 0, 113, 7]) == .Ok("203.0.113.7")
+    assert natpmp_reply(2, [0u8, 130, 0, 0, 0, 0, 0, 1, 0x1a, 0xe1, 0x1a, 0xe1, 0, 0, 0x0e, 0x10]) == .Ok("6881")
+    assert natpmp_reply(1, [0u8, 129, 0, 2, 0, 0, 0, 0]) == .Err("NAT-PMP: refused by the router")
+    assert natpmp_reply(1, [9u8, 9]) == .Err("not a NAT-PMP answer")
+}
+
+test "UPnP: the search, the location, the WAN service and its URL" {
+    assert ssdp_search().contains("InternetGatewayDevice:1")
+    assert ssdp_location("HTTP/1.1 200 OK\r\nCACHE-CONTROL: max-age=120\r\nLocation: http://192.168.0.1:5000/rootDesc.xml\r\n\r\n") == .Some("http://192.168.0.1:5000/rootDesc.xml")
+    let xml = "<root><device><serviceList><service><serviceType>urn:schemas-upnp-org:service:Layer3Forwarding:1</serviceType><controlURL>/l3f</controlURL></service><service><serviceType>urn:schemas-upnp-org:service:WANIPConnection:1</serviceType><controlURL>/ctl/IPConn</controlURL></service></serviceList></device></root>"
+    assert wan_service(xml) == .Some(("urn:schemas-upnp-org:service:WANIPConnection:1", "/ctl/IPConn"))
+    assert join_url("http://192.168.0.1:5000/rootDesc.xml", "", "/ctl/IPConn") == "http://192.168.0.1:5000/ctl/IPConn"
+    assert join_url("http://192.168.0.1:5000/rootDesc.xml", "http://192.168.0.1:49000/", "ctl") == "http://192.168.0.1:49000/ctl"
+    assert join_url("x", "", "http://h/c") == "http://h/c"
+    assert url_ip("http://192.168.0.1:5000/a") == .Some(ip4(192, 168, 0, 1))
+    let body = soap_body("urn:x:WANIPConnection:1", "AddPortMapping", mapping_args(6881, "TCP", "192.168.0.9", 3600))
+    assert body.contains("<u:AddPortMapping xmlns:u=\"urn:x:WANIPConnection:1\"><NewRemoteHost></NewRemoteHost><NewExternalPort>6881</NewExternalPort>")
+    assert body.contains("<NewInternalClient>192.168.0.9</NewInternalClient>") && body.contains("<NewLeaseDuration>3600</NewLeaseDuration>")
+    assert Mapped { how: "UPnP", external_ip: "203.0.113.7" }.note(6881) == "Port 6881: mapped by UPnP, outside 203.0.113.7"
+    assert Mapped { error: "no UPnP router answered" }.note(6881) == "Port 6881: not mapped (no UPnP router answered)"
+}
+
+/// A NAT-PMP gateway on `fd`: answers the address question and maps.
+priv fn fake_natpmp(fd: std.os.Fd, answers: u64) -> u64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } {
+    let done: u64 = 0
+    let until = deadline_in(5_000 * MS)
+    while done < answers && std.sys.Clock.now() < until {
+        let buf = std.bytes.Bytes.with_capacity(64)
+        let r: Result<std.sys.DatagramInfo, std.sys.IoError> = try { .Ok(std.sys.Net.recv_from(fd, mut buf, 64)?) } catch { e => .Err(e) }
+        let info = match r { .Ok(i) => i, .Err(_) => { let _ = raw_wait([], 10_000_000) ?? []; continue } }
+        let q = buf.view_of()
+        let reply: Vec<u8> = if q[1] == 0u8 { [0u8, 128, 0, 0, 0, 0, 0, 1, 203, 0, 113, 7] } else { [0u8, q[1] + 128u8, 0, 0, 0, 0, 0, 1, q[4], q[5], q[6], q[7], 0, 0, 0x0e, 0x10] }
+        let _ = std.sys.Net.send_to(fd, info.addr, reply) ?? 0
+        done = done + 1
+    }
+    done
+}
+
+/// A non-blocking UDP socket on a free localhost port (bound and set up
+/// before it is handed out, so a failure leaves nothing open).
+priv fn udp_on_localhost() -> std.os.Fd needs { std.sys.Net } fails { std.sys.IoError } {
+    let fd = std.sys.Net.socket(.V4, .Datagram)?
+    let r: Result<bool, std.sys.IoError> = try {
+        std.sys.Net.bind(fd, std.sys.SocketAddr.localhost(0))?
+        std.sys.Net.set_nonblocking(fd, true)?
+        .Ok(true)
+    } catch { e => .Err(e) }
+    match r {
+        .Ok(_) => fd,
+        .Err(e) => {
+            std.sys.Net.close_quiet(move fd)
+            fail e
+        },
+    }
+}
+
+test "a NAT-PMP gateway maps TCP and UDP and tells the outside address" {
+    provide { std.sys.Host, std.tasks.PoolTasks } {
+        let gw = udp_on_localhost()?
+        defer std.sys.Net.close_quiet(move gw)
+        let port = std.sys.Net.local_port(gw)?
+        let (m, served) = scope {
+            let t = fork { fake_natpmp(gw, 3) }
+            let m = natpmp_map(std.sys.SocketAddr.localhost(port), 6881)
+            (m, std.tasks.Task.join_ok(move t))
+        }
+        assert served == 3
+        assert m.how == "NAT-PMP" && m.external_ip == "203.0.113.7" && m.error == ""
+        // Nobody there.
+        let none = natpmp_map(std.sys.SocketAddr.localhost(1), 6881)
+        assert none.how == "" && none.error == "no NAT-PMP gateway answered"
+    }
+}
+
+/// A UPnP router: answers one SSDP search on `udp` pointing at `http`, then
+/// serves its description and the SOAP calls there. The SOAP actions seen.
+priv fn fake_router(udp: std.os.Fd, http: std.os.Fd, http_port: u64) -> Vec<str> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } {
+    let seen: Vec<str> = []
+    let until = deadline_in(8_000 * MS)
+    loop {
+        if std.sys.Clock.now() > until { return seen }
+        let buf = std.bytes.Bytes.with_capacity(2048)
+        let r: Result<std.sys.DatagramInfo, std.sys.IoError> = try { .Ok(std.sys.Net.recv_from(udp, mut buf, 2048)?) } catch { e => .Err(e) }
+        match r {
+            .Ok(info) => {
+                let reply = "HTTP/1.1 200 OK\r\nST: urn:schemas-upnp-org:device:InternetGatewayDevice:1\r\nLOCATION: http://127.0.0.1:$http_port/root.xml\r\n\r\n"
+                let _ = std.sys.Net.send_to(udp, info.addr, std.bytes.of_str(reply)) ?? 0
+                break
+            },
+            .Err(_) => { let _ = raw_wait([], 10_000_000) ?? [] },
+        }
+    }
+    // The description, two mappings and the address question.
+    for _ in 0..4 {
+        let conn = std.sys.Net.accept(http) catch { std.sys.IoError { .. } => return seen }
+        let read: Option<str> = try {
+            std.sys.Net.set_nonblocking(conn, true)?
+            let got = ""
+            let deadline = deadline_in(3_000 * MS)
+            loop {
+                let more = std.bytes.Bytes.with_capacity(4096)
+                let n = std.sys.Net.recv_upto(conn, mut more, 4096) catch { std.sys.IoError { .. } => 0 }
+                if n > 0 { got.push(std.text.from_utf8_lossy(more.view_of())) } else { let _ = raw_wait([], 5_000_000) ?? [] }
+                if got.contains("\r\n\r\n") && (got.starts_with("GET") || got.contains("</s:Envelope>")) { break }
+                if std.sys.Clock.now() > deadline { break }
+            }
+            .Some(got)
+        } catch { std.sys.IoError { .. } => .None }
+        let text = read ?? "GET broken"
+        let body = if text.starts_with("GET") {
+            "<root><URLBase></URLBase><device><serviceList><service><serviceType>urn:schemas-upnp-org:service:WANIPConnection:1</serviceType><controlURL>/ctl</controlURL></service></serviceList></device></root>"
+        } else if text.contains("GetExternalIPAddress") {
+            seen.push("GetExternalIPAddress")
+            "<s:Envelope><s:Body><u:GetExternalIPAddressResponse><NewExternalIPAddress>198.51.100.4</NewExternalIPAddress></u:GetExternalIPAddressResponse></s:Body></s:Envelope>"
+        } else {
+            let proto = if text.contains("<NewProtocol>TCP</NewProtocol>") { "TCP" } else { "UDP" }
+            let client = if text.contains("<NewInternalClient>127.0.0.1</NewInternalClient>") { " 127.0.0.1" } else { " ?" }
+            seen.push("AddPortMapping $proto$client")
+            "<s:Envelope><s:Body><u:AddPortMappingResponse/></s:Body></s:Envelope>"
+        }
+        let resp = "HTTP/1.1 200 OK\r\nContent-Type: text/xml\r\nContent-Length: ${body.len()}\r\nConnection: close\r\n\r\n$body"
+        let _ = try { std.sys.Net.set_nonblocking(conn, false)?; std.sys.Net.send(conn, std.bytes.of_str(resp))?; true } catch { std.sys.IoError { .. } => false }
+        std.sys.Net.close_quiet(move conn)
+    }
+    seen
+}
+
+test "a UPnP router is found, described, and asked for both mappings" {
+    provide { std.sys.Host, http.DnsLookup, http.ClientFetch(transfusion.tracker.fetch_config()), std.tasks.PoolTasks } {
+        let udp = udp_on_localhost()?
+        defer std.sys.Net.close_quiet(move udp)
+        let udp_port = std.sys.Net.local_port(udp)?
+        let web = std.sys.Net.listen(std.sys.SocketAddr.localhost(0), std.sys.ListenOptions {})?
+        defer std.sys.Net.close_quiet(move web)
+        let web_port = std.sys.Net.local_port(web)?.to_u64()
+        let (m, seen) = scope {
+            let t = fork { fake_router(udp, web, web_port) }
+            let m = upnp_map_via(std.sys.SocketAddr.localhost(udp_port), 6881, [ip4(127, 0, 0, 1)])
+            (m, std.tasks.Task.join_ok(move t))
+        }
+        assert m.error == ""
+        assert m.how == "UPnP" && m.external_ip == "198.51.100.4"
+        assert seen == ["AddPortMapping TCP 127.0.0.1", "AddPortMapping UDP 127.0.0.1", "GetExternalIPAddress"]
+    }
+}

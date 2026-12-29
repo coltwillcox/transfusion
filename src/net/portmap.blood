@@ -1,0 +1,326 @@
+namespace transfusion.net
+
+// Port mapping: ask the home router to forward our port to us, so peers
+// outside can connect. Two ways, tried in turn:
+//
+//  - NAT-PMP (RFC 6886): a 12-byte UDP request to the gateway's port 5351.
+//  - UPnP IGD: find the router by an SSDP search (UDP multicast), read its
+//    description (XML over HTTP), then ask it by SOAP to add the mapping.
+//
+// Both block on the network for seconds: run on a worker, not the loop.
+
+pub const NATPMP_PORT: u64 = 5351
+/// Mappings last this long, and are asked for again well before.
+pub const LEASE_SECS: u64 = 3600
+pub const SSDP_ADDR: str = "239.255.255.250"
+pub const SSDP_PORT: u64 = 1900
+
+/// What came of mapping: how, the address the world sees, or why not.
+pub struct Mapped {
+    /// "NAT-PMP" or "UPnP"; "" when neither worked.
+    pub how: str = "",
+    pub external_ip: str = "",
+    pub error: str = "",
+}
+
+// ---------------------------------------------------------------- where
+
+/// The default gateway from Linux's /proc/net/route text: the line whose
+/// destination is 00000000, its gateway in little-endian hex.
+pub fn gateway_of_routes(text: str) -> Option<std.sys.Ipv4Addr> {
+    for line in std.text.split(text, "\n") {
+        let f: Vec<str> = []
+        for w in std.text.split(std.text.trim(line).replace("\t", " "), " ") { if w != "" { f.push(w.clone()) } }
+        if f.len() < 3 || f[1] != "00000000" || f[2].len() != 8 { continue }
+        let b = hex4(f[2]) ?? continue
+        if b == [0u8, 0, 0, 0] { continue }
+        return .Some(std.sys.Ipv4Addr.from_octets([b[3], b[2], b[1], b[0]]))
+    }
+    .None
+}
+
+priv fn hex4(s: str) -> Option<Vec<u8>> {
+    let out: Vec<u8> = []
+    let i: u64 = 0
+    while i + 1 < s.len() {
+        let h = hex_val(s.byte(i)) ?? return .None
+        let l = hex_val(s.byte(i + 1)) ?? return .None
+        out.push(h * 16u8 + l)
+        i = i + 2
+    }
+    if out.len() == 4 { .Some(out) } else { .None }
+}
+
+priv fn hex_val(c: u8) -> Option<u8> {
+    if c >= '0' && c <= '9' { return .Some(c - '0') }
+    if c >= 'a' && c <= 'f' { return .Some(c - 'a' + 10u8) }
+    if c >= 'A' && c <= 'F' { return .Some(c - 'A' + 10u8) }
+    .None
+}
+
+/// Whether `ip` is in a private range (10/8, 172.16/12, 192.168/16).
+pub fn private_ip(ip: std.sys.Ipv4Addr) -> bool {
+    let o = ip.octets()
+    o[0] == 10u8 || (o[0] == 172u8 && o[1] >= 16u8 && o[1] < 32u8) || (o[0] == 192u8 && o[1] == 168u8)
+}
+
+/// Gateways to try: the routing table's, then x.y.z.1 of each private
+/// local address.
+pub fn gateways(routes: str, locals: [std.sys.Ipv4Addr]) -> Vec<std.sys.Ipv4Addr> {
+    let out: Vec<std.sys.Ipv4Addr> = []
+    if gateway_of_routes(routes) is .Some(g) { out.push(g) }
+    for l in locals {
+        if !private_ip(l) { continue }
+        let o = l.octets()
+        let g = std.sys.Ipv4Addr.from_octets([o[0], o[1], o[2], 1u8])
+        if g != l && !out.contains(g) { out.push(g) }
+    }
+    out
+}
+
+/// Our address on the network `peer` is on (same first three bytes), else
+/// the first private one.
+pub fn local_for(peer: std.sys.Ipv4Addr, locals: [std.sys.Ipv4Addr]) -> Option<std.sys.Ipv4Addr> {
+    let p = peer.octets()
+    for l in locals {
+        let o = l.octets()
+        if o[0] == p[0] && o[1] == p[1] && o[2] == p[2] { return .Some(l) }
+    }
+    for l in locals { if private_ip(l) { return .Some(l) } }
+    .None
+}
+
+// ---------------------------------------------------------------- UDP
+
+/// Send `packet` to `to` and wait for answers, `waits_ms` each time (sent
+/// again after each); every datagram that came, with where from, until the
+/// first one if `first` (else all within the waits).
+pub fn udp_ask(to: std.sys.SocketAddr, packet: [u8], waits_ms: [u64], first: bool) -> Vec<(std.sys.SocketAddr, Vec<u8>)>
+    needs { std.sys.Net, std.sys.Poll, std.sys.Clock } {
+    let out: Vec<(std.sys.SocketAddr, Vec<u8>)> = []
+    let fd = std.sys.Net.socket(.V4, .Datagram) catch { std.sys.IoError { .. } => return out }
+    defer std.sys.Net.close_quiet(move fd)
+    let ok = try {
+        std.sys.Net.bind(fd, std.sys.SocketAddr.unspecified(0))?
+        std.sys.Net.set_nonblocking(fd, true)?
+        true
+    } catch { std.sys.IoError { .. } => false }
+    if !ok { return out }
+    for wait in waits_ms {
+        let _ = std.sys.Net.send_to(fd, to, packet) ?? 0
+        let until = std.sys.Clock.now() + wait * 1_000_000
+        while std.sys.Clock.now() < until {
+            let buf = std.bytes.Bytes.with_capacity(4096)
+            let r: Result<std.sys.DatagramInfo, std.sys.IoError> = try { .Ok(std.sys.Net.recv_from(fd, mut buf, 4096)?) } catch { e => .Err(e) }
+            match r {
+                .Ok(info) => {
+                    out.push((info.addr, buf.view_of().to_vec()))
+                    if first { return out }
+                },
+                .Err(_) => { let _ = transfusion.net.raw_wait([], 20_000_000) ?? [] },
+            }
+        }
+        if out.len() > 0 { return out }
+    }
+    out
+}
+
+// ---------------------------------------------------------------- NAT-PMP
+
+/// A NAT-PMP request: `op` 0 asks the external address; 1 maps UDP, 2 TCP.
+pub fn natpmp_packet(op: u64, port: u64, lifetime: u64) -> Vec<u8> {
+    if op == 0 { return [0u8, 0u8] }
+    [0u8, op.to_u8(), 0u8, 0u8,
+     ((port >> 8) & 0xff).to_u8(), (port & 0xff).to_u8(), ((port >> 8) & 0xff).to_u8(), (port & 0xff).to_u8(),
+     ((lifetime >> 24) & 0xff).to_u8(), ((lifetime >> 16) & 0xff).to_u8(), ((lifetime >> 8) & 0xff).to_u8(), (lifetime & 0xff).to_u8()]
+}
+
+/// A NAT-PMP answer to `op`: for 0 the external address as text, else the
+/// external port mapped; or why not.
+pub fn natpmp_reply(op: u64, b: [u8]) -> Result<str, str> {
+    if b.len() < 8 || b[0] != 0u8 || b[1].to_u64() != 128 + op { return .Err("not a NAT-PMP answer") }
+    let code = b[2].to_u64() * 256 + b[3].to_u64()
+    if code != 0 {
+        let why = match code { 1 => "unsupported version", 2 => "refused by the router", 3 => "the router is offline", 4 => "out of resources", _ => "unsupported request" }
+        return .Err("NAT-PMP: $why")
+    }
+    if op == 0 {
+        if b.len() < 12 { return .Err("short NAT-PMP answer") }
+        return .Ok("${b[8]}.${b[9]}.${b[10]}.${b[11]}")
+    }
+    if b.len() < 16 { return .Err("short NAT-PMP answer") }
+    .Ok("${b[10].to_u64() * 256 + b[11].to_u64()}")
+}
+
+priv fn first_reply(got: [(std.sys.SocketAddr, Vec<u8>)]) -> Option<Vec<u8>> {
+    if got.len() == 0 { return .None }
+    let (_, b) = got[0]
+    .Some(b.clone())
+}
+
+/// Map `port` (TCP and UDP) on the NAT-PMP gateway at `gw`.
+pub fn natpmp_map(gw: std.sys.SocketAddr, port: u64) -> Mapped needs { std.sys.Net, std.sys.Poll, std.sys.Clock } {
+    let ip = match first_reply(udp_ask(gw, natpmp_packet(0, 0, 0), [250, 500, 1000], true)) {
+        .Some(b) => match natpmp_reply(0, b) { .Ok(t) => t, .Err(e) => return Mapped { error: e } },
+        .None => return Mapped { error: "no NAT-PMP gateway answered" },
+    }
+    for op in [2u64, 1u64] {
+        match first_reply(udp_ask(gw, natpmp_packet(op, port, LEASE_SECS), [250, 500, 1000], true)) {
+            .Some(b) => if natpmp_reply(op, b) is .Err(e) { return Mapped { error: e } },
+            .None => return Mapped { error: "the NAT-PMP gateway stopped answering" },
+        }
+    }
+    Mapped { how: "NAT-PMP", external_ip: ip }
+}
+
+// ---------------------------------------------------------------- UPnP
+
+pub fn ssdp_search() -> str {
+    "M-SEARCH * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nMAN: \"ssdp:discover\"\r\nMX: 2\r\nST: urn:schemas-upnp-org:device:InternetGatewayDevice:1\r\n\r\n"
+}
+
+/// The LOCATION header of an SSDP answer.
+pub fn ssdp_location(reply: str) -> Option<str> {
+    for line in std.text.split(reply, "\n") {
+        let l = std.text.trim(line)
+        if std.text.ascii_lower_str(l).starts_with("location:") { return .Some(std.text.trim(l[9..l.len()].clone())) }
+    }
+    .None
+}
+
+/// The text between the first `<tag>` and `</tag>` in `xml` from `from`.
+pub fn xml_text(xml: str, tag: str) -> Option<str> {
+    let open = "<$tag>"
+    let start = std.text.find_sub_in(xml, 0, xml.len(), open) ?? return .None
+    let from = start + open.len()
+    let end = std.text.find_sub_in(xml, from, xml.len(), "</$tag>") ?? return .None
+    .Some(std.text.trim(xml[from..end].clone()))
+}
+
+/// From a router's description, the WAN connection service: its type and
+/// its control URL (as written: maybe relative).
+pub fn wan_service(xml: str) -> Option<(str, str)> {
+    for part in std.text.split(xml, "<service>") {
+        let kind = xml_text(part, "serviceType") ?? continue
+        if !kind.contains(":WANIPConnection:") && !kind.contains(":WANPPPConnection:") { continue }
+        let control = xml_text(part, "controlURL") ?? continue
+        return .Some((kind, control))
+    }
+    .None
+}
+
+/// `path` against the description at `location` (or its URLBase).
+pub fn join_url(location: str, base: str, path: str) -> str {
+    if path.starts_with("http://") || path.starts_with("https://") { return path.clone() }
+    let root = if base != "" { base.clone() } else { location.clone() }
+    // scheme://host:port of the root.
+    let at = std.text.find_sub_in(root, 0, root.len(), "://") ?? return path.clone()
+    let slash = std.text.find_sub_in(root, at + 3, root.len(), "/") ?? root.len()
+    let origin = root[0..slash].clone()
+    if path.starts_with("/") { "$origin$path" } else { "$origin/$path" }
+}
+
+/// The host of `url` as an IPv4 address, if it is one.
+pub fn url_ip(url: str) -> Option<std.sys.Ipv4Addr> {
+    let u = parse_url(url) catch { NetError { .. } => return .None }
+    let ip = std.sys.Ipv4Addr.parse(u.host) catch { std.Malformed { .. } => return .None }
+    .Some(ip)
+}
+
+/// A SOAP call's envelope.
+pub fn soap_body(service: str, action: str, args: [(str, str)]) -> str {
+    let out = "<?xml version=\"1.0\"?>\r\n<s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\" s:encodingStyle=\"http://schemas.xmlsoap.org/soap/encoding/\"><s:Body><u:$action xmlns:u=\"$service\">"
+    for (k, v) in args { out.push("<$k>$v</$k>") }
+    out.push("</u:$action></s:Body></s:Envelope>\r\n")
+    out
+}
+
+priv fn soap(control: str, service: str, action: str, args: [(str, str)]) -> Result<str, str> needs { http.Client } {
+    let req = try {
+        http.ClientRequest.post(control)
+            .with_header("Content-Type", "text/xml; charset=\"utf-8\"")?
+            .with_header("SOAPAction", "\"$service#$action\"")?
+            .with_text_body(soap_body(service, action, args))
+            .with_timeout(http.ClientTimeout { connect_ms: 3_000, total_ms: 8_000 })
+            .with_max_response_bytes(1 << 16)
+    } catch { _ => return .Err("bad SOAP header") }
+    let resp = http.Client.execute(req) catch { e => return .Err("UPnP: ${e.describe()}") }
+    let text = std.text.from_utf8_lossy(resp.body)
+    if resp.status != 200 {
+        let code = xml_text(text, "errorCode") ?? "${resp.status}"
+        let what = xml_text(text, "errorDescription") ?? "refused"
+        return .Err("UPnP $action: $what ($code)")
+    }
+    .Ok(text)
+}
+
+/// Find a UPnP router and map `port` (TCP and UDP) to `locals`' address on
+/// its network.
+pub fn upnp_map(port: u64, locals: [std.sys.Ipv4Addr]) -> Mapped needs { std.sys.Net, std.sys.Poll, std.sys.Clock, http.Client } {
+    let to = std.sys.SocketAddr.parse_ip(SSDP_ADDR, SSDP_PORT.to_u16()) ?? std.sys.SocketAddr.localhost(1900)
+    upnp_map_via(to, port, locals)
+}
+
+/// `upnp_map`, searching at `to` (tests point it at a fake router).
+pub fn upnp_map_via(to: std.sys.SocketAddr, port: u64, locals: [std.sys.Ipv4Addr]) -> Mapped needs { std.sys.Net, std.sys.Poll, std.sys.Clock, http.Client } {
+    let replies = udp_ask(to, std.bytes.of_str(ssdp_search()), [1500, 1500], false)
+    if replies.len() == 0 { return Mapped { error: "no UPnP router answered" } }
+    let last = "no UPnP router with a WAN connection"
+    for (_, b) in replies {
+        let location = ssdp_location(std.text.from_utf8_lossy(b)) ?? continue
+        let desc = http.Client.execute(http.ClientRequest.get(location).with_timeout(http.ClientTimeout { connect_ms: 3_000, total_ms: 8_000 }).with_max_response_bytes(1 << 18)) catch {
+            e => {
+                last = "UPnP: ${e.describe()}"
+                continue
+            },
+        }
+        let xml = std.text.from_utf8_lossy(desc.body)
+        let (service, path) = wan_service(xml) ?? continue
+        let control = join_url(location, xml_text(xml, "URLBase") ?? "", path)
+        let router = url_ip(location) ?? std.sys.Ipv4Addr.from_octets([0u8, 0, 0, 0])
+        let me = match local_for(router, locals) { .Some(ip) => ip.text(), .None => { last = "no local address on the router's network"; continue } }
+        let failed = ""
+        for proto in ["TCP", "UDP"] {
+            match soap(control, service, "AddPortMapping", mapping_args(port, proto, me, LEASE_SECS)) {
+                .Ok(_) => {},
+                .Err(e) => {
+                    // Some routers take only lasting mappings (error 725).
+                    if soap(control, service, "AddPortMapping", mapping_args(port, proto, me, 0)) is .Err(_) { failed = e }
+                },
+            }
+        }
+        if failed != "" {
+            last = failed
+            continue
+        }
+        let ip = match soap(control, service, "GetExternalIPAddress", []) { .Ok(t) => xml_text(t, "NewExternalIPAddress") ?? "", .Err(_) => "" }
+        return Mapped { how: "UPnP", external_ip: ip }
+    }
+    Mapped { error: last }
+}
+
+/// AddPortMapping's arguments, in the order routers expect.
+pub fn mapping_args(port: u64, proto: str, me: str, lease: u64) -> Vec<(str, str)> {
+    [("NewRemoteHost", ""), ("NewExternalPort", "$port"), ("NewProtocol", proto.clone()), ("NewInternalPort", "$port"),
+     ("NewInternalClient", me.clone()), ("NewEnabled", "1"), ("NewPortMappingDescription", "Transfusion"), ("NewLeaseDuration", "$lease")]
+}
+
+/// Map `port` by NAT-PMP if a gateway answers, else by UPnP.
+pub fn map_port(port: u64, routes: str) -> Mapped needs { std.sys.Net, std.sys.Poll, std.sys.Clock, http.Client } {
+    let locals = std.sys.Net.local_addrs() ?? []
+    let tried = ""
+    for g in gateways(routes, locals) {
+        let m = natpmp_map(std.sys.SocketAddr.v4(g, NATPMP_PORT.to_u16()), port)
+        if m.how != "" { return m }
+        tried = m.error
+    }
+    let u = upnp_map(port, locals)
+    if u.how != "" { return u }
+    Mapped { error: if u.error == "no UPnP router answered" && tried != "" { "neither NAT-PMP nor UPnP answered" } else { u.error } }
+}
+
+/// The one-line note for the status bar.
+pub fn Mapped.note(m: Mapped, port: u64) -> str {
+    if m.how == "" { return "Port $port: not mapped (${m.error})" }
+    if m.external_ip == "" { "Port $port: mapped by ${m.how}" } else { "Port $port: mapped by ${m.how}, outside ${m.external_ip}" }
+}

@@ -43,10 +43,19 @@ pub struct Answer {
 
 /// A worker: announce each job, answer, until the jobs channel closes.
 pub fn worker(jobs: std.sync.Channel<Job>, answers: std.sync.Channel<Answer>)
-    needs { http.Client, std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Random, std.sys.Dns } {
+    needs { http.Client, std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Random, std.sys.Dns, std.sys.Fs } {
     loop {
         let job = jobs.recv() catch { std.sync.ChannelClosed { .. } => return }
         let event = job.req.event
+        if job.url == PORTMAP {
+            // Linux says where the gateway is; elsewhere (no such file) it
+            // is guessed from our own addresses.
+            let routes: Option<str> = try { .Some(std.sys.Fs.read_text("/proc/net/route")?) } catch { std.sys.IoError { .. } => .None, std.Malformed { .. } => .None }
+            let port = job.req.port.to_u64()
+            let m = transfusion.net.map_port(port, routes ?? "")
+            let _ = answers.send(Answer { torrent: 0, url: PORTMAP, event, resp: transfusion.tracker.Response { warning: m.note(port) }, error: m.error })
+            continue
+        }
         if job.url == BOOTSTRAP {
             let _ = answers.send(Answer { torrent: 0, url: BOOTSTRAP, event, resp: transfusion.tracker.Response { peers: bootstrap_addrs() }, error: "" })
             continue
@@ -63,6 +72,10 @@ pub fn worker(jobs: std.sync.Channel<Job>, answers: std.sync.Channel<Answer>)
 /// The job that resolves the DHT's bootstrap nodes (DNS can be slow: not
 /// on the interface's loop).
 pub const BOOTSTRAP: str = "dht:bootstrap"
+/// The job that asks the router to forward our port.
+pub const PORTMAP: str = "net:portmap"
+/// How often: the mappings last an hour.
+pub const PORTMAP_NS: u64 = 1_200_000_000_000
 
 /// Well-known DHT nodes that answer anyone, to start from.
 pub const BOOTSTRAP_HOSTS: [str; 3] = ["router.bittorrent.com", "dht.transmissionbt.com", "router.utorrent.com"]
@@ -227,6 +240,11 @@ pub struct Engine {
     pub encrypt: bool = true,
     pub allow_plain: bool = true,
     pub queueing: transfusion.model.Queueing = transfusion.model.Queueing {},
+    /// Ask the router to forward our port (UPnP or NAT-PMP).
+    pub map_port: bool = false,
+    pub portmap_next: u64 = 0,
+    pub port_mapped: Option<bool> = .None,
+    pub port_note: str = "",
     pub rng: u64 = 0,
 }
 
@@ -775,6 +793,11 @@ priv fn Engine.take_answers(mut e: Engine, answers: std.sync.Channel<Answer>) ne
     let _ = answers.drain(mut got)
     let now = std.sys.Clock.now()
     for a in got {
+        if a.torrent == 0 && a.url == PORTMAP {
+            e.port_mapped = .Some(a.error == "")
+            e.port_note = a.resp.warning.clone()
+            continue
+        }
         if a.torrent == 0 && a.url == BOOTSTRAP {
             e.dht.add_bootstrap(a.resp.peers, now)
             continue
@@ -836,6 +859,10 @@ pub fn Engine.tick(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync
     needs { std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Fs, std.tasks.Tasks } {
     e.take_answers(answers)
     e.take_incoming()
+    if e.map_port && e.listener >= 0 && std.sys.Clock.now() >= e.portmap_next {
+        e.portmap_next = std.sys.Clock.now() + PORTMAP_NS
+        let _ = jobs.send(Job { torrent: 0, url: PORTMAP, req: transfusion.tracker.Request { info_hash: [0u8; 20], peer_id: e.peer_id, port: e.port.to_u16(), left: 0 } })
+    }
     if e.dht_on() {
         let now = std.sys.Clock.now()
         if !e.dht_resolving && e.dht.nodes() < transfusion.dht.LOW {
@@ -1205,6 +1232,7 @@ pub fn Engine.snapshot(e: Engine) -> transfusion.model.Snapshot {
     let totals = transfusion.model.Totals {
         down_limit: e.down_limit, up_limit: e.up_limit, alt_down_limit: e.alt_down, alt_up_limit: e.alt_up, alt_speed: e.alt,
         dht_nodes: if e.dht_on() { .Some(e.dht.nodes()) } else { .None },
+        port: if e.listener >= 0 { e.port } else { 0 }, port_mapped: e.port_mapped, port_note: e.port_note.clone(),
     }
     let rows: Vec<transfusion.model.Row> = []
     for it in e.items {

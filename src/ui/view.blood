@@ -421,7 +421,10 @@ pub fn App.draw_status(app: App, mut f: batatui.Frame, area: batatui.Rect) {
     f.buffer.paint(area, batatui.Style { bg: app.p.surface })
     let t = app.snap.totals
     let dht = match t.dht_nodes { .Some(n) => "DHT: $n nodes", .None => "DHT: off" }
+    let port = if t.port == 0 { "" } else { match t.port_mapped { .Some(true) => "Port ${t.port} open", .Some(false) => "Port ${t.port} not mapped", .None => "Port ${t.port}" } }
     let right = line_at([
+        batatui.span(port, batatui.fg(match t.port_mapped { .Some(true) => app.p.ok, _ => app.p.muted })),
+        batatui.span(if port == "" { "" } else { " │ " }, batatui.fg(app.p.border)),
         batatui.span(dht, batatui.fg(app.p.muted)),
         batatui.span(" │ ", batatui.fg(app.p.border)),
         batatui.span("↓ ${speed_with_limit(t.down_rate, t.limits().0)} (${bytes(t.downloaded)})", batatui.fg(app.p.info)),
