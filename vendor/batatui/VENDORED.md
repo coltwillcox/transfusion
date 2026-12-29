@@ -14,6 +14,10 @@ exist only here; upstream has none of them:
   POSIX `poll` on Linux and macOS and on the Win32 console queue on Windows,
   and turns on VT output. It needs `batatui.WinConsoleSys`, which our `main`
   provides. Compiles for `windows-x64`; not run on Windows yet.
+- `run_app` in steps (`src/event.blood`): `Screen.open`, `draw`, `events`
+  and `close`, with `run_app` now a loop over them. Transfusion runs the
+  steps itself, because its engine does network and disk work between
+  events, which `Application`'s methods (declaring no services) cannot.
 - Demos left out: the gallery, examples, theme, apps and `main` (`EXCLUDE`).
   The four widget examples in `src/widgets/` and their helpers are removed,
   `logo` moved into `mascot.blood` (the public `BatatuiLogo` needs it), and the

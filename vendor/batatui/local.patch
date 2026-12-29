@@ -32,29 +32,175 @@ diff -ruN a/src/event.blood b/src/event.blood
              return decode_events(input)
          }
      }
-@@ -91,10 +91,12 @@
+@@ -89,14 +89,33 @@
+     if o.focus { modes.push("\x1b[?1004$code") }
+     modes
  }
- /// Drive a terminal application. The original line discipline and cursor are
- /// restored on every structured exit, including a failed draw or read.
+-/// Drive a terminal application. The original line discipline and cursor are
+-/// restored on every structured exit, including a failed draw or read.
 -pub fn run_app<A: Application + ?Discard>(mut app: A, opts: Options) needs { std.sys.Tty, std.sys.Stdio, std.os.Libc, std.sys.Clock } fails { std.sys.IoError } {
-+pub fn run_app<A: Application + ?Discard>(mut app: A, opts: Options) needs { std.sys.Tty, std.sys.Stdio, std.os.Libc, WinConsoleSys, std.sys.Clock } fails { std.sys.IoError } {
++/// A terminal taken over for an application, step by step: `open` it,
++/// then in a loop `draw` and `events`, and `close` it on every way out.
++/// `run_app` is that loop; a program that must do its own work between
++/// events (one whose work needs services `Application` cannot name) runs
++/// the steps itself.
++pub struct Screen {
++    opts: Options,
++    saved: std.sys.TtyMode,
++    leave: str,
++    t: Terminal,
++    tracking: bool,
++    screen: Rect = Rect {},
++    redraw: bool = true,
++}
++
++/// Raw mode, the cursor hidden, the alternate screen or inline area, and the
++/// input modes `opts` asks for.
++pub fn Screen.open(opts: Options) -> Screen needs { std.sys.Tty, std.sys.Stdio, std.os.Libc } fails { std.sys.IoError } {
      let fd = std.os.from_raw(0)
-     defer { let _ = std.os.into_raw(move fd) }
-     let saved = std.sys.Tty.raw_mode(fd)?
+-    defer { let _ = std.os.into_raw(move fd) }
+-    let saved = std.sys.Tty.raw_mode(fd)?
+-    defer { std.sys.Tty.restore(fd,saved) ?? () }
+-    let size = std.sys.Tty.winsize(fd)?
++    let got: Result<(std.sys.TtyMode, std.sys.Winsize), std.sys.IoError> = try {
++        let saved = std.sys.Tty.raw_mode(fd)?
++        .Ok((saved, std.sys.Tty.winsize(fd)?))
++    } catch { e => .Err(e) }
++    let _ = std.os.into_raw(move fd)
++    let (saved, size) = match got { .Ok(x) => x, .Err(e) => fail e }
 +    // Windows consoles need VT output switched on; a no-op elsewhere.
 +    let _ = std.sys.enable_vt_out()
-     defer { std.sys.Tty.restore(fd,saved) ?? () }
-     let size = std.sys.Tty.winsize(fd)?
      let enter = "\x1b[?25l"
-@@ -140,7 +142,7 @@
-                 for message in app.take_history() {
-                     let up = sub(min(height,screen.h),1)
-                     let row = Buffer.new(rect(0,0,screen.w,1))
+     let leave = "\x1b[0m\x1b[?25h"
+     match opts.viewport {
+@@ -113,53 +132,85 @@
+         .Fixed(_) => {}
+     }
+     leave.push(terminal_modes(opts,false))
+-    defer { std.sys.Stdio.write_out(leave) ?? () }
+     enter.push(terminal_modes(opts,true))
+-    std.sys.Stdio.write_out(enter)?
+-    let t = Terminal { viewport: opts.viewport }
+-    let tracking = opts.mouse
+-    defer { if tracking && !opts.mouse { std.sys.Stdio.write_out("\x1b[?1003l\x1b[?1006l") ?? () } }
+-    let redraw = true
+-    let screen = Rect {}
+-    loop {
+-        let current = std.sys.Tty.winsize(fd)?
+-        let next = rect(0,0,current.cols.to_u64(),current.rows.to_u64())
+-        if screen != next {
+-            if t.count > 0 && app.on_event(.Resize(next),next) == .Quit { return }
+-            screen = next
+-            redraw = true
+-        }
+-        let wanted = opts.mouse || app.wants_mouse()
+-        if tracking != wanted {
+-            tracking = wanted
+-            let code = if tracking { "h" } else { "l" }
+-            std.sys.Stdio.write_out("\x1b[?1003$code\x1b[?1006$code")?
+-        }
+-        if redraw {
+-            if opts.viewport is .Inline(height) {
+-                for message in app.take_history() {
+-                    let up = sub(min(height,screen.h),1)
+-                    let row = Buffer.new(rect(0,0,screen.w,1))
 -                    put(mut row,rect(0,0,screen.w,1),message)
-+                    let _ = row.write(rect(0,0,screen.w,1),message,Style {})
-                     let back = if up == 0 { "" } else { "\x1b[${up}A" }
-                     let rendered = row.plain()
-                     std.sys.Stdio.write_out("\x1b[u\r${rendered[0..sub(rendered.len(),1)].clone()}${repeat("\r\n",up+1)}$back\r\x1b[s")?
+-                    let back = if up == 0 { "" } else { "\x1b[${up}A" }
+-                    let rendered = row.plain()
+-                    std.sys.Stdio.write_out("\x1b[u\r${rendered[0..sub(rendered.len(),1)].clone()}${repeat("\r\n",up+1)}$back\r\x1b[s")?
+-                    t.previous = Buffer.new(Rect {})
+-                }
+-            }
+-            let area = opts.viewport.area(screen)
+-            if opts.bounds is .Some(bounds) { area = area.intersection(bounds) }
+-            let f = t.frame(area)
+-            app.view(mut f,std.sys.Clock.wall())
+-            std.sys.Stdio.write_out(t.flush(move f))?
+-            redraw = false
++    let s = Screen { opts, saved, leave, t: Terminal { viewport: opts.viewport }, tracking: opts.mouse }
++    std.sys.Stdio.write_out(enter) catch { e => { s.close(); fail e } }
++    s
++}
++
++/// Give the terminal back as it was.
++pub fn Screen.close(s: Screen) needs { std.sys.Tty, std.sys.Stdio } {
++    if s.tracking && !s.opts.mouse { std.sys.Stdio.write_out("\x1b[?1003l\x1b[?1006l") ?? () }
++    std.sys.Stdio.write_out(s.leave) ?? ()
++    let fd = std.os.from_raw(0)
++    std.sys.Tty.restore(fd,s.saved) ?? ()
++    let _ = std.os.into_raw(move fd)
++}
++
++/// Ask for a redraw on the next `draw`.
++pub fn Screen.dirty(mut s: Screen) { s.redraw = true }
++
++/// Follow the terminal's size and the app's mouse wish, and draw `app` if
++/// anything changed. `.Quit` if the app quit on a resize.
++pub fn Screen.draw<A: Application + ?Discard>(mut s: Screen, mut app: A) -> Action needs { std.sys.Tty, std.sys.Stdio, std.sys.Clock } fails { std.sys.IoError } {
++    let fd = std.os.from_raw(0)
++    let got: Result<std.sys.Winsize, std.sys.IoError> = try { .Ok(std.sys.Tty.winsize(fd)?) } catch { e => .Err(e) }
++    let _ = std.os.into_raw(move fd)
++    let current = match got { .Ok(w) => w, .Err(e) => fail e }
++    let next = rect(0,0,current.cols.to_u64(),current.rows.to_u64())
++    if s.screen != next {
++        if s.t.count > 0 && app.on_event(.Resize(next),next) == .Quit { return .Quit }
++        s.screen = next
++        s.redraw = true
++    }
++    let wanted = s.opts.mouse || app.wants_mouse()
++    if s.tracking != wanted {
++        s.tracking = wanted
++        let code = if s.tracking { "h" } else { "l" }
++        std.sys.Stdio.write_out("\x1b[?1003$code\x1b[?1006$code")?
++    }
++    if !s.redraw { return .Continue }
++    if s.opts.viewport is .Inline(height) {
++        for message in app.take_history() {
++            let up = sub(min(height,s.screen.h),1)
++            let row = Buffer.new(rect(0,0,s.screen.w,1))
++            let _ = row.write(rect(0,0,s.screen.w,1),message,Style {})
++            let back = if up == 0 { "" } else { "\x1b[${up}A" }
++            let rendered = row.plain()
++            std.sys.Stdio.write_out("\x1b[u\r${rendered[0..sub(rendered.len(),1)].clone()}${repeat("\r\n",up+1)}$back\r\x1b[s")?
++            s.t.previous = Buffer.new(Rect {})
+         }
+-        let events = read_events(app.tick_interval(opts.tick_ms))?
++    }
++    let area = s.opts.viewport.area(s.screen)
++    if s.opts.bounds is .Some(bounds) { area = area.intersection(bounds) }
++    let f = s.t.frame(area)
++    app.view(mut f,std.sys.Clock.wall())
++    std.sys.Stdio.write_out(s.t.flush(move f))?
++    s.redraw = false
++    .Continue
++}
++
++/// Wait up to `wait_ms` for input; what came, or `[.Tick]` if nothing did.
++pub fn Screen.events(s: Screen, wait_ms: i32) -> Vec<Event> needs { std.sys.Stdio, std.os.Libc, WinConsoleSys } fails { std.sys.IoError } {
++    read_events(wait_ms)?
++}
++
++/// The size the app was last drawn at.
++pub fn Screen.area(s: Screen) -> Rect { s.screen }
++
++/// Drive a terminal application. The original line discipline and cursor are
++/// restored on every structured exit, including a failed draw or read.
++pub fn run_app<A: Application + ?Discard>(mut app: A, opts: Options) needs { std.sys.Tty, std.sys.Stdio, std.os.Libc, WinConsoleSys, std.sys.Clock } fails { std.sys.IoError } {
++    let s = Screen.open(opts)?
++    defer s.close()
++    loop {
++        if s.draw(mut app)? == .Quit { return }
++        let events = s.events(app.tick_interval(s.opts.tick_ms))?
+         for event in events {
+             if event is .Key("\x03") || event is .Key("\x04") { return }
+-            match app.on_event(event,screen) {
++            match app.on_event(event,s.screen) {
+                 .Quit => { return }
+-                .Redraw => redraw = true
++                .Redraw => s.redraw = true
+                 .Continue => {}
+             }
+         }
 diff -ruN a/src/widgets/barchart.blood b/src/widgets/barchart.blood
 --- a/src/widgets/barchart.blood
 +++ b/src/widgets/barchart.blood
