@@ -59,7 +59,7 @@ pub fn dir_on(os: std.os.Os) -> Option<str> needs { std.sys.Env } {
 /// config.toml on this machine, if there is a folder for it.
 pub fn path() -> Option<str> needs { std.sys.Env } {
     match dir_on(std.os.target()) {
-        .Some(d) => .Some(std.path.join(d, "config.toml")),
+        .Some(d) => .Some(std.path.join_in(std.path.host_flavor(), d, "config.toml")),
         .None => .None,
     }
 }
@@ -205,7 +205,7 @@ pub fn quote_list(items: Vec<str>) -> str {
 
 /// Write `s` to `path`, making its folder first; all or nothing.
 pub fn save(path: str, s: Settings) needs { std.sys.Fs } fails { std.sys.IoError } {
-    if std.path.parent_view(path) is .Some(dir) { make_dirs(dir.clone())? }
+    if std.path.parent_view_in(std.path.host_flavor(), path) is .Some(dir) { make_dirs(dir.clone())? }
     std.sys.Fs.write_atomic(path, std.bytes.of_str(encode(s)))?
 }
 
@@ -213,7 +213,7 @@ pub fn save(path: str, s: Settings) needs { std.sys.Fs } fails { std.sys.IoError
 priv fn make_dirs(dir: str) needs { std.sys.Fs } fails { std.sys.IoError } {
     if dir == "" || std.sys.Fs.exists(dir)? { return }
     // A folder with no parent is a root: there is nothing above to make.
-    let up = std.path.parent(dir) catch {
+    let up = std.path.parent_in(std.path.host_flavor(), dir) catch {
         std.NotFound { .. } => return make_dir(dir)?,
     }
     if up != dir { make_dirs(up)? }

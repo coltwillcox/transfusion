@@ -7,7 +7,7 @@ test "settings load at the start and save on the way out, only when changed" {
         let home = if std.os.target() is .Windows { "C:\\Users\\ada" } else { "/home/ada" }
         std.sys.Env.Test.set("HOME", home)
         std.sys.Env.Test.set("USERPROFILE", home)
-        std.sys.Env.Test.set("APPDATA", std.path.join(home, "AppData/Roaming"))
+        std.sys.Env.Test.set("APPDATA", if std.os.target() is .Windows { "C:\\Users\\ada\\AppData\\Roaming" } else { "/home/ada/AppData/Roaming" })
         let file = transfusion.config.path() ?? ""
         assert file.ends_with("config.toml")
         // First run: no file, nothing changed, nothing written.
@@ -43,7 +43,7 @@ test "a broken file is reported, its defaults used, and never written over" {
         std.sys.Env.Test.set("HOME", "/home/ada")
         let file = transfusion.config.path() ?? ""
         std.sys.Fs.create_dir("/cfg")?
-        std.sys.Fs.create_dir(std.path.parent(file)?)?
+        std.sys.Fs.create_dir(std.path.parent_in(std.path.host_flavor(), file)?)?
         let broken = "[ui]\ntheme = \"nord\n"
         std.sys.Fs.write(file, std.bytes.of_str(broken))?
         let r = Runner.new()
