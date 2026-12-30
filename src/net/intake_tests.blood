@@ -83,7 +83,7 @@ priv fn phone_says(port: u64, request: [u8]) -> str needs { std.sys.Net, std.sys
 }
 
 /// Turn the intake until one connection came and was answered; what it took.
-priv fn serve(mut i: Intake) -> Option<IntakeGot> needs { std.sys.Net, std.sys.Clock } {
+priv fn serve(mut i: Intake) -> Option<IntakeGot> needs { std.sys.Net, std.sys.Clock, std.sys.Poll } {
     let got: Option<IntakeGot> = .None
     let seen = false
     let until = deadline_in(5_000 * MS)
@@ -91,6 +91,8 @@ priv fn serve(mut i: Intake) -> Option<IntakeGot> needs { std.sys.Net, std.sys.C
         if i.turn(std.sys.Clock.now()) is .Some(g) { got = .Some(g) }
         if i.conns.len() > 0 { seen = true }
         if seen && i.conns.len() == 0 { break }
+        // A moment for the phone's task, on a runner with one core.
+        let _ = raw_wait([], 1_000_000) ?? []
     }
     got
 }

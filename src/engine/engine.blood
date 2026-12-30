@@ -182,8 +182,8 @@ pub fn move_files(from: str, to: str, name: str) -> str needs { std.sys.Fs } {
 }
 
 priv fn move_into(from: str, to: str, name: str) needs { std.sys.Fs } fails { std.sys.IoError } {
-    let src = std.path.join_in(std.path.host_flavor(), from, name)
-    let dst = std.path.join_in(std.path.host_flavor(), to, name)
+    let src = transfusion.meta.join_kept(from, name)
+    let dst = transfusion.meta.join_kept(to, name)
     // Files skipped in full may never have been made: nothing to move.
     if !std.sys.Fs.exists(src)? { return }
     if std.sys.Fs.exists(dst)? { fail std.sys.IoError { kind: .Exists, path: dst } }
@@ -204,7 +204,7 @@ priv fn copy_tree(src: str, dst: str) needs { std.sys.Fs } fails { std.sys.IoErr
     let st = std.sys.Fs.stat(src)?
     if st.kind is .Dir {
         transfusion.storage.make_dirs(dst)?
-        for d in std.sys.Fs.list(src)? { copy_tree(std.path.join_in(std.path.host_flavor(), src, d.name), std.path.join_in(std.path.host_flavor(), dst, d.name))? }
+        for d in std.sys.Fs.list(src)? { copy_tree(transfusion.meta.join_kept(src, d.name), transfusion.meta.join_kept(dst, d.name))? }
     } else {
         let _ = std.sys.Fs.copy_file_with(src, dst, std.sys.CopyOptions { overwrite: .FailIfExists })?
     }
@@ -536,7 +536,7 @@ pub struct Engine {
 }
 
 pub fn Engine.new(home: str, peer_id: [u8; 20]) -> Engine {
-    let downloads = if home == "" { "Downloads" } else { std.path.join_in(std.path.host_flavor(), home, "Downloads") }
+    let downloads = if home == "" { "Downloads" } else { transfusion.meta.join_kept(home, "Downloads") }
     Engine { peer_id, home: home.clone(), default_dir: downloads, dht: transfusion.dht.Dht.new([0u8; 20], []) }
 }
 
@@ -547,7 +547,7 @@ pub fn Engine.dht_on(e: Engine) -> bool { e.dht.raw >= 0 }
 /// nodes kept by the last run; `random` seeds a new id and the tokens.
 pub fn Engine.start_dht(mut e: Engine, random: [u8]) needs { std.sys.Net, std.sys.Fs, std.sys.Clock } {
     let text = if e.store == "" { "" } else {
-        std.sys.Fs.read_text(std.path.join_in(std.path.host_flavor(), e.store, "dht.txt")) ?? ""
+        std.sys.Fs.read_text(transfusion.meta.join_kept(e.store, "dht.txt")) ?? ""
     }
     let (kept, addrs) = transfusion.dht.kept_of(text)
     let me = if kept == [0u8; 20] {
@@ -564,7 +564,7 @@ pub fn Engine.start_dht(mut e: Engine, random: [u8]) needs { std.sys.Net, std.sy
 
 priv fn Engine.save_dht(mut e: Engine) needs { std.sys.Fs } {
     if e.store == "" || !e.dht_on() || e.dht.nodes() == 0 { return }
-    std.sys.Fs.write_atomic(std.path.join_in(std.path.host_flavor(), e.store, "dht.txt"), std.bytes.of_str(e.dht.text())) ?? ()
+    std.sys.Fs.write_atomic(transfusion.meta.join_kept(e.store, "dht.txt"), std.bytes.of_str(e.dht.text())) ?? ()
 }
 
 /// 40 hex digits or 32 base32 letters: an info-hash on its own.
@@ -576,7 +576,7 @@ pub fn Engine.expand(e: Engine, path: str) -> str {
     if p == "" { return e.default_dir.clone() }
     if p == "~" { return e.home.clone() }
     if (p.starts_with("~/") || p.starts_with("~\\\\")) && e.home != "" {
-        return std.path.join_in(std.path.host_flavor(), e.home, p[2..p.len()].clone())
+        return transfusion.meta.join_kept(e.home, p[2..p.len()].clone())
     }
     p.clone()
 }
@@ -620,7 +620,7 @@ priv fn Engine.add(mut e: Engine, source: str, save_path: str, paused: bool) nee
     for it in e.items { if it.t.info_hash == t.info_hash && (it.t.size > 0 || it.magnet != "") { return } }
     let s = transfusion.download.Session.new(t, dir, e.peer_id, Vec.filled(t.piece_count(), false))
     if e.store != "" {
-        let kept = std.path.join_in(std.path.host_flavor(), e.store, "${transfusion.meta.hex(t.info_hash)}.torrent")
+        let kept = transfusion.meta.join_kept(e.store, "${transfusion.meta.hex(t.info_hash)}.torrent")
         std.sys.Fs.write_atomic(kept, data) ?? ()
     }
     e.unsaved = true
@@ -664,7 +664,7 @@ priv fn Engine.add_magnet(mut e: Engine, link: str, dir: str, paused: bool, now:
     let item = Item { id: e.next_id, t: s.t.clone(), magnet: std.text.trim(link), dir: dir.clone(), added: now, session: s, paused }
     for u in m.trackers { if item.trackers.len() < MAX_TRACKERS { item.trackers.push(Tracker { url: u.clone(), tier: 0 }) } }
     if e.store != "" {
-        let kept = std.path.join_in(std.path.host_flavor(), e.store, "${transfusion.meta.hex(m.info_hash)}.magnet")
+        let kept = transfusion.meta.join_kept(e.store, "${transfusion.meta.hex(m.info_hash)}.magnet")
         std.sys.Fs.write_atomic(kept, std.bytes.of_str(item.magnet)) ?? ()
     }
     e.next_id = e.next_id + 1
@@ -797,8 +797,8 @@ priv fn Engine.got_info(mut e: Engine, k: u64) needs { std.sys.Fs, std.sys.Net }
     }
     let hash = transfusion.meta.hex(t.info_hash)
     if e.store != "" {
-        std.sys.Fs.write_atomic(std.path.join_in(std.path.host_flavor(), e.store, "$hash.torrent"), data) ?? ()
-        std.sys.Fs.remove(std.path.join_in(std.path.host_flavor(), e.store, "$hash.magnet")) ?? ()
+        std.sys.Fs.write_atomic(transfusion.meta.join_kept(e.store, "$hash.torrent"), data) ?? ()
+        std.sys.Fs.remove(transfusion.meta.join_kept(e.store, "$hash.magnet")) ?? ()
     }
     let known = e.items[k].session.known.clone()
     e.items[k].session.close()
@@ -912,14 +912,14 @@ pub fn Engine.open_store(mut e: Engine, store: str) needs { std.sys.Fs, std.sys.
     let made = try { transfusion.storage.make_dirs(store)?; true } catch { std.sys.IoError { .. } => false }
     if !made { return }
     e.store = store.clone()
-    let text = std.sys.Fs.read_text(std.path.join_in(std.path.host_flavor(), store, "session.txt")) catch {
+    let text = std.sys.Fs.read_text(transfusion.meta.join_kept(store, "session.txt")) catch {
         std.sys.IoError { .. } => return,
         std.Malformed { .. } => return,
     }
     for k in session_of(text) {
-        let file = std.path.join_in(std.path.host_flavor(), store, "${k.hash}.torrent")
+        let file = transfusion.meta.join_kept(store, "${k.hash}.torrent")
         // A magnet whose info had not come yet is kept as its link.
-        let link = std.path.join_in(std.path.host_flavor(), store, "${k.hash}.magnet")
+        let link = transfusion.meta.join_kept(store, "${k.hash}.magnet")
         let have_file = try { let _ = std.sys.Fs.stat(file)?; true } catch { std.sys.IoError { .. } => false }
         let have_link = try { let _ = std.sys.Fs.stat(link)?; true } catch { std.sys.IoError { .. } => false }
         let magnet: Option<str> = if have_file || !have_link { .None } else {
@@ -970,7 +970,7 @@ pub fn Engine.save(mut e: Engine) needs { std.sys.Fs } {
             down_limit: it.down_limit, up_limit: it.up_limit, category: it.category.clone(), tags: it.tags.clone(),
         })
     }
-    let file = std.path.join_in(std.path.host_flavor(), e.store, "session.txt")
+    let file = transfusion.meta.join_kept(e.store, "session.txt")
     let ok = try { std.sys.Fs.write_atomic(file, std.bytes.of_str(session_text(kept)))?; true } catch { std.sys.IoError { .. } => false }
     if ok { e.unsaved = false }
 }
@@ -1069,7 +1069,7 @@ pub fn Engine.apply(mut e: Engine, cmd: transfusion.model.Command, jobs: std.syn
                 e.halt(k, jobs)
                 e.unsaved = true
                 if e.store != "" && e.items[k].t.size > 0 {
-                    std.sys.Fs.remove(std.path.join_in(std.path.host_flavor(), e.store, "${transfusion.meta.hex(e.items[k].t.info_hash)}.torrent")) ?? ()
+                    std.sys.Fs.remove(transfusion.meta.join_kept(e.store, "${transfusion.meta.hex(e.items[k].t.info_hash)}.torrent")) ?? ()
                 }
                 if with_files {
                     for f in 0..e.items[k].t.files.len() {
@@ -1273,7 +1273,7 @@ priv fn Engine.run_hook(mut e: Engine, k: u64, jobs: std.sync.Channel<Job>) {
     if template == "" { return }
     let it = e.items[k]
     let top = if it.t.files.len() > 0 { it.t.files[0].path[0].clone() } else { it.t.name.clone() }
-    let values: Vec<str> = [it.t.name.clone(), std.path.join_in(std.path.host_flavor(), it.dir, top), it.dir.clone(), transfusion.meta.hex(it.t.info_hash), "${it.t.size}"]
+    let values: Vec<str> = [it.t.name.clone(), transfusion.meta.join_kept(it.dir, top), it.dir.clone(), transfusion.meta.hex(it.t.info_hash), "${it.t.size}"]
     let (line, vars) = transfusion.model.hook_line(template, values, std.os.target() is .Windows)
     let env = e.env.clone()
     for v in vars { env.push(v.clone()) }
@@ -1298,7 +1298,7 @@ pub fn Engine.look_in_watch(mut e: Engine) needs { std.sys.Fs, std.sys.Clock } {
     let seen: Vec<(str, u64)> = []
     for d in entries {
         if !(d.kind is .File) || !std.text.ascii_lower_str(d.name).ends_with(".torrent") { continue }
-        let path = std.path.join_in(std.path.host_flavor(), dir, d.name)
+        let path = transfusion.meta.join_kept(dir, d.name)
         if e.watch_taken.contains(path) { continue }
         let size: Option<u64> = try { Option.Some(std.sys.Fs.stat(path)?.len) } catch { std.sys.IoError { .. } => Option.None }
         if size is .None { continue }
@@ -1666,7 +1666,7 @@ pub fn Engine.count_donor(mut e: Engine, since: u64) needs { std.sys.Fs } {
     let (up, down, up_rate, down_rate) = e.sums()
     if !e.donor_loaded {
         e.donor_loaded = true
-        let text = if e.store == "" { "" } else { std.sys.Fs.read_text(std.path.join_in(std.path.host_flavor(), e.store, "donor.txt")) ?? "" }
+        let text = if e.store == "" { "" } else { std.sys.Fs.read_text(transfusion.meta.join_kept(e.store, "donor.txt")) ?? "" }
         e.donor = transfusion.model.donor_of(text)
         if e.donor.since == 0 { e.donor.since = since }
         e.seen_up = up
@@ -1682,7 +1682,7 @@ pub fn Engine.count_donor(mut e: Engine, since: u64) needs { std.sys.Fs } {
 
 priv fn Engine.save_donor(mut e: Engine) needs { std.sys.Fs } {
     if e.store == "" || !e.donor_loaded { return }
-    std.sys.Fs.write_atomic(std.path.join_in(std.path.host_flavor(), e.store, "donor.txt"), std.bytes.of_str(e.donor.text())) ?? ()
+    std.sys.Fs.write_atomic(transfusion.meta.join_kept(e.store, "donor.txt"), std.bytes.of_str(e.donor.text())) ?? ()
 }
 
 /// Listen for peers on the first free port from `first` (ten tried).

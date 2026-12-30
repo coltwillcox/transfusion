@@ -94,7 +94,7 @@ pub fn dir_on(os: std.os.Os) -> Option<str> needs { std.sys.Env } {
 /// config.toml on this machine, if there is a folder for it.
 pub fn path() -> Option<str> needs { std.sys.Env } {
     match dir_on(std.os.target()) {
-        .Some(d) => .Some(std.path.join_in(std.path.host_flavor(), d, "config.toml")),
+        .Some(d) => .Some(transfusion.meta.join_kept(d, "config.toml")),
         .None => .None,
     }
 }

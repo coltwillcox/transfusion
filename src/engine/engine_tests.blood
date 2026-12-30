@@ -59,8 +59,8 @@ test "sources that are not files say what to do instead" {
     assert is_hash("0123456789abcdef0123456789abcdef01234567") && !is_hash("0123")
     assert not_a_file("/home/ada/a.torrent") == ""
     let e = engine()
-    assert e.expand("") == std.path.join_in(std.path.host_flavor(), "/home/ada", "Downloads")
-    assert e.expand("~/films") == std.path.join_in(std.path.host_flavor(), "/home/ada", "films")
+    assert e.expand("") == "/home/ada/Downloads"
+    assert e.expand("~/films") == "/home/ada/films"
     assert e.expand(" /data ") == "/data"
 }
 

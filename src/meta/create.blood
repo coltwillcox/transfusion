@@ -35,7 +35,7 @@ pub fn default_out(path: str) -> str {
     let t = path.clone()
     while t.len() > 1 && (t.ends_with("/") || t.ends_with("\\")) { t = t[0..t.len() - 1].clone() }
     let up = std.path.parent_in(std.path.host_flavor(), t) catch { std.NotFound { .. } => return "$name.torrent" }
-    std.path.join_in(std.path.host_flavor(), up, "$name.torrent")
+    transfusion.meta.join_kept(up, "$name.torrent")
 }
 
 /// About 1500 pieces, between 16 KiB and 16 MiB, a power of two.
@@ -71,7 +71,7 @@ priv fn walk(dir: str, parts: Vec<str>, hidden: bool, mut out: Vec<Source>) need
     }
     names.sort()
     for n in names {
-        let path = std.path.join_in(std.path.host_flavor(), dir, n)
+        let path = transfusion.meta.join_kept(dir, n)
         let st = std.sys.Fs.stat(path)?
         let here = parts.clone()
         here.push(n.clone())

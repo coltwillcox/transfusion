@@ -49,7 +49,7 @@ pub const STEP: u64 = 64 * 1024 * 1024
 pub fn path_of(dir: str, t: transfusion.meta.Torrent, f: u64) -> str {
     let out = dir.clone()
     // The host's separator: `\` on Windows, where `/` would mix in.
-    for part in t.files[f].path { out = std.path.join_in(std.path.host_flavor(), out, part) }
+    for part in t.files[f].path { out = transfusion.meta.join_kept(out, part) }
     out
 }
 

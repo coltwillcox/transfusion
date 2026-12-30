@@ -163,9 +163,16 @@ test "a .torrent from a phone is kept next to the store and opens the Add dialog
             let answer = scope {
                 let t = fork { post_raw(port, head) }
                 let until = std.sys.Clock.now() + 5_000_000_000
-                while std.sys.Clock.now() < until && r.app.dialog == .Intake { let _ = r.intake_turn("/data/torrents", "/home/ada") }
+                // A moment between turns for the phone's task, on a runner with one core.
+                while std.sys.Clock.now() < until && r.app.dialog == .Intake {
+                    let _ = r.intake_turn("/data/torrents", "/home/ada")
+                    let _ = transfusion.net.raw_wait([], 1_000_000) ?? []
+                }
                 // The reply goes out after the dialog changed.
-                while std.sys.Clock.now() < until && r.intake is .Some(_) { let _ = r.intake_turn("/data/torrents", "/home/ada") }
+                while std.sys.Clock.now() < until && r.intake is .Some(_) {
+                    let _ = r.intake_turn("/data/torrents", "/home/ada")
+                    let _ = transfusion.net.raw_wait([], 1_000_000) ?? []
+                }
                 std.tasks.Task.join_ok(move t)
             }
             assert answer.starts_with("HTTP/1.1 200 OK") && answer.contains("Sent: clip.bin.")

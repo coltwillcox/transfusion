@@ -199,8 +199,8 @@ pub fn Runner.intake_turn(mut r: Runner, store: str, home: str) -> bool needs { 
             },
             .Some(.File { data, name, hash }) => {
                 let up = std.path.parent_in(std.path.host_flavor(), store) ?? ""
-                let dir = std.path.join_in(std.path.host_flavor(), if up != "" { up } else { home.clone() }, "phone")
-                let file = std.path.join_in(std.path.host_flavor(), dir, "$hash.torrent")
+                let dir = transfusion.meta.join_kept(if up != "" { up } else { home.clone() }, "phone")
+                let file = transfusion.meta.join_kept(dir, "$hash.torrent")
                 let kept = try { transfusion.storage.make_dirs(dir)?; std.sys.Fs.write(file, data)?; true } catch { std.sys.IoError { .. } => false }
                 if kept { r.app.intake_took(file, name) } else {
                     r.app.dialog = .None
@@ -419,7 +419,7 @@ pub fn main() fails { std.sys.IoError } {
         // Torrents are kept next to config.toml, in "torrents".
         let cfg = transfusion.config.path() ?? ""
         let up = std.path.parent_in(std.path.host_flavor(), cfg) ?? ""
-        if up != "" { engine.open_store(std.path.join_in(std.path.host_flavor(), up, "torrents")) }
+        if up != "" { engine.open_store(transfusion.meta.join_kept(up, "torrents")) }
         engine.listen(6881)
         engine.map_port = true
         engine.start_dht(random)

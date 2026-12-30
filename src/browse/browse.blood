@@ -14,7 +14,7 @@ pub const MAX_PREVIEW: u64 = 16 * 1024 * 1024
 pub fn expand(path: str, home: str) -> str {
     let p = std.text.trim(path)
     if p == "~" { return home.clone() }
-    if (p.starts_with("~/") || p.starts_with("~\\")) && home != "" { return std.path.join_in(std.path.host_flavor(), home, p[2..p.len()].clone()) }
+    if (p.starts_with("~/") || p.starts_with("~\\")) && home != "" { return transfusion.meta.join_kept(home, p[2..p.len()].clone()) }
     p.clone()
 }
 
@@ -23,7 +23,7 @@ pub fn expand(path: str, home: str) -> str {
 pub fn start_dir(wanted: str, home: str) -> str needs { std.sys.Fs } {
     let dir = expand(wanted, home)
     if dir == "" {
-        let downloads = std.path.join_in(std.path.host_flavor(), home, "Downloads")
+        let downloads = transfusion.meta.join_kept(home, "Downloads")
         return if is_dir(downloads) { downloads } else { home.clone() }
     }
     loop {
@@ -69,7 +69,7 @@ pub fn list(dir: str, all: bool) -> transfusion.model.Listing needs { std.sys.Fs
     let files: Vec<transfusion.model.FsEntry> = []
     for d in entries {
         if dirs.len() + files.len() >= MAX_ENTRIES { break }
-        let path = std.path.join_in(std.path.host_flavor(), dir, d.name)
+        let path = transfusion.meta.join_kept(dir, d.name)
         let hidden = d.hidden || d.name.starts_with(".")
         let torrent = std.text.ascii_lower_str(d.name).ends_with(".torrent")
         // A link counts as what it leads to.

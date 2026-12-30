@@ -433,6 +433,18 @@ pub fn Torrent.pieces_of(t: Torrent, f: u64) -> (u64, u64) {
     (file.offset / t.piece_length, (file.offset + file.size - 1) / t.piece_length + 1)
 }
 
+// ---------------------------------------------------------------- paths
+
+/// `name` under `dir`, with the separator `dir` is written with: on
+/// Windows a folder written with / (as the demo's, or one typed so) stays
+/// all /, where the system's join would put a \ after it.
+pub fn join_kept(dir: str, name: str) -> str { join_kept_in(std.path.host_flavor(), dir, name) }
+
+pub fn join_kept_in(flavor: std.path.PathFlavor, dir: str, name: str) -> str {
+    if flavor is .Windows && dir.contains("/") && !dir.contains("\\") { return std.path.join_in(.Posix, dir, name) }
+    std.path.join_in(flavor, dir, name)
+}
+
 // ---------------------------------------------------------------- text
 
 /// Lowercase hex, as info-hashes are written.

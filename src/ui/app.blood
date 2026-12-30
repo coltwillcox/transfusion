@@ -1066,7 +1066,7 @@ pub fn App.browse_view(app: App) -> Vec<u64> {
 pub fn App.browse_path(app: App, k: u64) -> str {
     let name = app.browse.entries[k].name
     if app.browse.dir == transfusion.model.DRIVES { return name.clone() }
-    std.path.join_in(std.path.host_flavor(), app.browse.dir, name)
+    transfusion.meta.join_kept(app.browse.dir, name)
 }
 
 /// The entry under the cursor, as an index into the listing.

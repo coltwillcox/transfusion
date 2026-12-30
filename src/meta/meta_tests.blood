@@ -220,3 +220,17 @@ test "padding files are marked and the UTF-8 variants preferred" {
     assert t.files[2].offset == 16
     assert t.warnings.len() == 0
 }
+
+test "a path is joined with the separator its folder is written with" {
+    assert join_kept_in(.Posix, "/home/ada", "Downloads") == "/home/ada/Downloads"
+    // Windows: a folder written with \ gets \; one written with / stays all /.
+    assert join_kept_in(.Windows, "C:\\Users\\ada", "Downloads") == "C:\\Users\\ada\\Downloads"
+    assert join_kept_in(.Windows, "/home/ada/Downloads", "isos") == "/home/ada/Downloads/isos"
+    assert join_kept_in(.Windows, "C:/Users/ada", "Videos") == "C:/Users/ada/Videos"
+    // A mix stays the system's way.
+    assert join_kept_in(.Windows, "C:\\Users/ada", "x") == std.path.join_in(.Windows, "C:\\Users/ada", "x")
+    // And the parent of a folder written with / is found on Windows too.
+    assert (std.path.parent_in(.Windows, "/home/ada/Videos/holiday") ?? "") == "/home/ada/Videos"
+    assert (std.path.parent_in(.Windows, "~/Videos/holiday") ?? "") == "~/Videos"
+    assert (std.path.parent_in(.Windows, "/data/torrents") ?? "") == "/data"
+}

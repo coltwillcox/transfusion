@@ -8,6 +8,10 @@ All notable changes to Transfusion will be documented in this file.
 
 ## [Unreleased]
 
+### 🐛 Fixed
+- 🪟 **Paths on Windows keep one separator**: a name joined onto a folder written with `/` (the demo's folders, or one typed that way) put a `\` after it, so the demo's Open Torrent browser found its folders empty, and a new torrent's "Save as" mixed the two; a folder written with `\` still gets `\`. Thirteen tests failed on Windows over it, and the release build stopped there
+- 🧪 **The phone link's tests pass on a one-core runner**: the test turned the server without a pause, so the pretend phone never got to send
+
 ## [0.7.1] - 2026-12-30
 
 ### ✨ Added
