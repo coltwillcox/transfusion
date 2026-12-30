@@ -65,23 +65,36 @@ pub const EIGHTHS: [str; 8] = [" ", "▏", "▎", "▍", "▌", "▋", "▊", "�
 /// (a gradient while it downloads), then the percentage. Narrow cells get
 /// no tube.
 pub fn App.bag(app: App, permille: u64, width: u64, color: batatui.Color) -> Vec<batatui.Span> {
+    let (from, to) = app.bag_colors(color)
+    app.bag_drawn(permille, width, from, to, app.p.border, app.p.surface)
+}
+
+/// The bag on the selected row: walls and fill in the selection's text
+/// color on the theme's background, so it shows on the highlight in every
+/// theme; no gradient there.
+pub fn App.bag_lit(app: App, permille: u64, width: u64) -> Vec<batatui.Span> {
+    app.bag_drawn(permille, width, app.p.selected_text, app.p.selected_text, app.p.selected_text, app.p.bg)
+}
+
+/// A bag in these colors: the fill from `from` to `to`, the tube and walls
+/// in `wall`, the inside on `inside`. Too narrow for a bag, a plain bar.
+pub fn App.bag_drawn(app: App, permille: u64, width: u64, from: batatui.Color, to: batatui.Color, wall: batatui.Color, inside: batatui.Color) -> Vec<batatui.Span> {
     let label = percent(permille)
     let tube = width >= 14
     let walls: u64 = if tube { 3 } else { 2 }
     let inner = batatui.sub(width, batatui.width(label) + 1 + walls)
     let out: Vec<batatui.Span> = []
-    if inner == 0 { return app.bar(permille, width, color) }
-    if tube { out.push(batatui.span("╾", batatui.fg(app.p.border))) }
-    out.push(batatui.span("▕", batatui.fg(app.p.border)))
-    let (from, to) = app.bag_colors(color)
+    if inner == 0 { return app.bar_on(permille, width, from, inside) }
+    if tube { out.push(batatui.span("╾", batatui.fg(wall))) }
+    out.push(batatui.span("▕", batatui.fg(wall)))
     let eighths = std.num.min(inner * 8, (permille * inner * 8 + 500) / 1000)
     for k in 0..inner {
         let ink = mix(from, to, k, std.num.max(inner - 1, 1))
         let here = std.num.min(8, batatui.sub(eighths, k * 8))
         let glyph = if here == 8 { "█" } else { EIGHTHS[here] }
-        out.push(batatui.span(glyph, batatui.Style { fg: ink, bg: app.p.surface }))
+        out.push(batatui.span(glyph, batatui.Style { fg: ink, bg: inside }))
     }
-    out.push(batatui.span("▏", batatui.fg(app.p.border)))
+    out.push(batatui.span("▏", batatui.fg(wall)))
     out.push(batatui.plain(" $label"))
     out
 }
@@ -208,7 +221,8 @@ pub fn App.cells(app: App, r: transfusion.model.Row, columns: Vec<u64>) -> Vec<b
                 cell(spans, false)
             }
             1 => app.ink_cell(if r.size == 0 { "" } else { bytes(r.size) }, lit),
-            2 => cell(if lit { app.bar_on(r.permille(), COLUMN_WIDTHS[2], app.p.selected_text, app.p.bg) } else { app.progress(r.permille(), COLUMN_WIDTHS[2], color) }, false),
+            // On the selection, in its own colors: the theme's would sink into it.
+            2 => cell(if !lit { app.progress(r.permille(), COLUMN_WIDTHS[2], color) } else if app.blood_bags { app.bag_lit(r.permille(), COLUMN_WIDTHS[2]) } else { app.bar_on(r.permille(), COLUMN_WIDTHS[2], app.p.selected_text, app.p.bg) }, false),
             3 => cell([batatui.span(app.t(r.status.label()), batatui.fg(app.ink(lit, color)))], false),
             4 => app.ink_cell("${r.seeds}", lit),
             5 => app.ink_cell("${r.peers}", lit),

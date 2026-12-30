@@ -1046,11 +1046,28 @@ test "progress shows as blood bags, or as plain bars when Options says so" {
     let r = transfusion.Runner.new()
     assert r.app.blood_bags
     let bags = screen(mut r, 140, 36)
-    // The selected row is a plain bar either way, to show on the selection.
-    assert bags.contains("╾▕")
+    // The selected row (archlinux, the first) gets a bag too.
+    assert bags.contains("╾▕") && line_with(bags, "archlinux").contains("╾▕")
     r.app.change_option(2, 1)
     assert !r.app.blood_bags && r.app.option_value(2) == "Plain bars"
     let bars = screen(mut r, 140, 36)
     assert !bars.contains("▕") && !bars.contains("╾")
     assert !r.app.settings().blood_bags
+}
+
+/// The first line of `screen` holding `part`; "" when none does.
+fn line_with(screen: str, part: str) -> str {
+    for l in std.text.split(screen, "\n") { if l.contains(part) { return l.clone() } }
+    ""
+}
+
+test "the selected row's bag is drawn in the selection's colors" {
+    let r = transfusion.Runner.new()
+    let app = r.app.clone()
+    let spans = app.bag_lit(562, 18)
+    assert spans[0].content == "╾" && spans[1].content == "▕"
+    // All but the percentage, which takes the row's own style.
+    for k in 0..spans.len() - 1 { assert spans[k].style.fg == app.p.selected_text }
+    // The inside on the theme's background, not the surface the highlight would swallow.
+    assert spans[2].style.bg == app.p.bg
 }
