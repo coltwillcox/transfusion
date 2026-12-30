@@ -36,6 +36,9 @@
 # WAYLAND_DISPLAY and DISPLAY, and kitty refuses OSC 52, so it cannot reach
 # your clipboard. The binary is built into the throwaway directory too.
 #
+# The shots are in English, whatever your locale: LC_MESSAGES is set to it,
+# and LANGUAGE and LC_ALL, which would win over it, are unset.
+#
 # It opens and closes windows on your desktop: leave the machine alone
 # while it runs.
 
@@ -146,7 +149,8 @@ start() {
         -o confirm_os_window_close=0 \
         -o clipboard_control=no-append \
         --directory "$scratch" \
-        env -u WAYLAND_DISPLAY -u DISPLAY \
+        env -u WAYLAND_DISPLAY -u DISPLAY -u LANGUAGE -u LC_ALL \
+        "LC_MESSAGES=en_US.UTF-8" \
         "XDG_CONFIG_HOME=$scratch/xdg/config" \
         "XDG_DATA_HOME=$scratch/xdg/data" \
         "XDG_STATE_HOME=$scratch/xdg/state" \

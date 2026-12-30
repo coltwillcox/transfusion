@@ -8,17 +8,16 @@ All notable changes to Transfusion will be documented in this file.
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-30
+
 ### ✨ Added
+- 🌍 **Twenty-two more languages** - all of fm84's: Turkish, Norwegian Bokmål, German, Italian, Greek, French, Slovenian, Croatian, Macedonian, Hungarian, Slovak, Czech, Polish, Swedish, Spanish, Brazilian Portuguese, Dutch, Danish, Irish, Romanian and Bulgarian, with English and Serbian. Every string, each with its language's plural forms: French and Portuguese count 0 as one, Slovenian has a dual, the Slavic languages a few for 2 to 4, Romanian a few up to 19 and Irish five forms. Options lists them in fm84's order
 - 📖 **A man page** - `doc/transfusion.1`: the commands and their options, the keys, the files kept, the environment and the exit codes. `man ./doc/transfusion.1` reads it from a checkout; release archives carry it too
 - 📼 **This changelog**, from 0.1.0 on
-- 🌍 **German, Italian, French, Spanish and Brazilian Portuguese** - every string, with each language's plural forms (French and Portuguese count 0 as one)
-- 🌍 **Slovenian, Croatian, Slovak, Czech and Polish** - with the forms their counts take: Slovenian's dual, the few of 2 to 4
-- 🌍 **Turkish, Norwegian Bokmål, Swedish, Dutch and Danish** - `no_NO` picks Bokmål too
-- 🌍 **Greek, Macedonian, Hungarian, Irish, Romanian and Bulgarian** - all 23 of fm84's languages now, Irish with its five forms of a count
 - 📦 **Install notes** - `doc/INSTALL.md`: which archive to take, where to put the binary, what macOS and Windows say about an unsigned program and how to get past it, and building from source
 
 ### 🛠️ Changed
-- 🔤 **The locale is read as fm84 reads it** - `sr_RS.UTF-8` is now Serbian in Latin script; Cyrillic takes `sr_RS@cyrillic`. `LANGUAGE` no longer counts when the locale is C, as in gettext, and every plural rule fm84 has is in, ready for the languages to come
+- 🔤 **The locale is read as fm84 reads it** - `sr_RS.UTF-8` is now Serbian in Latin script; Cyrillic takes `sr_RS@cyrillic`. `no_NO` is Bokmål. `LANGUAGE` no longer counts when the locale is C, as in gettext
 - 🧰 **`tools/lang.py`** builds any number of languages and the list Options shows; `--check` names what each one lacks
 - 📐 **Help, Options, Speed Limits, the column picker and the donor card grow to fit the language**, so longer words are not cut
 
@@ -102,7 +101,8 @@ Released again, with no changes to the program.
 - 📄 **`transfusion info`** describes a .torrent file, and **`transfusion check`** hashes its data on every core and says what is there
 - 📦 **Release binaries** for Linux, macOS and Windows, built when a tag is pushed
 
-[Unreleased]: https://github.com/coltwillcox/transfusion/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/coltwillcox/transfusion/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/coltwillcox/transfusion/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/coltwillcox/transfusion/compare/v0.4.1...v0.5.0
 [0.4.1]: https://github.com/coltwillcox/transfusion/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/coltwillcox/transfusion/compare/v0.3.0...v0.4.0
