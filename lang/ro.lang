@@ -375,6 +375,9 @@ msgstr Inactive
 msgid  Info hash
 msgstr Info hash
 
+msgid  IP filter
+msgstr Filtru IP
+
 msgid  Key hints
 msgstr Indicii taste
 
@@ -519,11 +522,17 @@ msgstr Nu e torrent: {why}
 msgid  Not contacted
 msgstr Necontactat
 
+msgid  Not loaded
+msgstr Neîncărcat
+
 msgid  Not saved: fix or remove
 msgstr Nesalvat: corectați sau eliminați
 
 msgid  Not saved: no folder for settings (is HOME set?)
 msgstr Nesalvat: niciun dosar pentru setări (este HOME setat?)
+
+msgid  Not set (config.toml)
+msgstr Nesetat (config.toml)
 
 msgid  Not working
 msgstr Nu funcționează
@@ -739,6 +748,9 @@ msgstr Pornește sau oprește descărcarea secvențială
 
 msgid  Sequential download on: {torrents}
 msgstr Descărcare secvențială pornită: {torrents}
+
+msgid  Set the list's path in config.toml, under [ip_filter]
+msgstr Setați calea listei în config.toml, la [ip_filter]
 
 msgid  Share this
 msgstr Partajează asta
@@ -968,6 +980,9 @@ msgstr[other] {count} de torrente
 
 msgid  {done} of {size}
 msgstr {done} din {size}
+
+msgid  {ranges} ranges, {blocked} blocked
+msgstr {ranges} intervale, blocați: {blocked}
 
 msgid  {seeds} donors, {peers} connected
 msgstr {seeds} donatori, {peers} conectați

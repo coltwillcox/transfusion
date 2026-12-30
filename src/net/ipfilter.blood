@@ -1,0 +1,167 @@
+namespace transfusion.net
+
+// IP block lists, as qBittorrent reads them: eMule's .dat ("1.2.3.0 -
+// 1.2.3.255 , 000 , who") and PeerGuardian's .p2p ("who:1.2.3.0-1.2.3.255").
+// IPv4 only for now: IPv6 lines are counted and left out.
+
+/// IPv4 addresses from `from` to `to`, both in, in host byte order.
+pub struct IpRange { pub from: u32, pub to: u32 }
+
+/// A block list: ranges sorted and merged, so no two overlap or touch.
+pub struct IpFilter {
+    pub ranges: Vec<IpRange> = [],
+    /// Lines that were not ranges, and IPv6 ranges, which are not used yet.
+    pub skipped: u64 = 0,
+    pub ipv6: u64 = 0,
+}
+
+/// The biggest list read: about forty megabytes of text.
+pub const MAX_FILTER_BYTES: u64 = 64 * 1024 * 1024
+
+/// "1.2.3.4" (leading zeros allowed, as .dat files have them) in host byte
+/// order.
+pub fn parse_ipv4(s: str) -> Option<u32> {
+    let parts = std.text.split(std.text.trim(s), ".")
+    if parts.len() != 4 { return .None }
+    let out: u32 = 0
+    for p in parts {
+        if p.len() == 0 || p.len() > 3 { return .None }
+        let n: u32 = 0
+        for i in 0..p.len() {
+            let b = p.byte(i)
+            if b < 48u8 || b > 57u8 { return .None }
+            n = n * 10 + (b - 48u8).to_u32()
+        }
+        if n > 255 { return .None }
+        out = (out << 8) | n
+    }
+    .Some(out)
+}
+
+/// One line's range, if it is one: `Some` with it, or with `None` for a
+/// line to skip quietly (blank, a comment, or a .dat range that is allowed);
+/// `None` for a line that is not a range (`ipv6` says if it was one).
+priv fn range_of(line: str, mut ipv6: bool) -> Option<Option<IpRange>> {
+    let l = std.text.trim(line)
+    if l == "" || l.starts_with("#") || l.starts_with("//") { return .Some(.None) }
+    // .p2p: who, a colon, the range; the name may hold colons and commas.
+    let cut: Option<u64> = .None
+    for i in 0..l.len() { if l.byte(i) == 58u8 { cut = .Some(i) } }
+    if cut is .Some(c) {
+        if ipv4_range(l[c + 1..l.len()].clone()) is .Some(r) { return .Some(.Some(r)) }
+    }
+    // .dat: range, level, who. Levels from 128 on are allowed.
+    let fields = std.text.split(l, ",")
+    if ipv4_range(fields[0]) is .Some(r) {
+        if fields.len() > 1 && (std.text.parse_u64(std.text.trim(fields[1])) ?? 0) > 127 { return .Some(.None) }
+        return .Some(.Some(r))
+    }
+    if cut is .Some(_) { ipv6 = true }
+    .None
+}
+
+/// "a - b" or "a-b", either way round.
+priv fn ipv4_range(s: str) -> Option<IpRange> {
+    let ends = std.text.split(s, "-")
+    if ends.len() != 2 { return .None }
+    let from = parse_ipv4(ends[0])
+    let to = parse_ipv4(ends[1])
+    if from is .Some(a) && to is .Some(b) { return .Some(if a <= b { IpRange { from: a, to: b } } else { IpRange { from: b, to: a } }) }
+    .None
+}
+
+/// A block list from its text.
+pub fn ip_filter_of(text: str) -> IpFilter {
+    let out = IpFilter {}
+    let got: Vec<IpRange> = []
+    for line in std.text.split(text, "\n") {
+        let v6 = false
+        match range_of(line, mut v6) {
+            .Some(.Some(r)) => got.push(r),
+            .Some(.None) => {},
+            .None => if v6 { out.ipv6 += 1 } else { out.skipped += 1 },
+        }
+    }
+    out.ranges = merged(got)
+    out
+}
+
+/// `rs` sorted by start, with overlapping and touching ranges made one.
+pub fn merged(rs: Vec<IpRange>) -> Vec<IpRange> {
+    let sorted = sort_ranges(rs)
+    let out: Vec<IpRange> = []
+    for r in sorted {
+        let r = r.clone()
+        let n = out.len()
+        if n > 0 && (r.from <= out[n - 1].to || r.from - out[n - 1].to == 1) {
+            if r.to > out[n - 1].to { out[n - 1].to = r.to }
+        } else {
+            out.push(r)
+        }
+    }
+    out
+}
+
+/// Sorted by start: a merge sort, as lists run to hundreds of thousands.
+priv fn sort_ranges(rs: Vec<IpRange>) -> Vec<IpRange> {
+    let n = rs.len()
+    if n < 2 { return rs.clone() }
+    let a = rs.clone()
+    let b = rs.clone()
+    let width: u64 = 1
+    while width < n {
+        let i: u64 = 0
+        while i < n {
+            let mid = std.num.min(i + width, n)
+            let end = std.num.min(i + 2 * width, n)
+            let l = i
+            let r = mid
+            let k = i
+            while k < end {
+                if l < mid && (r >= end || a[l].from <= a[r].from) { b[k] = a[l]; l += 1 } else { b[k] = a[r]; r += 1 }
+                k += 1
+            }
+            i = end
+        }
+        let t = a
+        a = b
+        b = t
+        width = width * 2
+    }
+    a
+}
+
+/// `ip` (host byte order) is in one of the ranges.
+pub fn IpFilter.blocks(f: IpFilter, ip: u32) -> bool {
+    let lo: u64 = 0
+    let hi = f.ranges.len()
+    while lo < hi {
+        let mid = lo + (hi - lo) / 2
+        if f.ranges[mid].to < ip { lo = mid + 1 } else { hi = mid }
+    }
+    lo < f.ranges.len() && f.ranges[lo].from <= ip
+}
+
+/// `a` is an IPv4 address in the list (IPv6 ones are not checked yet).
+pub fn IpFilter.blocks_addr(f: IpFilter, a: std.sys.SocketAddr) -> bool {
+    match a.ip() {
+        .V4(v) => f.blocks(v.bits()),
+        .V6(_) => false,
+    }
+}
+
+/// The list in the file at `path`; why not, if it cannot be read.
+pub fn read_ip_filter(path: str) -> Result<IpFilter, str> needs { std.sys.Fs } {
+    let st = std.sys.Fs.stat_follow_os(std.path.OsPath.from_str(path)) catch {
+        std.sys.IoError { kind, .. } => return .Err(kind.message()),
+    }
+    if st.len > MAX_FILTER_BYTES { return .Err("too big: more than 64 MiB") }
+    let data = std.sys.Fs.read(path) catch {
+        std.sys.IoError { kind, .. } => return .Err(kind.message()),
+    }
+    if data.len() >= 2 && data[0] == 0x1fu8 && data[1] == 0x8bu8 { return .Err("compressed (gzip): unpack it first") }
+    if data.len() >= 2 && data[0] == 0x50u8 && data[1] == 0x4bu8 { return .Err("compressed (zip): unpack it first") }
+    let f = ip_filter_of(std.text.from_utf8_lossy(data))
+    if f.ranges.len() == 0 { return .Err("no IPv4 ranges in it") }
+    .Ok(f)
+}

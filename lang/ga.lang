@@ -377,6 +377,9 @@ msgstr Neamhghníomhach
 msgid  Info hash
 msgstr Info hash
 
+msgid  IP filter
+msgstr Scagaire IP
+
 msgid  Key hints
 msgstr Leideanna eochrach
 
@@ -521,11 +524,17 @@ msgstr Ní torrent é: {why}
 msgid  Not contacted
 msgstr Gan teagmháil
 
+msgid  Not loaded
+msgstr Gan lódáil
+
 msgid  Not saved: fix or remove
 msgstr Gan sábháil: ceartaigh nó bain
 
 msgid  Not saved: no folder for settings (is HOME set?)
 msgstr Gan sábháil: níl fillteán socruithe ann (an bhfuil HOME socraithe?)
+
+msgid  Not set (config.toml)
+msgstr Gan socrú (config.toml)
 
 msgid  Not working
 msgstr Ag teip
@@ -743,6 +752,9 @@ msgstr Íoslódáil seicheamhach ar siúl nó as
 
 msgid  Sequential download on: {torrents}
 msgstr Íoslódáil seicheamhach ar siúl: {torrents}
+
+msgid  Set the list's path in config.toml, under [ip_filter]
+msgstr Socraigh conair an liosta in config.toml, faoi [ip_filter]
 
 msgid  Share this
 msgstr Roinn é seo
@@ -976,6 +988,9 @@ msgstr[other] {count} torrent
 
 msgid  {done} of {size}
 msgstr {done} as {size}
+
+msgid  {ranges} ranges, {blocked} blocked
+msgstr Raonta: {ranges}, coiscthe: {blocked}
 
 msgid  {seeds} donors, {peers} connected
 msgstr {seeds} deontóir, {peers} ceangailte

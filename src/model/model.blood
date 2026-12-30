@@ -142,6 +142,11 @@ pub struct Totals {
     pub making: str = "",
     pub making_done: u64 = 0,
     pub making_size: u64 = 0,
+    /// The IP filter: whether it is in force, its ranges, and how many
+    /// peers it has kept away since it was loaded.
+    pub filter_on: bool = false,
+    pub filter_ranges: u64 = 0,
+    pub blocked: u64 = 0,
 }
 
 /// A new torrent to make of a file or folder.
@@ -315,6 +320,8 @@ pub enum Command {
     SetTorrentLimits { ids: Vec<u64>, down: u64, up: u64 },
     /// Make a .torrent (one at a time).
     Create(NewTorrent),
+    /// Block the peers in the list at `path` (a .dat or .p2p file), or not.
+    SetIpFilter { on: bool, path: str },
     /// Queueing on or off, and how many torrents may be active: downloading,
     /// seeding, and in all (0 is no limit).
     SetQueueing(Queueing),

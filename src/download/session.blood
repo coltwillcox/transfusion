@@ -717,7 +717,8 @@ pub fn Session.add_incoming(mut s: Session, raw: i32, addr: std.sys.SocketAddr, 
     s.peers.push(p)
     let k = s.peers.len() - 1
     s.greet(k)
-    let seen = false
+    // Its port is not known (0): not one to call back.
+    let seen = addr.port() == 0
     for a in s.known { if a == addr { seen = true } }
     if !seen { s.known.push(addr) }
     true
@@ -807,6 +808,18 @@ pub fn Session.seeds_and_peers(s: Session) -> (u64, u64) {
 }
 
 /// Close every connection.
+/// Hang up on the peers at `addrs` (blocked ones), and dial none of them.
+pub fn Session.let_go(mut s: Session, addrs: Vec<std.sys.SocketAddr>) needs { std.sys.Net } {
+    let k = s.peers.len()
+    while k > 0 {
+        k -= 1
+        if addrs.contains(s.peers[k].addr) { s.drop_peer(k) }
+    }
+    let pool: Vec<std.sys.SocketAddr> = []
+    for a in s.pool { if !addrs.contains(a) { pool.push(a) } }
+    s.pool = pool
+}
+
 pub fn Session.close(mut s: Session) needs { std.sys.Net } {
     while s.peers.len() > 0 { s.drop_peer(s.peers.len() - 1) }
 }

@@ -374,6 +374,9 @@ msgstr Inactifs
 msgid  Info hash
 msgstr Info-hash
 
+msgid  IP filter
+msgstr Filtre IP
+
 msgid  Key hints
 msgstr Aide des touches
 
@@ -518,11 +521,17 @@ msgstr Pas un torrent : {why}
 msgid  Not contacted
 msgstr Non contacté
 
+msgid  Not loaded
+msgstr Non chargé
+
 msgid  Not saved: fix or remove
 msgstr Non enregistré : corrigez ou supprimez
 
 msgid  Not saved: no folder for settings (is HOME set?)
 msgstr Non enregistré : pas de dossier pour les réglages (HOME est-il défini ?)
+
+msgid  Not set (config.toml)
+msgstr Non défini (config.toml)
 
 msgid  Not working
 msgstr Ne fonctionne pas
@@ -737,6 +746,9 @@ msgstr Téléchargement séquentiel activé ou non
 
 msgid  Sequential download on: {torrents}
 msgstr Téléchargement séquentiel activé : {torrents}
+
+msgid  Set the list's path in config.toml, under [ip_filter]
+msgstr Indiquez le chemin de la liste dans config.toml, sous [ip_filter]
 
 msgid  Share this
 msgstr Partager ceci
@@ -964,6 +976,9 @@ msgstr[other] {count} torrents
 
 msgid  {done} of {size}
 msgstr {done} sur {size}
+
+msgid  {ranges} ranges, {blocked} blocked
+msgstr {ranges} plages, bloqués : {blocked}
 
 msgid  {seeds} donors, {peers} connected
 msgstr {seeds} donneurs, {peers} connectés

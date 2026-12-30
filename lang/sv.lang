@@ -374,6 +374,9 @@ msgstr Inaktiva
 msgid  Info hash
 msgstr Info-hash
 
+msgid  IP filter
+msgstr IP-filter
+
 msgid  Key hints
 msgstr Tangenttips
 
@@ -518,11 +521,17 @@ msgstr Inte en torrent: {why}
 msgid  Not contacted
 msgstr Inte kontaktad
 
+msgid  Not loaded
+msgstr Inte inläst
+
 msgid  Not saved: fix or remove
 msgstr Inte sparat: rätta eller ta bort
 
 msgid  Not saved: no folder for settings (is HOME set?)
 msgstr Inte sparat: ingen mapp för inställningar (är HOME satt?)
+
+msgid  Not set (config.toml)
+msgstr Inte angivet (config.toml)
 
 msgid  Not working
 msgstr Fungerar inte
@@ -737,6 +746,9 @@ msgstr Sekventiell nedladdning på eller av
 
 msgid  Sequential download on: {torrents}
 msgstr Sekventiell nedladdning på: {torrents}
+
+msgid  Set the list's path in config.toml, under [ip_filter]
+msgstr Ange listans sökväg i config.toml, under [ip_filter]
 
 msgid  Share this
 msgstr Dela detta
@@ -964,6 +976,9 @@ msgstr[other] {count} torrenter
 
 msgid  {done} of {size}
 msgstr {done} av {size}
+
+msgid  {ranges} ranges, {blocked} blocked
+msgstr {ranges} intervall, {blocked} blockerade
 
 msgid  {seeds} donors, {peers} connected
 msgstr {seeds} givare, {peers} anslutna

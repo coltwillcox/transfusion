@@ -375,6 +375,9 @@ msgstr Neaktivni
 msgid  Info hash
 msgstr Info hash
 
+msgid  IP filter
+msgstr IP filtar
+
 msgid  Key hints
 msgstr Tipke
 
@@ -519,11 +522,17 @@ msgstr Nije torrent: {why}
 msgid  Not contacted
 msgstr Nije kontaktiran
 
+msgid  Not loaded
+msgstr Nije učitan
+
 msgid  Not saved: fix or remove
 msgstr Ne sprema se: ispravite ili uklonite
 
 msgid  Not saved: no folder for settings (is HOME set?)
 msgstr Ne sprema se: nema mape za postavke (je li HOME postavljen?)
+
+msgid  Not set (config.toml)
+msgstr Nije postavljen (config.toml)
 
 msgid  Not working
 msgstr Ne radi
@@ -739,6 +748,9 @@ msgstr Preuzimanje redom uključi ili isključi
 
 msgid  Sequential download on: {torrents}
 msgstr Preuzimanje redom uključeno: {torrents}
+
+msgid  Set the list's path in config.toml, under [ip_filter]
+msgstr Putanju popisa postavite u config.toml, pod [ip_filter]
 
 msgid  Share this
 msgstr Dijeli ovo
@@ -968,6 +980,9 @@ msgstr[other] {count} torrenata
 
 msgid  {done} of {size}
 msgstr {done} od {size}
+
+msgid  {ranges} ranges, {blocked} blocked
+msgstr Raspona: {ranges}, blokirano: {blocked}
 
 msgid  {seeds} donors, {peers} connected
 msgstr {seeds} darivatelja, {peers} povezano

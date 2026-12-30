@@ -375,6 +375,9 @@ msgstr Neaktívne
 msgid  Info hash
 msgstr Info hash
 
+msgid  IP filter
+msgstr IP filter
+
 msgid  Key hints
 msgstr Pomoc klávesov
 
@@ -519,11 +522,17 @@ msgstr Nie je torrent: {why}
 msgid  Not contacted
 msgstr Nekontaktované
 
+msgid  Not loaded
+msgstr Nenačítaný
+
 msgid  Not saved: fix or remove
 msgstr Neuložené: opravte alebo odoberte
 
 msgid  Not saved: no folder for settings (is HOME set?)
 msgstr Neuložené: chýba priečinok pre nastavenia (je nastavené HOME?)
+
+msgid  Not set (config.toml)
+msgstr Nenastavený (config.toml)
 
 msgid  Not working
 msgstr Nefunguje
@@ -739,6 +748,9 @@ msgstr Zapnúť alebo vypnúť postupné sťahovanie
 
 msgid  Sequential download on: {torrents}
 msgstr Postupné sťahovanie zapnuté: {torrents}
+
+msgid  Set the list's path in config.toml, under [ip_filter]
+msgstr Cestu k zoznamu nastavte v config.toml, pod [ip_filter]
 
 msgid  Share this
 msgstr Zdieľať toto
@@ -968,6 +980,9 @@ msgstr[other] {count} torrentov
 
 msgid  {done} of {size}
 msgstr {done} z {size}
+
+msgid  {ranges} ranges, {blocked} blocked
+msgstr Rozsahov: {ranges}, blokovaných: {blocked}
 
 msgid  {seeds} donors, {peers} connected
 msgstr darcov: {seeds}, pripojených: {peers}

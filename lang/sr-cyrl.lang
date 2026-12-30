@@ -376,6 +376,9 @@ msgstr Неактивни
 msgid  Info hash
 msgstr Инфо хеш
 
+msgid  IP filter
+msgstr IP филтер
+
 msgid  Key hints
 msgstr Тастери
 
@@ -520,11 +523,17 @@ msgstr Није торент: {why}
 msgid  Not contacted
 msgstr Није контактиран
 
+msgid  Not loaded
+msgstr Није учитан
+
 msgid  Not saved: fix or remove
 msgstr Не чува се: исправите или уклоните
 
 msgid  Not saved: no folder for settings (is HOME set?)
 msgstr Не чува се: нема фасцикле за подешавања (да ли је ХОМЕ постављен?)
+
+msgid  Not set (config.toml)
+msgstr Није подешен (цонфиг.томл)
 
 msgid  Not working
 msgstr Не ради
@@ -740,6 +749,9 @@ msgstr Преузимање редом укључи или искључи
 
 msgid  Sequential download on: {torrents}
 msgstr Редом преузимање укључено: {torrents}
+
+msgid  Set the list's path in config.toml, under [ip_filter]
+msgstr Путању листе подесите у цонфиг.томл, под [ип_филтер]
 
 msgid  Share this
 msgstr Дели ово
@@ -969,6 +981,9 @@ msgstr[other] {count} торената
 
 msgid  {done} of {size}
 msgstr {done} од {size}
+
+msgid  {ranges} ranges, {blocked} blocked
+msgstr Опсега: {ranges}, блокирано: {blocked}
 
 msgid  {seeds} donors, {peers} connected
 msgstr {seeds} донора, {peers} повезано

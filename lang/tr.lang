@@ -374,6 +374,9 @@ msgstr Etkin değil
 msgid  Info hash
 msgstr Bilgi özeti
 
+msgid  IP filter
+msgstr IP filtresi
+
 msgid  Key hints
 msgstr Tuş ipuçları
 
@@ -518,11 +521,17 @@ msgstr Torrent değil: {why}
 msgid  Not contacted
 msgstr Bağlanılmadı
 
+msgid  Not loaded
+msgstr Yüklenmedi
+
 msgid  Not saved: fix or remove
 msgstr Kaydedilmedi: düzeltin veya kaldırın
 
 msgid  Not saved: no folder for settings (is HOME set?)
 msgstr Kaydedilmedi: ayarlar için klasör yok (HOME ayarlı mı?)
+
+msgid  Not set (config.toml)
+msgstr Ayarlanmadı (config.toml)
 
 msgid  Not working
 msgstr Çalışmıyor
@@ -737,6 +746,9 @@ msgstr Sıralı indirmeyi aç veya kapat
 
 msgid  Sequential download on: {torrents}
 msgstr Sıralı indirme açık: {torrents}
+
+msgid  Set the list's path in config.toml, under [ip_filter]
+msgstr Listenin yolunu config.toml içinde [ip_filter] altında ayarlayın
 
 msgid  Share this
 msgstr Bunu paylaş
@@ -964,6 +976,9 @@ msgstr[other] {count} torrent
 
 msgid  {done} of {size}
 msgstr {done} / {size}
+
+msgid  {ranges} ranges, {blocked} blocked
+msgstr {ranges} aralık, {blocked} engellendi
 
 msgid  {seeds} donors, {peers} connected
 msgstr {seeds} bağışçı, {peers} bağlı

@@ -216,7 +216,8 @@ on Windows.
 .TP
 .I config.toml
 The settings: theme, language, columns, sort, queueing, the schedule,
-the folder the Open Torrent browser starts in, and automation. Under
+the folder the Open Torrent browser starts in, automation and the IP
+filter. Under
 .BR [automation] ,
 .B move_done_to
 is where a finished download moves (a rename, or on another drive a copy
@@ -253,7 +254,17 @@ is a plain %. On Linux and macOS they reach the shell as the variables
 .B TRANSFUSION_HASH
 and
 .BR TRANSFUSION_SIZE ,
-so a name never runs as shell code. Empty turns each off.
+so a name never runs as shell code. Empty turns each off. Under
+.BR [ip_filter] ,
+.B path
+is a block list, an eMule
+.I .dat
+or PeerGuardian
+.I .p2p
+file (not compressed; IPv4 ranges, IPv6 lines are skipped), and
+.B enabled
+turns it on or off, as F11 does. Its peers are never dialed, are let go
+when it is turned on, and are hung up on when they dial in.
 Rewritten on quit when they changed, so edits made while it runs are lost.
 A key it does not know is dropped; a value it cannot use is reported and
 the default used.

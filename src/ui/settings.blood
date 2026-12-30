@@ -32,6 +32,8 @@ pub fn App.settings(app: App) -> transfusion.config.Settings {
         language: app.language.clone(),
         confirm_remove: app.confirm_remove,
         confirm_quit: app.confirm_quit,
+        ip_filter: app.ip_filter.clone(),
+        ip_filter_on: app.ip_filter_on,
         details: app.show_details,
         sort: COLUMN_KEYS[app.sort].clone(),
         sort_descending: !app.ascending,
@@ -71,6 +73,9 @@ pub fn App.apply_settings(mut app: App, s: transfusion.config.Settings) -> Vec<s
     app.set_language(s.language)
     app.confirm_remove = s.confirm_remove
     app.confirm_quit = s.confirm_quit
+    app.ip_filter = s.ip_filter.clone()
+    app.ip_filter_on = s.ip_filter_on
+    if std.text.trim(app.ip_filter) != "" { app.outbox.push(.SetIpFilter { on: app.ip_filter_on, path: app.ip_filter.clone() }) }
     app.show_details = s.details
     if !app.show_details && app.focus == .Details { app.focus = .List }
     match index_of_key(keys, s.sort) {

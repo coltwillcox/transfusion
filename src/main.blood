@@ -136,7 +136,7 @@ pub fn save_settings(file: Option<str>, before: str, s: transfusion.config.Setti
 /// torrent, and, four times a second, the UI's tick and a fresh snapshot.
 /// Whether the screen needs drawing.
 pub fn Runner.pump(mut r: Runner, jobs: std.sync.Channel<transfusion.engine.Job>, answers: std.sync.Channel<transfusion.engine.Answer>) -> bool
-    needs { std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Fs, std.tasks.Tasks } {
+    needs { std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Fs, std.tasks.Tasks, std.os.Libc } {
     let e = match std.mem.take(mut r.live) { .Some(e) => e, .None => return false }
     let changed = false
     // The browser's folder, then the preview of the file under its cursor.

@@ -305,6 +305,8 @@ pub struct Item {
     /// Where a worker is moving it, now that it is done; "" when it is not
     /// moving. It is left alone meanwhile.
     pub moving_to: str = "",
+    /// How many of `session.known` the IP filter has looked at.
+    pub screened: u64 = 0,
     /// Its own speed limits (bytes per second, 0 for none), and the part
     /// of a byte each left over from the last turn.
     pub down_limit: u64 = 0,
@@ -316,6 +318,8 @@ pub struct Item {
 /// A peer that connected to us, its handshake not read yet.
 pub struct Incoming {
     pub raw: i32,
+    /// Its address (the port is not known: 0); 0.0.0.0 when not known.
+    pub addr: std.sys.SocketAddr,
     /// What it sent, decrypted if it encrypts.
     pub inbox: transfusion.net.Inbox = transfusion.net.Inbox {},
     pub since: u64,
@@ -440,6 +444,12 @@ pub struct Engine {
     pub seed_dirs: Vec<str> = [],
     /// What new torrents say made them.
     pub created_by: str = "Transfusion",
+    /// The IP block list in force (empty when off), the file it came from,
+    /// and how many peers it kept away since it was loaded.
+    pub ip_filter: transfusion.net.IpFilter = transfusion.net.IpFilter {},
+    pub filter_on: bool = false,
+    pub filter_path: str = "",
+    pub blocked: u64 = 0,
     /// The environment a finished torrent's command starts with.
     pub env: Vec<str> = [],
 }
@@ -978,6 +988,7 @@ pub fn Engine.apply(mut e: Engine, cmd: transfusion.model.Command, jobs: std.syn
             }
         },
         .Create(n) => e.start_making(n, jobs),
+        .SetIpFilter { on, path } => e.set_ip_filter(on, path),
         .SetQueueing(q) => e.queueing = q,
         .SetSchedule(s) => {
             e.schedule = s
@@ -1023,6 +1034,60 @@ pub fn Engine.tell(mut e: Engine, text: str) {
     e.notice = text.clone()
     e.notices = e.notices + 1
     e.notice_ok = true
+}
+
+/// The IP filter on, from the list at `path`, or off. Turned on, every
+/// address already known is looked at again, and blocked peers are let go.
+priv fn Engine.set_ip_filter(mut e: Engine, on: bool, path: str) needs { std.sys.Fs, std.sys.Net } {
+    let p = if std.text.trim(path) == "" { "" } else { e.expand(path) }
+    if !on || p == "" {
+        e.filter_on = false
+        e.ip_filter = transfusion.net.IpFilter {}
+        e.filter_path = p
+        return
+    }
+    if e.filter_on && p == e.filter_path { return }
+    match transfusion.net.read_ip_filter(p) {
+        .Ok(f) => {
+            e.tell("IP filter: ${f.ranges.len()} ranges from $p")
+            e.ip_filter = f
+            e.filter_on = true
+            e.filter_path = p
+            e.blocked = 0
+            for k in 0..e.items.len() {
+                e.items[k].screened = 0
+                // Peers that came to us are not among the known: look at them here.
+                let bad: Vec<std.sys.SocketAddr> = []
+                for p in e.items[k].session.peers { if e.ip_filter.blocks_addr(p.addr) { bad.push(p.addr) } }
+                if bad.len() > 0 {
+                    e.blocked = e.blocked + bad.len()
+                    e.items[k].session.let_go(bad)
+                }
+            }
+        }
+        .Err(why) => {
+            e.say("IP filter $p: $why")
+            e.filter_on = false
+            e.ip_filter = transfusion.net.IpFilter {}
+        }
+    }
+}
+
+/// Keep out of torrent `k`'s pool the addresses it learned since the last
+/// look that the block list has, and let go of such peers.
+pub fn Engine.screen(mut e: Engine, k: u64) needs { std.sys.Net } {
+    let n = e.items[k].session.known.len()
+    if e.items[k].screened > n { e.items[k].screened = 0 }
+    if e.items[k].screened == n { return }
+    let bad: Vec<std.sys.SocketAddr> = []
+    for i in e.items[k].screened..n {
+        let a = e.items[k].session.known[i]
+        if e.ip_filter.blocks_addr(a) { bad.push(a) }
+    }
+    e.items[k].screened = n
+    if bad.len() == 0 { return }
+    e.blocked = e.blocked + bad.len()
+    e.items[k].session.let_go(bad)
 }
 
 /// Start making the torrent `n` asks for, on a worker.
@@ -1220,7 +1285,7 @@ pub fn Engine.busy(e: Engine) -> bool {
 
 /// One turn: answers in, rechecks and downloads moved on, announces out.
 pub fn Engine.tick(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync.Channel<Answer>)
-    needs { std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Fs, std.tasks.Tasks } {
+    needs { std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Fs, std.tasks.Tasks, std.os.Libc } {
     e.take_answers(answers, jobs)
     // Torrents just made, seeded from where their data is.
     let outs = std.mem.take(mut e.seed_next)
@@ -1298,6 +1363,7 @@ pub fn Engine.tick(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync
         if e.items[k].moving_to != "" { continue }
         e.announce_due(k, jobs)
         e.ask_dht(k)
+        if e.filter_on { e.screen(k) }
         e.items[k].session.encrypt = e.encrypt
         e.items[k].session.allow_plain = e.allow_plain
         let (own_down, own_up) = e.own_shares(k, down_share, up_share)
@@ -1426,16 +1492,23 @@ pub fn Engine.listen(mut e: Engine, first: u64) needs { std.sys.Net } {
 /// Newcomers: accept them, read their handshakes (through an encryption
 /// handshake first if they encrypt), and hand each to the torrent it names
 /// (if we have it and it is running).
-priv fn Engine.take_incoming(mut e: Engine) needs { std.sys.Net, std.sys.Clock } {
+priv fn Engine.take_incoming(mut e: Engine) needs { std.sys.Net, std.sys.Clock, std.os.Libc } {
     if e.listener < 0 { return }
     let now = std.sys.Clock.now()
     for _ in 0..16 {
         let raw = match transfusion.net.raw_accept(e.listener) { .Some(r) => r, .None => break }
+        let ip = transfusion.platform.peer_ipv4(raw)
+        if e.filter_on && ip is .Some(v) && e.ip_filter.blocks(v) {
+            transfusion.net.raw_close(raw)
+            e.blocked = e.blocked + 1
+            continue
+        }
+        let addr = match ip { .Some(v) => std.sys.SocketAddr.v4(std.sys.Ipv4Addr.from_bits(v), 0u16), .None => incoming_addr() }
         if e.incoming.len() >= 64 {
             transfusion.net.raw_close(raw)
             continue
         }
-        e.incoming.push(Incoming { raw, since: now })
+        e.incoming.push(Incoming { raw, addr, since: now })
     }
     let hashes: Vec<[u8; 20]> = []
     for it in e.items { if (it.t.size > 0 || it.magnet != "") && !it.paused && !it.queued && it.error == "" { hashes.push(it.t.info_hash) } }
@@ -1475,7 +1548,7 @@ priv fn Engine.take_incoming(mut e: Engine) needs { std.sys.Net, std.sys.Clock }
             if (it.t.size > 0 || it.magnet != "") && it.t.info_hash == hello.info_hash && !it.paused && !it.queued && it.error == "" && it.check.is_none() { home = .Some(k) }
         }
         match home {
-            .Some(k) => { let _ = e.items[k].session.add_incoming(n.raw, incoming_addr(), hello, rest, n.cipher) },
+            .Some(k) => { let _ = e.items[k].session.add_incoming(n.raw, n.addr, hello, rest, n.cipher) },
             .None => transfusion.net.raw_close(n.raw),
         }
     }
@@ -1705,6 +1778,7 @@ pub fn Engine.snapshot(e: Engine) -> transfusion.model.Snapshot {
         port: if e.listener >= 0 { e.port } else { 0 }, port_mapped: e.port_mapped, port_note: e.port_note.clone(),
         donor: e.donor, notice: e.notice.clone(), notices: e.notices, notice_ok: e.notice_ok,
         making: e.making.clone(), making_done: e.making_done, making_size: e.making_size,
+        filter_on: e.filter_on, filter_ranges: e.ip_filter.ranges.len(), blocked: e.blocked,
     }
     let rows: Vec<transfusion.model.Row> = []
     for it in e.items {

@@ -374,6 +374,9 @@ msgstr Ανενεργά
 msgid  Info hash
 msgstr Info hash
 
+msgid  IP filter
+msgstr Φίλτρο IP
+
 msgid  Key hints
 msgstr Υποδείξεις
 
@@ -518,11 +521,17 @@ msgstr Δεν είναι torrent: {why}
 msgid  Not contacted
 msgstr Χωρίς επαφή
 
+msgid  Not loaded
+msgstr Δεν φορτώθηκε
+
 msgid  Not saved: fix or remove
 msgstr Δεν αποθηκεύτηκε: διορθώστε ή αφαιρέστε
 
 msgid  Not saved: no folder for settings (is HOME set?)
 msgstr Δεν αποθηκεύτηκε: κανένας φάκελος ρυθμίσεων (έχει οριστεί το HOME;)
+
+msgid  Not set (config.toml)
+msgstr Δεν ορίστηκε (config.toml)
 
 msgid  Not working
 msgstr Δεν λειτουργεί
@@ -737,6 +746,9 @@ msgstr Σειριακή λήψη ενεργή ή ανενεργή
 
 msgid  Sequential download on: {torrents}
 msgstr Σειριακή λήψη ενεργή: {torrents}
+
+msgid  Set the list's path in config.toml, under [ip_filter]
+msgstr Ορίστε τη διαδρομή της λίστας στο config.toml, κάτω από [ip_filter]
 
 msgid  Share this
 msgstr Διαμοιρασμός αυτού
@@ -964,6 +976,9 @@ msgstr[other] {count} torrent
 
 msgid  {done} of {size}
 msgstr {done} από {size}
+
+msgid  {ranges} ranges, {blocked} blocked
+msgstr {ranges} εύρη, αποκλεισμένοι: {blocked}
 
 msgid  {seeds} donors, {peers} connected
 msgstr {seeds} δότες, {peers} συνδεδεμένοι

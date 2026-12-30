@@ -887,18 +887,18 @@ test "queue keys, the piece-order toggles and the queue options send commands" {
     assert key_name("\x1b[1;5A") == "C-Up" && key_name("\x1b[1;5F") == "C-End"
     // Options: queueing off, and one more download at once.
     app.outbox = []
-    app.change_option(7, 1)
-    app.change_option(8, 1)
-    app.change_option(10, -1)
-    assert app.option_value(7) == "Off" && app.option_value(8) == "4" && app.option_value(10) == "4"
+    app.change_option(QUEUE_ROW, 1)
+    app.change_option(QUEUE_ROW + 1, 1)
+    app.change_option(QUEUE_ROW + 3, -1)
+    assert app.option_value(QUEUE_ROW) == "Off" && app.option_value(QUEUE_ROW + 1) == "4" && app.option_value(QUEUE_ROW + 3) == "4"
     match app.outbox[app.outbox.len() - 1] {
         .SetQueueing(q) => assert !q.on && q.downloads == 4 && q.uploads == 3 && q.active == 4,
         _ => assert false,
     }
     // 0 is no limit, and the steps go around.
     app.queueing.uploads = 0
-    assert app.option_value(9) == "No limit"
-    app.change_option(9, -1)
+    assert app.option_value(QUEUE_ROW + 2) == "No limit"
+    app.change_option(QUEUE_ROW + 2, -1)
     assert app.queueing.uploads == 99
     let s = app.settings()
     assert !s.queueing && s.max_downloads == 4 && s.max_uploads == 99
@@ -1325,4 +1325,23 @@ test "Ctrl+O in Create Torrent picks what to share: every file shows, Space take
     assert r.app.dialog == .Create && r.app.make_inputs[0] == "/home/ada/Videos/concert-2026.mkv"
     press(mut r, ["\x1b", "F3"])
     assert r.app.dialog == .Browse && !r.app.browse_pick && !screen(mut r, 140, 36).contains("concert-2026.mkv")
+}
+
+test "F11's IP filter row: set in config.toml, turned on and off here, with its counts" {
+    assert grouped(0) == "0" && grouped(999) == "999" && grouped(1000) == "1,000" && grouped(248614) == "248,614" && grouped(1234567) == "1,234,567"
+    let r = transfusion.Runner.new()
+    assert r.app.option_value(6) == "Not set (config.toml)"
+    r.app.change_option(6, 1)
+    assert r.app.notice == "Set the list's path in config.toml, under [ip_filter]" && r.app.notice_error
+    // A list in the settings is loaded at start.
+    let _ = r.app.apply_settings(transfusion.config.Settings { ip_filter: "~/level1.p2p" })
+    for _ in 0..2 { let _ = r.handle(.Tick) }
+    assert r.app.snap.totals.filter_on && r.app.option_value(6) == "248,614 ranges, 0 blocked"
+    r.app.change_option(6, 1)
+    for _ in 0..2 { let _ = r.handle(.Tick) }
+    assert !r.app.ip_filter_on && r.app.option_value(6) == "Off" && !r.app.snap.totals.filter_on
+    assert !r.app.settings().ip_filter_on && r.app.settings().ip_filter == "~/level1.p2p"
+    r.app.change_option(6, 1)
+    for _ in 0..2 { let _ = r.handle(.Tick) }
+    assert r.app.snap.totals.filter_on && r.app.notice == "IP filter: 248614 ranges from ~/level1.p2p"
 }

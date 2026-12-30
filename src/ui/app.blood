@@ -93,6 +93,9 @@ pub struct App {
     pub confirm_remove: bool = true,
     /// Ask before quitting (q, F10): quitting stops every transfer.
     pub confirm_quit: bool = true,
+    /// The IP block list's path ("" for none) and whether it is used.
+    pub ip_filter: str = "",
+    pub ip_filter_on: bool = true,
     pub options_cursor: u64 = 0,
     pub options_area: batatui.Rect = batatui.Rect {},
     /// Where the settings go, or why they do not, for the Options dialog:
@@ -1460,11 +1463,11 @@ pub fn App.palette_mouse(mut app: App, button: u64, x: u64, y: u64) -> batatui.A
 
 // ---------------------------------------------------------------- options
 
-pub const OPTION_ROWS: u64 = 11
+pub const OPTION_ROWS: u64 = 12
 /// The language's option row.
-pub const LANGUAGE_ROW: u64 = 6
+pub const LANGUAGE_ROW: u64 = 7
 /// The first of the queue's option rows.
-pub const QUEUE_ROW: u64 = 7
+pub const QUEUE_ROW: u64 = 8
 
 pub fn App.set_theme(mut app: App, t: u64) {
     app.theme = t % THEMES.len()
@@ -1480,12 +1483,33 @@ pub fn App.option_value(app: App, k: u64) -> str {
         3 => app.t(if app.show_hints { "Shown" } else { "Hidden" }),
         4 => app.t(if app.confirm_remove { "Ask" } else { "Only for files" }),
         5 => app.t(if app.confirm_quit { "Ask" } else { "Quit at once" }),
-        6 => if app.language == "auto" { app.tf("Automatic ({language})", [("language", app.l.name.clone())]) } else { app.l.name.clone() },
-        7 => app.t(if app.queueing.on { "On" } else { "Off" }),
-        8 => app.count_or_none(app.queueing.downloads),
-        9 => app.count_or_none(app.queueing.uploads),
+        6 => app.filter_text(),
+        7 => if app.language == "auto" { app.tf("Automatic ({language})", [("language", app.l.name.clone())]) } else { app.l.name.clone() },
+        8 => app.t(if app.queueing.on { "On" } else { "Off" }),
+        9 => app.count_or_none(app.queueing.downloads),
+        10 => app.count_or_none(app.queueing.uploads),
         _ => app.count_or_none(app.queueing.active),
     }
+}
+
+/// The IP filter row: where it stands.
+priv fn App.filter_text(app: App) -> str {
+    if std.text.trim(app.ip_filter) == "" { return app.t("Not set (config.toml)") }
+    if !app.ip_filter_on { return app.t("Off") }
+    let t = app.snap.totals
+    if !t.filter_on { return app.t("Not loaded") }
+    app.tf("{ranges} ranges, {blocked} blocked", [("ranges", grouped(t.filter_ranges)), ("blocked", grouped(t.blocked))])
+}
+
+/// 248614 as "248,614".
+pub fn grouped(n: u64) -> str {
+    let s = "$n"
+    let out = ""
+    for i in 0..s.len() {
+        if i > 0 && (s.len() - i) % 3 == 0 { out.push(",") }
+        out.push(s[i..i + 1])
+    }
+    out
 }
 
 priv fn App.count_or_none(app: App, n: u64) -> str { if n == 0 { app.t("No limit") } else { "$n" } }
@@ -1512,14 +1536,19 @@ pub fn App.change_option(mut app: App, k: u64, step: i64) {
         4 => app.confirm_remove = !app.confirm_remove,
         5 => app.confirm_quit = !app.confirm_quit,
         6 => {
+            if std.text.trim(app.ip_filter) == "" { app.say("Set the list's path in config.toml, under [ip_filter]", true); return }
+            app.ip_filter_on = !app.ip_filter_on
+            app.outbox.push(.SetIpFilter { on: app.ip_filter_on, path: app.ip_filter.clone() })
+        },
+        7 => {
             let all = language_choices()
             let at: u64 = 0
             for i in 0..all.len() { if all[i] == app.language { at = i } }
             app.set_language(all[if step < 0 { (at + all.len() - 1) % all.len() } else { (at + 1) % all.len() }])
         },
-        7 => app.queueing.on = !app.queueing.on,
-        8 => app.queueing.downloads = step_count(app.queueing.downloads, step),
-        9 => app.queueing.uploads = step_count(app.queueing.uploads, step),
+        8 => app.queueing.on = !app.queueing.on,
+        9 => app.queueing.downloads = step_count(app.queueing.downloads, step),
+        10 => app.queueing.uploads = step_count(app.queueing.uploads, step),
         _ => app.queueing.active = step_count(app.queueing.active, step),
     }
     if k >= QUEUE_ROW { app.outbox.push(.SetQueueing(app.queueing)) }

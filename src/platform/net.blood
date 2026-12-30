@@ -1,0 +1,16 @@
+namespace transfusion.platform
+
+// The one place that calls the libc layer (std.os) for more than socket
+// handles: for what the portable std.sys layer does not offer yet. Each
+// call says why, so it can go once std.sys has it.
+
+/// The IPv4 address, in host byte order, of whoever is on the connected
+/// socket `raw`; none for an IPv6 peer, or when the system cannot say.
+/// Why here: std.sys.Net.accept gives no peer address, and has no
+/// getpeername (std.os.peer_addr is IPv4 only, on Windows through Winsock).
+pub fn peer_ipv4(raw: i32) -> Option<u32> needs { std.os.Libc } {
+    let fd = std.os.from_raw(raw)
+    let got: Option<u32> = try { .Some(std.os.peer_addr(fd)?) } catch { std.os.Errno { .. } => .None }
+    let _ = std.os.into_raw(move fd)
+    got
+}

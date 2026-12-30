@@ -374,6 +374,9 @@ msgstr Inaktív
 msgid  Info hash
 msgstr Info hash
 
+msgid  IP filter
+msgstr IP-szűrő
+
 msgid  Key hints
 msgstr Billentyűtippek
 
@@ -518,11 +521,17 @@ msgstr Nem torrent: {why}
 msgid  Not contacted
 msgstr Nem keresett
 
+msgid  Not loaded
+msgstr Nincs betöltve
+
 msgid  Not saved: fix or remove
 msgstr Nincs mentve: javítsa vagy törölje
 
 msgid  Not saved: no folder for settings (is HOME set?)
 msgstr Nincs mentve: nincs mappa a beállításoknak (be van állítva a HOME?)
+
+msgid  Not set (config.toml)
+msgstr Nincs beállítva (config.toml)
 
 msgid  Not working
 msgstr Nem működik
@@ -737,6 +746,9 @@ msgstr Sorrendi letöltés be vagy ki
 
 msgid  Sequential download on: {torrents}
 msgstr Sorrendi letöltés be: {torrents}
+
+msgid  Set the list's path in config.toml, under [ip_filter]
+msgstr A lista útvonalát a config.toml [ip_filter] részében add meg
 
 msgid  Share this
 msgstr Ezt osztom meg
@@ -964,6 +976,9 @@ msgstr[other] {count} torrent
 
 msgid  {done} of {size}
 msgstr {done} / {size}
+
+msgid  {ranges} ranges, {blocked} blocked
+msgstr {ranges} tartomány, {blocked} letiltva
 
 msgid  {seeds} donors, {peers} connected
 msgstr {seeds} adó, {peers} kapcsolódva

@@ -56,7 +56,13 @@ pub struct Demo {
     notice: str = "",
     notices: u64 = 0,
     notice_ok: bool = false,
+    /// A pretend IP filter: on or not, and when it was turned on.
+    filter_on: bool = false,
+    filter_since: u64 = 0,
 }
+
+/// How many ranges the demo's pretend block list has.
+pub const DEMO_RANGES: u64 = 248_614
 
 /// How fast the demo pretends to hash.
 pub const MAKE_RATE: u64 = 600 * MIB
@@ -223,6 +229,14 @@ pub fn Demo.apply(mut d: Demo, cmd: transfusion.model.Command) {
         .SetQueueing(_) => {},
         .SetSchedule(_) => {},
         .SetAutomation(_) => {},
+        .SetIpFilter { on, path } => {
+            let was = d.filter_on
+            d.filter_on = on && std.text.trim(path) != ""
+            if d.filter_on && !was {
+                d.filter_since = d.clock_ms
+                d.say("IP filter: $DEMO_RANGES ranges from ${std.text.trim(path)}", true)
+            }
+        }
         .Create(n) => {
             if d.making_name != "" {
                 d.say("Still making ${d.making_name}", false)
@@ -514,6 +528,8 @@ pub fn Demo.snapshot(d: Demo) -> transfusion.model.Snapshot {
         down_limit: d.down_limit, up_limit: d.up_limit, alt_down_limit: d.alt_down, alt_up_limit: d.alt_up, alt_speed: d.alt,
         notice: d.notice.clone(), notices: d.notices, notice_ok: d.notice_ok,
         making: d.making_name.clone(), making_done: d.making_done, making_size: d.making_size,
+        // One peer kept away every seven seconds or so.
+        filter_on: d.filter_on, filter_ranges: if d.filter_on { DEMO_RANGES } else { 0 }, blocked: if d.filter_on { (d.clock_ms - d.filter_since) / 7000 } else { 0 },
         // A seasoned donor: Gold, on the way to Platinum.
         donor: transfusion.model.Donor { uploaded: 187 * 1024 * MIB + d.uploaded, downloaded: 96 * 1024 * MIB + d.downloaded, peak_up: 9 * MIB, peak_down: 38 * MIB, since: 1_735_689_600 },
     }

@@ -19,6 +19,9 @@ pub struct Settings {
     pub confirm_remove: bool = true,
     /// Ask before quitting.
     pub confirm_quit: bool = true,
+    /// An IP block list (.dat or .p2p), "" for none, and whether it is used.
+    pub ip_filter: str = "",
+    pub ip_filter_on: bool = true,
     pub details: bool = true,
     /// A column's key: its name in lowercase.
     pub sort: str = "name",
@@ -154,6 +157,22 @@ pub fn decode(text: str) -> Loaded {
             }
         } else {
             out.problems.push("automation must be a table")
+        }
+    }
+    if doc.get("ip_filter") is .Some(q) {
+        if q is .Table { .. } {
+            match q.get("enabled") {
+                .Some(.Bool { v }) => out.settings.ip_filter_on = v,
+                .Some(_) => out.problems.push("ip_filter.enabled must be true or false"),
+                .None => {},
+            }
+            match q.get("path") {
+                .Some(.Str { v }) => out.settings.ip_filter = v.clone(),
+                .Some(_) => out.problems.push("ip_filter.path must be text"),
+                .None => {},
+            }
+        } else {
+            out.problems.push("ip_filter must be a table")
         }
     }
     let ui = match doc.get("ui") {
@@ -314,7 +333,12 @@ pub fn encode(s: Settings) -> str {
     out.push("# info-hash, %Z the size in bytes, already quoted; %% is a plain %.\n")
     out.push("run_when_done = ${quote(s.run_when_done)}\n")
     out.push("# A folder whose .torrent files are added, then renamed .torrent.added.\n")
-    out.push("watch_folder = ${quote(s.watch_folder)}\n")
+    out.push("watch_folder = ${quote(s.watch_folder)}\n\n")
+    out.push("[ip_filter]\n")
+    out.push("# Peers to keep away: an eMule .dat or PeerGuardian .p2p list, not\n")
+    out.push("# compressed (IPv4 ranges). F11 turns it on and off.\n")
+    out.push("enabled = ${s.ip_filter_on}\n")
+    out.push("path = ${quote(s.ip_filter)}\n")
     out
 }
 
