@@ -10,6 +10,9 @@
 msgid  %N name  %F file or folder  %D its folder  %I info-hash  %Z size
 msgstr %N namn  %F fil eller mapp  %D dess mapp  %I info-hash  %Z storlek
 
+msgid  A category needs a name
+msgstr En kategori behöver ett namn
+
 msgid  Active
 msgstr Aktiva
 
@@ -160,6 +163,18 @@ msgstr Kategorier
 msgid  Category
 msgstr Kategori
 
+msgid  Category and Tags
+msgstr Kategori och taggar
+
+msgid  Category and tags of the selected torrents
+msgstr Kategori och taggar för valda torrenter
+
+msgid  Category and tags; on a category: edit it
+msgstr Kategori och taggar; på en kategori: redigera den
+
+msgid  Category:
+msgstr Kategori:
+
 msgid  Category: {name}
 msgstr Kategori: {name}
 
@@ -269,6 +284,9 @@ msgstr Nedladdning och delning stannar till nästa start.
 msgid  Drives
 msgstr Enheter
 
+msgid  Edit Category
+msgstr Redigera kategori
+
 msgid  Error
 msgstr Fel
 
@@ -328,6 +346,9 @@ msgstr PLAN LINJE: inga peers anslutna
 
 msgid  Focus
 msgstr Fokus
+
+msgid  Folder
+msgstr Mapp
 
 msgid  For this session only
 msgstr Bara för den här sessionen
@@ -446,6 +467,9 @@ msgstr Meddelande
 msgid  Metadata
 msgstr Metadata
 
+msgid  Mixed; type or ↑↓ to set one
+msgstr Blandade; skriv eller ↑↓ för att välja
+
 msgid  Monday
 msgstr Måndag
 
@@ -460,6 +484,9 @@ msgstr Flytta
 
 msgid  Move down in the queue
 msgstr Flytta ned i kön
+
+msgid  Move their files to the category's folder
+msgstr Flytta deras filer till kategorins mapp
 
 msgid  Move to the bottom of the queue
 msgstr Flytta sist i kön
@@ -523,6 +550,9 @@ msgstr Ingen bevakad mapp
 
 msgid  none
 msgstr inga
+
+msgid  None (↑↓ to choose)
+msgstr Ingen (↑↓ för att välja)
 
 msgid  Normal
 msgstr Normal
@@ -705,6 +735,9 @@ msgstr Ta bort torrent
 msgid  Remove with files
 msgstr Ta bort med filer
 
+msgid  Removed the category {name}
+msgstr Tog bort kategorin {name}
+
 msgid  Removed {torrents}
 msgstr Tog bort {torrents}
 
@@ -801,6 +834,9 @@ msgstr Sortera på föregående / nästa kolumn
 msgid  Sort by {column}
 msgstr Sortera på {column}
 
+msgid  Space or comma between
+msgstr Mellanslag eller komma emellan
+
 msgid  Speed
 msgstr Hastighet
 
@@ -846,6 +882,9 @@ msgstr Taggar
 msgid  Terminal's own
 msgstr Terminalens egen
 
+msgid  The default folder
+msgstr Standardmappen
+
 msgid  The name always shows
 msgstr Namnet visas alltid
 
@@ -854,6 +893,9 @@ msgstr Tema
 
 msgid  Theme: {name}
 msgstr Tema: {name}
+
+msgid  There is a category {name} already
+msgstr Kategorin {name} finns redan
 
 msgid  This help
 msgstr Den här hjälpen
@@ -1006,6 +1048,9 @@ msgstr {seeds} givare, {peers} anslutna
 
 msgid  {size} received
 msgstr {size} mottaget
+
+msgid  {torrents} in it; their files stay where they are
+msgstr {torrents} i den; filerna stannar där de är
 
 msgctxt column
 msgid  Seeds

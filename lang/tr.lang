@@ -10,6 +10,9 @@
 msgid  %N name  %F file or folder  %D its folder  %I info-hash  %Z size
 msgstr %N ad  %F dosya veya klasör  %D bulunduğu klasör  %I bilgi özeti  %Z boyut
 
+msgid  A category needs a name
+msgstr Kategorinin bir adı olmalı
+
 msgid  Active
 msgstr Etkin
 
@@ -160,6 +163,18 @@ msgstr Kategoriler
 msgid  Category
 msgstr Kategori
 
+msgid  Category and Tags
+msgstr Kategori ve Etiketler
+
+msgid  Category and tags of the selected torrents
+msgstr Seçili torrentlerin kategorisi ve etiketleri
+
+msgid  Category and tags; on a category: edit it
+msgstr Kategori ve etiketler; kategoride: düzenle
+
+msgid  Category:
+msgstr Kategori:
+
 msgid  Category: {name}
 msgstr Kategori: {name}
 
@@ -269,6 +284,9 @@ msgstr İndirme ve paylaşım bir sonraki açılışa kadar durur.
 msgid  Drives
 msgstr Sürücüler
 
+msgid  Edit Category
+msgstr Kategoriyi Düzenle
+
 msgid  Error
 msgstr Hata
 
@@ -328,6 +346,9 @@ msgstr DÜZ ÇİZGİ: bağlı eş yok
 
 msgid  Focus
 msgstr Odak
+
+msgid  Folder
+msgstr Klasör
 
 msgid  For this session only
 msgstr Yalnızca bu oturum için
@@ -446,6 +467,9 @@ msgstr İleti
 msgid  Metadata
 msgstr Üst veri
 
+msgid  Mixed; type or ↑↓ to set one
+msgstr Karışık; yazın ya da ↑↓ ile seçin
+
 msgid  Monday
 msgstr Pazartesi
 
@@ -460,6 +484,9 @@ msgstr Taşı
 
 msgid  Move down in the queue
 msgstr Kuyrukta aşağı taşı
+
+msgid  Move their files to the category's folder
+msgstr Dosyalarını kategorinin klasörüne taşı
 
 msgid  Move to the bottom of the queue
 msgstr Kuyruğun sonuna taşı
@@ -523,6 +550,9 @@ msgstr İzlenen klasör yok
 
 msgid  none
 msgstr yok
+
+msgid  None (↑↓ to choose)
+msgstr Yok (seçmek için ↑↓)
 
 msgid  Normal
 msgstr Normal
@@ -705,6 +735,9 @@ msgstr Torrenti kaldır
 msgid  Remove with files
 msgstr Dosyalarla kaldır
 
+msgid  Removed the category {name}
+msgstr {name} kategorisi kaldırıldı
+
 msgid  Removed {torrents}
 msgstr Kaldırıldı: {torrents}
 
@@ -801,6 +834,9 @@ msgstr Önceki / sonraki sütuna göre sırala
 msgid  Sort by {column}
 msgstr Sırala: {column}
 
+msgid  Space or comma between
+msgstr Arada boşluk ya da virgül
+
 msgid  Speed
 msgstr Hız
 
@@ -846,6 +882,9 @@ msgstr Etiketler
 msgid  Terminal's own
 msgstr Terminalinki
 
+msgid  The default folder
+msgstr Varsayılan klasör
+
 msgid  The name always shows
 msgstr Ad her zaman görünür
 
@@ -854,6 +893,9 @@ msgstr Tema
 
 msgid  Theme: {name}
 msgstr Tema: {name}
+
+msgid  There is a category {name} already
+msgstr {name} kategorisi zaten var
 
 msgid  This help
 msgstr Bu yardım
@@ -1006,6 +1048,9 @@ msgstr {seeds} bağışçı, {peers} bağlı
 
 msgid  {size} received
 msgstr {size} alındı
+
+msgid  {torrents} in it; their files stay where they are
+msgstr İçinde {torrents}; dosyaları yerinde kalır
 
 msgctxt column
 msgid  Seeds

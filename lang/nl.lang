@@ -10,6 +10,9 @@
 msgid  %N name  %F file or folder  %D its folder  %I info-hash  %Z size
 msgstr %N naam  %F bestand of map  %D de map ervan  %I info-hash  %Z grootte
 
+msgid  A category needs a name
+msgstr Een categorie heeft een naam nodig
+
 msgid  Active
 msgstr Actief
 
@@ -160,6 +163,18 @@ msgstr Categorieën
 msgid  Category
 msgstr Categorie
 
+msgid  Category and Tags
+msgstr Categorie en labels
+
+msgid  Category and tags of the selected torrents
+msgstr Categorie en labels van de gekozen torrents
+
+msgid  Category and tags; on a category: edit it
+msgstr Categorie en labels; op een categorie: bewerken
+
+msgid  Category:
+msgstr Categorie:
+
 msgid  Category: {name}
 msgstr Categorie: {name}
 
@@ -269,6 +284,9 @@ msgstr Downloaden en seeden stoppen tot de volgende start.
 msgid  Drives
 msgstr Stations
 
+msgid  Edit Category
+msgstr Categorie bewerken
+
 msgid  Error
 msgstr Fout
 
@@ -328,6 +346,9 @@ msgstr VLAKKE LIJN: geen peers verbonden
 
 msgid  Focus
 msgstr Focus
+
+msgid  Folder
+msgstr Map
 
 msgid  For this session only
 msgstr Alleen voor deze sessie
@@ -446,6 +467,9 @@ msgstr Bericht
 msgid  Metadata
 msgstr Metadata
 
+msgid  Mixed; type or ↑↓ to set one
+msgstr Gemengd; typ of ↑↓ om er een te kiezen
+
 msgid  Monday
 msgstr Maandag
 
@@ -460,6 +484,9 @@ msgstr Verplaatsen
 
 msgid  Move down in the queue
 msgstr Omlaag in de wachtrij
+
+msgid  Move their files to the category's folder
+msgstr Hun bestanden naar de map van de categorie verplaatsen
 
 msgid  Move to the bottom of the queue
 msgstr Onderaan de wachtrij
@@ -523,6 +550,9 @@ msgstr Geen bewaakte map
 
 msgid  none
 msgstr geen
+
+msgid  None (↑↓ to choose)
+msgstr Geen (↑↓ om te kiezen)
 
 msgid  Normal
 msgstr Normaal
@@ -705,6 +735,9 @@ msgstr Torrent verwijderen
 msgid  Remove with files
 msgstr Verwijderen met bestanden
 
+msgid  Removed the category {name}
+msgstr Categorie {name} verwijderd
+
 msgid  Removed {torrents}
 msgstr Verwijderd: {torrents}
 
@@ -801,6 +834,9 @@ msgstr Sorteren op vorige / volgende kolom
 msgid  Sort by {column}
 msgstr Sorteren op {column}
 
+msgid  Space or comma between
+msgstr Spatie of komma ertussen
+
 msgid  Speed
 msgstr Snelheid
 
@@ -846,6 +882,9 @@ msgstr Labels
 msgid  Terminal's own
 msgstr Van de terminal
 
+msgid  The default folder
+msgstr De standaardmap
+
 msgid  The name always shows
 msgstr De naam staat er altijd
 
@@ -854,6 +893,9 @@ msgstr Thema
 
 msgid  Theme: {name}
 msgstr Thema: {name}
+
+msgid  There is a category {name} already
+msgstr Er is al een categorie {name}
 
 msgid  This help
 msgstr Deze hulp
@@ -1006,6 +1048,9 @@ msgstr {seeds} donors, {peers} verbonden
 
 msgid  {size} received
 msgstr {size} ontvangen
+
+msgid  {torrents} in it; their files stay where they are
+msgstr {torrents} erin; hun bestanden blijven waar ze zijn
 
 msgctxt column
 msgid  Seeds

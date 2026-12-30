@@ -1119,3 +1119,56 @@ test "bytes from a web seed are paid out of a limited allowance before peers rea
     it.seed_debt = 5
     assert it.pay_debt(transfusion.download.UNLIMITED) == transfusion.download.UNLIMITED && it.seed_debt == 0
 }
+
+test "categories and tags are kept in the session file, names with spaces and commas too" {
+    let text = session_text([Kept { hash: "0123456789abcdef0123456789abcdef01234567", save_path: "/dl", paused: false, added: 7, category: "Linux ISOs", tags: ["a,b", "c d", "e"] }])
+    let back = session_of(text)
+    assert back.len() == 1 && back[0].category == "Linux ISOs" && back[0].tags == ["a,b", "c d", "e"] && back[0].save_path == "/dl"
+    assert transfusion.model.tags_of("one, two  one,three") == ["one", "two", "three"]
+}
+
+test "a new category moves the files to its folder, with no command after; added in one, it is kept" {
+    provide { std.sys.Host, std.os.Libc } {
+    provide { std.sys.MemFs, std.tasks.Tasks.Deterministic } {
+        let all = content()
+        std.sys.Fs.write("/t.torrent", torrent_bytes(all))?
+        std.sys.Fs.create_dir("/dl")?
+        std.sys.Fs.write("/dl/movie.bin", all)?
+        let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
+        defer std.sync.Channel.release(move jobs)
+        let answers: std.sync.Channel<Answer> = std.sync.Channel.unbounded()
+        defer std.sync.Channel.release(move answers)
+        let e = engine()
+        e.env = ["HOME=/home/ada"]
+        e.apply(.SetAutomation(transfusion.model.Automation { run: "notify-send %N" }), jobs)
+        e.apply(.Add { source: "/t.torrent", save_path: "/dl", paused: false, category: "films" }, jobs)
+        assert e.snapshot().rows[0].category == "films"
+        // Still being checked: the category changes, the files stay.
+        let id = e.items[0].id
+        e.apply(.SetCategory { ids: [id], category: "old", move_to: "/x" }, jobs)
+        assert e.items[0].category == "old" && e.items[0].moving_to == "" && e.snapshot().totals.notice == "movie.bin is being checked: its files stay in /dl"
+        settle(mut e, jobs, answers)
+        let got: Vec<Job> = []
+        let _ = jobs.drain(mut got)
+        e.apply(.SetCategory { ids: [id], category: "movies", move_to: "~/movies" }, jobs)
+        e.apply(.SetTags { ids: [id], add: ["hd", "x"], remove: [] }, jobs)
+        e.apply(.SetTags { ids: [id], add: [], remove: ["x"] }, jobs)
+        assert e.items[0].tags == ["hd"] && e.items[0].moving_to == "/home/ada/movies"
+        got = []
+        let _ = jobs.drain(mut got)
+        assert got.len() == 1 && got[0].url == MOVE && got[0].to == "/home/ada/movies"
+        assert move_files(got[0].from, got[0].to, got[0].name) == ""
+        let _ = answers.send(Answer { torrent: id, url: MOVE, event: .Regular, resp: transfusion.tracker.Response {}, error: "" })
+        e.tick(jobs, answers)
+        assert e.items[0].dir == "/home/ada/movies" && e.snapshot().rows[0].category == "movies" && e.snapshot().rows[0].tags == ["hd"]
+        got = []
+        let _ = jobs.drain(mut got)
+        for j in got { assert j.url != RUN }
+        // Already there: nothing moves.
+        e.apply(.SetCategory { ids: [id], category: "movies", move_to: "/home/ada/movies" }, jobs)
+        assert e.items[0].moving_to == ""
+        jobs.close()
+        answers.close()
+    }
+    }
+}

@@ -96,6 +96,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 
 ### 🗂️ The ward
 - **Sidebar filters** by status, category, tag and tracker, combined as in qBittorrent, with counts
+- **Categories and tags** (`e`): a category has a folder of its own, which the Add dialog fills in when one is chosen (↑↓, or typed new), and which a torrent's files can move to when it changes category; tags are free words, any number each, given and taken away across marked torrents. A category in the sidebar is renamed, given a folder or removed with `e` or a right-click; categories are kept in `config.toml`, a torrent's own in `session.txt`
 - **Transfer list** sorted by any column, by key or header click; columns drop as the window narrows, the name never
 - **Blood bag progress**: each torrent fills an IV bag in eighths of a cell; while it downloads, the blood runs dark to arterial red in Transfusion, magenta to cyan in the neon themes. F11 swaps them for plain bars
 - **Donor card** (`b`): everything given and taken since the first run, kept between runs; awards at 1, 10, 50, 100, 500 and 1024 GiB donated, as for blood donors, with a bag filling toward the next; the best speeds as arcade high scores
@@ -181,6 +182,7 @@ F1 lists them all inside Transfusion.
 | `F7` | Automation: move when done, watch folder, command |
 | `F9` / `t` | Speed limits / alternative limits on or off |
 | `L` / `l` | Speed limits of their own for the selected torrents |
+| `e` / `E` | Category and tags of the selected torrents; on a category in the sidebar (or a right-click on it), edit or remove it |
 | `F11` | Options |
 | `v` / `V` | Columns |
 | `b` | Donor card |

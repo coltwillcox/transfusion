@@ -11,6 +11,9 @@
 msgid  %N name  %F file or folder  %D its folder  %I info-hash  %Z size
 msgstr %N име  %F фајл или фасцикла  %D фасцикла у којој је  %I хеш  %Z величина
 
+msgid  A category needs a name
+msgstr Категорија мора имати име
+
 msgid  Active
 msgstr Активни
 
@@ -161,6 +164,18 @@ msgstr Категорије
 msgid  Category
 msgstr Категорија
 
+msgid  Category and Tags
+msgstr Категорија и ознаке
+
+msgid  Category and tags of the selected torrents
+msgstr Категорија и ознаке изабраних торената
+
+msgid  Category and tags; on a category: edit it
+msgstr Категорија и ознаке; на категорији: уреди је
+
+msgid  Category:
+msgstr Категорија:
+
 msgid  Category: {name}
 msgstr Категорија: {name}
 
@@ -271,6 +286,9 @@ msgstr Преузимање и дељење стају до следећег п�
 msgid  Drives
 msgstr Дискови
 
+msgid  Edit Category
+msgstr Уреди категорију
+
 msgid  Error
 msgstr Грешка
 
@@ -330,6 +348,9 @@ msgstr РАВНА ЛИНИЈА: ниједан peer није повезан
 
 msgid  Focus
 msgstr Фокус
+
+msgid  Folder
+msgstr Фасцикла
 
 msgid  For this session only
 msgstr Само за ову сесију
@@ -448,6 +469,9 @@ msgstr Порука
 msgid  Metadata
 msgstr Метаподаци
 
+msgid  Mixed; type or ↑↓ to set one
+msgstr Различите; упишите или ↑↓ за једну
+
 msgid  Monday
 msgstr Понедељак
 
@@ -462,6 +486,9 @@ msgstr Помери
 
 msgid  Move down in the queue
 msgstr Помери доле у реду
+
+msgid  Move their files to the category's folder
+msgstr Премести њихове фајлове у фасциклу категорије
 
 msgid  Move to the bottom of the queue
 msgstr Помери на дно реда
@@ -525,6 +552,9 @@ msgstr Без праћене фасцикле
 
 msgid  none
 msgstr без
+
+msgid  None (↑↓ to choose)
+msgstr Ниједна (↑↓ за избор)
 
 msgid  Normal
 msgstr Нормалан
@@ -708,6 +738,9 @@ msgstr Уклањање торента
 msgid  Remove with files
 msgstr Уклони са датотекама
 
+msgid  Removed the category {name}
+msgstr Категорија {name} је уклоњена
+
 msgid  Removed {torrents}
 msgstr Уклоњено: {torrents}
 
@@ -804,6 +837,9 @@ msgstr Сортирај по претходној / следећој колон�
 msgid  Sort by {column}
 msgstr Сортирај по: {column}
 
+msgid  Space or comma between
+msgstr Размак или зарез између
+
 msgid  Speed
 msgstr Брзина
 
@@ -849,6 +885,9 @@ msgstr Ознаке
 msgid  Terminal's own
 msgstr Терминалова
 
+msgid  The default folder
+msgstr Подразумевана фасцикла
+
 msgid  The name always shows
 msgstr Име се увек приказује
 
@@ -857,6 +896,9 @@ msgstr Тема
 
 msgid  Theme: {name}
 msgstr Тема: {name}
+
+msgid  There is a category {name} already
+msgstr Категорија {name} већ постоји
 
 msgid  This help
 msgstr Ова помоћ
@@ -1011,6 +1053,9 @@ msgstr {seeds} донора, {peers} повезано
 
 msgid  {size} received
 msgstr примљено {size}
+
+msgid  {torrents} in it; their files stay where they are
+msgstr {torrents} у њој; фајлови остају где јесу
 
 msgctxt column
 msgid  Seeds

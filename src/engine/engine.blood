@@ -343,6 +343,11 @@ pub struct Item {
     pub seeds: Vec<WebSeed> = [],
     /// Bytes from web seeds not yet paid out of the download allowance.
     pub seed_debt: u64 = 0,
+    pub category: str = "",
+    pub tags: Vec<str> = [],
+    /// The move under way is for a new category, not a finished download:
+    /// no command after it.
+    pub moving_by_hand: bool = false,
 }
 
 /// A web seed of a torrent, and how it is doing.
@@ -432,6 +437,8 @@ pub struct Kept {
     /// Its own speed limits, bytes per second; 0 for none.
     pub down_limit: u64 = 0,
     pub up_limit: u64 = 0,
+    pub category: str = "",
+    pub tags: Vec<str> = [],
 }
 
 pub struct Engine {
@@ -815,17 +822,27 @@ priv fn Engine.got_info(mut e: Engine, k: u64) needs { std.sys.Fs, std.sys.Net }
 /// The session file's lines: one torrent each, its fields tab-separated
 /// (a tab cannot be in a path we would write).
 pub fn session_text(kept: [Kept]) -> str {
-    let out = "# Transfusion's torrents: info-hash, paused, added, file priorities, queue place, piece order and limits, save path\n"
+    let out = "# Transfusion's torrents: info-hash, paused, added, file priorities, queue place, piece order, limits, category and tags, save path\n"
     for k in kept {
         let opts = "q${k.queue_pos}"
         if k.sequential { opts.push(" seq") }
         if k.first_last { opts.push(" ends") }
         if k.down_limit > 0 { opts.push(" dl${k.down_limit}") }
         if k.up_limit > 0 { opts.push(" ul${k.up_limit}") }
+        // Names may have spaces: percent-encoded, tags joined by commas.
+        if k.category != "" { opts.push(" c:${word_of(k.category)}") }
+        if k.tags.len() > 0 {
+            let words: Vec<str> = []
+            for t in k.tags { words.push(word_of(t)) }
+            opts.push(" t:${std.text.join(words, ",")}")
+        }
         out.push("${k.hash}\t${if k.paused { "1" } else { "0" }}\t${k.added}\t${k.prios}\t$opts\t${k.save_path}\n")
     }
     out
 }
+
+/// A name as one word of the session file.
+pub fn word_of(s: str) -> str { transfusion.tracker.percent_encode(std.bytes.of_str(s)) }
 
 /// The session file read back; lines that do not make sense are skipped.
 pub fn session_of(text: str) -> Vec<Kept> {
@@ -850,6 +867,10 @@ pub fn session_of(text: str) -> Vec<Kept> {
                 if word == "ends" { k.first_last = true }
                 if word.starts_with("dl") { k.down_limit = std.text.parse_u64(word[2..word.len()].clone()) ?? 0 }
                 if word.starts_with("ul") { k.up_limit = std.text.parse_u64(word[2..word.len()].clone()) ?? 0 }
+                if word.starts_with("c:") { k.category = transfusion.meta.percent_decoded(word[2..word.len()].clone()) }
+                if word.starts_with("t:") {
+                    for t in std.text.split(word[2..word.len()].clone(), ",") { if t != "" { k.tags.push(transfusion.meta.percent_decoded(t)) } }
+                }
             }
         }
         out.push(k)
@@ -916,6 +937,8 @@ pub fn Engine.open_store(mut e: Engine, store: str) needs { std.sys.Fs, std.sys.
             e.items[n - 1].first_last = k.first_last
             e.items[n - 1].down_limit = k.down_limit
             e.items[n - 1].up_limit = k.up_limit
+            e.items[n - 1].category = k.category.clone()
+            e.items[n - 1].tags = k.tags.clone()
         }
         let n = e.items.len()
         if n > 0 && e.items[n - 1].t.size > 0 && transfusion.meta.hex(e.items[n - 1].t.info_hash) == k.hash {
@@ -944,7 +967,7 @@ pub fn Engine.save(mut e: Engine) needs { std.sys.Fs } {
         kept.push(Kept {
             hash: transfusion.meta.hex(it.t.info_hash), save_path: it.dir.clone(), paused: it.paused, added: it.added, prios: if any { digits } else { "" },
             queue_pos: it.queue_pos, sequential: it.sequential, first_last: it.first_last,
-            down_limit: it.down_limit, up_limit: it.up_limit,
+            down_limit: it.down_limit, up_limit: it.up_limit, category: it.category.clone(), tags: it.tags.clone(),
         })
     }
     let file = std.path.join_in(std.path.host_flavor(), e.store, "session.txt")
@@ -998,7 +1021,26 @@ priv fn Engine.recheck(mut e: Engine, k: u64, jobs: std.sync.Channel<Job>) needs
 /// Do what the interface asked.
 pub fn Engine.apply(mut e: Engine, cmd: transfusion.model.Command, jobs: std.sync.Channel<Job>) needs { std.sys.Fs, std.sys.Clock, std.sys.Net } {
     match cmd {
-        .Add { source, save_path, paused } => e.add(source, save_path, paused),
+        .Add { source, save_path, paused, category } => {
+            let n = e.items.len()
+            e.add(source, save_path, paused)
+            if e.items.len() > n && category != "" {
+                e.items[n].category = category.clone()
+                e.unsaved = true
+            }
+        }
+        .SetCategory { ids, category, move_to } => for id in ids {
+            if e.find(id) is .Some(k) { e.set_category(k, category, move_to, jobs) }
+        },
+        .SetTags { ids, add, remove } => for id in ids {
+            if e.find(id) is .Some(k) {
+                let kept: Vec<str> = []
+                for t in e.items[k].tags { if !remove.contains(t) && !add.contains(t) { kept.push(t.clone()) } }
+                for t in add { kept.push(t.clone()) }
+                e.items[k].tags = kept
+                e.unsaved = true
+            }
+        },
         .Pause(ids) => for id in ids {
             if e.find(id) is .Some(k) {
                 if !e.items[k].paused { e.halt(k, jobs) }
@@ -1192,6 +1234,29 @@ priv fn Engine.no_request(e: Engine) -> transfusion.tracker.Request {
 
 /// Torrent `k` has just finished: moved, if a folder is set and it is not
 /// in it already; then its command, if there is one.
+/// Torrent `k` in `category`; its files go to `move_to` too, unless that
+/// is where they are, or they are being checked or moved already.
+priv fn Engine.set_category(mut e: Engine, k: u64, category: str, move_to: str, jobs: std.sync.Channel<Job>) {
+    e.items[k].category = category.clone()
+    e.unsaved = true
+    let to = if std.text.trim(move_to) == "" { "" } else { e.expand(move_to) }
+    if to == "" || to == e.items[k].dir || e.items[k].moving_to != "" { return }
+    if e.items[k].check is .Some(_) {
+        e.say("${e.items[k].t.name} is being checked: its files stay in ${e.items[k].dir}")
+        return
+    }
+    // Nothing on disk yet (a magnet still asking for its info): only the
+    // folder it will use changes.
+    if e.items[k].t.files.len() == 0 || e.items[k].magnet != "" {
+        e.items[k].dir = to.clone()
+        e.items[k].session.dir = to
+        return
+    }
+    e.items[k].moving_to = to.clone()
+    e.items[k].moving_by_hand = true
+    let _ = jobs.send(Job { torrent: e.items[k].id, url: MOVE, req: e.no_request(), from: e.items[k].dir.clone(), to, name: e.items[k].t.files[0].path[0].clone() })
+}
+
 priv fn Engine.finished(mut e: Engine, k: u64, jobs: std.sync.Channel<Job>) {
     let to = if std.text.trim(e.automation.move_to) == "" { "" } else { e.expand(e.automation.move_to) }
     if to != "" && to != e.items[k].dir && e.items[k].t.files.len() > 0 {
@@ -1282,7 +1347,7 @@ priv fn Engine.take_answers(mut e: Engine, answers: std.sync.Channel<Answer>, jo
                 } else {
                     e.say("Could not move ${e.items[k].t.name}: ${a.error}")
                 }
-                e.run_hook(k, jobs)
+                if !std.mem.take(mut e.items[k].moving_by_hand) { e.run_hook(k, jobs) }
             }
             continue
         }
@@ -1840,7 +1905,7 @@ priv fn Engine.row(e: Engine, it: Item) -> transfusion.model.Row {
         uploaded: it.uploaded_earlier + it.session.uploaded,
         save_path: it.dir.clone(), info_hash: if it.t.size == 0 && it.magnet == "" { "" } else { transfusion.meta.hex(it.t.info_hash) },
         added: it.added, error: it.error.clone(), sequential: it.sequential, first_last: it.first_last,
-        down_limit: it.down_limit, up_limit: it.up_limit,
+        down_limit: it.down_limit, up_limit: it.up_limit, category: it.category.clone(), tags: it.tags.clone(),
     }
     if status == .Transfusing && r.down_rate > 0 && r.size > r.done { r.eta = .Some((r.size - r.done) / r.down_rate) }
     r

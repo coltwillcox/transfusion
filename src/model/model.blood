@@ -301,7 +301,7 @@ pub struct Snapshot {
 /// What the UI asks the engine to do. Ids are `Row.id`.
 pub enum Command {
     /// A magnet link, http(s) URL, info hash or `.torrent` path.
-    Add { source: str, save_path: str, paused: bool },
+    Add { source: str, save_path: str, paused: bool, category: str = "" },
     Pause(Vec<u64>),
     Resume(Vec<u64>),
     Remove { ids: Vec<u64>, with_files: bool },
@@ -322,6 +322,11 @@ pub enum Command {
     SetFirstLast { ids: Vec<u64>, on: bool },
     /// Speed limits of their own, in bytes per second; 0 for none.
     SetTorrentLimits { ids: Vec<u64>, down: u64, up: u64 },
+    /// A category ("" for none); with `move_to`, their files go there too
+    /// (a torrent already there, or still checking, stays).
+    SetCategory { ids: Vec<u64>, category: str, move_to: str },
+    /// Tags given and taken away; the rest stay.
+    SetTags { ids: Vec<u64>, add: Vec<str>, remove: Vec<str> },
     /// Make a .torrent (one at a time).
     Create(NewTorrent),
     /// Block the peers in the list at `path` (a .dat or .p2p file), or not.
@@ -503,4 +508,14 @@ pub struct Queueing {
     pub downloads: u64 = 3,
     pub uploads: u64 = 3,
     pub active: u64 = 5,
+}
+
+/// Tags as typed: words split at spaces and commas, each once, in order.
+pub fn tags_of(text: str) -> Vec<str> {
+    let out: Vec<str> = []
+    for part in std.text.split(std.text.replace(text, ",", " "), " ") {
+        let t = std.text.trim(part)
+        if t != "" && !out.contains(t) { out.push(t) }
+    }
+    out
 }

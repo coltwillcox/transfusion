@@ -10,6 +10,9 @@
 msgid  %N name  %F file or folder  %D its folder  %I info-hash  %Z size
 msgstr %N όνομα  %F αρχείο ή φάκελος  %D ο φάκελός του  %I info-hash  %Z μέγεθος
 
+msgid  A category needs a name
+msgstr Μια κατηγορία χρειάζεται όνομα
+
 msgid  Active
 msgstr Ενεργά
 
@@ -160,6 +163,18 @@ msgstr Κατηγορίες
 msgid  Category
 msgstr Κατηγορία
 
+msgid  Category and Tags
+msgstr Κατηγορία και ετικέτες
+
+msgid  Category and tags of the selected torrents
+msgstr Κατηγορία και ετικέτες των επιλεγμένων torrent
+
+msgid  Category and tags; on a category: edit it
+msgstr Κατηγορία και ετικέτες· σε κατηγορία: επεξεργασία
+
+msgid  Category:
+msgstr Κατηγορία:
+
 msgid  Category: {name}
 msgstr Κατηγορία: {name}
 
@@ -269,6 +284,9 @@ msgstr Οι λήψεις και ο διαμοιρασμός σταματούν �
 msgid  Drives
 msgstr Δίσκοι
 
+msgid  Edit Category
+msgstr Επεξεργασία κατηγορίας
+
 msgid  Error
 msgstr Σφάλμα
 
@@ -328,6 +346,9 @@ msgstr ΕΥΘΕΙΑ ΓΡΑΜΜΗ: κανένας ομότιμος συνδεδε
 
 msgid  Focus
 msgstr Εστίαση
+
+msgid  Folder
+msgstr Φάκελος
 
 msgid  For this session only
 msgstr Μόνο για αυτή τη συνεδρία
@@ -446,6 +467,9 @@ msgstr Μήνυμα
 msgid  Metadata
 msgstr Μεταδεδομένα
 
+msgid  Mixed; type or ↑↓ to set one
+msgstr Ανάμεικτες· γράψτε ή ↑↓ για μία
+
 msgid  Monday
 msgstr Δευτέρα
 
@@ -460,6 +484,9 @@ msgstr Μετακίνηση
 
 msgid  Move down in the queue
 msgstr Κάτω στην ουρά
+
+msgid  Move their files to the category's folder
+msgstr Μετακίνηση των αρχείων στον φάκελο της κατηγορίας
 
 msgid  Move to the bottom of the queue
 msgstr Στο τέλος της ουράς
@@ -523,6 +550,9 @@ msgstr Χωρίς φάκελο παρακολούθησης
 
 msgid  none
 msgstr κανένα
+
+msgid  None (↑↓ to choose)
+msgstr Καμία (↑↓ για επιλογή)
 
 msgid  Normal
 msgstr Κανονική
@@ -705,6 +735,9 @@ msgstr Αφαίρεση torrent
 msgid  Remove with files
 msgstr Αφαίρεση με τα αρχεία
 
+msgid  Removed the category {name}
+msgstr Η κατηγορία {name} αφαιρέθηκε
+
 msgid  Removed {torrents}
 msgstr Αφαιρέθηκε: {torrents}
 
@@ -801,6 +834,9 @@ msgstr Ταξινόμηση με προηγούμενη / επόμενη στή�
 msgid  Sort by {column}
 msgstr Ταξινόμηση: {column}
 
+msgid  Space or comma between
+msgstr Κενό ή κόμμα ανάμεσα
+
 msgid  Speed
 msgstr Ταχύτητα
 
@@ -846,6 +882,9 @@ msgstr Ετικέτες
 msgid  Terminal's own
 msgstr Του τερματικού
 
+msgid  The default folder
+msgstr Ο προεπιλεγμένος φάκελος
+
 msgid  The name always shows
 msgstr Το όνομα φαίνεται πάντα
 
@@ -854,6 +893,9 @@ msgstr Θέμα
 
 msgid  Theme: {name}
 msgstr Θέμα: {name}
+
+msgid  There is a category {name} already
+msgstr Η κατηγορία {name} υπάρχει ήδη
 
 msgid  This help
 msgstr Αυτή η βοήθεια
@@ -1006,6 +1048,9 @@ msgstr {seeds} δότες, {peers} συνδεδεμένοι
 
 msgid  {size} received
 msgstr {size} ελήφθησαν
+
+msgid  {torrents} in it; their files stay where they are
+msgstr Torrent μέσα: {torrents}· τα αρχεία μένουν όπου είναι
 
 msgctxt column
 msgid  Seeds

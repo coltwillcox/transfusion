@@ -176,6 +176,14 @@ Alternative limits on or off.
 Speed limits of their own for the marked torrents, or the one under the
 cursor, in KiB/s; empty is none. The global limits still apply on top.
 .TP
+.BR e ", " E
+Category and tags of the marked torrents, or the one under the cursor.
+\(ua\(da choose a category, or type a new one; its folder can be changed,
+and their files move there unless that is unticked. Tags go between spaces
+or commas; the ones they all had show, and one taken away goes from all.
+On a category in the sidebar (or a right\-click on it): rename it, change
+its folder, or remove it with F8; its torrents' files stay where they are.
+.TP
 .B F11
 Options: theme, background, progress as blood bags or plain bars, key
 hints, asking before removing and before quitting, language and queueing.
@@ -257,6 +265,8 @@ is a plain %. On Linux and macOS they reach the shell as the variables
 and
 .BR TRANSFUSION_SIZE ,
 so a name never runs as shell code. Empty turns each off. Under
+.BR [categories] ,
+each category's name and its folder ("" for the default);
 .BR [ip_filter] ,
 .B path
 is a block list, an eMule
@@ -280,8 +290,8 @@ and
 .I .magnet
 files named by info\-hash, with
 .I session.txt
-(each one's save path, whether it is paused, its file priorities and queue
-place),
+(each one's save path, whether it is paused, its file priorities, queue
+place, limits, category and tags),
 .I dht.txt
 (the DHT's id and nodes) and
 .I donor.txt

@@ -10,6 +10,9 @@
 msgid  %N name  %F file or folder  %D its folder  %I info-hash  %Z size
 msgstr %N ainm  %F comhad nó fillteán  %D a fhillteán  %I haiséis  %Z méid
 
+msgid  A category needs a name
+msgstr Tá ainm de dhíth ar chatagóir
+
 msgid  Active
 msgstr Gníomhach
 
@@ -160,6 +163,18 @@ msgstr Catagóirí
 msgid  Category
 msgstr Catagóir
 
+msgid  Category and Tags
+msgstr Catagóir agus Clibeanna
+
+msgid  Category and tags of the selected torrents
+msgstr Catagóir agus clibeanna na dtorrent roghnaithe
+
+msgid  Category and tags; on a category: edit it
+msgstr Catagóir agus clibeanna; ar chatagóir: cuir in eagar í
+
+msgid  Category:
+msgstr Catagóir:
+
 msgid  Category: {name}
 msgstr Catagóir: {name}
 
@@ -272,6 +287,9 @@ msgstr Stopann íoslódáil agus síolú go dtí an chéad tosú eile.
 msgid  Drives
 msgstr Tiomántáin
 
+msgid  Edit Category
+msgstr Cuir Catagóir in Eagar
+
 msgid  Error
 msgstr Earráid
 
@@ -331,6 +349,9 @@ msgstr LÍNE CHOTHROM: níl aon phiara ceangailte
 
 msgid  Focus
 msgstr Fócas
+
+msgid  Folder
+msgstr Fillteán
 
 msgid  For this session only
 msgstr Don seisiún seo amháin
@@ -449,6 +470,9 @@ msgstr Teachtaireacht
 msgid  Metadata
 msgstr Meiteashonraí
 
+msgid  Mixed; type or ↑↓ to set one
+msgstr Measctha; clóscríobh nó ↑↓ chun ceann a roghnú
+
 msgid  Monday
 msgstr Luan
 
@@ -463,6 +487,9 @@ msgstr Bog
 
 msgid  Move down in the queue
 msgstr Bog síos sa scuaine
+
+msgid  Move their files to the category's folder
+msgstr Bog a gcomhaid go fillteán na catagóire
 
 msgid  Move to the bottom of the queue
 msgstr Bog go bun na scuaine
@@ -526,6 +553,9 @@ msgstr Gan fillteán faire
 
 msgid  none
 msgstr gan
+
+msgid  None (↑↓ to choose)
+msgstr Dada (↑↓ chun roghnú)
 
 msgid  Normal
 msgstr Gnáth
@@ -711,6 +741,9 @@ msgstr Bain torrent
 msgid  Remove with files
 msgstr Bain leis na comhaid
 
+msgid  Removed the category {name}
+msgstr Baineadh an chatagóir {name}
+
 msgid  Removed {torrents}
 msgstr Bainte: {torrents}
 
@@ -807,6 +840,9 @@ msgstr Sórtáil de réir an cholúin roimhe / ina dhiaidh
 msgid  Sort by {column}
 msgstr Sórtáil de réir {column}
 
+msgid  Space or comma between
+msgstr Spás nó camóg eatarthu
+
 msgid  Speed
 msgstr Luas
 
@@ -852,6 +888,9 @@ msgstr Clibeanna
 msgid  Terminal's own
 msgstr Cinn an teirminéil
 
+msgid  The default folder
+msgstr An fillteán réamhshocraithe
+
 msgid  The name always shows
 msgstr Bíonn an t-ainm le feiceáil i gcónaí
 
@@ -860,6 +899,9 @@ msgstr Téama
 
 msgid  Theme: {name}
 msgstr Téama: {name}
+
+msgid  There is a category {name} already
+msgstr Tá catagóir {name} ann cheana
 
 msgid  This help
 msgstr An chabhair seo
@@ -1018,6 +1060,9 @@ msgstr {seeds} deontóir, {peers} ceangailte
 
 msgid  {size} received
 msgstr {size} faighte
+
+msgid  {torrents} in it; their files stay where they are
+msgstr {torrents} inti; fanann a gcomhaid mar a bhfuil siad
 
 msgctxt column
 msgid  Seeds

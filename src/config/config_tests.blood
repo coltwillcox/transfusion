@@ -162,3 +162,14 @@ test "the IP filter's list and switch round-trip; on by default, no list" {
     assert decode("[ip_filter]\nenabled = 1\npath = 2\n").problems == ["ip_filter.enabled must be true or false", "ip_filter.path must be text"]
     assert decode("ip_filter = 3\n").problems == ["ip_filter must be a table"]
 }
+
+test "categories are kept with their folders, names quoted, in the order made" {
+    let s = Settings { categories: [Category { name: "Linux ISOs", path: "/srv/isos" }, Category { name: "tv \"live\"" }] }
+    let text = encode(s)
+    assert text.contains("[categories]") && text.contains("\"Linux ISOs\" = \"/srv/isos\"")
+    let back = decode(text)
+    assert back.problems.len() == 0
+    assert back.settings.categories.len() == 2 && back.settings.categories[1].name == "tv \"live\"" && back.settings.categories[1].path == ""
+    let bad = decode("[categories]\nx = 3\n")
+    assert bad.problems == ["categories.x must be a folder, as text"]
+}

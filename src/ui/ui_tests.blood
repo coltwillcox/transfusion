@@ -165,7 +165,7 @@ test "the add dialog takes typing, paste and the paused box" {
     assert r.app.dialog == .Add
     press(mut r, ["/", "x", "/", "s", "i", "n", "t", "e", "l", ".", "t", "o", "r", "r", "e", "n", "t", "\x7f", "t"])
     assert r.app.add_source == "/x/sintel.torrent"
-    press(mut r, ["\t", "/", "d", "\t", " "])
+    press(mut r, ["\t", "\t", "/", "d", "\t", " "])
     assert r.app.add_path == "/d"
     assert r.app.add_paused
     let s = screen(mut r, 140, 36)
@@ -1393,4 +1393,100 @@ test "web seeds show in the Trackers tab: Web for the tier, what they sent, or w
     assert s.contains("https://mirror.example.org/debian-cd/13.2/amd64/iso-cd/")
     assert s.contains("http://old-mirror.example.net/debian/") && s.contains("HTTP 404")
     assert s.contains(" Web ") && s.contains(" received")
+}
+
+test "the Add dialog's category: chosen with arrows or typed new, its folder filled in, kept" {
+    let r = transfusion.Runner.new()
+    r.app.categories = [transfusion.config.Category { name: "isos", path: "/srv/isos" }]
+    press(mut r, ["a"])
+    type_in(mut r, "/x/a.torrent")
+    press(mut r, ["\t", "Down"])
+    // Made ones first, then those only torrents name (the demo's).
+    assert r.app.add_category == "isos" && r.app.add_path == "/srv/isos"
+    press(mut r, ["Down"])
+    assert r.app.add_category == "linux" && r.app.add_path == "~/Downloads/linux"
+    press(mut r, ["\x15"])
+    type_in(mut r, "films")
+    assert r.app.add_path == "~/Downloads/films"
+    assert screen(mut r, 140, 36).contains("Category:")
+    press(mut r, ["\r"])
+    let r2 = r.app.snap.rows.clone()
+    let last = r2[r2.len() - 1].clone()
+    assert last.category == "films" && last.save_path == "~/Downloads/films"
+    assert transfusion.config.has_category(r.app.categories, "films")
+    // A typed folder stays when the category changes.
+    press(mut r, ["a", "\t", "\t"])
+    type_in(mut r, "/mine")
+    press(mut r, ["BackTab", "Down"])
+    assert r.app.add_category == "isos" && r.app.add_path == "/mine"
+}
+
+test "e sets the category and tags of the marked torrents: moved there, tags added and taken" {
+    let r = transfusion.Runner.new()
+    let a = row_named(r, "debian-13.2-amd64-netinst.iso").id
+    let b = row_named(r, "archlinux-2026.12.01-x86_64.iso").id
+    r.app.marked = [a, b]
+    press(mut r, ["e"])
+    assert r.app.dialog == .Tags && !r.app.cat_mixed && r.app.cat_input == "linux"
+    let s = screen(mut r, 140, 36)
+    assert s.contains("╭ Category and Tags ") && s.contains("Move their files")
+    press(mut r, ["\x15"])
+    type_in(mut r, "distros")
+    press(mut r, ["\t", "\x15"])
+    type_in(mut r, "/srv/distros")
+    press(mut r, ["\t"])
+    type_in(mut r, "iso, keep iso")
+    press(mut r, ["\r"])
+    let _ = r.handle(.Tick)
+    assert row_named(r, "debian-13.2-amd64-netinst.iso").category == "distros"
+    assert row_named(r, "archlinux-2026.12.01-x86_64.iso").save_path == "/srv/distros"
+    assert row_named(r, "debian-13.2-amd64-netinst.iso").tags.contains("iso") && row_named(r, "debian-13.2-amd64-netinst.iso").tags.contains("keep")
+    assert r.app.categories.len() == 1 && r.app.categories[0].path == "/srv/distros"
+    // Their common tags show; one taken away goes from both, others stay.
+    press(mut r, ["e"])
+    assert r.app.tag_input == "iso keep"
+    press(mut r, ["\t", "\t", "\x15"])
+    type_in(mut r, "iso")
+    press(mut r, ["\r"])
+    let _ = r.handle(.Tick)
+    assert !row_named(r, "archlinux-2026.12.01-x86_64.iso").tags.contains("keep") && row_named(r, "archlinux-2026.12.01-x86_64.iso").tags.contains("iso")
+    // Tags only: the category is not sent, nothing moves.
+    let before = row_named(r, "debian-13.2-amd64-netinst.iso").save_path
+    press(mut r, ["e", "\t", "\t"])
+    type_in(mut r, " new")
+    press(mut r, ["\r"])
+    let _ = r.handle(.Tick)
+    assert row_named(r, "debian-13.2-amd64-netinst.iso").save_path == before && row_named(r, "debian-13.2-amd64-netinst.iso").tags.contains("new")
+}
+
+test "a category in the sidebar is renamed, given a folder, or removed; its torrents follow" {
+    let r = transfusion.Runner.new()
+    r.app.categories = [transfusion.config.Category { name: "empty", path: "/e" }]
+    let items = r.app.side_items()
+    let at: u64 = 0
+    for k in 0..items.len() { if items[k].section == .Category && items[k].value is .Some(c) && c == "linux" { at = k } }
+    // A category made but not used is listed too.
+    let empty = false
+    for it in items { if it.value is .Some(c) && c == "empty" { empty = true } }
+    assert empty && at > 0
+    r.app.focus = .Sidebar
+    r.app.side_cursor = at
+    press(mut r, ["e"])
+    assert r.app.dialog == .EditCategory && r.app.edit_name == "linux"
+    assert screen(mut r, 140, 36).contains("╭ Edit Category ")
+    press(mut r, ["\x15"])
+    type_in(mut r, "empty")
+    press(mut r, ["\r"])
+    assert r.app.dialog == .EditCategory && r.app.notice == "There is a category empty already"
+    press(mut r, ["\x15"])
+    type_in(mut r, "gnu")
+    press(mut r, ["\r"])
+    let _ = r.handle(.Tick)
+    assert r.app.dialog == .None && row_named(r, "debian-13.2-amd64-netinst.iso").category == "gnu"
+    assert transfusion.config.has_category(r.app.categories, "gnu")
+    // Removed: its torrents are uncategorized.
+    r.app.open_edit_category("gnu")
+    press(mut r, ["F8"])
+    let _ = r.handle(.Tick)
+    assert row_named(r, "debian-13.2-amd64-netinst.iso").category == "" && !transfusion.config.has_category(r.app.categories, "gnu")
 }

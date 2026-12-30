@@ -10,6 +10,9 @@
 msgid  %N name  %F file or folder  %D its folder  %I info-hash  %Z size
 msgstr %N názov  %F súbor alebo priečinok  %D jeho priečinok  %I info-hash  %Z veľkosť
 
+msgid  A category needs a name
+msgstr Kategória potrebuje názov
+
 msgid  Active
 msgstr Aktívne
 
@@ -160,6 +163,18 @@ msgstr Kategórie
 msgid  Category
 msgstr Kategória
 
+msgid  Category and Tags
+msgstr Kategória a štítky
+
+msgid  Category and tags of the selected torrents
+msgstr Kategória a štítky vybraných torrentov
+
+msgid  Category and tags; on a category: edit it
+msgstr Kategória a štítky; na kategórii: upraviť ju
+
+msgid  Category:
+msgstr Kategória:
+
 msgid  Category: {name}
 msgstr Kategória: {name}
 
@@ -270,6 +285,9 @@ msgstr Sťahovanie a zdieľanie sa zastaví do ďalšieho spustenia.
 msgid  Drives
 msgstr Jednotky
 
+msgid  Edit Category
+msgstr Upraviť kategóriu
+
 msgid  Error
 msgstr Chyba
 
@@ -329,6 +347,9 @@ msgstr NULOVÁ LÍNIA: žiadni pripojení peeri
 
 msgid  Focus
 msgstr Fokus
+
+msgid  Folder
+msgstr Priečinok
 
 msgid  For this session only
 msgstr Len pre túto reláciu
@@ -447,6 +468,9 @@ msgstr Správa
 msgid  Metadata
 msgstr Metadáta
 
+msgid  Mixed; type or ↑↓ to set one
+msgstr Rôzne; napíšte alebo ↑↓ pre jednu
+
 msgid  Monday
 msgstr Pondelok
 
@@ -461,6 +485,9 @@ msgstr Presunúť
 
 msgid  Move down in the queue
 msgstr Dole vo fronte
+
+msgid  Move their files to the category's folder
+msgstr Presunúť ich súbory do priečinka kategórie
 
 msgid  Move to the bottom of the queue
 msgstr Na koniec frontu
@@ -524,6 +551,9 @@ msgstr Žiadny sledovaný priečinok
 
 msgid  none
 msgstr žiadne
+
+msgid  None (↑↓ to choose)
+msgstr Žiadna (↑↓ na výber)
 
 msgid  Normal
 msgstr Normálna
@@ -707,6 +737,9 @@ msgstr Odobratie torrentu
 msgid  Remove with files
 msgstr Odobrať so súbormi
 
+msgid  Removed the category {name}
+msgstr Kategória {name} odstránená
+
 msgid  Removed {torrents}
 msgstr Odobraté: {torrents}
 
@@ -803,6 +836,9 @@ msgstr Triediť podľa predchádzajúceho / ďalšieho stĺpca
 msgid  Sort by {column}
 msgstr Triediť podľa: {column}
 
+msgid  Space or comma between
+msgstr Medzera alebo čiarka medzi nimi
+
 msgid  Speed
 msgstr Rýchlosť
 
@@ -848,6 +884,9 @@ msgstr Štítky
 msgid  Terminal's own
 msgstr Z terminálu
 
+msgid  The default folder
+msgstr Predvolený priečinok
+
 msgid  The name always shows
 msgstr Názov je vždy zobrazený
 
@@ -856,6 +895,9 @@ msgstr Motív
 
 msgid  Theme: {name}
 msgstr Motív: {name}
+
+msgid  There is a category {name} already
+msgstr Kategória {name} už existuje
 
 msgid  This help
 msgstr Tento pomocník
@@ -1010,6 +1052,9 @@ msgstr darcov: {seeds}, pripojených: {peers}
 
 msgid  {size} received
 msgstr prijaté {size}
+
+msgid  {torrents} in it; their files stay where they are
+msgstr {torrents} v nej; súbory zostanú, kde sú
 
 msgctxt column
 msgid  Seeds

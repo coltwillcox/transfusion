@@ -11,7 +11,7 @@ pub enum Focus { Sidebar, List, Details }
 pub enum Section { Status, Category, Tag, Tracker }
 
 @derive(Copy, Eq)
-pub enum DialogKind { None, Add, Remove, Help, Limits, Palette, Options, Columns, Donor, Automation, Browse, Quit, TorrentLimits, Create, IpFilter }
+pub enum DialogKind { None, Add, Remove, Help, Limits, Palette, Options, Columns, Donor, Automation, Browse, Quit, TorrentLimits, Create, IpFilter, Tags, EditCategory }
 
 /// Status filters. As in qBittorrent they overlap: Full bag counts every
 /// complete torrent, so it includes Donating.
@@ -96,6 +96,27 @@ pub struct App {
     /// The IP block list's path ("" for none) and whether it is used.
     pub ip_filter: str = "",
     pub ip_filter_on: bool = true,
+    /// Categories made, with their folders (config.toml's [categories]).
+    pub categories: Vec<transfusion.config.Category> = [],
+    /// The Add dialog's category.
+    pub add_category: str = "",
+    /// The Category and Tags dialog: for which torrents, what is typed, the
+    /// field (category, folder, tags, move), and what they had in common.
+    pub tag_ids: Vec<u64> = [],
+    pub cat_input: str = "",
+    pub cat_path: str = "",
+    pub tag_input: str = "",
+    pub cat_move: bool = true,
+    pub tag_field: u64 = 0,
+    /// The category or its folder was changed; they had different ones.
+    pub cat_touched: bool = false,
+    pub cat_mixed: bool = false,
+    pub tags_common: Vec<str> = [],
+    /// The Edit Category dialog: the category, its new name and folder.
+    pub edit_cat: str = "",
+    pub edit_name: str = "",
+    pub edit_path: str = "",
+    pub edit_field: u64 = 0,
     pub options_cursor: u64 = 0,
     pub options_area: batatui.Rect = batatui.Rect {},
     /// Where the settings go, or why they do not, for the Options dialog:
@@ -381,7 +402,7 @@ pub fn App.side_items(app: App) -> Vec<SideItem> {
     items.push(SideItem { section: .Category, heading: true, label: "Categories" })
     items.push(SideItem { section: .Category, label: "All", icon: "≡", count: rows.len() })
     items.push(SideItem { section: .Category, label: "Uncategorized", icon: "-", value: .Some(""), count: uncategorized })
-    for c in distinct(cats) {
+    for c in app.category_names() {
         let n: u64 = 0
         for r in rows { if r.category == c { n += 1 } }
         items.push(SideItem { section: .Category, label: c.clone(), icon: "•", value: .Some(c.clone()), count: n })
@@ -502,7 +523,7 @@ pub fn count_text(n: u64) -> str { if n == 1 { "1 torrent" } else { "$n torrents
 pub fn App.count_text(app: App, n: u64) -> str { app.tn("{count} torrent", "{count} torrents", n, []) }
 
 /// `s` with `{count}` filled by "N torrents".
-priv fn App.with_count(app: App, s: str, n: u64) -> str { app.tf(s, [("torrents", app.count_text(n))]) }
+pub fn App.with_count(app: App, s: str, n: u64) -> str { app.tf(s, [("torrents", app.count_text(n))]) }
 
 pub fn App.act(mut app: App, what: str) {
     let ids = app.targets()
@@ -542,6 +563,7 @@ pub fn App.open_add(mut app: App, source: str) {
     app.dialog = .Add
     app.add_source = source.clone()
     app.add_path = ""
+    app.add_category = ""
     app.add_paused = false
     app.add_field = 0
     app.add_many = []
@@ -645,6 +667,8 @@ pub fn App.key(mut app: App, raw: str) -> batatui.Action {
         .TorrentLimits => { app.own_limits_key(k); return .Redraw }
         .Create => { app.create_key(k); return .Redraw }
         .IpFilter => { app.filter_key(k); return .Redraw }
+        .Tags => { app.tags_key(k); return .Redraw }
+        .EditCategory => { app.edit_category_key(k); return .Redraw }
         .Automation => { app.automation_key(k); return .Redraw }
         .Browse => { app.browse_key(k); return .Redraw }
         // q or F10 again, y or Enter quits; anything else stays.
@@ -703,6 +727,8 @@ pub fn App.key(mut app: App, raw: str) -> batatui.Action {
         "\x13" | "/" => app.searching = true,
         "F9" => app.open_limits(),
         "L" | "l" => app.open_own_limits(),
+        // On a category in the sidebar: that category; else the torrents'.
+        "e" | "E" => if !list && app.side_category() is .Some(c) { app.open_edit_category(c) } else { app.open_tags() },
         "F7" => app.open_automation(),
         "C-P" => app.open_palette(),
         "F11" => { app.options_cursor = 0; app.dialog = .Options },
@@ -745,13 +771,17 @@ pub fn App.key(mut app: App, raw: str) -> batatui.Action {
 pub fn App.add_key(mut app: App, k: str) {
     match k {
         "Esc" => app.dialog = .None,
-        "Tab" => app.add_field = (app.add_field + 1) % 3,
-        "BackTab" => app.add_field = (app.add_field + 2) % 3,
+        "Tab" => app.add_field = (app.add_field + 1) % 4,
+        "BackTab" => app.add_field = (app.add_field + 3) % 4,
+        "Down" => if app.add_field == 1 { app.set_add_category(app.next_category(app.add_category, 1)) },
+        "Up" => if app.add_field == 1 { app.set_add_category(app.next_category(app.add_category, -1)) },
         "C-O" => app.open_browse(true),
         "Enter" => {
+            let category = std.text.trim(app.add_category)
+            if category != "" && !transfusion.config.has_category(app.categories, category) { app.keep_category(category, std.text.trim(app.add_path)) }
             if app.add_many.len() > 0 {
                 let path = std.text.trim(app.add_path)
-                for src in app.add_many { app.outbox.push(.Add { source: src.clone(), save_path: path.clone(), paused: app.add_paused }) }
+                for src in app.add_many { app.outbox.push(.Add { source: src.clone(), save_path: path.clone(), paused: app.add_paused, category: category.clone() }) }
                 app.say(app.with_count("Added {torrents}", app.add_many.len()), false)
                 app.add_many = []
                 app.dialog = .None
@@ -759,18 +789,19 @@ pub fn App.add_key(mut app: App, k: str) {
             }
             let source = std.text.trim(app.add_source)
             if source == "" { app.say("Paste a magnet link, URL, info hash or .torrent path", true); return }
-            app.outbox.push(.Add { source: source.clone(), save_path: std.text.trim(app.add_path), paused: app.add_paused })
+            app.outbox.push(.Add { source: source.clone(), save_path: std.text.trim(app.add_path), paused: app.add_paused, category })
             app.say(app.tf("Added {name}", [("name", transfusion.demo.name_of(source))]), false)
             app.dialog = .None
         }
         "Backspace" => {
             if app.add_field == 0 && app.add_many.len() > 0 { app.add_many = [] }
             else if app.add_field == 0 { app.add_source = drop_last(app.add_source) }
-            else if app.add_field == 1 { app.add_path = drop_last(app.add_path) }
+            else if app.add_field == 1 { app.set_add_category(drop_last(app.add_category)) }
+            else if app.add_field == 2 { app.add_path = drop_last(app.add_path) }
         }
-        "C-U" => { if app.add_field == 0 { app.add_source = ""; app.add_many = [] } else if app.add_field == 1 { app.add_path = "" } }
+        "C-U" => { if app.add_field == 0 { app.add_source = ""; app.add_many = [] } else if app.add_field == 1 { app.set_add_category("") } else if app.add_field == 2 { app.add_path = "" } }
         " " => {
-            if app.add_field == 2 { app.add_paused = !app.add_paused }
+            if app.add_field == 3 { app.add_paused = !app.add_paused }
             else { app.type_text(" ") }
         }
         _ => if printable(k) { app.type_text(k) },
@@ -782,7 +813,206 @@ pub fn App.type_text(mut app: App, s: str) {
         // A source typed by hand replaces the files picked.
         if app.add_many.len() > 0 { app.add_many = []; app.add_source = "" }
         app.add_source.push(s)
-    } else if app.add_field == 1 { app.add_path.push(s) }
+    } else if app.add_field == 1 { app.set_add_category("${app.add_category}$s") }
+    else if app.add_field == 2 { app.add_path.push(s) }
+}
+
+/// The Add dialog's category is now `name`: the save path follows it,
+/// unless one was typed.
+pub fn App.set_add_category(mut app: App, name: str) {
+    if std.text.trim(app.add_path) == app.category_path(app.add_category) { app.add_path = app.category_path(name) }
+    app.add_category = name.clone()
+}
+
+// ---------------------------------------------------------------- categories
+
+/// Every category: those made, in order, then any only torrents name.
+pub fn App.category_names(app: App) -> Vec<str> {
+    let out: Vec<str> = []
+    for c in app.categories { out.push(c.name.clone()) }
+    for r in app.snap.rows { if r.category != "" && !out.contains(r.category) { out.push(r.category.clone()) } }
+    out
+}
+
+/// Where a category's torrents go: its folder, or for a new one a folder
+/// of its name in Downloads; "" for none (the default).
+pub fn App.category_path(app: App, name: str) -> str {
+    let n = std.text.trim(name)
+    if n == "" { return "" }
+    for c in app.categories { if c.name == n { return c.path.clone() } }
+    "~/Downloads/$n"
+}
+
+/// The category `step` places from `name` in the list (none first).
+pub fn App.next_category(app: App, name: str, step: i64) -> str {
+    let all: Vec<str> = [""]
+    for c in app.category_names() { all.push(c.clone()) }
+    let at: u64 = 0
+    for k in 0..all.len() { if all[k] == std.text.trim(name) { at = k } }
+    let n = all.len().to_i64()
+    all[(((at.to_i64() + step) % n + n) % n).to_u64()].clone()
+}
+
+/// Make or change category `name` with folder `path`.
+pub fn App.keep_category(mut app: App, name: str, path: str) {
+    for k in 0..app.categories.len() {
+        if app.categories[k].name == name { app.categories[k].path = path.clone(); return }
+    }
+    app.categories.push(transfusion.config.Category { name: name.clone(), path: path.clone() })
+}
+
+/// The category under the sidebar's cursor, if it is one (not All or
+/// Uncategorized).
+pub fn App.side_category(app: App) -> Option<str> {
+    let items = app.side_items()
+    if app.side_cursor >= items.len() { return .None }
+    let it = items[app.side_cursor]
+    if it.section == .Category && !it.heading && it.value is .Some(c) && c != "" { return .Some(c.clone()) }
+    .None
+}
+
+/// The torrents in category `name`.
+pub fn App.in_category(app: App, name: str) -> Vec<u64> {
+    let out: Vec<u64> = []
+    for r in app.snap.rows { if r.category == name { out.push(r.id) } }
+    out
+}
+
+/// The Category and Tags dialog for the selected or marked torrents.
+pub fn App.open_tags(mut app: App) {
+    let ids = app.targets()
+    if ids.len() == 0 { app.say("Nothing selected", true); return }
+    let first = match app.row_index(ids[0]) { .Some(i) => app.snap.rows[i].clone(), .None => return }
+    app.cat_mixed = false
+    let common = first.tags.clone()
+    for id in ids {
+        if app.row_index(id) is .Some(i) {
+            if app.snap.rows[i].category != first.category { app.cat_mixed = true }
+            let still: Vec<str> = []
+            for t in common { if app.snap.rows[i].tags.contains(t) { still.push(t.clone()) } }
+            common = still
+        }
+    }
+    app.tag_ids = ids
+    app.cat_input = if app.cat_mixed { "" } else { first.category.clone() }
+    app.cat_path = app.category_path(app.cat_input)
+    app.tags_common = common.clone()
+    app.tag_input = std.text.join(common, " ")
+    app.cat_move = true
+    app.cat_touched = false
+    app.tag_field = 0
+    app.dialog = .Tags
+}
+
+priv fn App.set_cat_input(mut app: App, name: str) {
+    app.cat_input = name.clone()
+    app.cat_path = app.category_path(name)
+    app.cat_touched = true
+}
+
+pub fn App.tags_key(mut app: App, k: str) {
+    let f = app.tag_field
+    match k {
+        "Esc" => app.dialog = .None,
+        "Tab" => app.tag_field = (f + 1) % 4,
+        "BackTab" => app.tag_field = (f + 3) % 4,
+        "Down" => if f == 0 { app.set_cat_input(app.next_category(app.cat_input, 1)) } else { app.tag_field = (f + 1) % 4 },
+        "Up" => if f == 0 { app.set_cat_input(app.next_category(app.cat_input, -1)) } else { app.tag_field = (f + 3) % 4 },
+        "Enter" => app.apply_tags(),
+        "Backspace" => {
+            if f == 0 { app.set_cat_input(drop_last(app.cat_input)) }
+            else if f == 1 { app.cat_path = drop_last(app.cat_path); app.cat_touched = true }
+            else if f == 2 { app.tag_input = drop_last(app.tag_input) }
+        }
+        "C-U" => {
+            if f == 0 { app.set_cat_input("") }
+            else if f == 1 { app.cat_path = ""; app.cat_touched = true }
+            else if f == 2 { app.tag_input = "" }
+        }
+        _ => {
+            if f == 3 { if k == " " { app.cat_move = !app.cat_move } }
+            else if printable(k) || k == " " {
+                if f == 0 { app.set_cat_input("${app.cat_input}$k") }
+                else if f == 1 { app.cat_path.push(k); app.cat_touched = true }
+                else { app.tag_input.push(k) }
+            }
+        }
+    }
+}
+
+/// Enter in the Category and Tags dialog.
+pub fn App.apply_tags(mut app: App) {
+    let name = std.text.trim(app.cat_input)
+    let path = std.text.trim(app.cat_path)
+    if name != "" && (app.cat_touched || !transfusion.config.has_category(app.categories, name)) { app.keep_category(name, path) }
+    if app.cat_touched {
+        app.outbox.push(.SetCategory { ids: app.tag_ids.clone(), category: name.clone(), move_to: if app.cat_move && name != "" { path } else { "" } })
+    }
+    let typed = transfusion.model.tags_of(app.tag_input)
+    let add: Vec<str> = []
+    for t in typed { if !app.tags_common.contains(t) { add.push(t.clone()) } }
+    let remove: Vec<str> = []
+    for t in app.tags_common { if !typed.contains(t) { remove.push(t.clone()) } }
+    if add.len() > 0 || remove.len() > 0 { app.outbox.push(.SetTags { ids: app.tag_ids.clone(), add, remove }) }
+    app.dialog = .None
+}
+
+/// The Edit Category dialog, from the sidebar.
+pub fn App.open_edit_category(mut app: App, name: str) {
+    app.edit_cat = name.clone()
+    app.edit_name = name.clone()
+    app.edit_path = app.category_path(name)
+    app.edit_field = 0
+    app.dialog = .EditCategory
+}
+
+pub fn App.edit_category_key(mut app: App, k: str) {
+    match k {
+        "Esc" => app.dialog = .None,
+        "Tab" | "BackTab" | "Down" | "Up" => app.edit_field = 1 - app.edit_field,
+        "Enter" => app.save_category(),
+        "F8" | "Del" => app.remove_category(),
+        "Backspace" => if app.edit_field == 0 { app.edit_name = drop_last(app.edit_name) } else { app.edit_path = drop_last(app.edit_path) },
+        "C-U" => if app.edit_field == 0 { app.edit_name = "" } else { app.edit_path = "" },
+        _ => if printable(k) || k == " " { if app.edit_field == 0 { app.edit_name.push(k) } else { app.edit_path.push(k) } },
+    }
+}
+
+/// Enter in Edit Category: a new name and folder. Its torrents follow a
+/// rename; their files stay where they are.
+pub fn App.save_category(mut app: App) {
+    let old = app.edit_cat.clone()
+    let name = std.text.trim(app.edit_name)
+    if name == "" { app.say("A category needs a name", true); return }
+    if name != old && transfusion.config.has_category(app.categories, name) { app.say(app.tf("There is a category {name} already", [("name", name)]), true); return }
+    let path = std.text.trim(app.edit_path)
+    let found = false
+    for k in 0..app.categories.len() {
+        if app.categories[k].name == old {
+            app.categories[k] = transfusion.config.Category { name: name.clone(), path: path.clone() }
+            found = true
+        }
+    }
+    if !found { app.categories.push(transfusion.config.Category { name: name.clone(), path }) }
+    if name != old {
+        let ids = app.in_category(old)
+        if ids.len() > 0 { app.outbox.push(.SetCategory { ids, category: name.clone(), move_to: "" }) }
+        if app.category is .Some(c) && c == old { app.category = .Some(name) }
+    }
+    app.dialog = .None
+}
+
+/// F8 in Edit Category: gone, its torrents uncategorized (their files stay).
+pub fn App.remove_category(mut app: App) {
+    let old = app.edit_cat.clone()
+    let kept: Vec<transfusion.config.Category> = []
+    for c in app.categories { if c.name != old { kept.push(c.clone()) } }
+    app.categories = kept
+    let ids = app.in_category(old)
+    if ids.len() > 0 { app.outbox.push(.SetCategory { ids, category: "", move_to: "" }) }
+    if app.category is .Some(c) && c == old { app.category = .None }
+    app.say(app.tf("Removed the category {name}", [("name", old)]), false)
+    app.dialog = .None
 }
 
 // ---------------------------------------------------------------- browser
@@ -1336,7 +1566,7 @@ pub struct PaletteItem {
 }
 
 /// Label, the key shown, and the key replayed.
-pub const PALETTE_COMMANDS: [str; 84] = [
+pub const PALETTE_COMMANDS: [str; 87] = [
     "Add a torrent", "F2", "F2",
     "Open a .torrent file from a folder", "F3", "F3",
     "Create a torrent from a file or folder", "Ctrl+N", "C-N",
@@ -1354,6 +1584,7 @@ pub const PALETTE_COMMANDS: [str; 84] = [
     "Find by name", "Ctrl+S", "\x13",
     "Speed limits", "F9", "F9",
     "Speed limits for the selected torrents", "L", "L",
+    "Category and tags of the selected torrents", "e", "e",
     "Automation: move when done, watch folder, command", "F7", "F7",
     "Options", "F11", "F11",
     "Columns", "v", "v",
@@ -1745,6 +1976,18 @@ pub fn App.mouse(mut app: App, button: u64, x: u64, y: u64, released: bool) -> b
         let delta: i64 = if button == 64 { -3 } else { 3 }
         if app.sidebar_area.contains(x, y) { app.move_side(delta) } else { app.move_list(delta) }
         return .Redraw
+    }
+    // A right click on a category in the sidebar edits it.
+    if button == 2 && app.sidebar_area.contains(x, y) {
+        let items = app.side_items()
+        let i = y - app.sidebar_area.y + app.side_offset
+        if i < items.len() && items[i].section == .Category && items[i].value is .Some(c) && c != "" {
+            app.side_cursor = i
+            app.focus = .Sidebar
+            app.open_edit_category(c)
+            return .Redraw
+        }
+        return .Continue
     }
     // A right click on the list's header picks columns, as in qBittorrent.
     if button == 2 && app.table_area.contains(x, y) && y == app.table_area.y { app.open_columns(); return .Redraw }

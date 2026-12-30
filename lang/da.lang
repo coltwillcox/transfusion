@@ -10,6 +10,9 @@
 msgid  %N name  %F file or folder  %D its folder  %I info-hash  %Z size
 msgstr %N navn  %F fil eller mappe  %D dens mappe  %I info-hash  %Z størrelse
 
+msgid  A category needs a name
+msgstr En kategori skal have et navn
+
 msgid  Active
 msgstr Aktive
 
@@ -160,6 +163,18 @@ msgstr Kategorier
 msgid  Category
 msgstr Kategori
 
+msgid  Category and Tags
+msgstr Kategori og mærker
+
+msgid  Category and tags of the selected torrents
+msgstr Kategori og mærker for de valgte torrents
+
+msgid  Category and tags; on a category: edit it
+msgstr Kategori og mærker; på en kategori: rediger den
+
+msgid  Category:
+msgstr Kategori:
+
 msgid  Category: {name}
 msgstr Kategori: {name}
 
@@ -269,6 +284,9 @@ msgstr Download og deling stopper til næste start.
 msgid  Drives
 msgstr Drev
 
+msgid  Edit Category
+msgstr Rediger kategori
+
 msgid  Error
 msgstr Fejl
 
@@ -328,6 +346,9 @@ msgstr FLAD LINJE: ingen peers forbundet
 
 msgid  Focus
 msgstr Fokus
+
+msgid  Folder
+msgstr Mappe
 
 msgid  For this session only
 msgstr Kun for denne session
@@ -446,6 +467,9 @@ msgstr Besked
 msgid  Metadata
 msgstr Metadata
 
+msgid  Mixed; type or ↑↓ to set one
+msgstr Blandede; skriv eller ↑↓ for at vælge
+
 msgid  Monday
 msgstr Mandag
 
@@ -460,6 +484,9 @@ msgstr Flyt
 
 msgid  Move down in the queue
 msgstr Flyt ned i køen
+
+msgid  Move their files to the category's folder
+msgstr Flyt deres filer til kategoriens mappe
 
 msgid  Move to the bottom of the queue
 msgstr Flyt nederst i køen
@@ -523,6 +550,9 @@ msgstr Ingen overvåget mappe
 
 msgid  none
 msgstr ingen
+
+msgid  None (↑↓ to choose)
+msgstr Ingen (↑↓ for at vælge)
 
 msgid  Normal
 msgstr Normal
@@ -705,6 +735,9 @@ msgstr Fjern torrent
 msgid  Remove with files
 msgstr Fjern med filer
 
+msgid  Removed the category {name}
+msgstr Fjernede kategorien {name}
+
 msgid  Removed {torrents}
 msgstr Fjernede {torrents}
 
@@ -801,6 +834,9 @@ msgstr Sortér efter forrige / næste kolonne
 msgid  Sort by {column}
 msgstr Sortér efter {column}
 
+msgid  Space or comma between
+msgstr Mellemrum eller komma imellem
+
 msgid  Speed
 msgstr Hastighed
 
@@ -846,6 +882,9 @@ msgstr Mærker
 msgid  Terminal's own
 msgstr Terminalens egen
 
+msgid  The default folder
+msgstr Standardmappen
+
 msgid  The name always shows
 msgstr Navnet vises altid
 
@@ -854,6 +893,9 @@ msgstr Tema
 
 msgid  Theme: {name}
 msgstr Tema: {name}
+
+msgid  There is a category {name} already
+msgstr Kategorien {name} findes allerede
 
 msgid  This help
 msgstr Denne hjælp
@@ -1006,6 +1048,9 @@ msgstr {seeds} donorer, {peers} forbundet
 
 msgid  {size} received
 msgstr {size} modtaget
+
+msgid  {torrents} in it; their files stay where they are
+msgstr {torrents} i den; filerne bliver, hvor de er
 
 msgctxt column
 msgid  Seeds

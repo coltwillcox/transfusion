@@ -10,6 +10,9 @@
 msgid  %N name  %F file or folder  %D its folder  %I info-hash  %Z size
 msgstr %N nome  %F arquivo ou pasta  %D a pasta dele  %I info-hash  %Z tamanho
 
+msgid  A category needs a name
+msgstr Uma categoria precisa de um nome
+
 msgid  Active
 msgstr Ativos
 
@@ -160,6 +163,18 @@ msgstr Categorias
 msgid  Category
 msgstr Categoria
 
+msgid  Category and Tags
+msgstr Categoria e etiquetas
+
+msgid  Category and tags of the selected torrents
+msgstr Categoria e etiquetas dos torrents escolhidos
+
+msgid  Category and tags; on a category: edit it
+msgstr Categoria e etiquetas; numa categoria: editá-la
+
+msgid  Category:
+msgstr Categoria:
+
 msgid  Category: {name}
 msgstr Categoria: {name}
 
@@ -269,6 +284,9 @@ msgstr Downloads e semeadura param até a próxima abertura.
 msgid  Drives
 msgstr Unidades
 
+msgid  Edit Category
+msgstr Editar categoria
+
 msgid  Error
 msgstr Erro
 
@@ -328,6 +346,9 @@ msgstr LINHA RETA: nenhum par conectado
 
 msgid  Focus
 msgstr Foco
+
+msgid  Folder
+msgstr Pasta
 
 msgid  For this session only
 msgstr Só para esta sessão
@@ -446,6 +467,9 @@ msgstr Mensagem
 msgid  Metadata
 msgstr Metadados
 
+msgid  Mixed; type or ↑↓ to set one
+msgstr Diferentes; digite ou ↑↓ para escolher
+
 msgid  Monday
 msgstr Segunda
 
@@ -460,6 +484,9 @@ msgstr Mover
 
 msgid  Move down in the queue
 msgstr Descer na fila
+
+msgid  Move their files to the category's folder
+msgstr Mover os arquivos para a pasta da categoria
 
 msgid  Move to the bottom of the queue
 msgstr Mover para o fim da fila
@@ -523,6 +550,9 @@ msgstr Nenhuma pasta monitorada
 
 msgid  none
 msgstr nenhum
+
+msgid  None (↑↓ to choose)
+msgstr Nenhuma (↑↓ para escolher)
 
 msgid  Normal
 msgstr Normal
@@ -705,6 +735,9 @@ msgstr Remover torrent
 msgid  Remove with files
 msgstr Remover com os arquivos
 
+msgid  Removed the category {name}
+msgstr Categoria {name} removida
+
 msgid  Removed {torrents}
 msgstr Removido: {torrents}
 
@@ -801,6 +834,9 @@ msgstr Ordenar pela coluna anterior / seguinte
 msgid  Sort by {column}
 msgstr Ordenar por {column}
 
+msgid  Space or comma between
+msgstr Espaço ou vírgula entre elas
+
 msgid  Speed
 msgstr Velocidade
 
@@ -846,6 +882,9 @@ msgstr Etiquetas
 msgid  Terminal's own
 msgstr O do terminal
 
+msgid  The default folder
+msgstr A pasta padrão
+
 msgid  The name always shows
 msgstr O nome sempre aparece
 
@@ -854,6 +893,9 @@ msgstr Tema
 
 msgid  Theme: {name}
 msgstr Tema: {name}
+
+msgid  There is a category {name} already
+msgstr Já existe a categoria {name}
 
 msgid  This help
 msgstr Esta ajuda
@@ -1006,6 +1048,9 @@ msgstr {seeds} doadores, {peers} conectados
 
 msgid  {size} received
 msgstr {size} recebidos
+
+msgid  {torrents} in it; their files stay where they are
+msgstr {torrents} nela; os arquivos ficam onde estão
 
 msgctxt column
 msgid  Seeds

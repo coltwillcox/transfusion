@@ -4,6 +4,10 @@ namespace transfusion.config
 // (`dir_on`). Plain data in the file's own words, theme and column names as
 // keys, so this module knows nothing of the UI; the UI maps them.
 
+/// A category and the folder its torrents are saved in ("" for the
+/// default one).
+pub struct Category { pub name: str, pub path: str = "" }
+
 /// What Transfusion keeps between runs.
 pub struct Settings {
     /// A theme's key: its name in lowercase, spaces as dashes.
@@ -47,6 +51,8 @@ pub struct Settings {
     pub move_done_to: str = "",
     pub run_when_done: str = "",
     pub watch_folder: str = "",
+    /// In the order made; names are unique.
+    pub categories: Vec<Category> = [],
 }
 
 /// Settings as read, and what could not be used.
@@ -157,6 +163,19 @@ pub fn decode(text: str) -> Loaded {
             }
         } else {
             out.problems.push("automation must be a table")
+        }
+    }
+    if doc.get("categories") is .Some(q) {
+        match q {
+            .Table { entries } => for en in entries {
+                let name = std.text.trim(en.key)
+                if name == "" { continue }
+                match en.value {
+                    .Str { v } => if !has_category(out.settings.categories, name) { out.settings.categories.push(Category { name, path: v.clone() }) },
+                    _ => out.problems.push("categories.${en.key} must be a folder, as text"),
+                }
+            },
+            _ => out.problems.push("categories must be a table"),
         }
     }
     if doc.get("ip_filter") is .Some(q) {
@@ -339,7 +358,17 @@ pub fn encode(s: Settings) -> str {
     out.push("# compressed (IPv4 ranges). Enter on F11's IP filter row sets both.\n")
     out.push("enabled = ${s.ip_filter_on}\n")
     out.push("path = ${quote(s.ip_filter)}\n")
+    if s.categories.len() > 0 {
+        out.push("\n[categories]\n")
+        out.push("# A category's name and the folder its torrents go to (\"\" for the default).\n")
+        for c in s.categories { out.push("${quote(c.name)} = ${quote(c.path)}\n") }
+    }
     out
+}
+
+pub fn has_category(list: [Category], name: str) -> bool {
+    for c in list { if c.name == name { return true } }
+    false
 }
 
 /// A TOML basic string.

@@ -220,6 +220,20 @@ pub fn Demo.apply(mut d: Demo, cmd: transfusion.model.Command) {
         .Queue { .. } => {},
         .SetSequential { .. } => {},
         .SetFirstLast { .. } => {},
+        .SetCategory { ids, category, move_to } => for id in ids {
+            if d.find(id) is .Some(i) {
+                d.torrents[i].row.category = category.clone()
+                if std.text.trim(move_to) != "" { d.torrents[i].row.save_path = move_to.clone() }
+            }
+        },
+        .SetTags { ids, add, remove } => for id in ids {
+            if d.find(id) is .Some(i) {
+                let kept: Vec<str> = []
+                for t in d.torrents[i].row.tags { if !remove.contains(t) && !add.contains(t) { kept.push(t.clone()) } }
+                for t in add { kept.push(t.clone()) }
+                d.torrents[i].row.tags = kept
+            }
+        },
         .SetTorrentLimits { ids, down, up } => for id in ids {
             if d.find(id) is .Some(i) {
                 d.torrents[i].row.down_limit = down
@@ -247,12 +261,13 @@ pub fn Demo.apply(mut d: Demo, cmd: transfusion.model.Command) {
                 d.making_size = (300 + d.next() % 2500) * MIB
             }
         }
-        .Add { source, save_path, paused } => {
+        .Add { source, save_path, paused, category } => {
             let id = d.next_id
             d.next_id += 1
             let t = fake(id, name_of(source), [], 0, if paused { .OnIce } else { .Metadata }, "tracker.example.org")
             t.row.save_path = if save_path == "" { "~/Downloads" } else { save_path.clone() }
             t.row.added = d.now
+            t.row.category = category.clone()
             t.timer = METADATA_MS
             t.pace = (1 + d.next() % 6) * MIB
             d.torrents.push(move t)

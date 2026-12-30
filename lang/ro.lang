@@ -10,6 +10,9 @@
 msgid  %N name  %F file or folder  %D its folder  %I info-hash  %Z size
 msgstr %N nume  %F fișier sau dosar  %D dosarul lui  %I info-hash  %Z mărime
 
+msgid  A category needs a name
+msgstr O categorie are nevoie de un nume
+
 msgid  Active
 msgstr Active
 
@@ -160,6 +163,18 @@ msgstr Categorii
 msgid  Category
 msgstr Categorie
 
+msgid  Category and Tags
+msgstr Categorie și etichete
+
+msgid  Category and tags of the selected torrents
+msgstr Categoria și etichetele torrentelor alese
+
+msgid  Category and tags; on a category: edit it
+msgstr Categorie și etichete; pe o categorie: editeaz-o
+
+msgid  Category:
+msgstr Categorie:
+
 msgid  Category: {name}
 msgstr Categorie: {name}
 
@@ -270,6 +285,9 @@ msgstr Descărcările și partajarea se opresc până la următoarea pornire.
 msgid  Drives
 msgstr Unități
 
+msgid  Edit Category
+msgstr Editează categoria
+
 msgid  Error
 msgstr Eroare
 
@@ -329,6 +347,9 @@ msgstr LINIE DREAPTĂ: niciun partener conectat
 
 msgid  Focus
 msgstr Focus
+
+msgid  Folder
+msgstr Dosar
 
 msgid  For this session only
 msgstr Doar pentru această sesiune
@@ -447,6 +468,9 @@ msgstr Mesaj
 msgid  Metadata
 msgstr Metadate
 
+msgid  Mixed; type or ↑↓ to set one
+msgstr Diferite; scrieți sau ↑↓ pentru una
+
 msgid  Monday
 msgstr Luni
 
@@ -461,6 +485,9 @@ msgstr Mută
 
 msgid  Move down in the queue
 msgstr Mai jos în coadă
+
+msgid  Move their files to the category's folder
+msgstr Mută fișierele în dosarul categoriei
 
 msgid  Move to the bottom of the queue
 msgstr La sfârșitul cozii
@@ -524,6 +551,9 @@ msgstr Niciun dosar urmărit
 
 msgid  none
 msgstr niciuna
+
+msgid  None (↑↓ to choose)
+msgstr Niciuna (↑↓ pentru a alege)
 
 msgid  Normal
 msgstr Normală
@@ -707,6 +737,9 @@ msgstr Eliminare torrent
 msgid  Remove with files
 msgstr Elimină cu fișierele
 
+msgid  Removed the category {name}
+msgstr Categoria {name} a fost eliminată
+
 msgid  Removed {torrents}
 msgstr Eliminat: {torrents}
 
@@ -803,6 +836,9 @@ msgstr Sortează după coloana anterioară / următoare
 msgid  Sort by {column}
 msgstr Sortează după {column}
 
+msgid  Space or comma between
+msgstr Spațiu sau virgulă între ele
+
 msgid  Speed
 msgstr Viteză
 
@@ -848,6 +884,9 @@ msgstr Etichete
 msgid  Terminal's own
 msgstr Al terminalului
 
+msgid  The default folder
+msgstr Dosarul implicit
+
 msgid  The name always shows
 msgstr Numele se vede mereu
 
@@ -856,6 +895,9 @@ msgstr Temă
 
 msgid  Theme: {name}
 msgstr Temă: {name}
+
+msgid  There is a category {name} already
+msgstr Există deja categoria {name}
 
 msgid  This help
 msgstr Acest ajutor
@@ -1010,6 +1052,9 @@ msgstr {seeds} donatori, {peers} conectați
 
 msgid  {size} received
 msgstr {size} primiți
+
+msgid  {torrents} in it; their files stay where they are
+msgstr {torrents} în ea; fișierele rămân unde sunt
 
 msgctxt column
 msgid  Seeds

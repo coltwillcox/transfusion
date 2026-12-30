@@ -10,6 +10,9 @@
 msgid  %N name  %F file or folder  %D its folder  %I info-hash  %Z size
 msgstr %N név  %F fájl vagy mappa  %D a mappája  %I info-hash  %Z méret
 
+msgid  A category needs a name
+msgstr A kategóriának kell egy név
+
 msgid  Active
 msgstr Aktív
 
@@ -160,6 +163,18 @@ msgstr Kategóriák
 msgid  Category
 msgstr Kategória
 
+msgid  Category and Tags
+msgstr Kategória és címkék
+
+msgid  Category and tags of the selected torrents
+msgstr A kijelölt torrentek kategóriája és címkéi
+
+msgid  Category and tags; on a category: edit it
+msgstr Kategória és címkék; kategórián: szerkesztés
+
+msgid  Category:
+msgstr Kategória:
+
 msgid  Category: {name}
 msgstr Kategória: {name}
 
@@ -269,6 +284,9 @@ msgstr A letöltés és a megosztás a következő indításig leáll.
 msgid  Drives
 msgstr Meghajtók
 
+msgid  Edit Category
+msgstr Kategória szerkesztése
+
 msgid  Error
 msgstr Hiba
 
@@ -328,6 +346,9 @@ msgstr EGYENES VONAL: nincs kapcsolódó partner
 
 msgid  Focus
 msgstr Fókusz
+
+msgid  Folder
+msgstr Mappa
 
 msgid  For this session only
 msgstr Csak erre a munkamenetre
@@ -446,6 +467,9 @@ msgstr Üzenet
 msgid  Metadata
 msgstr Metaadatok
 
+msgid  Mixed; type or ↑↓ to set one
+msgstr Vegyes; írj be egyet, vagy ↑↓
+
 msgid  Monday
 msgstr Hétfő
 
@@ -460,6 +484,9 @@ msgstr Mozgatás
 
 msgid  Move down in the queue
 msgstr Lejjebb a sorban
+
+msgid  Move their files to the category's folder
+msgstr Fájljaik áthelyezése a kategória mappájába
 
 msgid  Move to the bottom of the queue
 msgstr A sor végére
@@ -523,6 +550,9 @@ msgstr Nincs figyelt mappa
 
 msgid  none
 msgstr nincs
+
+msgid  None (↑↓ to choose)
+msgstr Nincs (↑↓ a választáshoz)
 
 msgid  Normal
 msgstr Normál
@@ -705,6 +735,9 @@ msgstr Torrent eltávolítása
 msgid  Remove with files
 msgstr Eltávolítás a fájlokkal
 
+msgid  Removed the category {name}
+msgstr A(z) {name} kategória eltávolítva
+
 msgid  Removed {torrents}
 msgstr Eltávolítva: {torrents}
 
@@ -801,6 +834,9 @@ msgstr Rendezés az előző / következő oszlop szerint
 msgid  Sort by {column}
 msgstr Rendezés: {column}
 
+msgid  Space or comma between
+msgstr Szóköz vagy vessző közöttük
+
 msgid  Speed
 msgstr Sebesség
 
@@ -846,6 +882,9 @@ msgstr Címkék
 msgid  Terminal's own
 msgstr A terminálé
 
+msgid  The default folder
+msgstr Az alapértelmezett mappa
+
 msgid  The name always shows
 msgstr A név mindig látszik
 
@@ -854,6 +893,9 @@ msgstr Téma
 
 msgid  Theme: {name}
 msgstr Téma: {name}
+
+msgid  There is a category {name} already
+msgstr Már van {name} kategória
 
 msgid  This help
 msgstr Ez a súgó
@@ -1006,6 +1048,9 @@ msgstr {seeds} adó, {peers} kapcsolódva
 
 msgid  {size} received
 msgstr {size} fogadva
+
+msgid  {torrents} in it; their files stay where they are
+msgstr Benne: {torrents}; a fájlok maradnak a helyükön
 
 msgctxt column
 msgid  Seeds

@@ -10,6 +10,9 @@
 msgid  %N name  %F file or folder  %D its folder  %I info-hash  %Z size
 msgstr %N ime  %F datoteka ili mapa  %D njezina mapa  %I sažetak  %Z veličina
 
+msgid  A category needs a name
+msgstr Kategorija treba ime
+
 msgid  Active
 msgstr Aktivni
 
@@ -160,6 +163,18 @@ msgstr Kategorije
 msgid  Category
 msgstr Kategorija
 
+msgid  Category and Tags
+msgstr Kategorija i oznake
+
+msgid  Category and tags of the selected torrents
+msgstr Kategorija i oznake odabranih torrenata
+
+msgid  Category and tags; on a category: edit it
+msgstr Kategorija i oznake; na kategoriji: uredi je
+
+msgid  Category:
+msgstr Kategorija:
+
 msgid  Category: {name}
 msgstr Kategorija: {name}
 
@@ -270,6 +285,9 @@ msgstr Preuzimanje i dijeljenje staju do sljedećeg pokretanja.
 msgid  Drives
 msgstr Pogoni
 
+msgid  Edit Category
+msgstr Uredi kategoriju
+
 msgid  Error
 msgstr Pogreška
 
@@ -329,6 +347,9 @@ msgstr RAVNA CRTA: nijedan peer nije povezan
 
 msgid  Focus
 msgstr Fokus
+
+msgid  Folder
+msgstr Mapa
 
 msgid  For this session only
 msgstr Samo za ovu sesiju
@@ -447,6 +468,9 @@ msgstr Poruka
 msgid  Metadata
 msgstr Metapodaci
 
+msgid  Mixed; type or ↑↓ to set one
+msgstr Različite; upišite ili ↑↓ za jednu
+
 msgid  Monday
 msgstr Ponedjeljak
 
@@ -461,6 +485,9 @@ msgstr Pomakni
 
 msgid  Move down in the queue
 msgstr Pomakni dolje u redu
+
+msgid  Move their files to the category's folder
+msgstr Premjesti njihove datoteke u mapu kategorije
 
 msgid  Move to the bottom of the queue
 msgstr Pomakni na dno reda
@@ -524,6 +551,9 @@ msgstr Bez praćene mape
 
 msgid  none
 msgstr bez
+
+msgid  None (↑↓ to choose)
+msgstr Nijedna (↑↓ za odabir)
 
 msgid  Normal
 msgstr Normalan
@@ -707,6 +737,9 @@ msgstr Uklanjanje torrenta
 msgid  Remove with files
 msgstr Ukloni s datotekama
 
+msgid  Removed the category {name}
+msgstr Kategorija {name} uklonjena
+
 msgid  Removed {torrents}
 msgstr Uklonjeno: {torrents}
 
@@ -803,6 +836,9 @@ msgstr Razvrstaj po prethodnom / sljedećem stupcu
 msgid  Sort by {column}
 msgstr Razvrstaj po: {column}
 
+msgid  Space or comma between
+msgstr Razmak ili zarez između
+
 msgid  Speed
 msgstr Brzina
 
@@ -848,6 +884,9 @@ msgstr Oznake
 msgid  Terminal's own
 msgstr Od terminala
 
+msgid  The default folder
+msgstr Zadana mapa
+
 msgid  The name always shows
 msgstr Ime se uvijek prikazuje
 
@@ -856,6 +895,9 @@ msgstr Tema
 
 msgid  Theme: {name}
 msgstr Tema: {name}
+
+msgid  There is a category {name} already
+msgstr Kategorija {name} već postoji
 
 msgid  This help
 msgstr Ova pomoć
@@ -1010,6 +1052,9 @@ msgstr {seeds} darivatelja, {peers} povezano
 
 msgid  {size} received
 msgstr primljeno {size}
+
+msgid  {torrents} in it; their files stay where they are
+msgstr {torrents} u njoj; datoteke ostaju gdje jesu
 
 msgctxt column
 msgid  Seeds
