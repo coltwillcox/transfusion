@@ -133,9 +133,6 @@ msgstr Χάλκινο
 msgid  Browse
 msgstr Αναζήτηση
 
-msgid  C  right-click header
-msgstr C  δεξί κλικ στην κεφαλίδα
-
 msgid  Cancel
 msgstr Ακύρωση
 
@@ -845,6 +842,9 @@ msgstr Χρήση των εναλλακτικών ορίων τώρα
 
 msgid  Use them on a schedule
 msgstr Χρήση τους με πρόγραμμα
+
+msgid  v  right-click header
+msgstr v  δεξί κλικ στην κεφαλίδα
 
 msgid  Vitals
 msgstr Ζωτικά

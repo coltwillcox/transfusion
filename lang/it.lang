@@ -133,9 +133,6 @@ msgstr Bronzo
 msgid  Browse
 msgstr Sfoglia
 
-msgid  C  right-click header
-msgstr C  clic destro sull'intestazione
-
 msgid  Cancel
 msgstr Annulla
 
@@ -845,6 +842,9 @@ msgstr Usa ora i limiti alternativi
 
 msgid  Use them on a schedule
 msgstr Usali secondo un orario
+
+msgid  v  right-click header
+msgstr v  clic destro sull'intestazione
 
 msgid  Vitals
 msgstr Parametri vitali

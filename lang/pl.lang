@@ -133,9 +133,6 @@ msgstr Brąz
 msgid  Browse
 msgstr Przeglądaj
 
-msgid  C  right-click header
-msgstr C  prawy klik na nagłówku
-
 msgid  Cancel
 msgstr Anuluj
 
@@ -847,6 +844,9 @@ msgstr Użyj teraz limitów alternatywnych
 
 msgid  Use them on a schedule
 msgstr Używaj ich według harmonogramu
+
+msgid  v  right-click header
+msgstr v  prawy klik na nagłówku
 
 msgid  Vitals
 msgstr Funkcje życiowe

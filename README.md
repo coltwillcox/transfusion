@@ -99,7 +99,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 - **Transfer list** sorted by any column, by key or header click; columns drop as the window narrows, the name never
 - **Blood bag progress**: each torrent fills an IV bag in eighths of a cell; while it downloads, the blood runs dark to arterial red in Transfusion, magenta to cyan in the neon themes. F11 swaps them for plain bars
 - **Donor card** (`b`): everything given and taken since the first run, kept between runs; awards at 1, 10, 50, 100, 500 and 1024 GiB donated, as for blood donors, with a bag filling toward the next; the best speeds as arcade high scores
-- **Columns** shown, hidden and reordered with `C` or a right-click on the header
+- **Columns** shown, hidden and reordered with `v` or a right-click on the header
 - **Marks** with Space or Insert, so pause, resume, recheck and remove act on many at once; Ctrl+A marks all
 - **Find by name** with Ctrl+S or `/`
 
@@ -178,7 +178,7 @@ F1 lists them all inside Transfusion.
 | `F9` / `t` | Speed limits / alternative limits on or off |
 | `L` / `l` | Speed limits of their own for the selected torrents |
 | `F11` | Options |
-| `C` | Columns |
+| `v` / `V` | Columns |
 | `b` | Donor card |
 | `Ctrl+S` / `/` | Find by name |
 | `Space` / `Insert` | Mark rows; `Esc` clears |

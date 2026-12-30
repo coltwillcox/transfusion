@@ -133,9 +133,6 @@ msgstr Bronze
 msgid  Browse
 msgstr Parcourir
 
-msgid  C  right-click header
-msgstr C  clic droit sur l'en-tête
-
 msgid  Cancel
 msgstr Annuler
 
@@ -845,6 +842,9 @@ msgstr Utiliser les limites alternatives maintenant
 
 msgid  Use them on a schedule
 msgstr Les utiliser selon un horaire
+
+msgid  v  right-click header
+msgstr v  clic droit sur l'en-tête
 
 msgid  Vitals
 msgstr Constantes

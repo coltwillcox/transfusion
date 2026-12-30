@@ -119,7 +119,7 @@ def wanted(s):
 EXTRA = ["PEAK DOWNLOAD", "PEAK UPLOAD", "MOST DONATED", "Working", "Not working", "Updating", "Not contacted",
          "Categories", "Path", "Priority", "always", "none", "hidden", "shown", "Colors",
          "For this session only", "Not saved: no folder for settings (is HOME set?)", "Not saved: fix or remove", "Saved on quit to",
-         "F2  a  paste", "C  right-click header", "Mouse", "unlimited", "Type to filter by name"]
+         "F2  a  paste", "v  right-click header", "Mouse", "unlimited", "Type to filter by name"]
 
 
 def ids():

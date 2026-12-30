@@ -133,9 +133,6 @@ msgstr Bronze
 msgid  Browse
 msgstr Durchsuchen
 
-msgid  C  right-click header
-msgstr C  Rechtsklick auf Kopfzeile
-
 msgid  Cancel
 msgstr Abbrechen
 
@@ -845,6 +842,9 @@ msgstr Die alternativen Limits jetzt verwenden
 
 msgid  Use them on a schedule
 msgstr Nach Zeitplan verwenden
+
+msgid  v  right-click header
+msgstr v  Rechtsklick auf Kopfzeile
 
 msgid  Vitals
 msgstr Vitalwerte

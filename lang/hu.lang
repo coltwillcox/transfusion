@@ -133,9 +133,6 @@ msgstr Bronz
 msgid  Browse
 msgstr Tallózás
 
-msgid  C  right-click header
-msgstr C  jobb klikk a fejlécen
-
 msgid  Cancel
 msgstr Mégse
 
@@ -845,6 +842,9 @@ msgstr Az alternatív korlátok használata most
 
 msgid  Use them on a schedule
 msgstr Használat ütemezés szerint
+
+msgid  v  right-click header
+msgstr v  jobb klikk a fejlécen
 
 msgid  Vitals
 msgstr Életjelek

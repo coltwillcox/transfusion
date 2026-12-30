@@ -133,9 +133,6 @@ msgstr Bronse
 msgid  Browse
 msgstr Bla
 
-msgid  C  right-click header
-msgstr C  høyreklikk på overskrift
-
 msgid  Cancel
 msgstr Avbryt
 
@@ -845,6 +842,9 @@ msgstr Bruk de alternative grensene nå
 
 msgid  Use them on a schedule
 msgstr Bruk dem etter en tidsplan
+
+msgid  v  right-click header
+msgstr v  høyreklikk på overskrift
 
 msgid  Vitals
 msgstr Vitale tegn

@@ -133,9 +133,6 @@ msgstr Brons
 msgid  Browse
 msgstr Bladeren
 
-msgid  C  right-click header
-msgstr C  rechtsklik op kop
-
 msgid  Cancel
 msgstr Annuleren
 
@@ -845,6 +842,9 @@ msgstr De alternatieve limieten nu gebruiken
 
 msgid  Use them on a schedule
 msgstr Ze volgens een schema gebruiken
+
+msgid  v  right-click header
+msgstr v  rechtsklik op kop
 
 msgid  Vitals
 msgstr Vitale functies

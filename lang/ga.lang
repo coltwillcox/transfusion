@@ -133,9 +133,6 @@ msgstr Cré-umha
 msgid  Browse
 msgstr Brabhsáil
 
-msgid  C  right-click header
-msgstr C  deaschliceáil ar cheannteideal
-
 msgid  Cancel
 msgstr Cealaigh
 
@@ -851,6 +848,9 @@ msgstr Úsáid na teorainneacha malartacha anois
 
 msgid  Use them on a schedule
 msgstr Úsáid iad de réir sceidil
+
+msgid  v  right-click header
+msgstr v  deaschliceáil ar cheannteideal
 
 msgid  Vitals
 msgstr Comharthaí beatha

@@ -134,9 +134,6 @@ msgstr Бронза
 msgid  Browse
 msgstr Прегледај
 
-msgid  C  right-click header
-msgstr C  десни клик на заглавље
-
 msgid  Cancel
 msgstr Откажи
 
@@ -848,6 +845,9 @@ msgstr Користи алтернативна ограничења сада
 
 msgid  Use them on a schedule
 msgstr Користи их по распореду
+
+msgid  v  right-click header
+msgstr в  десни клик на заглавље
 
 msgid  Vitals
 msgstr Витални знаци

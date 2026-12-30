@@ -133,9 +133,6 @@ msgstr Bronz
 msgid  Browse
 msgstr Gözat
 
-msgid  C  right-click header
-msgstr C  başlığa sağ tık
-
 msgid  Cancel
 msgstr İptal
 
@@ -845,6 +842,9 @@ msgstr Alternatif sınırları şimdi kullan
 
 msgid  Use them on a schedule
 msgstr Bir programa göre kullan
+
+msgid  v  right-click header
+msgstr v  başlığa sağ tık
 
 msgid  Vitals
 msgstr Yaşamsal

@@ -742,7 +742,7 @@ pub const HELP_KEYS: [str; 56] = [
     "F9", "Speed limits (normal and alternative)",
     "L", "Speed limits for the selected torrents",
     "F11", "Options: theme, background, hints, removing",
-    "C  right-click header", "Columns: show, hide and order",
+    "v  right-click header", "Columns: show, hide and order",
     "t", "Alternative limits on or off",
     "b", "Donor card: what you have given, and the awards",
     "+ -  Space", "In Content: file priority up, down, skip",

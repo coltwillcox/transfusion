@@ -133,9 +133,6 @@ msgstr Bronz
 msgid  Browse
 msgstr Procházet
 
-msgid  C  right-click header
-msgstr C  pravé tlačítko na záhlaví
-
 msgid  Cancel
 msgstr Zrušit
 
@@ -847,6 +844,9 @@ msgstr Použít teď alternativní limity
 
 msgid  Use them on a schedule
 msgstr Používat je podle plánu
+
+msgid  v  right-click header
+msgstr v  pravé tlačítko na záhlaví
 
 msgid  Vitals
 msgstr Životní funkce

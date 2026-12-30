@@ -133,9 +133,6 @@ msgstr Brons
 msgid  Browse
 msgstr Bläddra
 
-msgid  C  right-click header
-msgstr C  högerklick på rubrik
-
 msgid  Cancel
 msgstr Avbryt
 
@@ -845,6 +842,9 @@ msgstr Använd de alternativa gränserna nu
 
 msgid  Use them on a schedule
 msgstr Använd dem enligt schema
+
+msgid  v  right-click header
+msgstr v  högerklick på rubrik
 
 msgid  Vitals
 msgstr Vitalvärden

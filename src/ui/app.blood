@@ -663,7 +663,7 @@ pub fn App.key(mut app: App, raw: str) -> batatui.Action {
         "F3" | "C-O" => app.open_browse(false),
         "F4" | "p" => app.act("pause"),
         "F5" | "s" => app.act("resume"),
-        "F6" | "c" => app.act("recheck"),
+        "F6" | "c" | "C" => app.act("recheck"),
         "F8" | "Del" | "d" => app.open_remove(false),
         "S-Del" | "D" => app.open_remove(true),
         "Tab" => app.focus = match app.focus { .Sidebar => .List, .List => if app.show_details { .Details } else { .Sidebar }, .Details => .Sidebar },
@@ -674,7 +674,7 @@ pub fn App.key(mut app: App, raw: str) -> batatui.Action {
         "F7" => app.open_automation(),
         "C-P" => app.open_palette(),
         "F11" => { app.options_cursor = 0; app.dialog = .Options },
-        "C" => app.open_columns(),
+        "v" | "V" => app.open_columns(),
         "b" => app.dialog = .Donor,
         "C-A" => { app.marked = []; for i in app.view() { app.marked.push(app.snap.rows[i].id) } },
         "t" => app.toggle_alt(),
@@ -1178,7 +1178,7 @@ pub const PALETTE_COMMANDS: [str; 81] = [
     "Speed limits for the selected torrents", "L", "L",
     "Automation: move when done, watch folder, command", "F7", "F7",
     "Options", "F11", "F11",
-    "Columns", "C", "C",
+    "Columns", "v", "v",
     "Donor card: lifetime totals, awards, high scores", "b", "b",
     "Alternative limits on or off", "t", "t",
     "Mark all shown", "Ctrl+A", "C-A",
@@ -1465,7 +1465,7 @@ pub fn App.move_column(mut app: App, up: bool) {
 pub fn App.columns_key(mut app: App, k: str) {
     let n = app.col_order.len()
     match k {
-        "Esc" | "q" | "C" => app.dialog = .None,
+        "Esc" | "q" | "v" | "V" => app.dialog = .None,
         "Down" | "j" | "Tab" => app.col_cursor = (app.col_cursor + 1) % n,
         "Up" | "k" | "BackTab" => app.col_cursor = (app.col_cursor + n - 1) % n,
         "S-Up" | "K" => app.move_column(true),

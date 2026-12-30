@@ -133,9 +133,6 @@ msgstr Бронз
 msgid  Browse
 msgstr Разгледай
 
-msgid  C  right-click header
-msgstr C  десен клик на заглавие
-
 msgid  Cancel
 msgstr Отказ
 
@@ -845,6 +842,9 @@ msgstr Използвай алтернативните ограничения с
 
 msgid  Use them on a schedule
 msgstr Използвай ги по график
+
+msgid  v  right-click header
+msgstr v  десен клик на заглавие
 
 msgid  Vitals
 msgstr Жизнени показатели

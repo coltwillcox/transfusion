@@ -133,9 +133,6 @@ msgstr Bronz
 msgid  Browse
 msgstr Răsfoiește
 
-msgid  C  right-click header
-msgstr C  clic dreapta pe antet
-
 msgid  Cancel
 msgstr Anulează
 
@@ -847,6 +844,9 @@ msgstr Folosește acum limitele alternative
 
 msgid  Use them on a schedule
 msgstr Folosește-le după program
+
+msgid  v  right-click header
+msgstr v  clic dreapta pe antet
 
 msgid  Vitals
 msgstr Semne vitale

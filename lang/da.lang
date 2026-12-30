@@ -133,9 +133,6 @@ msgstr Bronze
 msgid  Browse
 msgstr Gennemse
 
-msgid  C  right-click header
-msgstr C  højreklik på overskrift
-
 msgid  Cancel
 msgstr Annuller
 
@@ -845,6 +842,9 @@ msgstr Brug de alternative grænser nu
 
 msgid  Use them on a schedule
 msgstr Brug dem efter en tidsplan
+
+msgid  v  right-click header
+msgstr v  højreklik på overskrift
 
 msgid  Vitals
 msgstr Vitale tegn

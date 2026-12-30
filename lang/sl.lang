@@ -133,9 +133,6 @@ msgstr Bron
 msgid  Browse
 msgstr Prebrskaj
 
-msgid  C  right-click header
-msgstr C  desni klik na glavo
-
 msgid  Cancel
 msgstr Prekliči
 
@@ -849,6 +846,9 @@ msgstr Uporabi nadomestne omejitve zdaj
 
 msgid  Use them on a schedule
 msgstr Uporabljaj jih po urniku
+
+msgid  v  right-click header
+msgstr v  desni klik na glavo
 
 msgid  Vitals
 msgstr Vitalni znaki

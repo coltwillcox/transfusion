@@ -727,7 +727,10 @@ test "hidden columns leave the list, and room goes to the ones still shown" {
 
 test "the column picker shows, hides and moves columns, and resets" {
     let r = transfusion.Runner.new()
+    // C is a second key for Recheck now, not Columns.
     press(mut r, ["C"])
+    assert r.app.dialog == .None && r.app.notice.contains("Blood test")
+    press(mut r, ["v"])
     assert r.app.dialog == .Columns
     let s = screen(mut r, 140, 36)
     assert s.contains("╭ Columns ")
@@ -750,7 +753,7 @@ test "the column picker shows, hides and moves columns, and resets" {
     let header = screen(mut r, 140, 36).lines()[r.app.table_area.y].clone()
     assert header.find("Status")? < header.find("Progress")?
     // The name cannot go; R brings everything back.
-    press(mut r, ["C", "k", " "])
+    press(mut r, ["V", "k", " "])
     assert r.app.notice_error
     press(mut r, ["R", "\x1b"])
     assert r.app.col_order == [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
@@ -760,7 +763,7 @@ test "the column picker shows, hides and moves columns, and resets" {
 test "a narrow list marks shown columns it has no room for" {
     let r = transfusion.Runner.new()
     let _ = screen(mut r, 100, 30)
-    press(mut r, ["C"])
+    press(mut r, ["v"])
     let s = screen(mut r, 100, 30)
     assert s.contains("no room")
 }
