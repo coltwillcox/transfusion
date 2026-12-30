@@ -904,6 +904,12 @@ test "queue keys, the piece-order toggles and the queue options send commands" {
     assert app.queueing.uploads == 99
     let s = app.settings()
     assert !s.queueing && s.max_downloads == 4 && s.max_uploads == 99
+    // Preallocation: off, then on, and the engine told.
+    app.outbox = []
+    assert app.option_value(PREALLOCATE_ROW) == "Off"
+    app.change_option(PREALLOCATE_ROW, 1)
+    assert app.option_value(PREALLOCATE_ROW) == "On" && app.settings().preallocate
+    assert app.outbox.len() == 1 && app.outbox[0] is .SetPreallocate(true)
 }
 
 test "the # column shows queue places, and seeds a star" {

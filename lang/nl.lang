@@ -719,6 +719,9 @@ msgstr Poort {port} open
 msgid  POST
 msgstr POST
 
+msgid  Preallocate files
+msgstr Bestanden vooraf toewijzen
+
 msgid  Press Del to enter Setup, any other key to skip
 msgstr Del voor Setup, een andere toets om over te slaan
 

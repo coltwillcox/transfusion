@@ -115,7 +115,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 - **Remove**, with or without the files
 - **Speed limits** (F9), normal and alternative, switched with `t`, and per torrent (`L`)
 - **Command palette** (Ctrl+P): every action, filter, tab, sort and theme, found by typing
-- **Options** (F11): 19 themes, the terminal's own background, blood bags or plain bars, key hints, confirmation before removing and before quitting, the IP filter on or off
+- **Options** (F11): 19 themes, the terminal's own background, blood bags or plain bars, key hints, confirmation before removing and before quitting, the IP filter on or off, preallocating files
 - **Settings kept** in `config.toml` - options, automation, columns, sort and the details panel - in `~/.config/transfusion/` on Linux, `~/Library/Application Support/transfusion/` on macOS, `%APPDATA%\transfusion\` on Windows; written as soon as a change is done (a dialog closed, a sort or column changed), so a crash keeps them
 
 ### 🖱️ Everywhere
@@ -142,6 +142,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 - **Sequential download** and **first and last pieces first**, per torrent, from the command palette (Ctrl+P)
 - **Super seeding** (BEP 16), per torrent, from the command palette: once a torrent is whole, a peer that connects is shown one piece at a time, the rarest, and the next only once it has that one, so a first seed sends each piece out about once and the swarm spreads it; turned off, those peers are told of the rest. Never for a torrent still downloading; kept between runs
 - **Web seeds** (BEP 19): a torrent's `url-list` servers send whole pieces over HTTP or HTTPS alongside peers, by byte ranges of its files (up to four seeds, three pieces at once); checked like any piece, counted in the speed and held to the limits, a seed that fails left longer each time; listed in the Trackers tab as Web, with what each sent or why not
+- **Preallocation** (off until F11's Preallocate files row turns it on): a torrent's files get their full size once it is checked, before their pieces come, skipped files left out; on Linux the space is reserved (`posix_fallocate`), so a full disk is the torrent's error at once, not partway through; elsewhere the files are extended. Kept as `[downloads]` in `config.toml`
 - **File priorities** in the Content tab: skipped files are never fetched and do not count toward size or progress, high ones come first; kept between runs
 - **Automation** (F7): a finished download moves to another folder (a rename, or a copy to another drive), then a command of yours runs, with `%N` its name, `%F` its file or folder, `%D` that folder, `%I` the info-hash and `%Z` the size, passed safely to `sh -c` (or `cmd /c`); and a watched folder's .torrent files are added, then renamed `.torrent.added`. Moves and commands run on the worker tasks, so a slow copy never freezes the interface
 - **`transfusion info FILE.torrent`** - name, info-hash, size and pieces, privacy, trackers by tier, web seeds and files
@@ -235,9 +236,9 @@ blood lint                                  # check the style
 | `lang/` | Translations in fm84's `.lang` format; `sr-cyrl.lang` is made from `sr.lang` by `tools/lang.py` |
 | `src/bencode/` | Bencode: a lenient reader that keeps every value's bytes, a canonical writer |
 | `src/meta/` | .torrent files: pieces, files, trackers, safe names, the info-hash; magnets; making new ones |
-| `src/storage/` | Data on disk: recheck, and writing checked pieces into their files |
+| `src/storage/` | Data on disk: recheck, writing checked pieces into their files, and preallocating them |
 | `src/net/` | Network groundwork: message framing, socket calls with deadlines, sockets for the event loop, addresses, DNS, port mapping, the IP filter, local peer discovery, the phone link's QR codes and page |
-| `src/platform/` | The only calls to the libc layer (`std.os`) beyond socket handles, each for what `std.sys` does not offer yet: the address of a peer that dialed in |
+| `src/platform/` | The only calls to the libc layer (`std.os`) beyond socket handles, each for what `std.sys` does not offer yet: the address of a peer that dialed in, sharing the local-peers port, and reserving disk space (`posix_fallocate`) |
 | `src/tracker/` | Trackers: HTTP and UDP announces, compact peer lists |
 | `src/peer/` | The peer wire: handshake, messages, bitfields, client names, meeting a peer |
 | `src/dht/` | The DHT: its messages, the routing table, and the node that answers queries and looks up peers |

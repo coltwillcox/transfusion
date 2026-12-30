@@ -337,6 +337,8 @@ pub enum Command {
     /// Queueing on or off, and how many torrents may be active: downloading,
     /// seeding, and in all (0 is no limit).
     SetQueueing(Queueing),
+    /// Give torrents' files their full size before their pieces come.
+    SetPreallocate(bool),
     /// When the alternative limits switch on and off by themselves.
     SetSchedule(Schedule),
     /// What happens without being asked: see `Automation`.

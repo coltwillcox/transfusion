@@ -494,6 +494,8 @@ pub struct Engine {
     pub encrypt: bool = true,
     pub allow_plain: bool = true,
     pub queueing: transfusion.model.Queueing = transfusion.model.Queueing {},
+    /// Give a torrent's files their full size once it is checked.
+    pub preallocate: bool = false,
     pub schedule: transfusion.model.Schedule = transfusion.model.Schedule {},
     /// Inside the window at the last look (none: not looked since set), and
     /// when to look next.
@@ -947,6 +949,19 @@ priv fn Engine.apply_prios(mut e: Engine, k: u64) {
     e.items[k].session.set_super(e.items[k].super_seed)
 }
 
+/// With preallocation on, the files torrent `k` still downloads into, at
+/// their full size; skipped files are not. Not while it is checked (the
+/// check would read the space back) or moved. A full disk is its error.
+priv fn Engine.allocate(mut e: Engine, k: u64) needs { std.sys.Fs, std.sys.FsSys } {
+    let it = e.items[k]
+    if !e.preallocate || it.t.size == 0 || it.error != "" || it.check is .Some(_) || it.moving_to != "" || it.session.done() { return }
+    let wanted: Vec<bool> = []
+    for p in it.prios { wanted.push(p != .Skip) }
+    transfusion.storage.allocate(it.dir, it.t, wanted) catch {
+        std.sys.IoError { kind, path: p } => e.items[k].error = "$p: ${kind.message()}",
+    }
+}
+
 /// Keep the torrents in `store` from now on, and add those kept there by
 /// an earlier run (each is checked against the disk before it goes on).
 pub fn Engine.open_store(mut e: Engine, store: str) needs { std.sys.Fs, std.sys.Clock } {
@@ -1061,7 +1076,7 @@ priv fn Engine.recheck(mut e: Engine, k: u64, jobs: std.sync.Channel<Job>) needs
 }
 
 /// Do what the interface asked.
-pub fn Engine.apply(mut e: Engine, cmd: transfusion.model.Command, jobs: std.sync.Channel<Job>) needs { std.sys.Fs, std.sys.Clock, std.sys.Net } {
+pub fn Engine.apply(mut e: Engine, cmd: transfusion.model.Command, jobs: std.sync.Channel<Job>) needs { std.sys.Fs, std.sys.FsSys, std.sys.Clock, std.sys.Net } {
     match cmd {
         .Add { source, save_path, paused, category } => {
             let n = e.items.len()
@@ -1157,6 +1172,7 @@ pub fn Engine.apply(mut e: Engine, cmd: transfusion.model.Command, jobs: std.syn
         .Create(n) => e.start_making(n, jobs),
         .SetIpFilter { on, path } => e.set_ip_filter(on, path),
         .SetQueueing(q) => e.queueing = q,
+        .SetPreallocate(on) => e.preallocate = on,
         .SetSchedule(s) => {
             e.schedule = s
             e.sched_inside = .None
@@ -1167,6 +1183,7 @@ pub fn Engine.apply(mut e: Engine, cmd: transfusion.model.Command, jobs: std.syn
                 if file < e.items[k].prios.len() {
                     e.items[k].prios[file] = priority
                     e.apply_prios(k)
+                    e.allocate(k)
                     e.unsaved = true
                 }
             }
@@ -1535,7 +1552,7 @@ pub fn Engine.busy(e: Engine) -> bool {
 
 /// One turn: answers in, rechecks and downloads moved on, announces out.
 pub fn Engine.tick(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync.Channel<Answer>)
-    needs { std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Fs, std.tasks.Tasks, std.os.Libc } {
+    needs { std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Fs, std.sys.FsSys, std.tasks.Tasks, std.os.Libc } {
     e.take_answers(answers, jobs)
     // Torrents just made, seeded from where their data is.
     let outs = std.mem.take(mut e.seed_next)
@@ -1593,6 +1610,7 @@ pub fn Engine.tick(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync
                 let _ = e.items[k].session.add_addrs(known)
                 e.items[k].check = .None
                 e.apply_prios(k)
+                e.allocate(k)
                 e.items[k].completed_sent = e.items[k].session.done()
             } else {
                 e.items[k].check = .Some(c2)

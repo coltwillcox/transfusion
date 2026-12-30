@@ -722,6 +722,9 @@ msgstr Port {port} oscailte
 msgid  POST
 msgstr POST
 
+msgid  Preallocate files
+msgstr Réamhleithdháil comhaid
+
 msgid  Press Del to enter Setup, any other key to skip
 msgstr Del le dul isteach i Setup, eochair eile le scipeáil
 

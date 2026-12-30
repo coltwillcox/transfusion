@@ -197,7 +197,8 @@ its folder, or remove it with F8; its torrents' files stay where they are.
 .B F11
 Options: theme, background, progress as blood bags or plain bars, key
 hints, the startup screen (a BIOS\-style POST, off by default; any key
-skips it, Del opens Options), asking before removing and before quitting, language and queueing.
+skips it, Del opens Options), asking before removing and before quitting, language, queueing
+and preallocating files.
 .TP
 .BR v ", " V
 Columns: show, hide and order; also a right\-click on the header.
@@ -288,7 +289,13 @@ file (not compressed; IPv4 and IPv6 ranges), and
 .B enabled
 turns it on or off; Enter on F11's IP filter row sets both, and its
 Ctrl+O browses for the list. Its peers are never dialed, are let go
-when it is turned on, and are hung up on when they dial in.
+when it is turned on, and are hung up on when they dial in. Under
+.BR [downloads] ,
+.B preallocate
+(off by default, or F11's Preallocate files row) gives a torrent's files
+their full size once it is checked, before their pieces come, skipped
+files left out; on Linux the space is reserved, so a full disk shows at
+once as the torrent's error rather than partway through.
 Rewritten when they change, once no dialog is open (in the demo, on
 quit), so edits made by hand while it runs are lost at the next change.
 A key it does not know is dropped; a value it cannot use is reported and

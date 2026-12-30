@@ -721,6 +721,9 @@ msgstr Port {port} otvoren
 msgid  POST
 msgstr POST
 
+msgid  Preallocate files
+msgstr Unapred zauzmi prostor
+
 msgid  Press Del to enter Setup, any other key to skip
 msgstr Del za Setup, bilo koji drugi taster za preskok
 

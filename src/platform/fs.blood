@@ -1,0 +1,25 @@
+namespace transfusion.platform
+
+// Files, where std.sys.Fs does not reach yet; each call says why.
+
+/// What `reserve` did, giving the file back.
+pub enum Reserve {
+    Reserved(std.os.Fd),
+    /// No room on the disk.
+    Full(std.os.Fd),
+    /// Not done: not on this system, or the file system cannot.
+    Cannot(std.os.Fd),
+}
+
+/// Reserve the disk blocks for the first `len` bytes of the file `fd`, so
+/// writing them later cannot run out of space. Why here: std.sys.Fs can
+/// only extend a file (sparse, nothing reserved); posix_fallocate is only
+/// reached through std.sys.FsSys, and only Linux's libc has it.
+pub fn reserve(move fd: std.os.Fd, len: u64) -> Reserve needs { std.sys.FsSys } {
+    if !std.os.linux() { return .Cannot(fd) }
+    let raw = std.os.into_raw(move fd)
+    // It returns the error number itself, and sets no errno.
+    let r = std.sys.FsSys.posix_fallocate(raw, 0i64, len.to_i64())
+    let back = std.os.from_raw(raw)
+    if r == 0 { .Reserved(back) } else if r == std.os.ENOSPC { .Full(back) } else { .Cannot(back) }
+}

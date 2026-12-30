@@ -720,6 +720,9 @@ msgstr Port {port} otevřen
 msgid  POST
 msgstr POST
 
+msgid  Preallocate files
+msgstr Předem alokovat soubory
+
 msgid  Press Del to enter Setup, any other key to skip
 msgstr Del pro Setup, jiná klávesa pro přeskočení
 

@@ -719,6 +719,9 @@ msgstr Θύρα {port} ανοιχτή
 msgid  POST
 msgstr POST
 
+msgid  Preallocate files
+msgstr Προκράτηση χώρου αρχείων
+
 msgid  Press Del to enter Setup, any other key to skip
 msgstr Del για Setup, άλλο πλήκτρο για παράλειψη
 

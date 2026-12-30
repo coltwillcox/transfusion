@@ -1102,7 +1102,7 @@ pub fn App.draw_palette(mut app: App, mut f: batatui.Frame, area: batatui.Rect) 
 /// The background to paint: the theme's, or the terminal's own.
 pub fn App.back(app: App) -> batatui.Color { if app.paint_bg { app.p.bg } else { .Reset } }
 
-pub const OPTION_LABELS: [str; 13] = ["Theme", "Background", "Progress", "Key hints", "Startup screen", "Before removing", "Before quitting", "IP filter", "Language", "Queueing", "Active downloads", "Active uploads", "Active torrents"]
+pub const OPTION_LABELS: [str; 14] = ["Theme", "Background", "Progress", "Key hints", "Startup screen", "Before removing", "Before quitting", "IP filter", "Language", "Queueing", "Active downloads", "Active uploads", "Active torrents", "Preallocate files"]
 
 pub fn App.draw_options(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
     // The labels' column, as wide as the language's longest needs.

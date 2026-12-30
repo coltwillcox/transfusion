@@ -71,3 +71,31 @@ pub fn read_block(dir: str, t: transfusion.meta.Torrent, i: u64, begin: u64, len
     }
     out
 }
+
+/// Give each of `t`'s files under `dir` that `wanted` says (by file) its
+/// full size on disk now, rather than as pieces arrive: the space is taken
+/// up front, and the files are less broken up. Only grows a file; a padding
+/// file, or one already as big, is left alone. On Linux the blocks are
+/// really reserved (posix_fallocate); elsewhere, or where the file system
+/// cannot, the file is extended, which macOS keeps sparse.
+pub fn allocate(dir: str, t: transfusion.meta.Torrent, wanted: [bool]) needs { std.sys.Fs, std.sys.FsSys } fails { std.sys.IoError } {
+    for f in 0..t.files.len() {
+        let want = t.files[f].size
+        if t.files[f].pad || want == 0 || (f < wanted.len() && !wanted[f]) { continue }
+        let path = path_of(dir, t, f)
+        let fd = std.sys.Fs.open(path, .ReadWriteCreate)?
+        defer std.sys.Fs.close_quiet(move fd)
+        if std.sys.Fs.size(fd)? >= want { continue }
+        match transfusion.platform.reserve(move fd, want) {
+            .Reserved(back) => fd = back,
+            .Full(back) => {
+                fd = back
+                fail std.sys.IoError { kind: .Other { code: std.os.ENOSPC }, path }
+            },
+            .Cannot(back) => {
+                fd = back
+                std.sys.Fs.truncate(fd, want)?
+            },
+        }
+    }
+}

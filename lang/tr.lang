@@ -719,6 +719,9 @@ msgstr Bağlantı noktası {port} açık
 msgid  POST
 msgstr POST
 
+msgid  Preallocate files
+msgstr Dosyalara önceden yer ayır
+
 msgid  Press Del to enter Setup, any other key to skip
 msgstr Kurulum için Del, geçmek için başka bir tuş
 

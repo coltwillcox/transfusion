@@ -719,6 +719,9 @@ msgstr Port {port} ouvert
 msgid  POST
 msgstr POST
 
+msgid  Preallocate files
+msgstr Préallouer les fichiers
+
 msgid  Press Del to enter Setup, any other key to skip
 msgstr Del pour le Setup, une autre touche pour passer
 

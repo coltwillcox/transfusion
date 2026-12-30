@@ -166,3 +166,32 @@ test "the pool gives what one thread gives" {
     for p in 0..19 { assert serial[p] }
     for p in 19..32 { assert !serial[p] }
 }
+
+test "allocating gives wanted files their full size, and leaves the rest" {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc } {
+        let tmp = std.r#test.TempDir.with_prefix("transfusion-alloc")?
+        defer std.r#test.TempDir.close(move tmp) ?? ()
+        let dir = tmp.path()
+        // f0, padding, an empty f2, f3 already longer, and a skipped f4.
+        let t = torrent_of([100, 28, 0, 63, 50], [false, true, false, false, false], 32)?
+        prepare(dir, t)?
+        std.sys.Fs.write(path_of(dir, t, 0), content(10, 0))?
+        std.sys.Fs.write(path_of(dir, t, 3), content(80, 3))?
+        let wanted = [true, true, true, true, false]
+        allocate(dir, t, wanted)?
+        assert std.sys.Fs.stat(path_of(dir, t, 0))?.len == 100
+        // What was there stays; the rest reads as zeros.
+        let back = std.sys.Fs.read(path_of(dir, t, 0))?
+        assert back[0..10].to_vec() == content(10, 0) && back[10] == 0u8 && back[99] == 0u8
+        assert std.sys.Fs.stat(path_of(dir, t, 3))?.len == 80
+        assert !std.sys.Fs.exists(path_of(dir, t, 1))?
+        assert !std.sys.Fs.exists(path_of(dir, t, 2))?
+        assert !std.sys.Fs.exists(path_of(dir, t, 4))?
+        // Again: nothing changes.
+        allocate(dir, t, wanted)?
+        assert std.sys.Fs.stat(path_of(dir, t, 0))?.len == 100
+        // A check sees it whole, but no piece of it is there yet.
+        let c = Check.start(dir, t)
+        assert c.files[0].found == .Whole
+    }
+}

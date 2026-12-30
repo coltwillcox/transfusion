@@ -53,6 +53,8 @@ pub struct Settings {
     pub move_done_to: str = "",
     pub run_when_done: str = "",
     pub watch_folder: str = "",
+    /// Give a torrent's files their full size before their pieces come.
+    pub preallocate: bool = false,
     /// In the order made; names are unique.
     pub categories: Vec<Category> = [],
 }
@@ -165,6 +167,13 @@ pub fn decode(text: str) -> Loaded {
             }
         } else {
             out.problems.push("automation must be a table")
+        }
+    }
+    if doc.get("downloads") is .Some(q) {
+        if q is .Table { .. } {
+            if read_bool_in(q, "downloads", "preallocate", mut out.problems) is .Some(v) { out.settings.preallocate = v }
+        } else {
+            out.problems.push("downloads must be a table")
         }
     }
     if doc.get("categories") is .Some(q) {
@@ -349,6 +358,10 @@ pub fn encode(s: Settings) -> str {
     out.push("from = ${quote(s.schedule_from)}\n")
     out.push("to = ${quote(s.schedule_to)}\n")
     out.push("days = ${quote(s.schedule_days)}\n\n")
+    out.push("[downloads]\n")
+    out.push("# Give a torrent's files their full size once it is checked, before\n")
+    out.push("# their pieces come: the space is taken at once, and on Linux reserved.\n")
+    out.push("preallocate = ${s.preallocate}\n\n")
     out.push("[automation]\n")
     out.push("# F7. Where a finished download moves; \"\" leaves it where it is.\n")
     out.push("move_done_to = ${quote(s.move_done_to)}\n")
@@ -360,7 +373,7 @@ pub fn encode(s: Settings) -> str {
     out.push("watch_folder = ${quote(s.watch_folder)}\n\n")
     out.push("[ip_filter]\n")
     out.push("# Peers to keep away: an eMule .dat or PeerGuardian .p2p list, not\n")
-    out.push("# compressed (IPv4 ranges). Enter on F11's IP filter row sets both.\n")
+    out.push("# compressed (IPv4 and IPv6 ranges). Enter on F11's IP filter row sets both.\n")
     out.push("enabled = ${s.ip_filter_on}\n")
     out.push("path = ${quote(s.ip_filter)}\n")
     if s.categories.len() > 0 {

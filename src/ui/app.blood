@@ -91,6 +91,8 @@ pub struct App {
     pub blood_bags: bool = true,
     pub show_hints: bool = true,
     pub confirm_remove: bool = true,
+    /// Torrents' files get their full size once checked (the engine's).
+    pub preallocate: bool = false,
     /// Ask before quitting (q, F10): quitting stops every transfer.
     pub confirm_quit: bool = true,
     /// The Triage POST screen at the start (F11), and while it shows, for
@@ -1775,14 +1777,16 @@ pub fn App.palette_mouse(mut app: App, button: u64, x: u64, y: u64) -> batatui.A
 
 // ---------------------------------------------------------------- options
 
-pub const OPTION_ROWS: u64 = 13
+pub const OPTION_ROWS: u64 = 14
 /// The startup screen's, the language's and the IP filter's option rows
 /// (Enter on the IP filter's opens its dialog).
 pub const POST_ROW: u64 = 4
 pub const LANGUAGE_ROW: u64 = 8
 pub const FILTER_ROW: u64 = 7
-/// The first of the queue's option rows.
+/// The first of the queue's option rows, and the last of them.
 pub const QUEUE_ROW: u64 = 9
+pub const ACTIVE_ROW: u64 = 12
+pub const PREALLOCATE_ROW: u64 = 13
 
 pub fn App.set_theme(mut app: App, t: u64) {
     app.theme = t % THEMES.len()
@@ -1804,7 +1808,8 @@ pub fn App.option_value(app: App, k: u64) -> str {
         9 => app.t(if app.queueing.on { "On" } else { "Off" }),
         10 => app.count_or_none(app.queueing.downloads),
         11 => app.count_or_none(app.queueing.uploads),
-        _ => app.count_or_none(app.queueing.active),
+        12 => app.count_or_none(app.queueing.active),
+        _ => app.t(if app.preallocate { "On" } else { "Off" }),
     }
 }
 
@@ -1866,9 +1871,13 @@ pub fn App.change_option(mut app: App, k: u64, step: i64) {
         9 => app.queueing.on = !app.queueing.on,
         10 => app.queueing.downloads = step_count(app.queueing.downloads, step),
         11 => app.queueing.uploads = step_count(app.queueing.uploads, step),
-        _ => app.queueing.active = step_count(app.queueing.active, step),
+        12 => app.queueing.active = step_count(app.queueing.active, step),
+        _ => {
+            app.preallocate = !app.preallocate
+            app.outbox.push(.SetPreallocate(app.preallocate))
+        },
     }
-    if k >= QUEUE_ROW { app.outbox.push(.SetQueueing(app.queueing)) }
+    if k >= QUEUE_ROW && k <= ACTIVE_ROW { app.outbox.push(.SetQueueing(app.queueing)) }
 }
 
 pub fn App.options_key(mut app: App, k: str) {

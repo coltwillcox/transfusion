@@ -720,6 +720,9 @@ msgstr Port {port} deschis
 msgid  POST
 msgstr POST
 
+msgid  Preallocate files
+msgstr Prealocă fișierele
+
 msgid  Press Del to enter Setup, any other key to skip
 msgstr Del pentru Setup, altă tastă pentru a sări
 

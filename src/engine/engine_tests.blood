@@ -46,7 +46,7 @@ priv fn engine() -> Engine {
 }
 
 /// Turn the engine until `done` says so or 300 turns pass.
-priv fn settle(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync.Channel<Answer>) needs { std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Fs, std.tasks.Tasks, std.os.Libc } {
+priv fn settle(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync.Channel<Answer>) needs { std.sys.FsSys, std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Fs, std.tasks.Tasks, std.os.Libc } {
     for _ in 0..300 {
         e.tick(jobs, answers)
         if !e.busy() { return }
@@ -65,7 +65,7 @@ test "sources that are not files say what to do instead" {
 }
 
 test "adding a torrent checks the disk first: complete data is seeding at once" {
-    provide { std.sys.Host, std.os.Libc } {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc } {
     provide { std.sys.MemFs, std.tasks.Tasks.Deterministic } {
         let all = content()
         std.sys.Fs.write("/t.torrent", torrent_bytes(all))?
@@ -94,7 +94,7 @@ test "adding a torrent checks the disk first: complete data is seeding at once" 
 }
 
 test "a missing file, a magnet and a broken torrent are error rows" {
-    provide { std.sys.Host, std.os.Libc } {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc } {
     provide { std.sys.MemFs, std.tasks.Tasks.Deterministic } {
         std.sys.Fs.write("/bad.torrent", std.bytes.of_str("d4:infoi1ee"))?
         let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
@@ -147,7 +147,7 @@ priv fn seed(listener: std.os.Fd, all: [u8], info_hash: [u8; 20]) needs { std.sy
 }
 
 test "a download in the engine: rows, details and the files on disk" {
-    provide { std.sys.Host, std.os.Libc, std.tasks.PoolTasks } {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc, std.tasks.PoolTasks } {
         provide { std.sys.MemFs } {
             let all = content()
             std.sys.Fs.write("/t.torrent", torrent_bytes(all))?
@@ -229,7 +229,7 @@ test "the session file: written, read back, junk skipped" {
 }
 
 test "torrents come back in the next run, checked and paused as they were" {
-    provide { std.sys.Host, std.os.Libc } {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc } {
     provide { std.sys.MemFs, std.tasks.Tasks.Deterministic } {
         let all = content()
         std.sys.Fs.write("/t.torrent", torrent_bytes(all))?
@@ -303,7 +303,7 @@ priv fn file_entry(name: str, n: u64) -> transfusion.bencode.Value {
 /// Check torrent `k` of `e`, point it at a fake seed on `listener`, and
 /// turn until it is Donating or `secs` pass. How long that took, in ms.
 priv fn fetch(mut e: Engine, k: u64, all: [u8], listener: std.os.Fd, secs: u64, jobs: std.sync.Channel<Job>, answers: std.sync.Channel<Answer>) -> u64
-    needs { std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Fs, std.tasks.Tasks, std.os.Libc } {
+    needs { std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Fs, std.sys.FsSys, std.tasks.Tasks, std.os.Libc } {
     let port = std.sys.Net.local_port(listener) ?? 0
     let hash = e.items[k].t.info_hash
     settle(mut e, jobs, answers)
@@ -321,7 +321,7 @@ priv fn fetch(mut e: Engine, k: u64, all: [u8], listener: std.os.Fd, secs: u64, 
 }
 
 test "a download limit holds" {
-    provide { std.sys.Host, std.os.Libc, std.tasks.PoolTasks } {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc, std.tasks.PoolTasks } {
         provide { std.sys.MemFs } {
             let all = content()
             std.sys.Fs.write("/t.torrent", torrent_bytes(all))?
@@ -346,7 +346,7 @@ test "a download limit holds" {
 }
 
 test "a skipped file is not fetched, and the row counts what is wanted" {
-    provide { std.sys.Host, std.os.Libc, std.tasks.PoolTasks } {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc, std.tasks.PoolTasks } {
         provide { std.sys.MemFs } {
             let all = content()
             std.sys.Fs.write("/two.torrent", two_files_bytes(all))?
@@ -411,7 +411,7 @@ priv fn dial_and_leech(to: std.sys.SocketAddr, hash: [u8; 20], want: [u8]) -> bo
 }
 
 test "a peer that dials our port is routed to its torrent and served" {
-    provide { std.sys.Host, std.os.Libc, std.tasks.PoolTasks } {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc, std.tasks.PoolTasks } {
         provide { std.sys.MemFs } {
             let all = content()
             std.sys.Fs.write("/t.torrent", torrent_bytes(all))?
@@ -447,7 +447,7 @@ test "a peer that dials our port is routed to its torrent and served" {
 }
 
 test "a peer that dials our port over IPv6 is served, and the IP filter knows its address" {
-    provide { std.sys.Host, std.os.Libc, std.tasks.PoolTasks } {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc, std.tasks.PoolTasks } {
         provide { std.sys.MemFs } {
             let all = content()
             std.sys.Fs.write("/t.torrent", torrent_bytes(all))?
@@ -504,7 +504,7 @@ test "a peer that dials our port over IPv6 is served, and the IP filter knows it
 }
 
 /// The next announce `probe` hears within `ms`, if any.
-priv fn lsd_heard(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync.Channel<Answer>, probe: std.os.Fd, ms: u64) -> Option<transfusion.net.LsdAnnounce> needs { std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Fs, std.os.Libc, std.tasks.Tasks } {
+priv fn lsd_heard(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync.Channel<Answer>, probe: std.os.Fd, ms: u64) -> Option<transfusion.net.LsdAnnounce> needs { std.sys.FsSys, std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Fs, std.os.Libc, std.tasks.Tasks } {
     let until = transfusion.net.deadline_in(ms * transfusion.net.MS)
     while std.sys.Clock.now() < until {
         e.tick(jobs, answers)
@@ -517,7 +517,7 @@ priv fn lsd_heard(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync.
 }
 
 test "the local network: torrents are announced there, and peers heard there are added" {
-    provide { std.sys.Host, std.os.Libc, std.tasks.PoolTasks } {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc, std.tasks.PoolTasks } {
         provide { std.sys.MemFs } {
             let all = content()
             std.sys.Fs.write("/t.torrent", torrent_bytes(all))?
@@ -568,7 +568,7 @@ test "the local network: torrents are announced there, and peers heard there are
 }
 
 test "a magnet gets its info from a peer, then downloads and is kept" {
-    provide { std.sys.Host, std.os.Libc, std.tasks.PoolTasks } {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc, std.tasks.PoolTasks } {
         provide { std.sys.MemFs } {
             let all = content()
             std.sys.Fs.write("/t.torrent", torrent_bytes(all))?
@@ -617,7 +617,7 @@ test "a magnet gets its info from a peer, then downloads and is kept" {
 }
 
 test "a magnet without trackers, or with a bad hash, says why" {
-    provide { std.sys.Host, std.os.Libc, std.tasks.PoolTasks } {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc, std.tasks.PoolTasks } {
         provide { std.sys.MemFs } {
             let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
             defer std.sync.Channel.release(move jobs)
@@ -633,7 +633,7 @@ test "a magnet without trackers, or with a bad hash, says why" {
 }
 
 test "with the DHT on, a magnet without trackers finds its seed" {
-    provide { std.sys.Host, std.os.Libc, std.tasks.PoolTasks } {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc, std.tasks.PoolTasks } {
         provide { std.sys.MemFs } {
             let all = content()
             std.sys.Fs.write("/t.torrent", torrent_bytes(all))?
@@ -684,7 +684,7 @@ test "with the DHT on, a magnet without trackers finds its seed" {
 }
 
 /// Three torrents of different data, added to `e` (all checked, none had).
-priv fn three(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync.Channel<Answer>) needs { std.sys.Fs, std.sys.Clock, std.sys.Net, std.sys.Poll, std.tasks.Tasks, std.os.Libc } fails { std.sys.IoError } {
+priv fn three(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync.Channel<Answer>) needs { std.sys.FsSys, std.sys.Fs, std.sys.Clock, std.sys.Net, std.sys.Poll, std.tasks.Tasks, std.os.Libc } fails { std.sys.IoError } {
     for n in 0..3u64 {
         let all: Vec<u8> = []
         for i in 0..40000u64 { all.push(((i * (n + 3)) & 0xff).to_u8()) }
@@ -707,7 +707,7 @@ priv fn places(e: Engine) -> Vec<u64> {
 }
 
 test "the queue: only the first downloads run, and moves change who" {
-    provide { std.sys.Host, std.os.Libc, std.tasks.PoolTasks } {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc, std.tasks.PoolTasks } {
         provide { std.sys.MemFs } {
             let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
             defer std.sync.Channel.release(move jobs)
@@ -752,7 +752,7 @@ test "the queue: only the first downloads run, and moves change who" {
 }
 
 test "queue places and piece order are kept between runs" {
-    provide { std.sys.Host, std.os.Libc, std.tasks.PoolTasks } {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc, std.tasks.PoolTasks } {
         provide { std.sys.MemFs } {
             let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
             defer std.sync.Channel.release(move jobs)
@@ -801,7 +801,7 @@ test "queue places and piece order are kept between runs" {
 }
 
 test "the schedule switches the alternative limits at its edges, and a hand switch stays between" {
-    provide { std.sys.Host, std.os.Libc, std.tasks.PoolTasks } {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc, std.tasks.PoolTasks } {
         provide { std.sys.MemFs } {
             let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
             defer std.sync.Channel.release(move jobs)
@@ -838,7 +838,7 @@ test "the schedule switches the alternative limits at its edges, and a hand swit
 }
 
 test "the donor card counts upward, keeps the best speeds, and lasts between runs" {
-    provide { std.sys.Host, std.os.Libc } {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc } {
     provide { std.sys.MemFs, std.tasks.Tasks.Deterministic } {
         std.sys.Fs.make_dir_all("/s")?
         std.sys.Fs.write("/t.torrent", torrent_bytes(Vec.filled(40_000, 7u8)))?
@@ -885,7 +885,7 @@ test "a command line names a torrent through quoted variables, or quoted values 
 }
 
 test "moving a torrent's files: a rename, nothing overwritten, nothing missing is fine" {
-    provide { std.sys.Host, std.os.Libc } {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc } {
     provide { std.sys.MemFs } {
         std.sys.Fs.make_dir_all("/dl/show/s1")?
         std.sys.Fs.write("/dl/show/s1/e1.mkv", [1u8, 2u8])?
@@ -904,7 +904,7 @@ test "moving a torrent's files: a rename, nothing overwritten, nothing missing i
 }
 
 test "a finished download moves, then its command goes to a worker" {
-    provide { std.sys.Host, std.os.Libc } {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc } {
     provide { std.sys.MemFs, std.tasks.Tasks.Deterministic } {
         let all = content()
         std.sys.Fs.write("/t.torrent", torrent_bytes(all))?
@@ -973,7 +973,7 @@ test "a finished download moves, then its command goes to a worker" {
 }
 
 test "the watch folder adds .torrent files once their size holds, then renames them" {
-    provide { std.sys.Host, std.os.Libc } {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc } {
     provide { std.sys.MemFs, std.tasks.Tasks.Deterministic } {
         let all = content()
         std.sys.Fs.make_dir_all("/watch")?
@@ -1003,9 +1003,41 @@ test "the watch folder adds .torrent files once their size holds, then renames t
     }
 }
 
+test "with preallocation on, a checked torrent's file gets its full size; off, none" {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc } {
+    provide { std.tasks.Tasks.Deterministic } {
+        let tmp = std.r#test.TempDir.with_prefix("transfusion-prealloc")?
+        defer std.r#test.TempDir.close(move tmp) ?? ()
+        let dir = tmp.path()
+        let all = content()
+        let file = std.path.join(dir, "t.torrent")
+        std.sys.Fs.write(file, torrent_bytes(all))?
+        let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
+        defer std.sync.Channel.release(move jobs)
+        let answers: std.sync.Channel<Answer> = std.sync.Channel.unbounded()
+        defer std.sync.Channel.release(move answers)
+        let e = engine()
+        let off = std.path.join(dir, "off")
+        e.apply(.Add { source: file.clone(), save_path: off.clone(), paused: true }, jobs)
+        settle(mut e, jobs, answers)
+        assert !std.sys.Fs.exists(std.path.join(off, "movie.bin"))?
+        e.apply(.Remove { ids: [e.items[0].id], with_files: false }, jobs)
+        e.apply(.SetPreallocate(true), jobs)
+        let on = std.path.join(dir, "on")
+        e.apply(.Add { source: file, save_path: on.clone(), paused: true }, jobs)
+        settle(mut e, jobs, answers)
+        assert std.sys.Fs.stat(std.path.join(on, "movie.bin"))?.len == all.len()
+        let row = e.snapshot().rows[0]
+        assert row.done == 0 && row.error == ""
+        jobs.close()
+        answers.close()
+    }
+    }
+}
+
 test "a command really starts, in its folder, with its variables" {
     if std.os.target() is .Windows { return }
-    provide { std.sys.Host, std.os.Libc } {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc } {
         let tmp = std.r#test.TempDir.with_prefix("transfusion-run")?
         let dir = tmp.path()
         let (line, vars) = transfusion.model.hook_line("printf '%%s|%%s' %N \"$$(pwd)\" > got.txt", ["it's \"x\" $$(touch injected); touch injected2", "", "", "", ""], false)
@@ -1033,7 +1065,7 @@ test "a command really starts, in its folder, with its variables" {
 
 test "a worker moves files and starts commands, answering each" {
     if std.os.target() is .Windows { return }
-    provide { std.sys.Host, std.os.Libc, std.tasks.PoolTasks } {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc, std.tasks.PoolTasks } {
     provide { transfusion.tracker.Ipv4First, http.ClientFetch(transfusion.tracker.fetch_config()) } {
         let tmp = std.r#test.TempDir.with_prefix("transfusion-worker")?
         let dir = tmp.path()
@@ -1081,7 +1113,7 @@ test "an allowance: the bytes for the time gone, the rest carried, inside 64 bit
 }
 
 test "Ctrl+N's torrent: made on a worker with progress, written beside the data, then seeded" {
-    provide { std.sys.Host, std.os.Libc } {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc } {
     provide { std.sys.MemFs, std.tasks.Tasks.Deterministic } {
         let all = content()
         std.sys.Fs.create_dir("/dl")?
@@ -1123,7 +1155,7 @@ test "Ctrl+N's torrent: made on a worker with progress, written beside the data,
 }
 
 test "the IP filter: loaded from a list, it keeps blocked addresses out of the pool; a bad list says why" {
-    provide { std.sys.Host, std.os.Libc, std.tasks.PoolTasks } {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc, std.tasks.PoolTasks } {
         provide { std.sys.MemFs } {
             let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
             defer std.sync.Channel.release(move jobs)
@@ -1159,7 +1191,7 @@ test "the IP filter: loaded from a list, it keeps blocked addresses out of the p
 }
 
 test "a blocked peer that dials our port is hung up on before its handshake" {
-    provide { std.sys.Host, std.os.Libc, std.tasks.PoolTasks } {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc, std.tasks.PoolTasks } {
         provide { std.sys.MemFs } {
             let all = content()
             std.sys.Fs.write("/t.torrent", torrent_bytes(all))?
@@ -1195,7 +1227,7 @@ test "a blocked peer that dials our port is hung up on before its handshake" {
 }
 
 test "web seeds: a torrent comes whole over HTTP, a seed that lost the file is left, and both are listed" {
-    provide { std.sys.Host, std.os.Libc, std.tasks.PoolTasks } {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc, std.tasks.PoolTasks } {
         provide { std.sys.MemFs } {
             let all = content()
             std.sys.Fs.write("/t.torrent", torrent_with_seeds(all, ["http://gone.test/movie.bin", "http://seed.test/files/", "ftp://seed.test/"]))?
@@ -1253,7 +1285,7 @@ test "categories and tags are kept in the session file, names with spaces and co
 }
 
 test "a new category moves the files to its folder, with no command after; added in one, it is kept" {
-    provide { std.sys.Host, std.os.Libc } {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc } {
     provide { std.sys.MemFs, std.tasks.Tasks.Deterministic } {
         let all = content()
         std.sys.Fs.write("/t.torrent", torrent_bytes(all))?

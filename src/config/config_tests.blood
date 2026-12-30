@@ -143,6 +143,14 @@ test "the automation settings round-trip, and a wrong one is reported" {
     assert decode("automation = 1\n").problems == ["automation must be a table"]
 }
 
+test "preallocation round-trips, off by default, and a wrong one is reported" {
+    assert !decode(encode(Settings {})).settings.preallocate
+    assert decode(encode(Settings { preallocate: true })).settings.preallocate
+    assert encode(Settings {}).contains("[downloads]\n") && encode(Settings {}).contains("preallocate = false\n")
+    assert decode("[downloads]\npreallocate = \"yes\"\n").problems == ["downloads.preallocate must be true or false"]
+    assert decode("downloads = 1\n").problems == ["downloads must be a table"]
+}
+
 test "the browser's folder round-trips" {
     assert decode(encode(Settings { open_folder: "/home/ada/torrents" })).settings.open_folder == "/home/ada/torrents"
     assert decode(encode(Settings {})).settings.open_folder == ""
