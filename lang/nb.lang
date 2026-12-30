@@ -1,0 +1,787 @@
+# Transfusion på norsk bokmål.
+#
+# Each msgid is the English as the code has it, and the msgstr under it what
+# is shown in its place. A sentence with a count in it has a msgstr for each
+# form the count takes: [one] for 1 and [other] for the rest. {name} is a
+# place the program fills, kept as it is. The keys to press - F1, Esc, Ctrl
+# and the like - stay as they are.
+
+
+msgid  Active
+msgstr Aktive
+
+msgid  Active downloads
+msgstr Nedlastinger
+
+msgid  Active torrents
+msgstr Aktive torrenter
+
+msgid  Active uploads
+msgstr Opplastinger
+
+msgid  Add
+msgstr Legg til
+
+msgid  Add a torrent
+msgstr Legg til en torrent
+
+msgid  Add a torrent (or just paste a magnet)
+msgstr Legg til en torrent (eller bare lim inn en magnet)
+
+msgid  Add on ice (paused)
+msgstr Legg til på is (satt på pause)
+
+msgid  Add Torrent
+msgstr Legg til torrent
+
+msgid  Added {name}
+msgstr La til {name}
+
+msgid  Address
+msgstr Adresse
+
+msgid  All
+msgstr Alle
+
+msgid  Also delete the files
+msgstr Slett også filene
+
+msgid  ALT LIMITS
+msgstr ALT. GRENSER
+
+msgid  Alternative download
+msgstr Alternativ nedlasting
+
+msgid  Alternative limits off
+msgstr Alternative grenser av
+
+msgid  Alternative limits on or off
+msgstr Alternative grenser på eller av
+
+msgid  Alternative limits on: ↓ {down}  ↑ {up}
+msgstr Alternative grenser på: ↓ {down}  ↑ {up}
+
+msgid  Alternative upload
+msgstr Alternativ opplasting
+
+msgid  always
+msgstr alltid
+
+msgid  and {count} more
+msgstr og {count} til
+
+msgid  Any key closes this
+msgstr En hvilken som helst tast lukker
+
+msgid  Apply
+msgstr Bruk
+
+msgid  Ask
+msgstr Spør
+
+msgid  Automatic ({language})
+msgstr Automatisk ({language})
+
+msgid  Background
+msgstr Bakgrunn
+
+msgid  Before removing
+msgstr Før fjerning
+
+msgid  BLOOD DONOR
+msgstr BLODGIVER
+
+msgid  Blood test
+msgstr Blodprøve
+
+msgid  Blood test: {torrents}
+msgstr Blodprøve: {torrents}
+
+msgid  Bronze
+msgstr Bronse
+
+msgid  C  right-click header
+msgstr C  høyreklikk på overskrift
+
+msgid  Cancel
+msgstr Avbryt
+
+msgid  Categories
+msgstr Kategorier
+
+msgid  Category
+msgstr Kategori
+
+msgid  Category: {name}
+msgstr Kategori: {name}
+
+msgid  Change
+msgstr Endre
+
+msgid  Checking
+msgstr Kontrollerer
+
+msgid  Clear marks or the name filter
+msgstr Fjern markeringer eller navnefilteret
+
+msgid  Click filters, rows, headers and tabs; scroll
+msgstr Klikk på filtre, rader, overskrifter og faner; rull
+
+msgid  Client
+msgstr Klient
+
+msgid  Close
+msgstr Lukk
+
+msgid  Clotted
+msgstr Levret
+
+msgid  Colors
+msgstr Farger
+
+msgid  Columns
+msgstr Kolonner
+
+msgid  Columns back to the defaults
+msgstr Kolonnene tilbakestilt
+
+msgid  Columns: show, hide and order
+msgstr Kolonner: vis, skjul og rekkefølge
+
+msgid  Commands
+msgstr Kommandoer
+
+msgid  Commands: every action, filter, tab and sort
+msgstr Kommandoer: hver handling, filter, fane og sortering
+
+msgid  Content
+msgstr Innhold
+
+msgid  Days
+msgstr Dager
+
+msgid  Delete
+msgstr Slett
+
+msgid  Details: {tab}
+msgstr Detaljer: {tab}
+
+msgid  DHT: off
+msgstr DHT: av
+
+msgid  DHT: {count} node
+msgstr[one]   DHT: {count} node
+msgstr[other] DHT: {count} noder
+
+msgid  Diamond
+msgstr Diamant
+
+msgid  Donated
+msgstr Gitt
+
+msgid  Donating
+msgstr Gir
+
+msgid  Donor Card
+msgstr Giverkort
+
+msgid  Donor card: lifetime totals, awards, high scores
+msgstr Giverkort: totalt, utmerkelser, rekorder
+
+msgid  Donor card: what you have given, and the awards
+msgstr Giverkort: hva du har gitt, og utmerkelsene
+
+msgid  Down
+msgstr Ned
+
+msgid  Download
+msgstr Nedlasting
+
+msgid  Downloading
+msgstr Laster ned
+
+msgid  Error
+msgstr Feil
+
+msgid  ETA
+msgstr Igjen
+
+msgid  Every award earned. Legendary.
+msgstr Alle utmerkelser tatt. Legendarisk.
+
+msgid  Every day
+msgstr Hver dag
+
+msgid  F2  a  paste
+msgstr F2  a  lim inn
+
+msgid  Fetching metadata
+msgstr Henter metadata
+
+msgid  Filters
+msgstr Filtre
+
+msgid  Find
+msgstr Søk
+
+msgid  Find by name
+msgstr Søk etter navn
+
+msgid  Find by name; Enter keeps it, Esc clears
+msgstr Søk etter navn; Enter beholder, Esc tømmer
+
+msgid  First / last
+msgstr Første / siste
+
+msgid  First and last pieces first off: {torrents}
+msgstr Første og siste deler først av: {torrents}
+
+msgid  First and last pieces first on or off
+msgstr Første og siste deler først på eller av
+
+msgid  First and last pieces first on: {torrents}
+msgstr Første og siste deler først på: {torrents}
+
+msgid  First drop
+msgstr Første dråpe
+
+msgid  Flags
+msgstr Flagg
+
+msgid  FLATLINE: no peers connected
+msgstr FLAT LINJE: ingen peers tilkoblet
+
+msgid  Focus
+msgstr Fokus
+
+msgid  For this session only
+msgstr Bare for denne økten
+
+msgid  Friday
+msgstr Fredag
+
+msgid  From
+msgstr Fra
+
+msgid  Full bag
+msgstr Full pose
+
+msgid  General
+msgstr Generelt
+
+msgid  Gold
+msgstr Gull
+
+msgid  Help
+msgstr Hjelp
+
+msgid  Hemorrhage
+msgstr Blødning
+
+msgid  hidden
+msgstr skjult
+
+msgid  Hidden
+msgstr Skjulte
+
+msgid  Hide column: {column}
+msgstr Skjul kolonne: {column}
+
+msgid  High
+msgstr Høy
+
+msgid  HIGH SCORES
+msgstr REKORDER
+
+msgid  In Content: file priority up, down, skip
+msgstr I Innhold: filprioritet opp, ned, hopp over
+
+msgid  Inactive
+msgstr Inaktive
+
+msgid  Info hash
+msgstr Info-hash
+
+msgid  Key hints
+msgstr Tastetips
+
+msgid  Keys
+msgstr Taster
+
+msgid  KiB/s; empty is unlimited
+msgstr KiB/s; tomt er ubegrenset
+
+msgid  Language
+msgstr Språk
+
+msgid  last {seconds} s
+msgstr siste {seconds} s
+
+msgid  Limits
+msgstr Grenser
+
+msgid  Limits: ↓ {down}  ↑ {up}
+msgstr Grenser: ↓ {down}  ↑ {up}
+
+msgid  Limits: ↓ {down}  ↑ {up}  (alternative on)
+msgstr Grenser: ↓ {down}  ↑ {up}  (alternative på)
+
+msgid  Loading…
+msgstr Laster…
+
+msgid  Low
+msgstr Lav
+
+msgid  Magnet link, URL, info hash or .torrent file:
+msgstr Magnetlenke, URL, info-hash eller .torrent-fil:
+
+msgid  Mark
+msgstr Merk
+
+msgid  Mark all shown
+msgstr Merk alle viste
+
+msgid  Mark rows for a batch action; Esc clears
+msgstr Merk rader for en samlet handling; Esc fjerner
+
+msgid  Message
+msgstr Melding
+
+msgid  Metadata
+msgstr Metadata
+
+msgid  Monday
+msgstr Mandag
+
+msgid  MOST DONATED
+msgstr MEST GITT
+
+msgid  Mouse
+msgstr Mus
+
+msgid  Move
+msgstr Flytt
+
+msgid  Move down in the queue
+msgstr Flytt ned i køen
+
+msgid  Move to the bottom of the queue
+msgstr Flytt nederst i køen
+
+msgid  Move to the top of the queue
+msgstr Flytt øverst i køen
+
+msgid  Move up in the queue
+msgstr Flytt opp i køen
+
+msgid  Moved down in the queue: {torrents}
+msgstr Flyttet ned i køen: {torrents}
+
+msgid  Moved to the bottom of the queue: {torrents}
+msgstr Flyttet nederst i køen: {torrents}
+
+msgid  Moved to the top of the queue: {torrents}
+msgstr Flyttet øverst i køen: {torrents}
+
+msgid  Moved up in the queue: {torrents}
+msgstr Flyttet opp i køen: {torrents}
+
+msgid  Name
+msgstr Navn
+
+msgid  Next
+msgstr Neste
+
+msgid  Next / previous status filter
+msgstr Neste / forrige statusfilter
+
+msgid  Next field
+msgstr Neste felt
+
+msgid  Next: {award} at {bytes} donated
+msgstr Neste: {award} ved {bytes} gitt
+
+msgid  No limit
+msgstr Ingen grense
+
+msgid  No matches
+msgstr Ingen treff
+
+msgid  No peers connected
+msgstr Ingen peers tilkoblet
+
+msgid  no room
+msgstr ikke plass
+
+msgid  No torrents here
+msgstr Ingen torrenter her
+
+msgid  none
+msgstr ingen
+
+msgid  Normal
+msgstr Normal
+
+msgid  Not contacted
+msgstr Ikke kontaktet
+
+msgid  Not saved: fix or remove
+msgstr Ikke lagret: rett eller fjern
+
+msgid  Not saved: no folder for settings (is HOME set?)
+msgstr Ikke lagret: ingen mappe for innstillinger (er HOME satt?)
+
+msgid  Not working
+msgstr Virker ikke
+
+msgid  Nothing selected
+msgstr Ingenting valgt
+
+msgid  Off
+msgstr Av
+
+msgid  On
+msgstr På
+
+msgid  On ice
+msgstr På is
+
+msgid  On ice: {torrents}
+msgstr På is: {torrents}
+
+msgid  Only for files
+msgstr Bare med filer
+
+msgid  Options
+msgstr Innstillinger
+
+msgid  Options: theme, background, hints, removing
+msgstr Innstillinger: tema, bakgrunn, tips, fjerning
+
+msgid  or paste a magnet link to add one
+msgstr eller lim inn en magnetlenke for å legge til en
+
+msgid  Painted
+msgstr Malt
+
+msgid  Paste a magnet link, URL, info hash or .torrent path
+msgstr Lim inn en magnetlenke, URL, info-hash eller .torrent-sti
+
+msgid  Path
+msgstr Sti
+
+msgid  Pause
+msgstr Pause
+
+msgid  Pause (on ice)
+msgstr Pause (på is)
+
+msgid  Paused
+msgstr På pause
+
+msgid  PEAK DOWNLOAD
+msgstr TOPP NED
+
+msgid  PEAK UPLOAD
+msgstr TOPP OPP
+
+msgid  Peers
+msgstr Peers
+
+msgid  Pieces
+msgstr Deler
+
+msgid  Platinum
+msgstr Platina
+
+msgid  Port {port}
+msgstr Port {port}
+
+msgid  Port {port} not mapped
+msgstr Port {port} ikke videresendt
+
+msgid  Port {port} open
+msgstr Port {port} åpen
+
+msgid  Previous / next details tab
+msgstr Forrige / neste detaljfane
+
+msgid  Priority
+msgstr Prioritet
+
+msgid  Progress
+msgstr Fremdrift
+
+msgid  Queued
+msgstr I kø
+
+msgid  Queueing
+msgstr Kø
+
+msgid  Quit
+msgstr Avslutt
+
+msgid  Ratio
+msgstr Ratio
+
+msgid  Received
+msgstr Mottatt
+
+msgid  Recheck
+msgstr Kontroller
+
+msgid  Recheck (blood test)
+msgstr Kontroller på nytt (blodprøve)
+
+msgid  Remove
+msgstr Fjern
+
+msgid  Remove (D or Shift+Del: with files)
+msgstr Fjern (D eller Shift+Del: med filer)
+
+msgid  Remove this torrent from the list?
+msgstr[one]   Fjerne denne torrenten fra listen?
+msgstr[other] Fjerne disse {count} torrentene fra listen?
+
+msgid  Remove Torrent
+msgstr Fjern torrent
+
+msgid  Remove with files
+msgstr Fjern med filer
+
+msgid  Removed {torrents}
+msgstr Fjernet {torrents}
+
+msgid  Removed {torrents} and their files
+msgstr Fjernet {torrents} med filer
+
+msgid  Reset
+msgstr Tilbakestill
+
+msgid  Resume
+msgstr Fortsett
+
+msgid  Resumed {torrents}
+msgstr Fortsatte {torrents}
+
+msgid  Reverse the sort
+msgstr Snu sorteringen
+
+msgid  Run
+msgstr Kjør
+
+msgid  Saturday
+msgstr Lørdag
+
+msgid  Save path
+msgstr Lagres i
+
+msgid  Save to:
+msgstr Lagre i:
+
+msgid  Saved on quit to
+msgstr Lagres ved avslutning i
+
+msgid  Seeding
+msgstr Seeder
+
+msgid  Seeds
+msgstr Seeds
+
+msgid  Sequential download off: {torrents}
+msgstr Sekvensiell nedlasting av: {torrents}
+
+msgid  Sequential download on or off
+msgstr Sekvensiell nedlasting på eller av
+
+msgid  Sequential download on: {torrents}
+msgstr Sekvensiell nedlasting på: {torrents}
+
+msgid  Show
+msgstr Vis
+
+msgid  Show column: {column}
+msgstr Vis kolonne: {column}
+
+msgid  Show or hide details
+msgstr Vis eller skjul detaljer
+
+msgid  shown
+msgstr vist
+
+msgid  Shown
+msgstr Viste
+
+msgid  Silver
+msgstr Sølv
+
+msgid  since {date}
+msgstr siden {date}
+
+msgid  Size
+msgstr Størrelse
+
+msgid  Skip
+msgstr Hopp over
+
+msgid  Sort by previous / next column
+msgstr Sorter etter forrige / neste kolonne
+
+msgid  Sort by {column}
+msgstr Sorter etter {column}
+
+msgid  Speed
+msgstr Hastighet
+
+msgid  Speed limits
+msgstr Hastighetsgrenser
+
+msgid  Speed Limits
+msgstr Hastighetsgrenser
+
+msgid  Speed limits (normal and alternative)
+msgstr Hastighetsgrenser (vanlige og alternative)
+
+msgid  Stalled
+msgstr Står stille
+
+msgid  Status
+msgstr Status
+
+msgid  Status: {name}
+msgstr Status: {name}
+
+msgid  Sunday
+msgstr Søndag
+
+msgid  Switch between filters, transfers and details
+msgstr Bytt mellom filtre, overføringer og detaljer
+
+msgid  Tag: {name}
+msgstr Etikett: {name}
+
+msgid  Tags
+msgstr Etiketter
+
+msgid  Terminal's own
+msgstr Terminalens egen
+
+msgid  The name always shows
+msgstr Navnet vises alltid
+
+msgid  Theme
+msgstr Tema
+
+msgid  Theme: {name}
+msgstr Tema: {name}
+
+msgid  This help
+msgstr Denne hjelpen
+
+msgid  Thursday
+msgstr Torsdag
+
+msgid  Tier
+msgstr Nivå
+
+msgid  Times are hours and minutes, like 08:00 or 23:30
+msgstr Tider er timer og minutter, f.eks. 08:00 eller 23:30
+
+msgid  To
+msgstr Til
+
+msgid  Toggle files
+msgstr Filer av/på
+
+msgid  Tracker: {name}
+msgstr Tracker: {name}
+
+msgid  Trackerless
+msgstr Uten tracker
+
+msgid  Trackers
+msgstr Trackere
+
+msgid  Transfers · {filter} ({count})
+msgstr Overføringer · {filter} ({count})
+
+msgid  Transfused
+msgstr Mottatt
+
+msgid  Transfusing
+msgstr Transfusjon
+
+msgid  Triage
+msgstr Triage
+
+msgid  Tuesday
+msgstr Tirsdag
+
+msgid  Uncategorized
+msgstr Uten kategori
+
+msgid  unlimited
+msgstr ubegrenset
+
+msgid  Untagged
+msgstr Uten etikett
+
+msgid  Up
+msgstr Opp
+
+msgid  Updating
+msgstr Oppdaterer
+
+msgid  Upload
+msgstr Opplasting
+
+msgid  URL
+msgstr URL
+
+msgid  Use the alternative limits now
+msgstr Bruk de alternative grensene nå
+
+msgid  Use them on a schedule
+msgstr Bruk dem etter en tidsplan
+
+msgid  Vitals
+msgstr Vitale tegn
+
+msgid  Wednesday
+msgstr Onsdag
+
+msgid  Weekdays
+msgstr Hverdager
+
+msgid  Weekends
+msgstr Helger
+
+msgid  Working
+msgstr Virker
+
+msgid  {bytes}   ratio {ratio}
+msgstr {bytes}   ratio {ratio}
+
+msgid  {column} hidden
+msgstr {column} skjult
+
+msgid  {column} shown
+msgstr {column} vist
+
+msgid  {count} torrent
+msgstr[one]   {count} torrent
+msgstr[other] {count} torrenter
+
+msgid  {done} of {size}
+msgstr {done} av {size}
+
+msgid  {seeds} donors, {peers} connected
+msgstr {seeds} givere, {peers} tilkoblet
+
+msgctxt column
+msgid  Seeds
+msgstr Seeds
+
+msgctxt column
+msgid  Peers
+msgstr Peers

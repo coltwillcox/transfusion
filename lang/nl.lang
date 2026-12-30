@@ -1,0 +1,787 @@
+# Transfusion in het Nederlands.
+#
+# Each msgid is the English as the code has it, and the msgstr under it what
+# is shown in its place. A sentence with a count in it has a msgstr for each
+# form the count takes: [one] for 1 and [other] for the rest. {name} is a
+# place the program fills, kept as it is. The keys to press - F1, Esc, Ctrl
+# and the like - stay as they are.
+
+
+msgid  Active
+msgstr Actief
+
+msgid  Active downloads
+msgstr Downloads
+
+msgid  Active torrents
+msgstr Actieve torrents
+
+msgid  Active uploads
+msgstr Uploads
+
+msgid  Add
+msgstr Toevoegen
+
+msgid  Add a torrent
+msgstr Een torrent toevoegen
+
+msgid  Add a torrent (or just paste a magnet)
+msgstr Een torrent toevoegen (of gewoon een magnet plakken)
+
+msgid  Add on ice (paused)
+msgstr Op ijs toevoegen (gepauzeerd)
+
+msgid  Add Torrent
+msgstr Torrent toevoegen
+
+msgid  Added {name}
+msgstr {name} toegevoegd
+
+msgid  Address
+msgstr Adres
+
+msgid  All
+msgstr Alle
+
+msgid  Also delete the files
+msgstr Ook de bestanden verwijderen
+
+msgid  ALT LIMITS
+msgstr ALT. LIMIETEN
+
+msgid  Alternative download
+msgstr Alternatieve download
+
+msgid  Alternative limits off
+msgstr Alternatieve limieten uit
+
+msgid  Alternative limits on or off
+msgstr Alternatieve limieten aan of uit
+
+msgid  Alternative limits on: ↓ {down}  ↑ {up}
+msgstr Alternatieve limieten aan: ↓ {down}  ↑ {up}
+
+msgid  Alternative upload
+msgstr Alternatieve upload
+
+msgid  always
+msgstr altijd
+
+msgid  and {count} more
+msgstr en nog {count}
+
+msgid  Any key closes this
+msgstr Elke toets sluit dit
+
+msgid  Apply
+msgstr Toepassen
+
+msgid  Ask
+msgstr Vragen
+
+msgid  Automatic ({language})
+msgstr Automatisch ({language})
+
+msgid  Background
+msgstr Achtergrond
+
+msgid  Before removing
+msgstr Voor verwijderen
+
+msgid  BLOOD DONOR
+msgstr BLOEDDONOR
+
+msgid  Blood test
+msgstr Bloedtest
+
+msgid  Blood test: {torrents}
+msgstr Bloedtest: {torrents}
+
+msgid  Bronze
+msgstr Brons
+
+msgid  C  right-click header
+msgstr C  rechtsklik op kop
+
+msgid  Cancel
+msgstr Annuleren
+
+msgid  Categories
+msgstr Categorieën
+
+msgid  Category
+msgstr Categorie
+
+msgid  Category: {name}
+msgstr Categorie: {name}
+
+msgid  Change
+msgstr Wijzigen
+
+msgid  Checking
+msgstr Controleren
+
+msgid  Clear marks or the name filter
+msgstr Markeringen of het naamfilter wissen
+
+msgid  Click filters, rows, headers and tabs; scroll
+msgstr Klik op filters, rijen, koppen en tabbladen; scrollen
+
+msgid  Client
+msgstr Client
+
+msgid  Close
+msgstr Sluiten
+
+msgid  Clotted
+msgstr Gestold
+
+msgid  Colors
+msgstr Kleuren
+
+msgid  Columns
+msgstr Kolommen
+
+msgid  Columns back to the defaults
+msgstr Kolommen teruggezet
+
+msgid  Columns: show, hide and order
+msgstr Kolommen: tonen, verbergen en ordenen
+
+msgid  Commands
+msgstr Opdrachten
+
+msgid  Commands: every action, filter, tab and sort
+msgstr Opdrachten: elke actie, elk filter, tabblad en sortering
+
+msgid  Content
+msgstr Inhoud
+
+msgid  Days
+msgstr Dagen
+
+msgid  Delete
+msgstr Verwijderen
+
+msgid  Details: {tab}
+msgstr Details: {tab}
+
+msgid  DHT: off
+msgstr DHT: uit
+
+msgid  DHT: {count} node
+msgstr[one]   DHT: {count} knooppunt
+msgstr[other] DHT: {count} knooppunten
+
+msgid  Diamond
+msgstr Diamant
+
+msgid  Donated
+msgstr Gedoneerd
+
+msgid  Donating
+msgstr Doneert
+
+msgid  Donor Card
+msgstr Donorkaart
+
+msgid  Donor card: lifetime totals, awards, high scores
+msgstr Donorkaart: totalen, onderscheidingen, records
+
+msgid  Donor card: what you have given, and the awards
+msgstr Donorkaart: wat je hebt gegeven, en de onderscheidingen
+
+msgid  Down
+msgstr Down
+
+msgid  Download
+msgstr Download
+
+msgid  Downloading
+msgstr Downloadt
+
+msgid  Error
+msgstr Fout
+
+msgid  ETA
+msgstr Rest
+
+msgid  Every award earned. Legendary.
+msgstr Alle onderscheidingen behaald. Legendarisch.
+
+msgid  Every day
+msgstr Elke dag
+
+msgid  F2  a  paste
+msgstr F2  a  plakken
+
+msgid  Fetching metadata
+msgstr Metadata ophalen
+
+msgid  Filters
+msgstr Filters
+
+msgid  Find
+msgstr Zoeken
+
+msgid  Find by name
+msgstr Zoeken op naam
+
+msgid  Find by name; Enter keeps it, Esc clears
+msgstr Zoeken op naam; Enter houdt het, Esc wist
+
+msgid  First / last
+msgstr Eerste / laatste
+
+msgid  First and last pieces first off: {torrents}
+msgstr Eerste en laatste stukken eerst uit: {torrents}
+
+msgid  First and last pieces first on or off
+msgstr Eerste en laatste stukken eerst aan of uit
+
+msgid  First and last pieces first on: {torrents}
+msgstr Eerste en laatste stukken eerst aan: {torrents}
+
+msgid  First drop
+msgstr Eerste druppel
+
+msgid  Flags
+msgstr Vlaggen
+
+msgid  FLATLINE: no peers connected
+msgstr VLAKKE LIJN: geen peers verbonden
+
+msgid  Focus
+msgstr Focus
+
+msgid  For this session only
+msgstr Alleen voor deze sessie
+
+msgid  Friday
+msgstr Vrijdag
+
+msgid  From
+msgstr Van
+
+msgid  Full bag
+msgstr Volle zak
+
+msgid  General
+msgstr Algemeen
+
+msgid  Gold
+msgstr Goud
+
+msgid  Help
+msgstr Help
+
+msgid  Hemorrhage
+msgstr Bloeding
+
+msgid  hidden
+msgstr verborgen
+
+msgid  Hidden
+msgstr Verborgen
+
+msgid  Hide column: {column}
+msgstr Kolom verbergen: {column}
+
+msgid  High
+msgstr Hoog
+
+msgid  HIGH SCORES
+msgstr RECORDS
+
+msgid  In Content: file priority up, down, skip
+msgstr In Inhoud: bestandsprioriteit omhoog, omlaag, overslaan
+
+msgid  Inactive
+msgstr Inactief
+
+msgid  Info hash
+msgstr Info-hash
+
+msgid  Key hints
+msgstr Toetstips
+
+msgid  Keys
+msgstr Toetsen
+
+msgid  KiB/s; empty is unlimited
+msgstr KiB/s; leeg is onbeperkt
+
+msgid  Language
+msgstr Taal
+
+msgid  last {seconds} s
+msgstr laatste {seconds} s
+
+msgid  Limits
+msgstr Limieten
+
+msgid  Limits: ↓ {down}  ↑ {up}
+msgstr Limieten: ↓ {down}  ↑ {up}
+
+msgid  Limits: ↓ {down}  ↑ {up}  (alternative on)
+msgstr Limieten: ↓ {down}  ↑ {up}  (alternatieve aan)
+
+msgid  Loading…
+msgstr Laden…
+
+msgid  Low
+msgstr Laag
+
+msgid  Magnet link, URL, info hash or .torrent file:
+msgstr Magnetlink, URL, info-hash of .torrent-bestand:
+
+msgid  Mark
+msgstr Markeren
+
+msgid  Mark all shown
+msgstr Alle getoonde markeren
+
+msgid  Mark rows for a batch action; Esc clears
+msgstr Rijen markeren voor een groepsactie; Esc wist
+
+msgid  Message
+msgstr Bericht
+
+msgid  Metadata
+msgstr Metadata
+
+msgid  Monday
+msgstr Maandag
+
+msgid  MOST DONATED
+msgstr MEEST GEDONEERD
+
+msgid  Mouse
+msgstr Muis
+
+msgid  Move
+msgstr Verplaatsen
+
+msgid  Move down in the queue
+msgstr Omlaag in de wachtrij
+
+msgid  Move to the bottom of the queue
+msgstr Onderaan de wachtrij
+
+msgid  Move to the top of the queue
+msgstr Bovenaan de wachtrij
+
+msgid  Move up in the queue
+msgstr Omhoog in de wachtrij
+
+msgid  Moved down in the queue: {torrents}
+msgstr Omlaag in de wachtrij: {torrents}
+
+msgid  Moved to the bottom of the queue: {torrents}
+msgstr Onderaan de wachtrij: {torrents}
+
+msgid  Moved to the top of the queue: {torrents}
+msgstr Bovenaan de wachtrij: {torrents}
+
+msgid  Moved up in the queue: {torrents}
+msgstr Omhoog in de wachtrij: {torrents}
+
+msgid  Name
+msgstr Naam
+
+msgid  Next
+msgstr Volgende
+
+msgid  Next / previous status filter
+msgstr Volgend / vorig statusfilter
+
+msgid  Next field
+msgstr Volgend veld
+
+msgid  Next: {award} at {bytes} donated
+msgstr Volgende: {award} bij {bytes} gedoneerd
+
+msgid  No limit
+msgstr Geen limiet
+
+msgid  No matches
+msgstr Geen resultaten
+
+msgid  No peers connected
+msgstr Geen peers verbonden
+
+msgid  no room
+msgstr geen ruimte
+
+msgid  No torrents here
+msgstr Geen torrents hier
+
+msgid  none
+msgstr geen
+
+msgid  Normal
+msgstr Normaal
+
+msgid  Not contacted
+msgstr Niet benaderd
+
+msgid  Not saved: fix or remove
+msgstr Niet opgeslagen: verbeter of verwijder
+
+msgid  Not saved: no folder for settings (is HOME set?)
+msgstr Niet opgeslagen: geen map voor instellingen (is HOME ingesteld?)
+
+msgid  Not working
+msgstr Werkt niet
+
+msgid  Nothing selected
+msgstr Niets geselecteerd
+
+msgid  Off
+msgstr Uit
+
+msgid  On
+msgstr Aan
+
+msgid  On ice
+msgstr Op ijs
+
+msgid  On ice: {torrents}
+msgstr Op ijs: {torrents}
+
+msgid  Only for files
+msgstr Alleen met bestanden
+
+msgid  Options
+msgstr Opties
+
+msgid  Options: theme, background, hints, removing
+msgstr Opties: thema, achtergrond, tips, verwijderen
+
+msgid  or paste a magnet link to add one
+msgstr of plak een magnetlink om er een toe te voegen
+
+msgid  Painted
+msgstr Geschilderd
+
+msgid  Paste a magnet link, URL, info hash or .torrent path
+msgstr Plak een magnetlink, URL, info-hash of .torrent-pad
+
+msgid  Path
+msgstr Pad
+
+msgid  Pause
+msgstr Pauzeren
+
+msgid  Pause (on ice)
+msgstr Pauzeren (op ijs)
+
+msgid  Paused
+msgstr Gepauzeerd
+
+msgid  PEAK DOWNLOAD
+msgstr TOPDOWNLOAD
+
+msgid  PEAK UPLOAD
+msgstr TOPUPLOAD
+
+msgid  Peers
+msgstr Peers
+
+msgid  Pieces
+msgstr Stukken
+
+msgid  Platinum
+msgstr Platina
+
+msgid  Port {port}
+msgstr Poort {port}
+
+msgid  Port {port} not mapped
+msgstr Poort {port} niet doorgestuurd
+
+msgid  Port {port} open
+msgstr Poort {port} open
+
+msgid  Previous / next details tab
+msgstr Vorig / volgend detailtabblad
+
+msgid  Priority
+msgstr Prioriteit
+
+msgid  Progress
+msgstr Voortgang
+
+msgid  Queued
+msgstr In wachtrij
+
+msgid  Queueing
+msgstr Wachtrij
+
+msgid  Quit
+msgstr Afsluiten
+
+msgid  Ratio
+msgstr Ratio
+
+msgid  Received
+msgstr Ontvangen
+
+msgid  Recheck
+msgstr Controleren
+
+msgid  Recheck (blood test)
+msgstr Opnieuw controleren (bloedtest)
+
+msgid  Remove
+msgstr Verwijderen
+
+msgid  Remove (D or Shift+Del: with files)
+msgstr Verwijderen (D of Shift+Del: met bestanden)
+
+msgid  Remove this torrent from the list?
+msgstr[one]   Deze torrent uit de lijst verwijderen?
+msgstr[other] Deze {count} torrents uit de lijst verwijderen?
+
+msgid  Remove Torrent
+msgstr Torrent verwijderen
+
+msgid  Remove with files
+msgstr Verwijderen met bestanden
+
+msgid  Removed {torrents}
+msgstr Verwijderd: {torrents}
+
+msgid  Removed {torrents} and their files
+msgstr Verwijderd met bestanden: {torrents}
+
+msgid  Reset
+msgstr Herstellen
+
+msgid  Resume
+msgstr Hervatten
+
+msgid  Resumed {torrents}
+msgstr Hervat: {torrents}
+
+msgid  Reverse the sort
+msgstr Sortering omkeren
+
+msgid  Run
+msgstr Uitvoeren
+
+msgid  Saturday
+msgstr Zaterdag
+
+msgid  Save path
+msgstr Map
+
+msgid  Save to:
+msgstr Opslaan in:
+
+msgid  Saved on quit to
+msgstr Bij afsluiten opgeslagen in
+
+msgid  Seeding
+msgstr Seedt
+
+msgid  Seeds
+msgstr Seeds
+
+msgid  Sequential download off: {torrents}
+msgstr Sequentieel downloaden uit: {torrents}
+
+msgid  Sequential download on or off
+msgstr Sequentieel downloaden aan of uit
+
+msgid  Sequential download on: {torrents}
+msgstr Sequentieel downloaden aan: {torrents}
+
+msgid  Show
+msgstr Tonen
+
+msgid  Show column: {column}
+msgstr Kolom tonen: {column}
+
+msgid  Show or hide details
+msgstr Details tonen of verbergen
+
+msgid  shown
+msgstr getoond
+
+msgid  Shown
+msgstr Getoond
+
+msgid  Silver
+msgstr Zilver
+
+msgid  since {date}
+msgstr sinds {date}
+
+msgid  Size
+msgstr Grootte
+
+msgid  Skip
+msgstr Overslaan
+
+msgid  Sort by previous / next column
+msgstr Sorteren op vorige / volgende kolom
+
+msgid  Sort by {column}
+msgstr Sorteren op {column}
+
+msgid  Speed
+msgstr Snelheid
+
+msgid  Speed limits
+msgstr Snelheidslimieten
+
+msgid  Speed Limits
+msgstr Snelheidslimieten
+
+msgid  Speed limits (normal and alternative)
+msgstr Snelheidslimieten (normaal en alternatief)
+
+msgid  Stalled
+msgstr Vastgelopen
+
+msgid  Status
+msgstr Status
+
+msgid  Status: {name}
+msgstr Status: {name}
+
+msgid  Sunday
+msgstr Zondag
+
+msgid  Switch between filters, transfers and details
+msgstr Wisselen tussen filters, overdrachten en details
+
+msgid  Tag: {name}
+msgstr Label: {name}
+
+msgid  Tags
+msgstr Labels
+
+msgid  Terminal's own
+msgstr Van de terminal
+
+msgid  The name always shows
+msgstr De naam staat er altijd
+
+msgid  Theme
+msgstr Thema
+
+msgid  Theme: {name}
+msgstr Thema: {name}
+
+msgid  This help
+msgstr Deze hulp
+
+msgid  Thursday
+msgstr Donderdag
+
+msgid  Tier
+msgstr Niveau
+
+msgid  Times are hours and minutes, like 08:00 or 23:30
+msgstr Tijden zijn uren en minuten, zoals 08:00 of 23:30
+
+msgid  To
+msgstr Tot
+
+msgid  Toggle files
+msgstr Bestanden aan/uit
+
+msgid  Tracker: {name}
+msgstr Tracker: {name}
+
+msgid  Trackerless
+msgstr Zonder tracker
+
+msgid  Trackers
+msgstr Trackers
+
+msgid  Transfers · {filter} ({count})
+msgstr Overdrachten · {filter} ({count})
+
+msgid  Transfused
+msgstr Ontvangen
+
+msgid  Transfusing
+msgstr Transfusie
+
+msgid  Triage
+msgstr Triage
+
+msgid  Tuesday
+msgstr Dinsdag
+
+msgid  Uncategorized
+msgstr Zonder categorie
+
+msgid  unlimited
+msgstr onbeperkt
+
+msgid  Untagged
+msgstr Zonder label
+
+msgid  Up
+msgstr Up
+
+msgid  Updating
+msgstr Bijwerken
+
+msgid  Upload
+msgstr Upload
+
+msgid  URL
+msgstr URL
+
+msgid  Use the alternative limits now
+msgstr De alternatieve limieten nu gebruiken
+
+msgid  Use them on a schedule
+msgstr Ze volgens een schema gebruiken
+
+msgid  Vitals
+msgstr Vitale functies
+
+msgid  Wednesday
+msgstr Woensdag
+
+msgid  Weekdays
+msgstr Werkdagen
+
+msgid  Weekends
+msgstr Weekenden
+
+msgid  Working
+msgstr Werkt
+
+msgid  {bytes}   ratio {ratio}
+msgstr {bytes}   ratio {ratio}
+
+msgid  {column} hidden
+msgstr {column} verborgen
+
+msgid  {column} shown
+msgstr {column} getoond
+
+msgid  {count} torrent
+msgstr[one]   {count} torrent
+msgstr[other] {count} torrents
+
+msgid  {done} of {size}
+msgstr {done} van {size}
+
+msgid  {seeds} donors, {peers} connected
+msgstr {seeds} donors, {peers} verbonden
+
+msgctxt column
+msgid  Seeds
+msgstr Seeds
+
+msgctxt column
+msgid  Peers
+msgstr Peers

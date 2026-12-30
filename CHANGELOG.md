@@ -13,6 +13,7 @@ All notable changes to Transfusion will be documented in this file.
 - 📼 **This changelog**, from 0.1.0 on
 - 🌍 **German, Italian, French, Spanish and Brazilian Portuguese** - every string, with each language's plural forms (French and Portuguese count 0 as one)
 - 🌍 **Slovenian, Croatian, Slovak, Czech and Polish** - with the forms their counts take: Slovenian's dual, the few of 2 to 4
+- 🌍 **Turkish, Norwegian Bokmål, Swedish, Dutch and Danish** - `no_NO` picks Bokmål too
 - 📦 **Install notes** - `doc/INSTALL.md`: which archive to take, where to put the binary, what macOS and Windows say about an unsigned program and how to get past it, and building from source
 
 ### 🛠️ Changed

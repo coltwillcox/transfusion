@@ -13,9 +13,9 @@ LANG = os.path.join(ROOT, "lang")
 OUT = os.path.join(ROOT, "src", "i18n", "langs.blood")
 # The languages, in the order Options shows them (fm84's), each with its name
 # in itself. sr-cyrl is made from sr; the rest are files of their own.
-LANGS = [("en", "English"), ("sr", "Srpski (latinica)"), ("de", "Deutsch"), ("it", "Italiano"),
+LANGS = [("en", "English"), ("sr", "Srpski (latinica)"), ("tr", "Türkçe"), ("nb", "Norsk bokmål"), ("de", "Deutsch"), ("it", "Italiano"),
          ("fr", "Français"), ("sl", "Slovenščina"), ("hr", "Hrvatski"), ("sk", "Slovenčina"), ("cs", "Čeština"),
-         ("pl", "Polski"), ("es", "Español"), ("pt", "Português (Brasil)"), ("sr-cyrl", "Српски (ћирилица)")]
+         ("pl", "Polski"), ("sv", "Svenska"), ("es", "Español"), ("pt", "Português (Brasil)"), ("nl", "Nederlands"), ("da", "Dansk"), ("sr-cyrl", "Српски (ћирилица)")]
 SOURCES_LANG = [c for c, _ in LANGS if c not in ("en", "sr-cyrl")]
 
 PAIRS = [("Lj", "Љ"), ("LJ", "Љ"), ("lj", "љ"), ("Nj", "Њ"), ("NJ", "Њ"), ("nj", "њ"),

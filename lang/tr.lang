@@ -1,0 +1,787 @@
+# Transfusion Türkçe.
+#
+# Each msgid is the English as the code has it, and the msgstr under it what
+# is shown in its place. A sentence with a count in it has a msgstr for each
+# form the count takes: [one] for 1 and [other] for the rest. {name} is a
+# place the program fills, kept as it is. The keys to press - F1, Esc, Ctrl
+# and the like - stay as they are.
+
+
+msgid  Active
+msgstr Etkin
+
+msgid  Active downloads
+msgstr İndirmeler
+
+msgid  Active torrents
+msgstr Etkin torrentler
+
+msgid  Active uploads
+msgstr Yüklemeler
+
+msgid  Add
+msgstr Ekle
+
+msgid  Add a torrent
+msgstr Torrent ekle
+
+msgid  Add a torrent (or just paste a magnet)
+msgstr Torrent ekle (ya da bir magnet yapıştır)
+
+msgid  Add on ice (paused)
+msgstr Buzda ekle (duraklatılmış)
+
+msgid  Add Torrent
+msgstr Torrent ekle
+
+msgid  Added {name}
+msgstr Eklendi: {name}
+
+msgid  Address
+msgstr Adres
+
+msgid  All
+msgstr Tümü
+
+msgid  Also delete the files
+msgstr Dosyaları da sil
+
+msgid  ALT LIMITS
+msgstr ALT. SINIRLAR
+
+msgid  Alternative download
+msgstr Alternatif indirme
+
+msgid  Alternative limits off
+msgstr Alternatif sınırlar kapalı
+
+msgid  Alternative limits on or off
+msgstr Alternatif sınırları aç veya kapat
+
+msgid  Alternative limits on: ↓ {down}  ↑ {up}
+msgstr Alternatif sınırlar açık: ↓ {down}  ↑ {up}
+
+msgid  Alternative upload
+msgstr Alternatif yükleme
+
+msgid  always
+msgstr her zaman
+
+msgid  and {count} more
+msgstr ve {count} tane daha
+
+msgid  Any key closes this
+msgstr Herhangi bir tuş kapatır
+
+msgid  Apply
+msgstr Uygula
+
+msgid  Ask
+msgstr Sor
+
+msgid  Automatic ({language})
+msgstr Otomatik ({language})
+
+msgid  Background
+msgstr Arka plan
+
+msgid  Before removing
+msgstr Kaldırmadan önce
+
+msgid  BLOOD DONOR
+msgstr KAN BAĞIŞÇISI
+
+msgid  Blood test
+msgstr Kan testi
+
+msgid  Blood test: {torrents}
+msgstr Kan testi: {torrents}
+
+msgid  Bronze
+msgstr Bronz
+
+msgid  C  right-click header
+msgstr C  başlığa sağ tık
+
+msgid  Cancel
+msgstr İptal
+
+msgid  Categories
+msgstr Kategoriler
+
+msgid  Category
+msgstr Kategori
+
+msgid  Category: {name}
+msgstr Kategori: {name}
+
+msgid  Change
+msgstr Değiştir
+
+msgid  Checking
+msgstr Denetleniyor
+
+msgid  Clear marks or the name filter
+msgstr İşaretleri veya ad süzgecini temizle
+
+msgid  Click filters, rows, headers and tabs; scroll
+msgstr Süzgeçlere, satırlara, başlıklara ve sekmelere tıkla; kaydır
+
+msgid  Client
+msgstr İstemci
+
+msgid  Close
+msgstr Kapat
+
+msgid  Clotted
+msgstr Pıhtılaştı
+
+msgid  Colors
+msgstr Renkler
+
+msgid  Columns
+msgstr Sütunlar
+
+msgid  Columns back to the defaults
+msgstr Sütunlar varsayılana döndü
+
+msgid  Columns: show, hide and order
+msgstr Sütunlar: göster, gizle ve sırala
+
+msgid  Commands
+msgstr Komutlar
+
+msgid  Commands: every action, filter, tab and sort
+msgstr Komutlar: her eylem, süzgeç, sekme ve sıralama
+
+msgid  Content
+msgstr İçerik
+
+msgid  Days
+msgstr Günler
+
+msgid  Delete
+msgstr Sil
+
+msgid  Details: {tab}
+msgstr Ayrıntılar: {tab}
+
+msgid  DHT: off
+msgstr DHT: kapalı
+
+msgid  DHT: {count} node
+msgstr[one]   DHT: {count} düğüm
+msgstr[other] DHT: {count} düğüm
+
+msgid  Diamond
+msgstr Elmas
+
+msgid  Donated
+msgstr Bağışlanan
+
+msgid  Donating
+msgstr Bağışlıyor
+
+msgid  Donor Card
+msgstr Bağışçı kartı
+
+msgid  Donor card: lifetime totals, awards, high scores
+msgstr Bağışçı kartı: toplamlar, ödüller, rekorlar
+
+msgid  Donor card: what you have given, and the awards
+msgstr Bağışçı kartı: ne kadar verdiğin ve ödüller
+
+msgid  Down
+msgstr İndirme
+
+msgid  Download
+msgstr İndirme
+
+msgid  Downloading
+msgstr İndiriyor
+
+msgid  Error
+msgstr Hata
+
+msgid  ETA
+msgstr Kalan
+
+msgid  Every award earned. Legendary.
+msgstr Tüm ödüller kazanıldı. Efsane.
+
+msgid  Every day
+msgstr Her gün
+
+msgid  F2  a  paste
+msgstr F2  a  yapıştır
+
+msgid  Fetching metadata
+msgstr Üst veri alınıyor
+
+msgid  Filters
+msgstr Süzgeçler
+
+msgid  Find
+msgstr Bul
+
+msgid  Find by name
+msgstr Ada göre bul
+
+msgid  Find by name; Enter keeps it, Esc clears
+msgstr Ada göre bul; Enter tutar, Esc temizler
+
+msgid  First / last
+msgstr İlk / son
+
+msgid  First and last pieces first off: {torrents}
+msgstr Önce ilk ve son parçalar kapalı: {torrents}
+
+msgid  First and last pieces first on or off
+msgstr Önce ilk ve son parçaları aç veya kapat
+
+msgid  First and last pieces first on: {torrents}
+msgstr Önce ilk ve son parçalar açık: {torrents}
+
+msgid  First drop
+msgstr İlk damla
+
+msgid  Flags
+msgstr Bayraklar
+
+msgid  FLATLINE: no peers connected
+msgstr DÜZ ÇİZGİ: bağlı eş yok
+
+msgid  Focus
+msgstr Odak
+
+msgid  For this session only
+msgstr Yalnızca bu oturum için
+
+msgid  Friday
+msgstr Cuma
+
+msgid  From
+msgstr Başlangıç
+
+msgid  Full bag
+msgstr Dolu torba
+
+msgid  General
+msgstr Genel
+
+msgid  Gold
+msgstr Altın
+
+msgid  Help
+msgstr Yardım
+
+msgid  Hemorrhage
+msgstr Kanama
+
+msgid  hidden
+msgstr gizli
+
+msgid  Hidden
+msgstr Gizli
+
+msgid  Hide column: {column}
+msgstr Sütunu gizle: {column}
+
+msgid  High
+msgstr Yüksek
+
+msgid  HIGH SCORES
+msgstr REKORLAR
+
+msgid  In Content: file priority up, down, skip
+msgstr İçerik'te: dosya önceliği artır, azalt, atla
+
+msgid  Inactive
+msgstr Etkin değil
+
+msgid  Info hash
+msgstr Bilgi özeti
+
+msgid  Key hints
+msgstr Tuş ipuçları
+
+msgid  Keys
+msgstr Tuşlar
+
+msgid  KiB/s; empty is unlimited
+msgstr KiB/s; boş sınırsızdır
+
+msgid  Language
+msgstr Dil
+
+msgid  last {seconds} s
+msgstr son {seconds} sn
+
+msgid  Limits
+msgstr Sınırlar
+
+msgid  Limits: ↓ {down}  ↑ {up}
+msgstr Sınırlar: ↓ {down}  ↑ {up}
+
+msgid  Limits: ↓ {down}  ↑ {up}  (alternative on)
+msgstr Sınırlar: ↓ {down}  ↑ {up}  (alternatif açık)
+
+msgid  Loading…
+msgstr Yükleniyor…
+
+msgid  Low
+msgstr Düşük
+
+msgid  Magnet link, URL, info hash or .torrent file:
+msgstr Magnet bağlantısı, URL, bilgi özeti veya .torrent dosyası:
+
+msgid  Mark
+msgstr İşaretle
+
+msgid  Mark all shown
+msgstr Gösterilenlerin hepsini işaretle
+
+msgid  Mark rows for a batch action; Esc clears
+msgstr Toplu eylem için satırları işaretle; Esc temizler
+
+msgid  Message
+msgstr İleti
+
+msgid  Metadata
+msgstr Üst veri
+
+msgid  Monday
+msgstr Pazartesi
+
+msgid  MOST DONATED
+msgstr EN ÇOK BAĞIŞ
+
+msgid  Mouse
+msgstr Fare
+
+msgid  Move
+msgstr Taşı
+
+msgid  Move down in the queue
+msgstr Kuyrukta aşağı taşı
+
+msgid  Move to the bottom of the queue
+msgstr Kuyruğun sonuna taşı
+
+msgid  Move to the top of the queue
+msgstr Kuyruğun başına taşı
+
+msgid  Move up in the queue
+msgstr Kuyrukta yukarı taşı
+
+msgid  Moved down in the queue: {torrents}
+msgstr Kuyrukta aşağı taşındı: {torrents}
+
+msgid  Moved to the bottom of the queue: {torrents}
+msgstr Kuyruğun sonuna taşındı: {torrents}
+
+msgid  Moved to the top of the queue: {torrents}
+msgstr Kuyruğun başına taşındı: {torrents}
+
+msgid  Moved up in the queue: {torrents}
+msgstr Kuyrukta yukarı taşındı: {torrents}
+
+msgid  Name
+msgstr Ad
+
+msgid  Next
+msgstr İleri
+
+msgid  Next / previous status filter
+msgstr Sonraki / önceki durum süzgeci
+
+msgid  Next field
+msgstr Sonraki alan
+
+msgid  Next: {award} at {bytes} donated
+msgstr Sonraki: {bytes} bağışta {award}
+
+msgid  No limit
+msgstr Sınır yok
+
+msgid  No matches
+msgstr Eşleşme yok
+
+msgid  No peers connected
+msgstr Bağlı eş yok
+
+msgid  no room
+msgstr yer yok
+
+msgid  No torrents here
+msgstr Burada torrent yok
+
+msgid  none
+msgstr yok
+
+msgid  Normal
+msgstr Normal
+
+msgid  Not contacted
+msgstr Bağlanılmadı
+
+msgid  Not saved: fix or remove
+msgstr Kaydedilmedi: düzeltin veya kaldırın
+
+msgid  Not saved: no folder for settings (is HOME set?)
+msgstr Kaydedilmedi: ayarlar için klasör yok (HOME ayarlı mı?)
+
+msgid  Not working
+msgstr Çalışmıyor
+
+msgid  Nothing selected
+msgstr Hiçbir şey seçilmedi
+
+msgid  Off
+msgstr Kapalı
+
+msgid  On
+msgstr Açık
+
+msgid  On ice
+msgstr Buzda
+
+msgid  On ice: {torrents}
+msgstr Buzda: {torrents}
+
+msgid  Only for files
+msgstr Yalnızca dosyalarla
+
+msgid  Options
+msgstr Seçenekler
+
+msgid  Options: theme, background, hints, removing
+msgstr Seçenekler: tema, arka plan, ipuçları, kaldırma
+
+msgid  or paste a magnet link to add one
+msgstr ya da eklemek için bir magnet bağlantısı yapıştırın
+
+msgid  Painted
+msgstr Boyalı
+
+msgid  Paste a magnet link, URL, info hash or .torrent path
+msgstr Bir magnet bağlantısı, URL, bilgi özeti veya .torrent yolu yapıştırın
+
+msgid  Path
+msgstr Yol
+
+msgid  Pause
+msgstr Duraklat
+
+msgid  Pause (on ice)
+msgstr Duraklat (buza)
+
+msgid  Paused
+msgstr Duraklatıldı
+
+msgid  PEAK DOWNLOAD
+msgstr EN HIZLI İNDİRME
+
+msgid  PEAK UPLOAD
+msgstr EN HIZLI YÜKLEME
+
+msgid  Peers
+msgstr Eşler
+
+msgid  Pieces
+msgstr Parçalar
+
+msgid  Platinum
+msgstr Platin
+
+msgid  Port {port}
+msgstr Bağlantı noktası {port}
+
+msgid  Port {port} not mapped
+msgstr Bağlantı noktası {port} yönlendirilmedi
+
+msgid  Port {port} open
+msgstr Bağlantı noktası {port} açık
+
+msgid  Previous / next details tab
+msgstr Önceki / sonraki ayrıntı sekmesi
+
+msgid  Priority
+msgstr Öncelik
+
+msgid  Progress
+msgstr İlerleme
+
+msgid  Queued
+msgstr Kuyrukta
+
+msgid  Queueing
+msgstr Kuyruk
+
+msgid  Quit
+msgstr Çık
+
+msgid  Ratio
+msgstr Oran
+
+msgid  Received
+msgstr Alınan
+
+msgid  Recheck
+msgstr Denetle
+
+msgid  Recheck (blood test)
+msgstr Yeniden denetle (kan testi)
+
+msgid  Remove
+msgstr Kaldır
+
+msgid  Remove (D or Shift+Del: with files)
+msgstr Kaldır (D veya Shift+Del: dosyalarla)
+
+msgid  Remove this torrent from the list?
+msgstr[one]   Bu torrent listeden kaldırılsın mı?
+msgstr[other] Bu {count} torrent listeden kaldırılsın mı?
+
+msgid  Remove Torrent
+msgstr Torrenti kaldır
+
+msgid  Remove with files
+msgstr Dosyalarla kaldır
+
+msgid  Removed {torrents}
+msgstr Kaldırıldı: {torrents}
+
+msgid  Removed {torrents} and their files
+msgstr Dosyalarla kaldırıldı: {torrents}
+
+msgid  Reset
+msgstr Sıfırla
+
+msgid  Resume
+msgstr Sürdür
+
+msgid  Resumed {torrents}
+msgstr Sürdürüldü: {torrents}
+
+msgid  Reverse the sort
+msgstr Sıralamayı ters çevir
+
+msgid  Run
+msgstr Çalıştır
+
+msgid  Saturday
+msgstr Cumartesi
+
+msgid  Save path
+msgstr Klasör
+
+msgid  Save to:
+msgstr Kaydedilecek yer:
+
+msgid  Saved on quit to
+msgstr Çıkışta şuraya kaydedilir
+
+msgid  Seeding
+msgstr Paylaşıyor
+
+msgid  Seeds
+msgstr Kaynaklar
+
+msgid  Sequential download off: {torrents}
+msgstr Sıralı indirme kapalı: {torrents}
+
+msgid  Sequential download on or off
+msgstr Sıralı indirmeyi aç veya kapat
+
+msgid  Sequential download on: {torrents}
+msgstr Sıralı indirme açık: {torrents}
+
+msgid  Show
+msgstr Göster
+
+msgid  Show column: {column}
+msgstr Sütunu göster: {column}
+
+msgid  Show or hide details
+msgstr Ayrıntıları göster veya gizle
+
+msgid  shown
+msgstr gösteriliyor
+
+msgid  Shown
+msgstr Gösteriliyor
+
+msgid  Silver
+msgstr Gümüş
+
+msgid  since {date}
+msgstr {date} tarihinden beri
+
+msgid  Size
+msgstr Boyut
+
+msgid  Skip
+msgstr Atla
+
+msgid  Sort by previous / next column
+msgstr Önceki / sonraki sütuna göre sırala
+
+msgid  Sort by {column}
+msgstr Sırala: {column}
+
+msgid  Speed
+msgstr Hız
+
+msgid  Speed limits
+msgstr Hız sınırları
+
+msgid  Speed Limits
+msgstr Hız sınırları
+
+msgid  Speed limits (normal and alternative)
+msgstr Hız sınırları (normal ve alternatif)
+
+msgid  Stalled
+msgstr Takıldı
+
+msgid  Status
+msgstr Durum
+
+msgid  Status: {name}
+msgstr Durum: {name}
+
+msgid  Sunday
+msgstr Pazar
+
+msgid  Switch between filters, transfers and details
+msgstr Süzgeçler, aktarımlar ve ayrıntılar arasında geç
+
+msgid  Tag: {name}
+msgstr Etiket: {name}
+
+msgid  Tags
+msgstr Etiketler
+
+msgid  Terminal's own
+msgstr Terminalinki
+
+msgid  The name always shows
+msgstr Ad her zaman görünür
+
+msgid  Theme
+msgstr Tema
+
+msgid  Theme: {name}
+msgstr Tema: {name}
+
+msgid  This help
+msgstr Bu yardım
+
+msgid  Thursday
+msgstr Perşembe
+
+msgid  Tier
+msgstr Kademe
+
+msgid  Times are hours and minutes, like 08:00 or 23:30
+msgstr Saatler saat ve dakikadır, örneğin 08:00 veya 23:30
+
+msgid  To
+msgstr Bitiş
+
+msgid  Toggle files
+msgstr Dosyalar açık/kapalı
+
+msgid  Tracker: {name}
+msgstr İzleyici: {name}
+
+msgid  Trackerless
+msgstr İzleyicisiz
+
+msgid  Trackers
+msgstr İzleyiciler
+
+msgid  Transfers · {filter} ({count})
+msgstr Aktarımlar · {filter} ({count})
+
+msgid  Transfused
+msgstr Alınan
+
+msgid  Transfusing
+msgstr Nakil
+
+msgid  Triage
+msgstr Triyaj
+
+msgid  Tuesday
+msgstr Salı
+
+msgid  Uncategorized
+msgstr Kategorisiz
+
+msgid  unlimited
+msgstr sınırsız
+
+msgid  Untagged
+msgstr Etiketsiz
+
+msgid  Up
+msgstr Yükleme
+
+msgid  Updating
+msgstr Güncelleniyor
+
+msgid  Upload
+msgstr Yükleme
+
+msgid  URL
+msgstr URL
+
+msgid  Use the alternative limits now
+msgstr Alternatif sınırları şimdi kullan
+
+msgid  Use them on a schedule
+msgstr Bir programa göre kullan
+
+msgid  Vitals
+msgstr Yaşamsal
+
+msgid  Wednesday
+msgstr Çarşamba
+
+msgid  Weekdays
+msgstr Hafta içi
+
+msgid  Weekends
+msgstr Hafta sonu
+
+msgid  Working
+msgstr Çalışıyor
+
+msgid  {bytes}   ratio {ratio}
+msgstr {bytes}   oran {ratio}
+
+msgid  {column} hidden
+msgstr {column} gizli
+
+msgid  {column} shown
+msgstr {column} gösteriliyor
+
+msgid  {count} torrent
+msgstr[one]   {count} torrent
+msgstr[other] {count} torrent
+
+msgid  {done} of {size}
+msgstr {done} / {size}
+
+msgid  {seeds} donors, {peers} connected
+msgstr {seeds} bağışçı, {peers} bağlı
+
+msgctxt column
+msgid  Seeds
+msgstr Kayn.
+
+msgctxt column
+msgid  Peers
+msgstr Eşler

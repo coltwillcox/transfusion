@@ -1021,7 +1021,8 @@ test "the interface in Serbian, chosen in Options and kept in the settings" {
         assert s.contains(want)
     }
     assert r.app.settings().language == "sr"
-    r.app.change_option(4, 1)
+    // Past Turkish and Norwegian to German.
+    for _ in 0..3 { r.app.change_option(4, 1) }
     assert r.app.language == "de"
     let de = screen(mut r, 140, 36)
     for want in ["Filter", "Übertragungen · Alle (7)", "Größe", "Transfusion", "Allgemein │ Tracker │ Peers", "F1 Hilfe"] {

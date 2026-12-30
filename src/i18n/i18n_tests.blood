@@ -29,6 +29,8 @@ test "the language from the environment, as fm84 reads it" {
     assert code_of_locale("sr_RS.UTF-8") == "sr" && code_of_locale("sr_RS@latin") == "sr"
     assert code_of_locale("sr_RS@cyrillic") == "sr-cyrl" && code_of_locale("sr-Cyrl-RS") == "sr-cyrl"
     assert code_of_locale("de_AT.UTF-8") == "de" && code_of_locale("pt_BR.UTF-8") == "pt" && code_of_locale("fr") == "fr"
+    // Norwegian "no" is Bokmål; Turkish by its own code.
+    assert code_of_locale("nb_NO.UTF-8") == "nb" && code_of_locale("no_NO.UTF-8") == "nb" && code_of_locale("tr_TR.UTF-8") == "tr"
     assert code_of_locale("en_US.UTF-8") == "en" && code_of_locale("C") == "en" && code_of_locale("POSIX") == "en"
     // A language with no translation here.
     assert code_of_locale("ja_JP.UTF-8") == ""
@@ -78,4 +80,7 @@ test "the built-in languages load, and Cyrillic is made from Latin" {
     assert sl.tn("{count} torrent", "{count} torrents", 102, []) == "102 torrenta"
     assert sl.tn("{count} torrent", "{count} torrents", 4, []) == "4 torrenti"
     assert sl.tn("{count} torrent", "{count} torrents", 5, []) == "5 torrentov"
+    // Turkish counts never change the noun.
+    assert lang("tr").tn("{count} torrent", "{count} torrents", 5, []) == "5 torrent"
+    assert lang("sv").tn("{count} torrent", "{count} torrents", 2, []) == "2 torrenter"
 }
