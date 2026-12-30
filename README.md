@@ -15,7 +15,7 @@
 
 💜 *A qBittorrent-style BitTorrent client for the terminal, drawn in Blood* 💜
 
-**Version 0.7.3** ▀▄▀▄ *First Draw Edition*
+**Version 0.8.0** ▀▄▀▄ *First Draw Edition*
 
 </div>
 
@@ -167,6 +167,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 5. ~~**qBittorrent parity** - queueing, sequential download, port mapping, scheduler, creating torrents, moving when done, a watch folder, a command when done, an IP filter, web seeds~~ done
 6. ~~**Synthwave theatrics** - an EKG for vitals, a blood bag for progress, a donor card, a POST screen, a phone link~~ done
 7. **Release** - ~~languages (fm84's 23)~~, binaries for Linux, macOS and Windows
+8. **The rest of the swarm** - ~~IPv6, local peers, super seeding, preallocation, the Fast Extension, DHT ports between peers~~, tracker scrape, uTP, BitTorrent v2
 
 ---
 
