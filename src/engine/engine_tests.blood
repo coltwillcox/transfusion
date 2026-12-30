@@ -503,6 +503,70 @@ test "a peer that dials our port over IPv6 is served, and the IP filter knows it
     }
 }
 
+/// The next announce `probe` hears within `ms`, if any.
+priv fn lsd_heard(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync.Channel<Answer>, probe: std.os.Fd, ms: u64) -> Option<transfusion.net.LsdAnnounce> needs { std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Fs, std.os.Libc, std.tasks.Tasks } {
+    let until = transfusion.net.deadline_in(ms * transfusion.net.MS)
+    while std.sys.Clock.now() < until {
+        e.tick(jobs, answers)
+        let buf = std.bytes.Bytes.with_capacity(1500)
+        let got: Option<std.sys.DatagramInfo> = try { .Some(std.sys.Net.recv_from(probe, mut buf, 1500)?) } catch { std.sys.IoError { .. } => .None }
+        if got is .Some(_) { return transfusion.net.lsd_parse(buf.view_of()) }
+        let _ = transfusion.net.raw_wait([], 5_000_000) ?? []
+    }
+    .None
+}
+
+test "the local network: torrents are announced there, and peers heard there are added" {
+    provide { std.sys.Host, std.os.Libc, std.tasks.PoolTasks } {
+        provide { std.sys.MemFs } {
+            let all = content()
+            std.sys.Fs.write("/t.torrent", torrent_bytes(all))?
+            std.sys.Fs.create_dir("/dl")?
+            std.sys.Fs.write("/dl/movie.bin", all)?
+            let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
+            defer std.sync.Channel.release(move jobs)
+            let answers: std.sync.Channel<Answer> = std.sync.Channel.unbounded()
+            defer std.sync.Channel.release(move answers)
+            let probe = std.sys.bind_udp(std.sys.SocketAddr.localhost(0))?
+            defer std.sys.Net.close_quiet(move probe)
+            std.sys.Net.set_nonblocking(probe, true)?
+            let e = engine()
+            e.listen(47616)
+            // Another port than 6771, and the probe in place of the group.
+            e.start_lsd(0, [7u8, 7u8])
+            assert e.lsd.on() && e.lsd.port > 0 && e.lsd.cookie == "0707"
+            e.lsd.to = std.sys.SocketAddr.localhost(std.sys.Net.local_port(probe)?)
+            e.apply(.Add { source: "/t.torrent", save_path: "/dl", paused: false }, jobs)
+            settle(mut e, jobs, answers)
+            let hash = e.items[0].t.info_hash
+            match lsd_heard(mut e, jobs, answers, probe, 5_000) {
+                .Some(a) => assert a.port.to_u64() == e.port && a.hashes == [hash] && a.cookie == "0707",
+                .None => assert false,
+            }
+            // Announced once, then not again for five minutes.
+            assert lsd_heard(mut e, jobs, answers, probe, 200) is .None
+            let us = std.sys.SocketAddr.localhost(e.lsd.port.to_u16())
+            let _ = std.sys.Net.send_to(probe, us, transfusion.net.lsd_message(51413, [hash], "theirs"))?
+            let _ = std.sys.Net.send_to(probe, us, transfusion.net.lsd_message(51414, [hash], "0707"))?
+            let _ = std.sys.Net.send_to(probe, us, transfusion.net.lsd_message(51415, [[9u8; 20]], "theirs"))?
+            let peer = std.sys.SocketAddr.localhost(51413u16)
+            let until = transfusion.net.deadline_in(5_000 * transfusion.net.MS)
+            while !e.items[0].session.known.contains(peer) && std.sys.Clock.now() < until { e.tick(jobs, answers) }
+            for _ in 0..20 { e.tick(jobs, answers) }
+            assert e.items[0].session.known.contains(peer)
+            assert !e.items[0].session.known.contains(std.sys.SocketAddr.localhost(51414u16)) && !e.items[0].session.known.contains(std.sys.SocketAddr.localhost(51415u16))
+            // A private torrent is never announced.
+            e.items[0].t.private = true
+            e.items[0].lsd_next = 0
+            assert lsd_heard(mut e, jobs, answers, probe, 200) is .None
+            e.close(jobs)
+            assert !e.lsd.on()
+            jobs.close()
+            answers.close()
+        }
+    }
+}
+
 test "a magnet gets its info from a peer, then downloads and is kept" {
     provide { std.sys.Host, std.os.Libc, std.tasks.PoolTasks } {
         provide { std.sys.MemFs } {

@@ -1,0 +1,139 @@
+namespace transfusion.net
+
+// Local Service Discovery (BEP 14): peers on the same network find each
+// other without trackers or the DHT, by announcing their torrents on an
+// IPv4 multicast group. Every client on the machine shares port 6771, so the
+// socket is bound to let others bind it too. Announces never leave the local
+// network (the system's multicast TTL of 1), and private torrents are never
+// announced.
+
+pub const LSD_PORT: u64 = 6771
+pub const LSD_GROUP: [u8; 4] = [239u8, 192u8, 152u8, 143u8]
+/// How often a torrent is announced.
+pub const LSD_EVERY_NS: u64 = 300_000_000_000
+/// Info-hashes in one announce: keeps a packet under 1400 bytes.
+pub const LSD_HASHES: u64 = 20
+/// Announces read in one turn, so a noisy network cannot hold up the rest.
+priv const LSD_READS: u64 = 64
+
+/// An announce: whoever sent it has these torrents on `port`.
+pub struct LsdAnnounce {
+    pub port: u16,
+    pub hashes: Vec<[u8; 20]> = [],
+    pub cookie: str = "",
+}
+
+/// An announce heard: from `from` (its port the one it announced).
+pub struct LsdHeard {
+    pub from: std.sys.SocketAddr,
+    pub hashes: Vec<[u8; 20]>,
+}
+
+pub struct Lsd {
+    /// The socket (-1 when off).
+    pub raw: i32 = -1,
+    /// The port it listens on.
+    pub port: u64 = 0,
+    /// In the group: false where the system has no multicast.
+    pub joined: bool = false,
+    /// Where announces go: the group, but for tests.
+    pub to: std.sys.SocketAddr = lsd_group(),
+    /// Ours, in every announce, so our own come back to us unheard.
+    pub cookie: str = "",
+}
+
+pub fn lsd_group() -> std.sys.SocketAddr { std.sys.SocketAddr.v4(std.sys.Ipv4Addr.from_octets(LSD_GROUP), LSD_PORT.to_u16()) }
+
+/// One announce of `hashes` (at most `LSD_HASHES`) for peers on `port`.
+pub fn lsd_message(port: u64, hashes: [[u8; 20]], cookie: str) -> Vec<u8> {
+    let s = "BT-SEARCH * HTTP/1.1\r\nHost: 239.192.152.143:6771\r\nPort: $port\r\n"
+    for h in hashes { s.push("Infohash: ${transfusion.meta.hex(h)}\r\n") }
+    if cookie != "" { s.push("cookie: $cookie\r\n") }
+    s.push("\r\n\r\n")
+    std.bytes.of_str(s)
+}
+
+/// An announce from its bytes; none for anything else, or one with no port
+/// or no info-hash.
+pub fn lsd_parse(data: [u8]) -> Option<LsdAnnounce> {
+    let text = std.text.from_utf8_lossy(data)
+    let lines = std.text.split(text, "\n")
+    if lines.len() == 0 || std.text.trim(lines[0]) != "BT-SEARCH * HTTP/1.1" { return .None }
+    let out = LsdAnnounce { port: 0 }
+    for i in 1..lines.len() {
+        let line = std.text.trim(lines[i])
+        if line == "" { continue }
+        let colon = std.text.find_sub_in(line, 0, line.len(), ":") ?? continue
+        let name = std.text.ascii_lower_str(std.text.trim(line[0..colon].clone()))
+        let value = std.text.trim(line[colon + 1..line.len()].clone())
+        if name == "port" {
+            let n = std.text.parse_u64(value) ?? 0
+            if n > 0 && n < 65536 { out.port = n.to_u16() }
+        } else if name == "infohash" {
+            if value.len() == 40 && transfusion.meta.hash_of(value) is .Some(h) && !out.hashes.contains(h) { out.hashes.push(h) }
+        } else if name == "cookie" {
+            out.cookie = value.clone()
+        }
+    }
+    if out.port == 0 || out.hashes.len() == 0 { return .None }
+    .Some(out)
+}
+
+/// Listen for announces on `port` (`LSD_PORT`, or another in tests), in the
+/// group if the system has multicast; false if it will not listen.
+pub fn Lsd.open(mut l: Lsd, port: u64, cookie: str) -> bool needs { std.sys.Net, std.os.Libc } {
+    let fd = std.sys.Net.socket(.V4, .Datagram) catch { std.sys.IoError { .. } => return false }
+    transfusion.platform.share_port(fd)
+    let ok = try {
+        std.sys.Net.bind(fd, std.sys.SocketAddr.unspecified(port.to_u16()))?
+        std.sys.Net.set_nonblocking(fd, true)?
+        true
+    } catch { std.sys.IoError { .. } => false }
+    // A system with no multicast route hears nothing, and harms nothing.
+    l.joined = try { std.sys.Net.join_multicast_v4(fd, std.sys.Ipv4Addr.from_octets(LSD_GROUP), std.sys.Ipv4Addr.UNSPECIFIED)?; true } catch { std.sys.IoError { .. } => false }
+    if !ok {
+        std.sys.Net.close_quiet(move fd)
+        return false
+    }
+    l.port = (std.sys.Net.local_port(fd) catch { std.sys.IoError { .. } => port.to_u16() }).to_u64()
+    l.raw = std.os.into_raw(move fd)
+    l.cookie = cookie.clone()
+    true
+}
+
+pub fn Lsd.on(l: Lsd) -> bool { l.raw >= 0 }
+
+pub fn Lsd.close(mut l: Lsd) needs { std.sys.Net } {
+    if l.raw >= 0 { raw_close(l.raw) }
+    l.raw = -1
+}
+
+/// Announce `hashes` for peers on `port`, in as many packets as they need.
+pub fn Lsd.announce(l: Lsd, port: u64, hashes: [[u8; 20]]) needs { std.sys.Net } {
+    if l.raw < 0 { return }
+    let fd = std.os.from_raw(l.raw)
+    let at: u64 = 0
+    while at < hashes.len() {
+        let end = std.num.min(at + LSD_HASHES, hashes.len())
+        let _ = std.sys.Net.send_to(fd, l.to, lsd_message(port, hashes[at..end], l.cookie)) catch { std.sys.IoError { .. } => 0 }
+        at = end
+    }
+    let _ = std.os.into_raw(move fd)
+}
+
+/// The announces waiting, others' only.
+pub fn Lsd.hear(l: Lsd) -> Vec<LsdHeard> needs { std.sys.Net } {
+    let out: Vec<LsdHeard> = []
+    if l.raw < 0 { return out }
+    let fd = std.os.from_raw(l.raw)
+    for _ in 0..LSD_READS {
+        let buf = std.bytes.Bytes.with_capacity(1500)
+        let got: Option<std.sys.DatagramInfo> = try { .Some(std.sys.Net.recv_from(fd, mut buf, 1500)?) } catch { std.sys.IoError { .. } => .None }
+        let info = got ?? break
+        let a = lsd_parse(buf.view_of()) ?? continue
+        if a.cookie != "" && a.cookie == l.cookie { continue }
+        out.push(LsdHeard { from: info.addr.with_port(a.port), hashes: a.hashes })
+    }
+    let _ = std.os.into_raw(move fd)
+    out
+}

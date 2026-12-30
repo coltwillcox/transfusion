@@ -13,7 +13,8 @@ transfusion \- a synthwave BitTorrent client for the terminal
 is a BitTorrent client with a terminal interface in the line of qBittorrent:
 a sidebar of filters, the list of torrents, and a details panel under it.
 It downloads and seeds .torrent files, magnet links and bare info\-hashes,
-finds peers through HTTP and UDP trackers, the DHT and peer exchange, and
+finds peers through HTTP and UDP trackers, the DHT, peer exchange and the
+local network, and
 talks to them with or without protocol encryption.
 A torrent's web seeds (BEP 19) send it pieces over HTTP as well; the
 Trackers tab lists them as Web.
@@ -88,7 +89,7 @@ A web seed; again for more.
 A comment.
 .TP
 .BR \-p ", " \-\-private
-Peers from its trackers only: no DHT and no peer exchange.
+Peers from its trackers only: no DHT, no peer exchange and no local peers.
 .TP
 .BI \-s " KIB"
 The piece size in KiB, a power of two from 16 to 65536.
@@ -347,6 +348,13 @@ The status bar says whether the port is open.
 Where neither works, forward 6881 by hand so that peers can reach you.
 Where the system has IPv6, peers can also reach the same port over it;
 no router forwards that, but a firewall may have to let it in.
+.PP
+Running torrents that are not private are announced on the local network
+(UDP multicast to 239.192.152.143, port 6771, BEP 14) every five minutes,
+and peers there announcing the same ones are dialed.
+Port 6771 is shared with other BitTorrent clients on the machine, except on
+Windows, where Transfusion goes without local peers if another holds it.
+Announces stay on the local network.
 .PP
 The phone link (Alt+Shift+Q) listens, only while its dialog is open, on
 the computer's address on the local network and a port the system picks,

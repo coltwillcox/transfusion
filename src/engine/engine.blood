@@ -323,6 +323,8 @@ pub struct Item {
     pub uploaded_earlier: u64 = 0,
     /// When to ask the DHT for peers next.
     pub dht_next: u64 = 0,
+    /// When to announce it on the local network next.
+    pub lsd_next: u64 = 0,
     /// Its place in the queue (lower goes first; not shown as such).
     pub queue_pos: u64 = 0,
     /// Waiting for its turn: stopped like paused, until the queue allows.
@@ -475,6 +477,8 @@ pub struct Engine {
     /// The DHT node; its socket is -1 when it is off.
     pub dht: transfusion.dht.Dht,
     pub dht_resolving: bool = false,
+    /// Local Service Discovery: peers on the local network.
+    pub lsd: transfusion.net.Lsd = transfusion.net.Lsd {},
     pub dht_saved: u64 = 0,
     /// The donor card, whether it was read from `donor.txt`, and the
     /// torrents' summed counters at the last look (counted from there on).
@@ -561,6 +565,37 @@ pub fn Engine.start_dht(mut e: Engine, random: [u8]) needs { std.sys.Net, std.sy
     let now = std.sys.Clock.now()
     e.dht_saved = now
     e.dht.add_bootstrap(addrs, now)
+}
+
+/// Find peers on the local network, and be found there, on `port`
+/// (`transfusion.net.LSD_PORT`, or another in tests).
+pub fn Engine.start_lsd(mut e: Engine, port: u64, random: [u8]) needs { std.sys.Net, std.os.Libc } {
+    let _ = e.lsd.open(port, transfusion.meta.hex(random))
+}
+
+/// Torrent `k` may be announced and found on the local network: running,
+/// and not private.
+priv fn Engine.lsd_wants(e: Engine, k: u64) -> bool {
+    let it = e.items[k]
+    !it.paused && !it.queued && it.error == "" && it.check.is_none() && !it.t.private && (it.t.size > 0 || it.magnet != "")
+}
+
+/// The local network's turn: peers heard go to their torrents, and the
+/// torrents due are announced, together.
+priv fn Engine.lsd_turn(mut e: Engine, now: u64) needs { std.sys.Net } {
+    for h in e.lsd.hear() {
+        for k in 0..e.items.len() {
+            if e.lsd_wants(k) && h.hashes.contains(e.items[k].t.info_hash) { let _ = e.items[k].session.add_addrs([h.from]) }
+        }
+    }
+    if e.listener < 0 { return }
+    let due: Vec<[u8; 20]> = []
+    for k in 0..e.items.len() {
+        if !e.lsd_wants(k) || now < e.items[k].lsd_next { continue }
+        e.items[k].lsd_next = now + transfusion.net.LSD_EVERY_NS
+        due.push(e.items[k].t.info_hash)
+    }
+    if due.len() > 0 { e.lsd.announce(e.port, due) }
 }
 
 priv fn Engine.save_dht(mut e: Engine) needs { std.sys.Fs } {
@@ -1525,6 +1560,7 @@ pub fn Engine.tick(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync
             e.save_dht()
         }
     }
+    if e.lsd.on() { e.lsd_turn(std.sys.Clock.now()) }
     e.schedule(jobs)
     let running: u64 = 0
     for it in e.items { if !it.paused && !it.queued && it.error == "" && it.check.is_none() { running = running + 1 } }
@@ -1638,6 +1674,7 @@ pub fn Engine.close(mut e: Engine, jobs: std.sync.Channel<Job>) needs { std.sys.
     if e.listener6 >= 0 { transfusion.net.raw_close(e.listener6) }
     e.listener = -1
     e.listener6 = -1
+    e.lsd.close()
     e.dht.close()
 }
 

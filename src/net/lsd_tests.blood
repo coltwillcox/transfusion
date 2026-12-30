@@ -1,0 +1,45 @@
+namespace transfusion.net
+
+priv fn lsd_hash(b: u8) -> [u8; 20] { [b; 20] }
+
+test "an announce is BEP 14's text, and reads back" {
+    let m = lsd_message(51413, [lsd_hash(0xab), lsd_hash(0x01)], "c00k1e")
+    let text = std.text.from_utf8_lossy(m)
+    assert text == "BT-SEARCH * HTTP/1.1\r\nHost: 239.192.152.143:6771\r\nPort: 51413\r\nInfohash: ${"ab".repeat(20)}\r\nInfohash: ${"01".repeat(20)}\r\ncookie: c00k1e\r\n\r\n\r\n"
+    match lsd_parse(m) {
+        .Some(a) => assert a.port == 51413u16 && a.hashes == [lsd_hash(0xab), lsd_hash(0x01)] && a.cookie == "c00k1e",
+        .None => assert false,
+    }
+}
+
+test "announces are read leniently, and anything else is not one" {
+    // Bare newlines, names in any case, a repeated hash, no cookie.
+    let loose = "BT-SEARCH * HTTP/1.1\nhost: 239.192.152.143:6771\nPORT:6881\ninfoHash: ${"AB".repeat(20)}\nInfohash: ${"ab".repeat(20)}\nInfohash: nothex\n\n"
+    match lsd_parse(std.bytes.of_str(loose)) {
+        .Some(a) => assert a.port == 6881u16 && a.hashes == [lsd_hash(0xab)] && a.cookie == "",
+        .None => assert false,
+    }
+    let hash = "Infohash: ${"ab".repeat(20)}\r\n"
+    assert lsd_parse(std.bytes.of_str("M-SEARCH * HTTP/1.1\r\nPort: 6881\r\n$hash\r\n")) is .None
+    assert lsd_parse(std.bytes.of_str("BT-SEARCH * HTTP/1.1\r\n$hash\r\n")) is .None
+    assert lsd_parse(std.bytes.of_str("BT-SEARCH * HTTP/1.1\r\nPort: 0\r\n$hash\r\n")) is .None
+    assert lsd_parse(std.bytes.of_str("BT-SEARCH * HTTP/1.1\r\nPort: 70000\r\n$hash\r\n")) is .None
+    assert lsd_parse(std.bytes.of_str("BT-SEARCH * HTTP/1.1\r\nPort: 6881\r\n\r\n")) is .None
+    assert lsd_parse([]) is .None
+}
+
+test "the port is shared with another client's socket" {
+    provide { std.sys.Host, std.os.Libc } {
+        let a = Lsd {}
+        let b = Lsd {}
+        assert a.open(0, "a")
+        if std.os.target() is .Windows {
+            a.close()
+            return
+        }
+        assert b.open(a.port, "b") && b.port == a.port
+        a.close()
+        b.close()
+        assert !a.on() && !b.on()
+    }
+}

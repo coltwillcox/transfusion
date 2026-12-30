@@ -423,6 +423,7 @@ pub fn main() fails { std.sys.IoError } {
         engine.listen(6881)
         engine.map_port = true
         engine.start_dht(random)
+        engine.start_lsd(transfusion.net.LSD_PORT, random)
         let r = Runner.live(move engine)
         let file = r.load_settings()
         if r.app.post_screen { r.app.start_post() }
