@@ -109,6 +109,9 @@ msgstr Automazione: sposta a fine download, cartella monitorata, comando
 msgid  Background
 msgstr Sfondo
 
+msgid  Before quitting
+msgstr Prima di uscire
+
 msgid  Before removing
 msgstr Prima di rimuovere
 
@@ -232,6 +235,9 @@ msgstr Download
 
 msgid  Downloading
 msgstr In download
+
+msgid  Downloads and seeding stop until the next start.
+msgstr Download e seeding si fermano fino al prossimo avvio.
 
 msgid  Drives
 msgstr Unità
@@ -593,6 +599,12 @@ msgstr Coda
 msgid  Quit
 msgstr Esci
 
+msgid  Quit at once
+msgstr Esci subito
+
+msgid  Quit Transfusion?
+msgstr Uscire da Transfusion?
+
 msgid  Ratio
 msgstr Rapp.
 
@@ -725,6 +737,9 @@ msgstr Stato
 
 msgid  Status: {name}
 msgstr Stato: {name}
+
+msgid  Stay
+msgstr Resta
 
 msgid  Sunday
 msgstr Domenica

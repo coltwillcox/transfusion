@@ -109,6 +109,9 @@ msgstr Avtomatizacija: premik po koncu, nadzorovana mapa, ukaz
 msgid  Background
 msgstr Ozadje
 
+msgid  Before quitting
+msgstr Pred izhodom
+
 msgid  Before removing
 msgstr Pred odstranjevanjem
 
@@ -234,6 +237,9 @@ msgstr Prenos dol
 
 msgid  Downloading
 msgstr Prenaša
+
+msgid  Downloads and seeding stop until the next start.
+msgstr Prenosi in deljenje se ustavijo do naslednjega zagona.
 
 msgid  Drives
 msgstr Pogoni
@@ -595,6 +601,12 @@ msgstr Čakalna vrsta
 msgid  Quit
 msgstr Izhod
 
+msgid  Quit at once
+msgstr Takoj zapri
+
+msgid  Quit Transfusion?
+msgstr Zapreti Transfusion?
+
 msgid  Ratio
 msgstr Razm.
 
@@ -729,6 +741,9 @@ msgstr Stanje
 
 msgid  Status: {name}
 msgstr Stanje: {name}
+
+msgid  Stay
+msgstr Ostani
 
 msgid  Sunday
 msgstr Nedelja

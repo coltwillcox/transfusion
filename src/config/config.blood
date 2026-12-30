@@ -17,6 +17,8 @@ pub struct Settings {
     pub language: str = "auto",
     /// Ask before removing torrents; removing their files always asks.
     pub confirm_remove: bool = true,
+    /// Ask before quitting.
+    pub confirm_quit: bool = true,
     pub details: bool = true,
     /// A column's key: its name in lowercase.
     pub sort: str = "name",
@@ -178,6 +180,7 @@ pub fn decode(text: str) -> Loaded {
         if known { out.settings.language = v } else { out.problems.push("ui.language must be \"auto\" or one of: ${std.text.join(transfusion.i18n.CODES.to_vec(), ", ")}") }
     }
     if read_bool(ui, "confirm_remove", mut out.problems) is .Some(v) { out.settings.confirm_remove = v }
+    if read_bool(ui, "confirm_quit", mut out.problems) is .Some(v) { out.settings.confirm_quit = v }
     if read_bool(ui, "details", mut out.problems) is .Some(v) { out.settings.details = v }
     if read_str(ui, "sort", mut out.problems) is .Some(v) { out.settings.sort = v }
     if read_bool(ui, "sort_descending", mut out.problems) is .Some(v) { out.settings.sort_descending = v }
@@ -279,6 +282,8 @@ pub fn encode(s: Settings) -> str {
     out.push("language = ${quote(s.language)}\n")
     out.push("# Ask before removing torrents; removing their files always asks.\n")
     out.push("confirm_remove = ${s.confirm_remove}\n")
+    out.push("# Ask before quitting (q, F10); Ctrl+C always quits at once.\n")
+    out.push("confirm_quit = ${s.confirm_quit}\n")
     out.push("details = ${s.details}\n")
     out.push("sort = ${quote(s.sort)}\n")
     out.push("sort_descending = ${s.sort_descending}\n")

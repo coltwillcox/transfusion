@@ -112,7 +112,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 - **Remove**, with or without the files
 - **Speed limits** (F9), normal and alternative, switched with `t`
 - **Command palette** (Ctrl+P): every action, filter, tab, sort and theme, found by typing
-- **Options** (F11): 19 themes, the terminal's own background, blood bags or plain bars, key hints, confirmation
+- **Options** (F11): 19 themes, the terminal's own background, blood bags or plain bars, key hints, confirmation before removing and before quitting
 - **Settings kept** in `config.toml` - options, automation, columns, sort and the details panel - in `~/.config/transfusion/` on Linux, `~/Library/Application Support/transfusion/` on macOS, `%APPDATA%\transfusion\` on Windows
 
 ### 🖱️ Everywhere
@@ -186,7 +186,7 @@ F1 lists them all inside Transfusion.
 | `←` `→` / `[` `]` | Details tabs |
 | `<` `>` / `r` | Sort by another column / reverse |
 | `i` / `Enter` | Show or hide details |
-| `q` / `F10` | Quit |
+| `q` / `F10` | Quit (asks first, unless F11 says not to; `Ctrl+C` quits at once) |
 
 ---
 

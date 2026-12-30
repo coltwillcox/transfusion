@@ -109,6 +109,9 @@ msgstr Otomasyon: bitince taşı, izlenen klasör, komut
 msgid  Background
 msgstr Arka plan
 
+msgid  Before quitting
+msgstr Çıkmadan önce
+
 msgid  Before removing
 msgstr Kaldırmadan önce
 
@@ -232,6 +235,9 @@ msgstr İndirme
 
 msgid  Downloading
 msgstr İndiriyor
+
+msgid  Downloads and seeding stop until the next start.
+msgstr İndirme ve paylaşım bir sonraki açılışa kadar durur.
 
 msgid  Drives
 msgstr Sürücüler
@@ -593,6 +599,12 @@ msgstr Kuyruk
 msgid  Quit
 msgstr Çık
 
+msgid  Quit at once
+msgstr Hemen çık
+
+msgid  Quit Transfusion?
+msgstr Transfusion'dan çıkılsın mı?
+
 msgid  Ratio
 msgstr Oran
 
@@ -725,6 +737,9 @@ msgstr Durum
 
 msgid  Status: {name}
 msgstr Durum: {name}
+
+msgid  Stay
+msgstr Kal
 
 msgid  Sunday
 msgstr Pazar

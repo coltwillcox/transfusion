@@ -109,6 +109,9 @@ msgstr Automatisering: verplaatsen na afloop, bewaakte map, opdracht
 msgid  Background
 msgstr Achtergrond
 
+msgid  Before quitting
+msgstr Voor afsluiten
+
 msgid  Before removing
 msgstr Voor verwijderen
 
@@ -232,6 +235,9 @@ msgstr Download
 
 msgid  Downloading
 msgstr Downloadt
+
+msgid  Downloads and seeding stop until the next start.
+msgstr Downloaden en seeden stoppen tot de volgende start.
 
 msgid  Drives
 msgstr Stations
@@ -593,6 +599,12 @@ msgstr Wachtrij
 msgid  Quit
 msgstr Afsluiten
 
+msgid  Quit at once
+msgstr Meteen afsluiten
+
+msgid  Quit Transfusion?
+msgstr Transfusion afsluiten?
+
 msgid  Ratio
 msgstr Ratio
 
@@ -725,6 +737,9 @@ msgstr Status
 
 msgid  Status: {name}
 msgstr Status: {name}
+
+msgid  Stay
+msgstr Blijven
 
 msgid  Sunday
 msgstr Zondag

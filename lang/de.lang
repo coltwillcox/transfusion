@@ -109,6 +109,9 @@ msgstr Automatisierung: nach dem Download verschieben, überwachter Ordner, Befe
 msgid  Background
 msgstr Hintergrund
 
+msgid  Before quitting
+msgstr Vor dem Beenden
+
 msgid  Before removing
 msgstr Vor dem Entfernen
 
@@ -232,6 +235,9 @@ msgstr Download
 
 msgid  Downloading
 msgstr Lädt herunter
+
+msgid  Downloads and seeding stop until the next start.
+msgstr Downloads und Seeden ruhen bis zum nächsten Start.
 
 msgid  Drives
 msgstr Laufwerke
@@ -593,6 +599,12 @@ msgstr Warteschlange
 msgid  Quit
 msgstr Beenden
 
+msgid  Quit at once
+msgstr Sofort beenden
+
+msgid  Quit Transfusion?
+msgstr Transfusion beenden?
+
 msgid  Ratio
 msgstr Ratio
 
@@ -725,6 +737,9 @@ msgstr Status
 
 msgid  Status: {name}
 msgstr Status: {name}
+
+msgid  Stay
+msgstr Bleiben
 
 msgid  Sunday
 msgstr Sonntag

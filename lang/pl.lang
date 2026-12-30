@@ -109,6 +109,9 @@ msgstr Automatyzacja: przeniesienie po pobraniu, obserwowany folder, polecenie
 msgid  Background
 msgstr Tło
 
+msgid  Before quitting
+msgstr Przed wyjściem
+
 msgid  Before removing
 msgstr Przed usunięciem
 
@@ -233,6 +236,9 @@ msgstr Pobieranie
 
 msgid  Downloading
 msgstr Pobieranie
+
+msgid  Downloads and seeding stop until the next start.
+msgstr Pobieranie i udostępnianie stają do następnego uruchomienia.
 
 msgid  Drives
 msgstr Dyski
@@ -594,6 +600,12 @@ msgstr Kolejka
 msgid  Quit
 msgstr Wyjdź
 
+msgid  Quit at once
+msgstr Wyjdź od razu
+
+msgid  Quit Transfusion?
+msgstr Zamknąć Transfusion?
+
 msgid  Ratio
 msgstr Ratio
 
@@ -727,6 +739,9 @@ msgstr Stan
 
 msgid  Status: {name}
 msgstr Stan: {name}
+
+msgid  Stay
+msgstr Zostań
 
 msgid  Sunday
 msgstr Niedziela

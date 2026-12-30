@@ -109,6 +109,9 @@ msgstr Uathoibriú: bog nuair a chríochnaíonn, fillteán faire, ordú
 msgid  Background
 msgstr Cúlra
 
+msgid  Before quitting
+msgstr Roimh scor
+
 msgid  Before removing
 msgstr Roimh bhaint
 
@@ -235,6 +238,9 @@ msgstr Íoslódáil
 
 msgid  Downloading
 msgstr Á íoslódáil
+
+msgid  Downloads and seeding stop until the next start.
+msgstr Stopann íoslódáil agus síolú go dtí an chéad tosú eile.
 
 msgid  Drives
 msgstr Tiomántáin
@@ -596,6 +602,12 @@ msgstr Scuaine
 msgid  Quit
 msgstr Scoir
 
+msgid  Quit at once
+msgstr Scoir láithreach
+
+msgid  Quit Transfusion?
+msgstr Scoir de Transfusion?
+
 msgid  Ratio
 msgstr Cóimh.
 
@@ -731,6 +743,9 @@ msgstr Stádas
 
 msgid  Status: {name}
 msgstr Stádas: {name}
+
+msgid  Stay
+msgstr Fan
 
 msgid  Sunday
 msgstr Domhnach

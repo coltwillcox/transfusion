@@ -109,6 +109,9 @@ msgstr Automatizálás: áthelyezés befejezéskor, figyelt mappa, parancs
 msgid  Background
 msgstr Háttér
 
+msgid  Before quitting
+msgstr Kilépés előtt
+
 msgid  Before removing
 msgstr Eltávolítás előtt
 
@@ -232,6 +235,9 @@ msgstr Letöltés
 
 msgid  Downloading
 msgstr Letölt
+
+msgid  Downloads and seeding stop until the next start.
+msgstr A letöltés és a megosztás a következő indításig leáll.
 
 msgid  Drives
 msgstr Meghajtók
@@ -593,6 +599,12 @@ msgstr Sorban állás
 msgid  Quit
 msgstr Kilépés
 
+msgid  Quit at once
+msgstr Azonnali kilépés
+
+msgid  Quit Transfusion?
+msgstr Kilépsz a Transfusionből?
+
 msgid  Ratio
 msgstr Arány
 
@@ -725,6 +737,9 @@ msgstr Állapot
 
 msgid  Status: {name}
 msgstr Állapot: {name}
+
+msgid  Stay
+msgstr Maradok
 
 msgid  Sunday
 msgstr Vasárnap

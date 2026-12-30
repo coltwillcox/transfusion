@@ -109,6 +109,9 @@ msgstr Automatizare: mutare la final, dosar urmărit, comandă
 msgid  Background
 msgstr Fundal
 
+msgid  Before quitting
+msgstr Înainte de ieșire
+
 msgid  Before removing
 msgstr Înainte de eliminare
 
@@ -233,6 +236,9 @@ msgstr Descărcare
 
 msgid  Downloading
 msgstr Descarcă
+
+msgid  Downloads and seeding stop until the next start.
+msgstr Descărcările și partajarea se opresc până la următoarea pornire.
 
 msgid  Drives
 msgstr Unități
@@ -594,6 +600,12 @@ msgstr Coadă
 msgid  Quit
 msgstr Ieșire
 
+msgid  Quit at once
+msgstr Ieși imediat
+
+msgid  Quit Transfusion?
+msgstr Ieși din Transfusion?
+
 msgid  Ratio
 msgstr Raport
 
@@ -727,6 +739,9 @@ msgstr Stare
 
 msgid  Status: {name}
 msgstr Stare: {name}
+
+msgid  Stay
+msgstr Rămâi
 
 msgid  Sunday
 msgstr Duminică

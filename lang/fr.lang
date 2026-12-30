@@ -109,6 +109,9 @@ msgstr Automatisation : déplacer une fois fini, dossier surveillé, commande
 msgid  Background
 msgstr Fond
 
+msgid  Before quitting
+msgstr Avant de quitter
+
 msgid  Before removing
 msgstr Avant de retirer
 
@@ -232,6 +235,9 @@ msgstr Réception
 
 msgid  Downloading
 msgstr Téléchargement
+
+msgid  Downloads and seeding stop until the next start.
+msgstr Téléchargements et partage s'arrêtent jusqu'au prochain lancement.
 
 msgid  Drives
 msgstr Lecteurs
@@ -593,6 +599,12 @@ msgstr File d'attente
 msgid  Quit
 msgstr Quitter
 
+msgid  Quit at once
+msgstr Quitter tout de suite
+
+msgid  Quit Transfusion?
+msgstr Quitter Transfusion ?
+
 msgid  Ratio
 msgstr Ratio
 
@@ -725,6 +737,9 @@ msgstr État
 
 msgid  Status: {name}
 msgstr État : {name}
+
+msgid  Stay
+msgstr Rester
 
 msgid  Sunday
 msgstr Dimanche

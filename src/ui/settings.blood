@@ -31,6 +31,7 @@ pub fn App.settings(app: App) -> transfusion.config.Settings {
         key_hints: app.show_hints,
         language: app.language.clone(),
         confirm_remove: app.confirm_remove,
+        confirm_quit: app.confirm_quit,
         details: app.show_details,
         sort: COLUMN_KEYS[app.sort].clone(),
         sort_descending: !app.ascending,
@@ -69,6 +70,7 @@ pub fn App.apply_settings(mut app: App, s: transfusion.config.Settings) -> Vec<s
     app.show_hints = s.key_hints
     app.set_language(s.language)
     app.confirm_remove = s.confirm_remove
+    app.confirm_quit = s.confirm_quit
     app.show_details = s.details
     if !app.show_details && app.focus == .Details { app.focus = .List }
     match index_of_key(keys, s.sort) {

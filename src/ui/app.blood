@@ -11,7 +11,7 @@ pub enum Focus { Sidebar, List, Details }
 pub enum Section { Status, Category, Tag, Tracker }
 
 @derive(Copy, Eq)
-pub enum DialogKind { None, Add, Remove, Help, Limits, Palette, Options, Columns, Donor, Automation, Browse }
+pub enum DialogKind { None, Add, Remove, Help, Limits, Palette, Options, Columns, Donor, Automation, Browse, Quit }
 
 /// Status filters. As in qBittorrent they overlap: Full bag counts every
 /// complete torrent, so it includes Donating.
@@ -91,6 +91,8 @@ pub struct App {
     pub blood_bags: bool = true,
     pub show_hints: bool = true,
     pub confirm_remove: bool = true,
+    /// Ask before quitting (q, F10): quitting stops every transfer.
+    pub confirm_quit: bool = true,
     pub options_cursor: u64 = 0,
     pub options_area: batatui.Rect = batatui.Rect {},
     /// Where the settings go, or why they do not, for the Options dialog:
@@ -609,6 +611,12 @@ pub fn App.key(mut app: App, raw: str) -> batatui.Action {
         .Limits => { app.limits_key(k); return .Redraw }
         .Automation => { app.automation_key(k); return .Redraw }
         .Browse => { app.browse_key(k); return .Redraw }
+        // q or F10 again, y or Enter quits; anything else stays.
+        .Quit => {
+            if k == "Enter" || k == "y" || k == "Y" || k == "q" || k == "F10" { return .Quit }
+            app.dialog = .None
+            return .Redraw
+        }
         .Palette => return app.palette_key(k),
         .Options => { app.options_key(k); return .Redraw }
         .Columns => { app.columns_key(k); return .Redraw }
@@ -641,7 +649,10 @@ pub fn App.key(mut app: App, raw: str) -> batatui.Action {
     let page: i64 = batatui.max(1, batatui.sub(app.table_area.h, 2)).to_i64()
     let list = app.focus != .Sidebar
     match k {
-        "q" | "F10" => return .Quit,
+        "q" | "F10" => {
+            if !app.confirm_quit { return .Quit }
+            app.dialog = .Quit
+        }
         "F1" | "?" => app.dialog = .Help,
         "F2" | "a" => app.open_add(""),
         "F3" | "C-O" => app.open_browse(false),
@@ -1283,11 +1294,11 @@ pub fn App.palette_mouse(mut app: App, button: u64, x: u64, y: u64) -> batatui.A
 
 // ---------------------------------------------------------------- options
 
-pub const OPTION_ROWS: u64 = 10
+pub const OPTION_ROWS: u64 = 11
 /// The language's option row.
-pub const LANGUAGE_ROW: u64 = 5
+pub const LANGUAGE_ROW: u64 = 6
 /// The first of the queue's option rows.
-pub const QUEUE_ROW: u64 = 6
+pub const QUEUE_ROW: u64 = 7
 
 pub fn App.set_theme(mut app: App, t: u64) {
     app.theme = t % THEMES.len()
@@ -1302,10 +1313,11 @@ pub fn App.option_value(app: App, k: u64) -> str {
         2 => app.t(if app.blood_bags { "Blood bags" } else { "Plain bars" }),
         3 => app.t(if app.show_hints { "Shown" } else { "Hidden" }),
         4 => app.t(if app.confirm_remove { "Ask" } else { "Only for files" }),
-        5 => if app.language == "auto" { app.tf("Automatic ({language})", [("language", app.l.name.clone())]) } else { app.l.name.clone() },
-        6 => app.t(if app.queueing.on { "On" } else { "Off" }),
-        7 => app.count_or_none(app.queueing.downloads),
-        8 => app.count_or_none(app.queueing.uploads),
+        5 => app.t(if app.confirm_quit { "Ask" } else { "Quit at once" }),
+        6 => if app.language == "auto" { app.tf("Automatic ({language})", [("language", app.l.name.clone())]) } else { app.l.name.clone() },
+        7 => app.t(if app.queueing.on { "On" } else { "Off" }),
+        8 => app.count_or_none(app.queueing.downloads),
+        9 => app.count_or_none(app.queueing.uploads),
         _ => app.count_or_none(app.queueing.active),
     }
 }
@@ -1332,15 +1344,16 @@ pub fn App.change_option(mut app: App, k: u64, step: i64) {
         2 => app.blood_bags = !app.blood_bags,
         3 => app.show_hints = !app.show_hints,
         4 => app.confirm_remove = !app.confirm_remove,
-        5 => {
+        5 => app.confirm_quit = !app.confirm_quit,
+        6 => {
             let all = language_choices()
             let at: u64 = 0
             for i in 0..all.len() { if all[i] == app.language { at = i } }
             app.set_language(all[if step < 0 { (at + all.len() - 1) % all.len() } else { (at + 1) % all.len() }])
         },
-        6 => app.queueing.on = !app.queueing.on,
-        7 => app.queueing.downloads = step_count(app.queueing.downloads, step),
-        8 => app.queueing.uploads = step_count(app.queueing.uploads, step),
+        7 => app.queueing.on = !app.queueing.on,
+        8 => app.queueing.downloads = step_count(app.queueing.downloads, step),
+        9 => app.queueing.uploads = step_count(app.queueing.uploads, step),
         _ => app.queueing.active = step_count(app.queueing.active, step),
     }
     if k >= QUEUE_ROW { app.outbox.push(.SetQueueing(app.queueing)) }

@@ -131,6 +131,7 @@ pub fn App.draw(mut app: App, mut f: batatui.Frame) {
     match app.dialog {
         .Add => app.draw_add(mut f, area),
         .Remove => app.draw_remove(mut f, area),
+        .Quit => app.draw_quit(mut f, area),
         .Help => app.draw_help(mut f, area),
         .Limits => app.draw_limits(mut f, area),
         .Automation => app.draw_automation(mut f, area),
@@ -675,6 +676,15 @@ pub fn App.draw_add(app: App, mut f: batatui.Frame, area: batatui.Rect) {
     f.render_widget(app.keys_line(["Enter", "Add", "^O", "Browse", "Tab", "Next field", "Esc", "Cancel"]), inner.row(inner.h - 1))
 }
 
+pub fn App.draw_quit(app: App, mut f: batatui.Frame, area: batatui.Rect) {
+    let w = std.num.max(48, std.num.max(batatui.width(app.t("Quit Transfusion?")), batatui.width(app.t("Downloads and seeding stop until the next start."))) + 4)
+    let inner = app.dialog_box(mut f, "Quit", centered(area, w, 7))
+    if inner.h < 4 { return }
+    f.render_widget(batatui.span(app.t("Quit Transfusion?"), bold(app.p.emphasis)), inner.row(0))
+    f.render_widget(batatui.span(app.t("Downloads and seeding stop until the next start."), batatui.fg(app.p.muted)), inner.row(1))
+    f.render_widget(app.keys_line(["Enter", "Quit", "Esc", "Stay"]), inner.row(inner.h - 1))
+}
+
 pub fn App.draw_remove(app: App, mut f: batatui.Frame, area: batatui.Rect) {
     let inner = app.dialog_box(mut f, "Remove Torrent", centered(area, 64, 9))
     if inner.h < 6 { return }
@@ -953,7 +963,7 @@ pub fn App.draw_palette(mut app: App, mut f: batatui.Frame, area: batatui.Rect) 
 /// The background to paint: the theme's, or the terminal's own.
 pub fn App.back(app: App) -> batatui.Color { if app.paint_bg { app.p.bg } else { .Reset } }
 
-pub const OPTION_LABELS: [str; 10] = ["Theme", "Background", "Progress", "Key hints", "Before removing", "Language", "Queueing", "Active downloads", "Active uploads", "Active torrents"]
+pub const OPTION_LABELS: [str; 11] = ["Theme", "Background", "Progress", "Key hints", "Before removing", "Before quitting", "Language", "Queueing", "Active downloads", "Active uploads", "Active torrents"]
 
 pub fn App.draw_options(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
     // The labels' column, as wide as the language's longest needs.

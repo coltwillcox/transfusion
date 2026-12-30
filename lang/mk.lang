@@ -109,6 +109,9 @@ msgstr Автоматизација: преместување по завршу�
 msgid  Background
 msgstr Позадина
 
+msgid  Before quitting
+msgstr Пред излез
+
 msgid  Before removing
 msgstr Пред отстранување
 
@@ -232,6 +235,9 @@ msgstr Преземање
 
 msgid  Downloading
 msgstr Презема
+
+msgid  Downloads and seeding stop until the next start.
+msgstr Преземањето и споделувањето застануваат до следното стартување.
 
 msgid  Drives
 msgstr Дискови
@@ -593,6 +599,12 @@ msgstr Ред на чекање
 msgid  Quit
 msgstr Излез
 
+msgid  Quit at once
+msgstr Излези веднаш
+
+msgid  Quit Transfusion?
+msgstr Да се излезе од Transfusion?
+
 msgid  Ratio
 msgstr Однос
 
@@ -725,6 +737,9 @@ msgstr Статус
 
 msgid  Status: {name}
 msgstr Статус: {name}
+
+msgid  Stay
+msgstr Остани
 
 msgid  Sunday
 msgstr Недела

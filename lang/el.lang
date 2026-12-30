@@ -109,6 +109,9 @@ msgstr Αυτοματισμοί: μετακίνηση στο τέλος, φάκ�
 msgid  Background
 msgstr Φόντο
 
+msgid  Before quitting
+msgstr Πριν την έξοδο
+
 msgid  Before removing
 msgstr Πριν την αφαίρεση
 
@@ -232,6 +235,9 @@ msgstr Λήψη
 
 msgid  Downloading
 msgstr Λήψη
+
+msgid  Downloads and seeding stop until the next start.
+msgstr Οι λήψεις και ο διαμοιρασμός σταματούν ως την επόμενη εκκίνηση.
 
 msgid  Drives
 msgstr Δίσκοι
@@ -593,6 +599,12 @@ msgstr Ουρά
 msgid  Quit
 msgstr Έξοδος
 
+msgid  Quit at once
+msgstr Έξοδος αμέσως
+
+msgid  Quit Transfusion?
+msgstr Έξοδος από το Transfusion;
+
 msgid  Ratio
 msgstr Λόγος
 
@@ -725,6 +737,9 @@ msgstr Κατάσταση
 
 msgid  Status: {name}
 msgstr Κατάσταση: {name}
+
+msgid  Stay
+msgstr Παραμονή
 
 msgid  Sunday
 msgstr Κυριακή

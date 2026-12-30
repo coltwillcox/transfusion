@@ -109,6 +109,9 @@ msgstr Automação: mover ao terminar, pasta monitorada, comando
 msgid  Background
 msgstr Fundo
 
+msgid  Before quitting
+msgstr Antes de sair
+
 msgid  Before removing
 msgstr Antes de remover
 
@@ -232,6 +235,9 @@ msgstr Download
 
 msgid  Downloading
 msgstr Baixando
+
+msgid  Downloads and seeding stop until the next start.
+msgstr Downloads e semeadura param até a próxima abertura.
 
 msgid  Drives
 msgstr Unidades
@@ -593,6 +599,12 @@ msgstr Fila
 msgid  Quit
 msgstr Sair
 
+msgid  Quit at once
+msgstr Sair na hora
+
+msgid  Quit Transfusion?
+msgstr Sair do Transfusion?
+
 msgid  Ratio
 msgstr Razão
 
@@ -725,6 +737,9 @@ msgstr Status
 
 msgid  Status: {name}
 msgstr Status: {name}
+
+msgid  Stay
+msgstr Ficar
 
 msgid  Sunday
 msgstr Domingo

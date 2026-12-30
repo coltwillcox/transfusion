@@ -195,6 +195,8 @@ test "help opens with F1 and any key closes it" {
     assert s.contains("Any key closes this")
     press(mut r, ["x"])
     assert r.app.dialog == .None
+    // q asks first; q again quits.
+    assert r.handle(.Key("q")) == batatui.Action.Redraw
     assert r.handle(.Key("q")) == batatui.Action.Quit
 }
 
@@ -478,7 +480,8 @@ test "palette commands replay their keys" {
     assert r.app.dialog == .Limits
     press(mut r, ["\x1b", "\x10", "m", "a", "r", "k", " ", "a", "l", "l", "\r"])
     assert r.app.marked.len() == 7
-    press(mut r, ["\x10", "q", "u", "i", "t"])
+    press(mut r, ["\x10", "q", "u", "i", "t", "\r"])
+    assert r.app.dialog == .Quit
     assert r.handle(.Key("\r")) == batatui.Action.Quit
 }
 
@@ -881,18 +884,18 @@ test "queue keys, the piece-order toggles and the queue options send commands" {
     assert key_name("\x1b[1;5A") == "C-Up" && key_name("\x1b[1;5F") == "C-End"
     // Options: queueing off, and one more download at once.
     app.outbox = []
-    app.change_option(6, 1)
     app.change_option(7, 1)
-    app.change_option(9, -1)
-    assert app.option_value(6) == "Off" && app.option_value(7) == "4" && app.option_value(9) == "4"
+    app.change_option(8, 1)
+    app.change_option(10, -1)
+    assert app.option_value(7) == "Off" && app.option_value(8) == "4" && app.option_value(10) == "4"
     match app.outbox[app.outbox.len() - 1] {
         .SetQueueing(q) => assert !q.on && q.downloads == 4 && q.uploads == 3 && q.active == 4,
         _ => assert false,
     }
     // 0 is no limit, and the steps go around.
     app.queueing.uploads = 0
-    assert app.option_value(8) == "No limit"
-    app.change_option(8, -1)
+    assert app.option_value(9) == "No limit"
+    app.change_option(9, -1)
     assert app.queueing.uploads == 99
     let s = app.settings()
     assert !s.queueing && s.max_downloads == 4 && s.max_uploads == 99
@@ -1187,4 +1190,29 @@ test "a double click opens; a click outside closes" {
     assert r.app.browse.dir == "/home/ada/Downloads/movies"
     let _ = r.handle(.Mouse { button: 0, x: 0, y: 0, released: false })
     assert r.app.dialog == .None
+}
+
+test "quitting asks first, unless Options says not to, and that is kept" {
+    let r = transfusion.Runner.new()
+    assert r.app.confirm_quit
+    assert r.handle(.Key("\x1b[21~")) == batatui.Action.Redraw
+    assert r.app.dialog == .Quit
+    let s = screen(mut r, 140, 36)
+    assert s.contains("Quit Transfusion?") && s.contains("Downloads and seeding stop until the next start.")
+    // Esc or n stays.
+    press(mut r, ["\x1b"])
+    assert r.app.dialog == .None
+    press(mut r, ["q", "n"])
+    assert r.app.dialog == .None
+    assert r.handle(.Key("q")) == batatui.Action.Redraw
+    assert r.handle(.Key("y")) == batatui.Action.Quit
+    // Off in Options: q quits at once.
+    r.app.dialog = .None
+    r.app.change_option(5, 1)
+    assert !r.app.confirm_quit && r.app.option_value(5) == "Quit at once"
+    assert r.handle(.Key("q")) == batatui.Action.Quit
+    assert !r.app.settings().confirm_quit
+    let app = transfusion.ui.App.new()
+    let _ = app.apply_settings(transfusion.config.Settings { confirm_quit: false })
+    assert !app.confirm_quit
 }

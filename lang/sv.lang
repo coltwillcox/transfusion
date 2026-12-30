@@ -109,6 +109,9 @@ msgstr Automatisering: flytta när klar, bevakad mapp, kommando
 msgid  Background
 msgstr Bakgrund
 
+msgid  Before quitting
+msgstr Innan avslut
+
 msgid  Before removing
 msgstr Innan borttagning
 
@@ -232,6 +235,9 @@ msgstr Nedladdning
 
 msgid  Downloading
 msgstr Laddar ned
+
+msgid  Downloads and seeding stop until the next start.
+msgstr Nedladdning och delning stannar till nästa start.
 
 msgid  Drives
 msgstr Enheter
@@ -593,6 +599,12 @@ msgstr Kö
 msgid  Quit
 msgstr Avsluta
 
+msgid  Quit at once
+msgstr Avsluta direkt
+
+msgid  Quit Transfusion?
+msgstr Avsluta Transfusion?
+
 msgid  Ratio
 msgstr Kvot
 
@@ -725,6 +737,9 @@ msgstr Status
 
 msgid  Status: {name}
 msgstr Status: {name}
+
+msgid  Stay
+msgstr Stanna
 
 msgid  Sunday
 msgstr Söndag

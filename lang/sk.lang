@@ -109,6 +109,9 @@ msgstr Automatizácia: presun po dokončení, sledovaný priečinok, príkaz
 msgid  Background
 msgstr Pozadie
 
+msgid  Before quitting
+msgstr Pred ukončením
+
 msgid  Before removing
 msgstr Pred odobratím
 
@@ -233,6 +236,9 @@ msgstr Sťahovanie
 
 msgid  Downloading
 msgstr Sťahuje
+
+msgid  Downloads and seeding stop until the next start.
+msgstr Sťahovanie a zdieľanie sa zastaví do ďalšieho spustenia.
 
 msgid  Drives
 msgstr Jednotky
@@ -594,6 +600,12 @@ msgstr Front
 msgid  Quit
 msgstr Koniec
 
+msgid  Quit at once
+msgstr Ukončiť hneď
+
+msgid  Quit Transfusion?
+msgstr Ukončiť Transfusion?
+
 msgid  Ratio
 msgstr Pomer
 
@@ -727,6 +739,9 @@ msgstr Stav
 
 msgid  Status: {name}
 msgstr Stav: {name}
+
+msgid  Stay
+msgstr Zostať
 
 msgid  Sunday
 msgstr Nedeľa
