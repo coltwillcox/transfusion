@@ -89,6 +89,10 @@ pub struct Row {
     pub sequential: bool = false,
     /// Each file's first and last pieces before the rest (for previews).
     pub first_last: bool = false,
+    /// Its own speed limits, in bytes per second; 0 for none (the global
+    /// limits still apply).
+    pub down_limit: u64 = 0,
+    pub up_limit: u64 = 0,
 }
 
 /// Progress in tenths of a percent, 0 to 1000.
@@ -284,6 +288,8 @@ pub enum Command {
     Queue { ids: Vec<u64>, to: QueueMove },
     SetSequential { ids: Vec<u64>, on: bool },
     SetFirstLast { ids: Vec<u64>, on: bool },
+    /// Speed limits of their own, in bytes per second; 0 for none.
+    SetTorrentLimits { ids: Vec<u64>, down: u64, up: u64 },
     /// Queueing on or off, and how many torrents may be active: downloading,
     /// seeding, and in all (0 is no limit).
     SetQueueing(Queueing),

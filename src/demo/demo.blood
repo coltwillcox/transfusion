@@ -202,6 +202,12 @@ pub fn Demo.apply(mut d: Demo, cmd: transfusion.model.Command) {
         .Queue { .. } => {},
         .SetSequential { .. } => {},
         .SetFirstLast { .. } => {},
+        .SetTorrentLimits { ids, down, up } => for id in ids {
+            if d.find(id) is .Some(i) {
+                d.torrents[i].row.down_limit = down
+                d.torrents[i].row.up_limit = up
+            }
+        },
         .SetQueueing(_) => {},
         .SetSchedule(_) => {},
         .SetAutomation(_) => {},
@@ -340,6 +346,9 @@ pub fn Demo.tick(mut d: Demo, ms: u64) {
             }
             _ => {}
         }
+        // Its own limits first; the global ones share out what is left.
+        if r.down_limit > 0 && down > r.down_limit { down = r.down_limit }
+        if r.up_limit > 0 && up > r.up_limit { up = r.up_limit }
         downs.push(down)
         ups.push(up)
     }

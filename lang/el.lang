@@ -368,6 +368,9 @@ msgstr Να μείνει εκεί που είναι
 msgid  Limits
 msgstr Όρια
 
+msgid  Limits for {torrents}: ↓ {down}  ↑ {up}
+msgstr Όρια για {torrents}: ↓ {down}  ↑ {up}
+
 msgid  Limits: ↓ {down}  ↑ {up}
 msgstr Όρια: ↓ {down}  ↑ {up}
 
@@ -729,6 +732,9 @@ msgstr Όρια ταχύτητας
 msgid  Speed limits (normal and alternative)
 msgstr Όρια ταχύτητας (κανονικά και εναλλακτικά)
 
+msgid  Speed limits for the selected torrents
+msgstr Όρια ταχύτητας για τα επιλεγμένα torrent
+
 msgid  Stalled
 msgstr Κολλημένο
 
@@ -782,6 +788,9 @@ msgstr Έως
 
 msgid  Toggle files
 msgstr Αρχεία ναι/όχι
+
+msgid  Torrent Speed Limits
+msgstr Όρια ταχύτητας torrent
 
 msgid  Tracker: {name}
 msgstr Tracker: {name}

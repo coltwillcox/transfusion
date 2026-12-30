@@ -368,6 +368,9 @@ msgstr Låt den ligga kvar
 msgid  Limits
 msgstr Gränser
 
+msgid  Limits for {torrents}: ↓ {down}  ↑ {up}
+msgstr Gränser för {torrents}: ↓ {down}  ↑ {up}
+
 msgid  Limits: ↓ {down}  ↑ {up}
 msgstr Gränser: ↓ {down}  ↑ {up}
 
@@ -729,6 +732,9 @@ msgstr Hastighetsgränser
 msgid  Speed limits (normal and alternative)
 msgstr Hastighetsgränser (vanliga och alternativa)
 
+msgid  Speed limits for the selected torrents
+msgstr Hastighetsgränser för valda torrenter
+
 msgid  Stalled
 msgstr Står still
 
@@ -782,6 +788,9 @@ msgstr Till
 
 msgid  Toggle files
 msgstr Filer på/av
+
+msgid  Torrent Speed Limits
+msgstr Hastighetsgränser för torrent
 
 msgid  Tracker: {name}
 msgstr Tracker: {name}

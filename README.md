@@ -110,7 +110,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 ### 💉 Dialogs
 - **Add** a magnet, URL, info hash or .torrent file - or just paste a magnet anywhere
 - **Remove**, with or without the files
-- **Speed limits** (F9), normal and alternative, switched with `t`
+- **Speed limits** (F9), normal and alternative, switched with `t`, and per torrent (`L`)
 - **Command palette** (Ctrl+P): every action, filter, tab, sort and theme, found by typing
 - **Options** (F11): 19 themes, the terminal's own background, blood bags or plain bars, key hints, confirmation before removing and before quitting
 - **Settings kept** in `config.toml` - options, automation, columns, sort and the details panel - in `~/.config/transfusion/` on Linux, `~/Library/Application Support/transfusion/` on macOS, `%APPDATA%\transfusion\` on Windows
@@ -126,7 +126,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 - Torrents are kept next to `config.toml`, in `torrents/`, and come back on the next start, checked again, paused or not as they were
 - Announces run on worker tasks, so a dead tracker never freezes the interface, and quitting never waits for one
 - **Donating**: finished torrents keep seeding; peers that come to us (port 6881, or the next free one) are routed to their torrent by its info-hash; every ten seconds the interested peers that give us most (or, seeding, take most) are unchoked, plus one at random every thirty
-- **Speed limits** (F9), normal and alternative, hold both ways, shared between the running torrents; the alternative ones can switch on by themselves on a schedule (hours and days, local time), and a switch by hand holds until the next change
+- **Speed limits** (F9), normal and alternative, hold both ways, shared between the running torrents; the alternative ones can switch on by themselves on a schedule (hours and days, local time), and a switch by hand holds until the next change. A torrent can have limits of its own (`L`, for the marked torrents or the one under the cursor), kept between runs and shown in the General tab; the global limits still apply on top
 - **Magnet links** with trackers: the info dictionary is fetched from peers (BEP 9 and 10), checked against the info-hash, and kept as a .torrent; Transfusion gives its own to peers that ask
 - **DHT** (BEP 5): peers without trackers, so magnets without them and bare info-hashes work too; on the same port as TCP, its nodes kept between runs, the count in the status bar; not for private torrents
 - **Encryption** (MSE/PE): connections are encrypted first (RC4 after a Diffie-Hellman handshake), falling back to plain text for peers that hang up on it; peers that come to us may use either; the Peers tab marks encrypted ones with E
@@ -176,6 +176,7 @@ F1 lists them all inside Transfusion.
 | `F8` / `Del` / `d` | Remove (`D` or `Shift+Del`: with files) |
 | `F7` | Automation: move when done, watch folder, command |
 | `F9` / `t` | Speed limits / alternative limits on or off |
+| `L` | Speed limits of their own for the selected torrents |
 | `F11` | Options |
 | `C` | Columns |
 | `b` | Donor card |

@@ -370,6 +370,9 @@ msgstr Ostavi gde jeste
 msgid  Limits
 msgstr Ograničenja
 
+msgid  Limits for {torrents}: ↓ {down}  ↑ {up}
+msgstr Ograničenja za {torrents}: ↓ {down}  ↑ {up}
+
 msgid  Limits: ↓ {down}  ↑ {up}
 msgstr Ograničenja: ↓ {down}  ↑ {up}
 
@@ -732,6 +735,9 @@ msgstr Ograničenja brzine
 msgid  Speed limits (normal and alternative)
 msgstr Ograničenja brzine (obična i alternativna)
 
+msgid  Speed limits for the selected torrents
+msgstr Ograničenja brzine za izabrane torente
+
 msgid  Stalled
 msgstr Zastao
 
@@ -785,6 +791,9 @@ msgstr Do
 
 msgid  Toggle files
 msgstr Datoteke da/ne
+
+msgid  Torrent Speed Limits
+msgstr Ograničenja brzine torenta
 
 msgid  Tracker: {name}
 msgstr Treker: {name}

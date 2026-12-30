@@ -131,6 +131,7 @@ pub fn App.draw(mut app: App, mut f: batatui.Frame) {
     match app.dialog {
         .Add => app.draw_add(mut f, area),
         .Remove => app.draw_remove(mut f, area),
+        .TorrentLimits => app.draw_own_limits(mut f, area),
         .Quit => app.draw_quit(mut f, area),
         .Help => app.draw_help(mut f, area),
         .Limits => app.draw_limits(mut f, area),
@@ -350,6 +351,7 @@ pub fn App.draw_general(app: App, mut f: batatui.Frame, inner: batatui.Rect, r: 
         app.field("Transfused", app.tf("{done} of {size}", [("done", bytes(r.done)), ("size", bytes(r.size))])),
         app.field("Donated", app.tf("{bytes}   ratio {ratio}", [("bytes", bytes(r.uploaded)), ("ratio", ratio(r.uploaded, r.downloaded))])),
         app.field("Speed", "↓ ${speed_or_zero(r.down_rate)}   ↑ ${speed_or_zero(r.up_rate)}"),
+        app.field("Limits", "↓ ${app.limit_text(r.down_limit)}   ↑ ${app.limit_text(r.up_limit)}"),
         app.field("ETA", if r.status.wants_data() { eta(r.eta) } else { "-" }),
         app.field("Peers", app.tf("{seeds} donors, {peers} connected", [("seeds", "${r.seeds}"), ("peers", "${r.peers}")])),
     ]
@@ -685,26 +687,45 @@ pub fn App.draw_quit(app: App, mut f: batatui.Frame, area: batatui.Rect) {
     f.render_widget(app.keys_line(["Enter", "Quit", "Esc", "Stay"]), inner.row(inner.h - 1))
 }
 
-pub fn App.draw_remove(app: App, mut f: batatui.Frame, area: batatui.Rect) {
-    let inner = app.dialog_box(mut f, "Remove Torrent", centered(area, 64, 9))
-    if inner.h < 6 { return }
-    let n = app.remove_ids.len()
-    f.render_widget(batatui.plain(app.tn("Remove this torrent from the list?", "Remove these {count} torrents from the list?", n, [])), inner.row(0))
+/// The first two torrents' names, and how many more.
+pub fn App.some_names(app: App, ids: [u64]) -> str {
     let names = ""
     let shown: u64 = 0
-    for id in app.remove_ids {
+    for id in ids {
         if app.row_index(id) is .Some(i) && shown < 2 {
             names.push(if names == "" { app.snap.rows[i].name.clone() } else { ", ${app.snap.rows[i].name}" })
             shown += 1
         }
     }
-    if n > shown { names.push(" ${app.tf("and {count} more", [("count", "${n - shown}")])}") }
-    f.render_widget(batatui.span(fit(names, inner.w), bold(app.p.emphasis)), inner.row(1))
+    if ids.len() > shown { names.push(" ${app.tf("and {count} more", [("count", "${ids.len() - shown}")])}") }
+    names
+}
+
+pub fn App.draw_own_limits(app: App, mut f: batatui.Frame, area: batatui.Rect) {
+    let inner = app.dialog_box(mut f, "Torrent Speed Limits", centered(area, 56, 9))
+    if inner.h < 7 { return }
+    f.render_widget(batatui.span(fit(app.some_names(app.own_ids), inner.w), bold(app.p.emphasis)), inner.row(0))
+    f.render_widget(app.muted_line("KiB/s; empty is unlimited"), inner.row(1))
+    let at = std.num.max(batatui.width(app.t(LIMIT_LABELS[0])), batatui.width(app.t(LIMIT_LABELS[1]))) + 2
+    for k in 0..2 {
+        let y = inner.row(3 + k)
+        f.render_widget(batatui.span(app.t(LIMIT_LABELS[k]), if app.own_field == k { bold(app.p.highlight) } else { batatui.fg(app.p.info) }), y)
+        app.input(mut f, batatui.rect(y.x + at, y.y, batatui.min(14, batatui.sub(y.w, at)), 1), app.own_inputs[k], "unlimited", app.own_field == k)
+    }
+    f.render_widget(app.keys_line(["Enter", "Apply", "Tab", "Next", "Esc", "Cancel"]), inner.row(inner.h - 1))
+}
+
+pub fn App.draw_remove(app: App, mut f: batatui.Frame, area: batatui.Rect) {
+    let inner = app.dialog_box(mut f, "Remove Torrent", centered(area, 64, 9))
+    if inner.h < 6 { return }
+    let n = app.remove_ids.len()
+    f.render_widget(batatui.plain(app.tn("Remove this torrent from the list?", "Remove these {count} torrents from the list?", n, [])), inner.row(0))
+    f.render_widget(batatui.span(fit(app.some_names(app.remove_ids), inner.w), bold(app.p.emphasis)), inner.row(1))
     f.render_widget(app.checkbox(app.remove_files, "Also delete the files", false), inner.row(3))
     f.render_widget(app.keys_line(["Enter", "Remove", "Tab", "Toggle files", "Esc", "Cancel"]), inner.row(inner.h - 1))
 }
 
-pub const HELP_KEYS: [str; 54] = [
+pub const HELP_KEYS: [str; 56] = [
     "Ctrl+P", "Commands: every action, filter, tab and sort",
     "F2  a  paste", "Add a torrent (or just paste a magnet)",
     "F3  Ctrl+O", "Open a .torrent file from a folder",
@@ -719,6 +740,7 @@ pub const HELP_KEYS: [str; 54] = [
     "Ctrl+S  /", "Find by name; Enter keeps it, Esc clears",
     "F7", "Automation: move when done, watch folder, command",
     "F9", "Speed limits (normal and alternative)",
+    "L", "Speed limits for the selected torrents",
     "F11", "Options: theme, background, hints, removing",
     "C  right-click header", "Columns: show, hide and order",
     "t", "Alternative limits on or off",

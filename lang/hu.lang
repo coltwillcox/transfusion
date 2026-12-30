@@ -368,6 +368,9 @@ msgstr Maradjon a helyén
 msgid  Limits
 msgstr Korlátok
 
+msgid  Limits for {torrents}: ↓ {down}  ↑ {up}
+msgstr Korlátok ({torrents}): ↓ {down}  ↑ {up}
+
 msgid  Limits: ↓ {down}  ↑ {up}
 msgstr Korlátok: ↓ {down}  ↑ {up}
 
@@ -729,6 +732,9 @@ msgstr Sebességkorlátok
 msgid  Speed limits (normal and alternative)
 msgstr Sebességkorlátok (normál és alternatív)
 
+msgid  Speed limits for the selected torrents
+msgstr A kijelölt torrentek sebességkorlátai
+
 msgid  Stalled
 msgstr Elakadt
 
@@ -782,6 +788,9 @@ msgstr Eddig
 
 msgid  Toggle files
 msgstr Fájlok be/ki
+
+msgid  Torrent Speed Limits
+msgstr Torrent sebességkorlátai
 
 msgid  Tracker: {name}
 msgstr Tracker: {name}

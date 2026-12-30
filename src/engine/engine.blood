@@ -259,6 +259,12 @@ pub struct Item {
     /// Where a worker is moving it, now that it is done; "" when it is not
     /// moving. It is left alone meanwhile.
     pub moving_to: str = "",
+    /// Its own speed limits (bytes per second, 0 for none), and the part
+    /// of a byte each left over from the last turn.
+    pub down_limit: u64 = 0,
+    pub up_limit: u64 = 0,
+    pub down_carry: u64 = 0,
+    pub up_carry: u64 = 0,
 }
 
 /// A peer that connected to us, its handshake not read yet.
@@ -301,6 +307,9 @@ pub struct Kept {
     pub queue_pos: u64 = 0,
     pub sequential: bool = false,
     pub first_last: bool = false,
+    /// Its own speed limits, bytes per second; 0 for none.
+    pub down_limit: u64 = 0,
+    pub up_limit: u64 = 0,
 }
 
 pub struct Engine {
@@ -327,6 +336,8 @@ pub struct Engine {
     pub incoming: Vec<Incoming> = [],
     /// When the allowances were last handed out, and what was left over.
     pub last_turn: u64 = 0,
+    /// Nanoseconds since the turn before, for each torrent's own limits.
+    pub turn_elapsed: u64 = 0,
     pub down_carry: u64 = 0,
     pub up_carry: u64 = 0,
     /// The DHT node; its socket is -1 when it is off.
@@ -659,11 +670,13 @@ priv fn Engine.got_info(mut e: Engine, k: u64) needs { std.sys.Fs, std.sys.Net }
 /// The session file's lines: one torrent each, its fields tab-separated
 /// (a tab cannot be in a path we would write).
 pub fn session_text(kept: [Kept]) -> str {
-    let out = "# Transfusion's torrents: info-hash, paused, added, file priorities, queue place and piece order, save path\n"
+    let out = "# Transfusion's torrents: info-hash, paused, added, file priorities, queue place, piece order and limits, save path\n"
     for k in kept {
         let opts = "q${k.queue_pos}"
         if k.sequential { opts.push(" seq") }
         if k.first_last { opts.push(" ends") }
+        if k.down_limit > 0 { opts.push(" dl${k.down_limit}") }
+        if k.up_limit > 0 { opts.push(" ul${k.up_limit}") }
         out.push("${k.hash}\t${if k.paused { "1" } else { "0" }}\t${k.added}\t${k.prios}\t$opts\t${k.save_path}\n")
     }
     out
@@ -690,6 +703,8 @@ pub fn session_of(text: str) -> Vec<Kept> {
                 if word.starts_with("q") { k.queue_pos = std.text.parse_u64(word[1..word.len()].clone()) ?? 0 }
                 if word == "seq" { k.sequential = true }
                 if word == "ends" { k.first_last = true }
+                if word.starts_with("dl") { k.down_limit = std.text.parse_u64(word[2..word.len()].clone()) ?? 0 }
+                if word.starts_with("ul") { k.up_limit = std.text.parse_u64(word[2..word.len()].clone()) ?? 0 }
             }
         }
         out.push(k)
@@ -754,6 +769,8 @@ pub fn Engine.open_store(mut e: Engine, store: str) needs { std.sys.Fs, std.sys.
             if k.queue_pos > 0 { e.items[n - 1].queue_pos = k.queue_pos }
             e.items[n - 1].sequential = k.sequential
             e.items[n - 1].first_last = k.first_last
+            e.items[n - 1].down_limit = k.down_limit
+            e.items[n - 1].up_limit = k.up_limit
         }
         let n = e.items.len()
         if n > 0 && e.items[n - 1].t.size > 0 && transfusion.meta.hex(e.items[n - 1].t.info_hash) == k.hash {
@@ -782,6 +799,7 @@ pub fn Engine.save(mut e: Engine) needs { std.sys.Fs } {
         kept.push(Kept {
             hash: transfusion.meta.hex(it.t.info_hash), save_path: it.dir.clone(), paused: it.paused, added: it.added, prios: if any { digits } else { "" },
             queue_pos: it.queue_pos, sequential: it.sequential, first_last: it.first_last,
+            down_limit: it.down_limit, up_limit: it.up_limit,
         })
     }
     let file = std.path.join_in(std.path.host_flavor(), e.store, "session.txt")
@@ -889,6 +907,13 @@ pub fn Engine.apply(mut e: Engine, cmd: transfusion.model.Command, jobs: std.syn
             if e.find(id) is .Some(k) {
                 e.items[k].first_last = on
                 e.apply_prios(k)
+                e.unsaved = true
+            }
+        },
+        .SetTorrentLimits { ids, down, up } => for id in ids {
+            if e.find(id) is .Some(k) {
+                e.items[k].down_limit = down
+                e.items[k].up_limit = up
                 e.unsaved = true
             }
         },
@@ -1165,8 +1190,9 @@ pub fn Engine.tick(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync
         e.ask_dht(k)
         e.items[k].session.encrypt = e.encrypt
         e.items[k].session.allow_plain = e.allow_plain
-        e.items[k].session.down_allow = down_share
-        e.items[k].session.up_allow = up_share
+        let (own_down, own_up) = e.own_shares(k, down_share, up_share)
+        e.items[k].session.down_allow = own_down
+        e.items[k].session.up_allow = own_up
         e.items[k].session.limits.turn_ns = wait
         e.items[k].session.turn()
         if e.items[k].magnet != "" && !e.items[k].session.needs_meta {
@@ -1403,19 +1429,47 @@ priv fn Engine.allowances(mut e: Engine, running: u64) -> (u64, u64) needs { std
     let now = std.sys.Clock.now()
     let elapsed = if e.last_turn == 0 { 0 } else { now - e.last_turn }
     e.last_turn = now
+    e.turn_elapsed = elapsed
     let (down, up) = if e.alt { (e.alt_down, e.alt_up) } else { (e.down_limit, e.up_limit) }
     let n = if running == 0 { 1 } else { running }
     let d = transfusion.download.UNLIMITED
     if down > 0 {
-        let total = down * elapsed + e.down_carry
-        e.down_carry = total % 1_000_000_000
-        d = total / 1_000_000_000 / n
+        let (bytes, rest) = allowance(down, elapsed, e.down_carry)
+        e.down_carry = rest
+        d = bytes / n
     }
     let u = transfusion.download.UNLIMITED
     if up > 0 {
-        let total = up * elapsed + e.up_carry
-        e.up_carry = total % 1_000_000_000
-        u = total / 1_000_000_000 / n
+        let (bytes, rest) = allowance(up, elapsed, e.up_carry)
+        e.up_carry = rest
+        u = bytes / n
+    }
+    (d, u)
+}
+
+/// The bytes `rate` (per second) allows over `elapsed` nanoseconds, and the
+/// part of a byte left for next time, from `carry` (under a byte) added in.
+/// A second counts at most, and a rate counts as 10^10 B/s at most (more
+/// than any link moves), so the product stays inside 64 bits.
+pub fn allowance(rate: u64, elapsed: u64, carry: u64) -> (u64, u64) {
+    let total = std.num.min(rate, 10_000_000_000) * std.num.min(elapsed, 1_000_000_000) + carry
+    (total / 1_000_000_000, total % 1_000_000_000)
+}
+
+/// Torrent `k`'s allowances this turn: its share of the global ones, or
+/// what its own limits allow when that is less.
+pub fn Engine.own_shares(mut e: Engine, k: u64, down_share: u64, up_share: u64) -> (u64, u64) {
+    let d = down_share
+    if e.items[k].down_limit > 0 {
+        let (bytes, rest) = allowance(e.items[k].down_limit, e.turn_elapsed, e.items[k].down_carry)
+        e.items[k].down_carry = rest
+        d = std.num.min(d, bytes)
+    }
+    let u = up_share
+    if e.items[k].up_limit > 0 {
+        let (bytes, rest) = allowance(e.items[k].up_limit, e.turn_elapsed, e.items[k].up_carry)
+        e.items[k].up_carry = rest
+        u = std.num.min(u, bytes)
     }
     (d, u)
 }
@@ -1464,6 +1518,7 @@ priv fn Engine.row(e: Engine, it: Item) -> transfusion.model.Row {
         uploaded: it.uploaded_earlier + it.session.uploaded,
         save_path: it.dir.clone(), info_hash: if it.t.size == 0 && it.magnet == "" { "" } else { transfusion.meta.hex(it.t.info_hash) },
         added: it.added, error: it.error.clone(), sequential: it.sequential, first_last: it.first_last,
+        down_limit: it.down_limit, up_limit: it.up_limit,
     }
     if status == .Transfusing && r.down_rate > 0 && r.size > r.done { r.eta = .Some((r.size - r.done) / r.down_rate) }
     r

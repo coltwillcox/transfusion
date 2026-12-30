@@ -368,6 +368,9 @@ msgstr Laten staan waar het staat
 msgid  Limits
 msgstr Limieten
 
+msgid  Limits for {torrents}: ↓ {down}  ↑ {up}
+msgstr Limieten voor {torrents}: ↓ {down}  ↑ {up}
+
 msgid  Limits: ↓ {down}  ↑ {up}
 msgstr Limieten: ↓ {down}  ↑ {up}
 
@@ -729,6 +732,9 @@ msgstr Snelheidslimieten
 msgid  Speed limits (normal and alternative)
 msgstr Snelheidslimieten (normaal en alternatief)
 
+msgid  Speed limits for the selected torrents
+msgstr Snelheidslimieten van de gekozen torrents
+
 msgid  Stalled
 msgstr Vastgelopen
 
@@ -782,6 +788,9 @@ msgstr Tot
 
 msgid  Toggle files
 msgstr Bestanden aan/uit
+
+msgid  Torrent Speed Limits
+msgstr Snelheidslimieten van torrent
 
 msgid  Tracker: {name}
 msgstr Tracker: {name}

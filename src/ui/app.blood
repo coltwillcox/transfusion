@@ -11,7 +11,7 @@ pub enum Focus { Sidebar, List, Details }
 pub enum Section { Status, Category, Tag, Tracker }
 
 @derive(Copy, Eq)
-pub enum DialogKind { None, Add, Remove, Help, Limits, Palette, Options, Columns, Donor, Automation, Browse, Quit }
+pub enum DialogKind { None, Add, Remove, Help, Limits, Palette, Options, Columns, Donor, Automation, Browse, Quit, TorrentLimits }
 
 /// Status filters. As in qBittorrent they overlap: Full bag counts every
 /// complete torrent, so it includes Donating.
@@ -140,6 +140,10 @@ pub struct App {
     /// The limits dialog: download, upload, alternative download, alternative
     /// upload (KiB/s as typed), then the "use alternative" box.
     pub limit_inputs: Vec<str> = ["", "", "", ""],
+    /// The torrent limits dialog: its two rates, the field, and for whom.
+    pub own_inputs: Vec<str> = ["", ""],
+    pub own_field: u64 = 0,
+    pub own_ids: Vec<u64> = [],
     pub limits_field: u64 = 0,
     /// The Open Torrent browser: the folder shown, the cursor and first row
     /// shown (in the filtered view), what is typed to filter by name,
@@ -609,6 +613,7 @@ pub fn App.key(mut app: App, raw: str) -> batatui.Action {
         .Add => { app.add_key(k); return .Redraw }
         .Remove => { app.remove_key(k); return .Redraw }
         .Limits => { app.limits_key(k); return .Redraw }
+        .TorrentLimits => { app.own_limits_key(k); return .Redraw }
         .Automation => { app.automation_key(k); return .Redraw }
         .Browse => { app.browse_key(k); return .Redraw }
         // q or F10 again, y or Enter quits; anything else stays.
@@ -665,6 +670,7 @@ pub fn App.key(mut app: App, raw: str) -> batatui.Action {
         "BackTab" => app.focus = match app.focus { .Sidebar => if app.show_details { .Details } else { .List }, .List => .Sidebar, .Details => .List },
         "\x13" | "/" => app.searching = true,
         "F9" => app.open_limits(),
+        "L" => app.open_own_limits(),
         "F7" => app.open_automation(),
         "C-P" => app.open_palette(),
         "F11" => { app.options_cursor = 0; app.dialog = .Options },
@@ -1019,6 +1025,40 @@ pub fn App.open_limits(mut app: App) {
     app.dialog = .Limits
 }
 
+/// Limits of their own for the marked torrents, or the one under the
+/// cursor; the boxes start with the first one's.
+pub fn App.open_own_limits(mut app: App) {
+    let ids = app.targets()
+    if ids.len() == 0 { app.say("Nothing selected", true); return }
+    let (down, up): (u64, u64) = match app.row_index(ids[0]) { .Some(i) => (app.snap.rows[i].down_limit, app.snap.rows[i].up_limit), .None => (0, 0) }
+    app.own_inputs = [kib_text(down), kib_text(up)]
+    app.own_ids = ids
+    app.own_field = 0
+    app.dialog = .TorrentLimits
+}
+
+pub fn App.own_limits_key(mut app: App, k: str) {
+    let f = app.own_field
+    match k {
+        "Esc" => app.dialog = .None,
+        "Tab" | "Down" | "BackTab" | "Up" => app.own_field = 1 - f,
+        "Enter" => {
+            let down = kib_value(app.own_inputs[0])
+            let up = kib_value(app.own_inputs[1])
+            app.outbox.push(.SetTorrentLimits { ids: app.own_ids.clone(), down, up })
+            let args: Vec<(str, str)> = [("torrents", app.count_text(app.own_ids.len())), ("down", app.limit_text(down)), ("up", app.limit_text(up))]
+            app.say(app.tf("Limits for {torrents}: ↓ {down}  ↑ {up}", args), false)
+            app.dialog = .None
+        }
+        "Backspace" => app.own_inputs[f] = drop_last(app.own_inputs[f]),
+        "C-U" => app.own_inputs[f] = "",
+        _ => {
+            // Digits only, up to ten million KiB/s.
+            if k.len() == 1 && k.byte(0) >= 48 && k.byte(0) <= 57 && app.own_inputs[f].len() < 7 { app.own_inputs[f].push(k) }
+        }
+    }
+}
+
 /// The Limits dialog's fields: four rates, "now", the schedule's switch,
 /// from, to, and the days.
 pub const LIMIT_FIELDS: u64 = 9
@@ -1119,7 +1159,7 @@ pub struct PaletteItem {
 }
 
 /// Label, the key shown, and the key replayed.
-pub const PALETTE_COMMANDS: [str; 78] = [
+pub const PALETTE_COMMANDS: [str; 81] = [
     "Add a torrent", "F2", "F2",
     "Open a .torrent file from a folder", "F3", "F3",
     "Pause (on ice)", "F4", "F4",
@@ -1135,6 +1175,7 @@ pub const PALETTE_COMMANDS: [str; 78] = [
     "First and last pieces first on or off", "", "ends",
     "Find by name", "Ctrl+S", "\x13",
     "Speed limits", "F9", "F9",
+    "Speed limits for the selected torrents", "L", "L",
     "Automation: move when done, watch folder, command", "F7", "F7",
     "Options", "F11", "F11",
     "Columns", "C", "C",

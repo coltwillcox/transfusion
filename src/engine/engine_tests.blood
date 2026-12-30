@@ -636,7 +636,17 @@ test "queue places and piece order are kept between runs" {
             e.apply(.Queue { ids: [ids[2]], to: .Top }, jobs)
             e.apply(.SetSequential { ids: [ids[0]], on: true }, jobs)
             e.apply(.SetFirstLast { ids: [ids[1]], on: true }, jobs)
+            e.apply(.SetTorrentLimits { ids: [ids[1]], down: 1000, up: 0 }, jobs)
             assert e.items[0].session.picker.sequential
+            // Its own limit allows 500 bytes in half a second; the global
+            // share wins when it is less, and no limit leaves the share.
+            e.turn_elapsed = 500_000_000
+            let (d, u) = e.own_shares(1, 10_000, 7)
+            assert d == 500 && u == 7
+            let (d2, _) = e.own_shares(1, 100, 7)
+            assert d2 == 100
+            let (d3, _) = e.own_shares(0, 10_000, 7)
+            assert d3 == 10_000
             // Piece 0 and the last of the file come first now.
             assert e.items[1].session.picker.prio[0] == FIRST_LAST
             e.save()
@@ -647,6 +657,7 @@ test "queue places and piece order are kept between runs" {
             assert rows[0].queue == .Some(2) && rows[1].queue == .Some(3) && rows[2].queue == .Some(1)
             assert rows[0].sequential && !rows[1].sequential
             assert rows[1].first_last && !rows[0].first_last
+            assert rows[1].down_limit == 1000 && rows[1].up_limit == 0 && rows[0].down_limit == 0
             assert next.items[0].session.picker.sequential
             // A line from before queues still reads.
             let old = session_of("${transfusion.meta.hex([0x11u8; 20])}\t0\t5\t\t/dl\n")
@@ -920,4 +931,17 @@ test "a worker moves files and starts commands, answering each" {
         std.r#test.TempDir.close(move tmp) ?? ()
     }
     }
+}
+
+test "an allowance: the bytes for the time gone, the rest carried, inside 64 bits" {
+    let (a, ra) = allowance(1000, 500_000_000, 0)
+    assert a == 500 && ra == 0
+    // 3 B/s for a tenth of a second: nothing yet, 0.3 of a byte carried.
+    let (b, rb) = allowance(3, 100_000_000, 0)
+    assert b == 0 && rb == 300_000_000
+    let (c, rc) = allowance(3, 300_000_000, rb)
+    assert c == 1 && rc == 200_000_000
+    // A huge rate after a long pause counts as 10^10 B/s for one second.
+    let (h, rh) = allowance(999_999_999 * 1024, 60_000_000_000, 999_999_999)
+    assert h == 10_000_000_000 && rh == 999_999_999
 }

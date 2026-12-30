@@ -1216,3 +1216,34 @@ test "quitting asks first, unless Options says not to, and that is kept" {
     let _ = app.apply_settings(transfusion.config.Settings { confirm_quit: false })
     assert !app.confirm_quit
 }
+
+test "L gives the selected torrents speed limits of their own" {
+    let r = transfusion.Runner.new()
+    for _ in 0..4 { let _ = r.handle(.Tick) }
+    let first = selected_name(r)
+    press(mut r, ["L"])
+    assert r.app.dialog == .TorrentLimits && r.app.own_inputs == ["", ""]
+    let s = screen(mut r, 140, 36)
+    assert s.contains("╭ Torrent Speed Limits ") && s.contains(first) && s.contains("KiB/s; empty is unlimited")
+    // Digits only, seven at most.
+    press(mut r, ["5", "x", "0", "0", "\t", "1", "2", "3", "4", "5", "6", "7", "8", "\r"])
+    assert r.app.dialog == .None
+    let row = row_named(r, first)
+    assert row.down_limit == 500 * 1024 && row.up_limit == 1234567 * 1024
+    r.app.show_details = true
+    assert screen(mut r, 140, 36).contains("Limits      ↓ 500.00 KiB/s   ↑ 1.18 GiB/s")
+    // Opening it again starts from its limits; Esc keeps them.
+    press(mut r, ["L"])
+    assert r.app.own_inputs == ["500", "1234567"]
+    press(mut r, ["\x1b"])
+    assert row_named(r, first).down_limit == 500 * 1024
+    // All marked: 64 KiB/s down each, upload free again.
+    press(mut r, ["\x01", "L", "\x15", "6", "4", "\t", "\x15", "\r"])
+    for _ in 0..6 { let _ = r.handle(.Tick) }
+    let moving: u64 = 0
+    for x in r.app.snap.rows {
+        assert x.down_limit == 65536 && x.up_limit == 0 && x.down_rate <= 65536
+        if x.down_rate > 0 { moving += 1 }
+    }
+    assert moving > 0
+}
