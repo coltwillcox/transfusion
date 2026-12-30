@@ -94,6 +94,9 @@ msgstr Sor
 msgid  Auto
 msgstr Oto
 
+msgid  Automatic
+msgstr Otomatik
+
 msgid  Automatic ({language})
 msgstr Otomatik ({language})
 
@@ -114,6 +117,9 @@ msgstr Çıkmadan önce
 
 msgid  Before removing
 msgstr Kaldırmadan önce
+
+msgid  beside the file or folder
+msgstr dosya ya da klasörün yanına
 
 msgid  Blood bags
 msgstr Kan torbaları
@@ -187,8 +193,20 @@ msgstr Komutlar
 msgid  Commands: every action, filter, tab and sort
 msgstr Komutlar: her eylem, süzgeç, sekme ve sıralama
 
+msgid  Comment
+msgstr Yorum
+
 msgid  Content
 msgstr İçerik
+
+msgid  Create
+msgstr Oluştur
+
+msgid  Create a torrent from a file or folder
+msgstr Dosya ya da klasörden torrent oluştur
+
+msgid  Create Torrent
+msgstr Torrent Oluştur
 
 msgid  Days
 msgstr Günler
@@ -257,6 +275,9 @@ msgstr F2  a  yapıştır
 msgid  Fetching metadata
 msgstr Üst veri alınıyor
 
+msgid  File or folder
+msgstr Dosya ya da klasör
+
 msgid  Files
 msgstr Dosyalar
 
@@ -314,6 +335,9 @@ msgstr Genel
 msgid  Gold
 msgstr Altın
 
+msgid  Hashing {name}
+msgstr Özetleniyor: {name}
+
 msgid  Help
 msgstr Yardım
 
@@ -325,6 +349,9 @@ msgstr gizli
 
 msgid  Hidden
 msgstr Gizli
+
+msgid  Hide
+msgstr Gizle
 
 msgid  Hide column: {column}
 msgstr Sütunu gizle: {column}
@@ -383,6 +410,9 @@ msgstr Düşük
 msgid  Magnet link, URL, info hash or .torrent file:
 msgstr Magnet bağlantısı, URL, bilgi özeti veya .torrent dosyası:
 
+msgid  Making {name}
+msgstr Oluşturuluyor: {name}
+
 msgid  Mark
 msgstr İşaretle
 
@@ -436,6 +466,9 @@ msgstr Kuyrukta yukarı taşındı: {torrents}
 
 msgid  Name
 msgstr Ad
+
+msgid  Name the file or folder to share
+msgstr Paylaşılacak dosya ya da klasörü yazın
 
 msgid  Next
 msgstr İleri
@@ -560,6 +593,9 @@ msgstr EN HIZLI YÜKLEME
 msgid  Peers
 msgstr Eşler
 
+msgid  Piece size
+msgstr Parça boyutu
+
 msgid  Pieces
 msgstr Parçalar
 
@@ -586,6 +622,9 @@ msgstr Öncelik
 
 msgid  Private torrent
 msgstr Özel torrent
+
+msgid  Private: its trackers only, no DHT or peer exchange
+msgstr Özel: yalnızca kendi izleyicileri, DHT ya da eş değişimi yok
 
 msgid  Progress
 msgstr İlerleme
@@ -660,6 +699,9 @@ msgstr Cumartesi
 msgid  Save
 msgstr Kaydet
 
+msgid  Save as
+msgstr Farklı kaydet
+
 msgid  Save path
 msgstr Klasör
 
@@ -668,6 +710,9 @@ msgstr Kaydedilecek yer:
 
 msgid  Saved on quit to
 msgstr Çıkışta şuraya kaydedilir
+
+msgid  Seed it when made
+msgstr Hazır olunca paylaş
 
 msgid  Seeding
 msgstr Paylaşıyor
@@ -744,6 +789,9 @@ msgstr Durum: {name}
 msgid  Stay
 msgstr Kal
 
+msgid  Still making {name}
+msgstr Hâlâ oluşturuluyor: {name}
+
 msgid  Sunday
 msgstr Pazar
 
@@ -798,6 +846,12 @@ msgstr İzleyicisiz
 msgid  Trackers
 msgstr İzleyiciler
 
+msgid  Trackers and web seeds: URLs, with spaces between
+msgstr İzleyiciler ve web kaynakları: URL'ler, aralarında boşlukla
+
+msgid  Trackers are URLs that start with http://, https:// or udp://
+msgstr İzleyiciler http://, https:// ya da udp:// ile başlayan URL'lerdir
+
 msgid  Transfers · {filter} ({count})
 msgstr Aktarımlar · {filter} ({count})
 
@@ -849,6 +903,12 @@ msgstr v  başlığa sağ tık
 msgid  Vitals
 msgstr Yaşamsal
 
+msgid  Web seeds
+msgstr Web kaynakları
+
+msgid  Web seeds are URLs that start with http:// or https://
+msgstr Web kaynakları http:// ya da https:// ile başlayan URL'lerdir
+
 msgid  Wednesday
 msgstr Çarşamba
 
@@ -857,6 +917,9 @@ msgstr Hafta içi
 
 msgid  Weekends
 msgstr Hafta sonu
+
+msgid  What it is, for whoever gets it
+msgstr Ne olduğu, alan kişi için
 
 msgid  When a download finishes, move it to:
 msgstr Bir indirme bitince şuraya taşı:

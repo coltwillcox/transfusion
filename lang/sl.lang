@@ -94,6 +94,9 @@ msgstr Vprašaj
 msgid  Auto
 msgstr Avto
 
+msgid  Automatic
+msgstr Samodejno
+
 msgid  Automatic ({language})
 msgstr Samodejno ({language})
 
@@ -114,6 +117,9 @@ msgstr Pred izhodom
 
 msgid  Before removing
 msgstr Pred odstranjevanjem
+
+msgid  beside the file or folder
+msgstr poleg datoteke ali mape
 
 msgid  Blood bags
 msgstr Vrečke krvi
@@ -187,8 +193,20 @@ msgstr Ukazi
 msgid  Commands: every action, filter, tab and sort
 msgstr Ukazi: vsako dejanje, filter, zavihek in razvrščanje
 
+msgid  Comment
+msgstr Komentar
+
 msgid  Content
 msgstr Vsebina
+
+msgid  Create
+msgstr Ustvari
+
+msgid  Create a torrent from a file or folder
+msgstr Ustvari torrent iz datoteke ali mape
+
+msgid  Create Torrent
+msgstr Ustvari torrent
 
 msgid  Days
 msgstr Dnevi
@@ -259,6 +277,9 @@ msgstr F2  a  prilepi
 msgid  Fetching metadata
 msgstr Pridobivanje metapodatkov
 
+msgid  File or folder
+msgstr Datoteka ali mapa
+
 msgid  Files
 msgstr Datoteke
 
@@ -316,6 +337,9 @@ msgstr Splošno
 msgid  Gold
 msgstr Zlato
 
+msgid  Hashing {name}
+msgstr Zgoščevanje: {name}
+
 msgid  Help
 msgstr Pomoč
 
@@ -327,6 +351,9 @@ msgstr skrit
 
 msgid  Hidden
 msgstr Skriti
+
+msgid  Hide
+msgstr Skrij
 
 msgid  Hide column: {column}
 msgstr Skrij stolpec: {column}
@@ -385,6 +412,9 @@ msgstr Nizka
 msgid  Magnet link, URL, info hash or .torrent file:
 msgstr Magnetna povezava, URL, info hash ali datoteka .torrent:
 
+msgid  Making {name}
+msgstr Ustvarjam {name}
+
 msgid  Mark
 msgstr Označi
 
@@ -438,6 +468,9 @@ msgstr Premaknjeno gor v vrsti: {torrents}
 
 msgid  Name
 msgstr Ime
+
+msgid  Name the file or folder to share
+msgstr Navedite datoteko ali mapo za deljenje
 
 msgid  Next
 msgstr Naprej
@@ -562,6 +595,9 @@ msgstr NAJHITREJE GOR
 msgid  Peers
 msgstr Peeri
 
+msgid  Piece size
+msgstr Velikost kosa
+
 msgid  Pieces
 msgstr Kosi
 
@@ -588,6 +624,9 @@ msgstr Prednost
 
 msgid  Private torrent
 msgstr Zasebni torrent
+
+msgid  Private: its trackers only, no DHT or peer exchange
+msgstr Zasebno: le njegovi sledilniki, brez DHT in izmenjave peerov
 
 msgid  Progress
 msgstr Napredek
@@ -664,6 +703,9 @@ msgstr Sobota
 msgid  Save
 msgstr Shrani
 
+msgid  Save as
+msgstr Shrani kot
+
 msgid  Save path
 msgstr Mapa
 
@@ -672,6 +714,9 @@ msgstr Shrani v:
 
 msgid  Saved on quit to
 msgstr Ob izhodu se shrani v
+
+msgid  Seed it when made
+msgstr Deli, ko bo ustvarjen
 
 msgid  Seeding
 msgstr Deli
@@ -748,6 +793,9 @@ msgstr Stanje: {name}
 msgid  Stay
 msgstr Ostani
 
+msgid  Still making {name}
+msgstr {name} se še ustvarja
+
 msgid  Sunday
 msgstr Nedelja
 
@@ -802,6 +850,12 @@ msgstr Brez sledilnika
 msgid  Trackers
 msgstr Sledilniki
 
+msgid  Trackers and web seeds: URLs, with spaces between
+msgstr Sledilniki in spletni viri: URL-ji, ločeni s presledki
+
+msgid  Trackers are URLs that start with http://, https:// or udp://
+msgstr Sledilniki so URL-ji, ki se začnejo s http://, https:// ali udp://
+
 msgid  Transfers · {filter} ({count})
 msgstr Prenosi · {filter} ({count})
 
@@ -853,6 +907,12 @@ msgstr v  desni klik na glavo
 msgid  Vitals
 msgstr Vitalni znaki
 
+msgid  Web seeds
+msgstr Spletni viri
+
+msgid  Web seeds are URLs that start with http:// or https://
+msgstr Spletni viri so URL-ji, ki se začnejo s http:// ali https://
+
 msgid  Wednesday
 msgstr Sreda
 
@@ -861,6 +921,9 @@ msgstr Med tednom
 
 msgid  Weekends
 msgstr Ob koncih tedna
+
+msgid  What it is, for whoever gets it
+msgstr Kaj je to, za tistega, ki ga dobi
 
 msgid  When a download finishes, move it to:
 msgstr Ko se prenos konča, ga premakni v:

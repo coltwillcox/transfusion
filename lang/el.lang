@@ -94,6 +94,9 @@ msgstr Ερώτηση
 msgid  Auto
 msgstr Αυτόμ.
 
+msgid  Automatic
+msgstr Αυτόματο
+
 msgid  Automatic ({language})
 msgstr Αυτόματα ({language})
 
@@ -114,6 +117,9 @@ msgstr Πριν την έξοδο
 
 msgid  Before removing
 msgstr Πριν την αφαίρεση
+
+msgid  beside the file or folder
+msgstr δίπλα στο αρχείο ή τον φάκελο
 
 msgid  Blood bags
 msgstr Ασκοί αίματος
@@ -187,8 +193,20 @@ msgstr Εντολές
 msgid  Commands: every action, filter, tab and sort
 msgstr Εντολές: κάθε ενέργεια, φίλτρο, καρτέλα και ταξινόμηση
 
+msgid  Comment
+msgstr Σχόλιο
+
 msgid  Content
 msgstr Περιεχόμενο
+
+msgid  Create
+msgstr Δημιουργία
+
+msgid  Create a torrent from a file or folder
+msgstr Δημιουργία torrent από αρχείο ή φάκελο
+
+msgid  Create Torrent
+msgstr Δημιουργία torrent
 
 msgid  Days
 msgstr Ημέρες
@@ -257,6 +275,9 @@ msgstr F2  a  επικόλληση
 msgid  Fetching metadata
 msgstr Λήψη μεταδεδομένων
 
+msgid  File or folder
+msgstr Αρχείο ή φάκελος
+
 msgid  Files
 msgstr Αρχεία
 
@@ -314,6 +335,9 @@ msgstr Γενικά
 msgid  Gold
 msgstr Χρυσό
 
+msgid  Hashing {name}
+msgstr Κατακερματισμός {name}
+
 msgid  Help
 msgstr Βοήθεια
 
@@ -325,6 +349,9 @@ msgstr κρυφή
 
 msgid  Hidden
 msgstr Κρυφές
+
+msgid  Hide
+msgstr Απόκρυψη
 
 msgid  Hide column: {column}
 msgstr Απόκρυψη στήλης: {column}
@@ -383,6 +410,9 @@ msgstr Χαμηλή
 msgid  Magnet link, URL, info hash or .torrent file:
 msgstr Σύνδεσμος magnet, URL, info hash ή αρχείο .torrent:
 
+msgid  Making {name}
+msgstr Δημιουργία {name}
+
 msgid  Mark
 msgstr Σημάδι
 
@@ -436,6 +466,9 @@ msgstr Πάνω στην ουρά: {torrents}
 
 msgid  Name
 msgstr Όνομα
+
+msgid  Name the file or folder to share
+msgstr Δώστε το αρχείο ή τον φάκελο προς διαμοιρασμό
 
 msgid  Next
 msgstr Επόμενο
@@ -560,6 +593,9 @@ msgstr ΜΕΓΙΣΤΗ ΑΠΟΣΤΟΛΗ
 msgid  Peers
 msgstr Ομότιμοι
 
+msgid  Piece size
+msgstr Μέγεθος κομματιού
+
 msgid  Pieces
 msgstr Κομμάτια
 
@@ -586,6 +622,9 @@ msgstr Προτεραιότητα
 
 msgid  Private torrent
 msgstr Ιδιωτικό torrent
+
+msgid  Private: its trackers only, no DHT or peer exchange
+msgstr Ιδιωτικό: μόνο οι δικοί του trackers, χωρίς DHT ή ανταλλαγή ομότιμων
 
 msgid  Progress
 msgstr Πρόοδος
@@ -660,6 +699,9 @@ msgstr Σάββατο
 msgid  Save
 msgstr Αποθήκευση
 
+msgid  Save as
+msgstr Αποθήκευση ως
+
 msgid  Save path
 msgstr Φάκελος
 
@@ -668,6 +710,9 @@ msgstr Αποθήκευση σε:
 
 msgid  Saved on quit to
 msgstr Αποθηκεύεται κατά την έξοδο στο
+
+msgid  Seed it when made
+msgstr Διαμοιρασμός μόλις γίνει
 
 msgid  Seeding
 msgstr Διαμοιρασμός
@@ -744,6 +789,9 @@ msgstr Κατάσταση: {name}
 msgid  Stay
 msgstr Παραμονή
 
+msgid  Still making {name}
+msgstr Ακόμα δημιουργείται το {name}
+
 msgid  Sunday
 msgstr Κυριακή
 
@@ -798,6 +846,12 @@ msgstr Χωρίς tracker
 msgid  Trackers
 msgstr Trackers
 
+msgid  Trackers and web seeds: URLs, with spaces between
+msgstr Trackers και πηγές web: URL, με κενά ανάμεσα
+
+msgid  Trackers are URLs that start with http://, https:// or udp://
+msgstr Οι trackers είναι URL που αρχίζουν με http://, https:// ή udp://
+
 msgid  Transfers · {filter} ({count})
 msgstr Μεταφορές · {filter} ({count})
 
@@ -849,6 +903,12 @@ msgstr v  δεξί κλικ στην κεφαλίδα
 msgid  Vitals
 msgstr Ζωτικά
 
+msgid  Web seeds
+msgstr Πηγές web
+
+msgid  Web seeds are URLs that start with http:// or https://
+msgstr Οι πηγές web είναι URL που αρχίζουν με http:// ή https://
+
 msgid  Wednesday
 msgstr Τετάρτη
 
@@ -857,6 +917,9 @@ msgstr Καθημερινές
 
 msgid  Weekends
 msgstr Σαββατοκύριακα
+
+msgid  What it is, for whoever gets it
+msgstr Τι είναι, για όποιον το πάρει
 
 msgid  When a download finishes, move it to:
 msgstr Όταν τελειώνει μια λήψη, μετακίνησέ τη στο:

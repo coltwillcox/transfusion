@@ -94,6 +94,9 @@ msgstr Vragen
 msgid  Auto
 msgstr Auto
 
+msgid  Automatic
+msgstr Automatisch
+
 msgid  Automatic ({language})
 msgstr Automatisch ({language})
 
@@ -114,6 +117,9 @@ msgstr Voor afsluiten
 
 msgid  Before removing
 msgstr Voor verwijderen
+
+msgid  beside the file or folder
+msgstr naast het bestand of de map
 
 msgid  Blood bags
 msgstr Bloedzakken
@@ -187,8 +193,20 @@ msgstr Opdrachten
 msgid  Commands: every action, filter, tab and sort
 msgstr Opdrachten: elke actie, elk filter, tabblad en sortering
 
+msgid  Comment
+msgstr Opmerking
+
 msgid  Content
 msgstr Inhoud
+
+msgid  Create
+msgstr Maken
+
+msgid  Create a torrent from a file or folder
+msgstr Een torrent maken van een bestand of map
+
+msgid  Create Torrent
+msgstr Torrent maken
 
 msgid  Days
 msgstr Dagen
@@ -257,6 +275,9 @@ msgstr F2  a  plakken
 msgid  Fetching metadata
 msgstr Metadata ophalen
 
+msgid  File or folder
+msgstr Bestand of map
+
 msgid  Files
 msgstr Bestanden
 
@@ -314,6 +335,9 @@ msgstr Algemeen
 msgid  Gold
 msgstr Goud
 
+msgid  Hashing {name}
+msgstr Hashen van {name}
+
 msgid  Help
 msgstr Help
 
@@ -325,6 +349,9 @@ msgstr verborgen
 
 msgid  Hidden
 msgstr Verborgen
+
+msgid  Hide
+msgstr Verbergen
 
 msgid  Hide column: {column}
 msgstr Kolom verbergen: {column}
@@ -383,6 +410,9 @@ msgstr Laag
 msgid  Magnet link, URL, info hash or .torrent file:
 msgstr Magnetlink, URL, info-hash of .torrent-bestand:
 
+msgid  Making {name}
+msgstr {name} wordt gemaakt
+
 msgid  Mark
 msgstr Markeren
 
@@ -436,6 +466,9 @@ msgstr Omhoog in de wachtrij: {torrents}
 
 msgid  Name
 msgstr Naam
+
+msgid  Name the file or folder to share
+msgstr Geef het bestand of de map om te delen
 
 msgid  Next
 msgstr Volgende
@@ -560,6 +593,9 @@ msgstr TOPUPLOAD
 msgid  Peers
 msgstr Peers
 
+msgid  Piece size
+msgstr Stukgrootte
+
 msgid  Pieces
 msgstr Stukken
 
@@ -586,6 +622,9 @@ msgstr Prioriteit
 
 msgid  Private torrent
 msgstr Privétorrent
+
+msgid  Private: its trackers only, no DHT or peer exchange
+msgstr Privé: alleen de eigen trackers, geen DHT of peeruitwisseling
 
 msgid  Progress
 msgstr Voortgang
@@ -660,6 +699,9 @@ msgstr Zaterdag
 msgid  Save
 msgstr Opslaan
 
+msgid  Save as
+msgstr Opslaan als
+
 msgid  Save path
 msgstr Map
 
@@ -668,6 +710,9 @@ msgstr Opslaan in:
 
 msgid  Saved on quit to
 msgstr Bij afsluiten opgeslagen in
+
+msgid  Seed it when made
+msgstr Delen zodra hij klaar is
 
 msgid  Seeding
 msgstr Seedt
@@ -744,6 +789,9 @@ msgstr Status: {name}
 msgid  Stay
 msgstr Blijven
 
+msgid  Still making {name}
+msgstr {name} wordt nog gemaakt
+
 msgid  Sunday
 msgstr Zondag
 
@@ -798,6 +846,12 @@ msgstr Zonder tracker
 msgid  Trackers
 msgstr Trackers
 
+msgid  Trackers and web seeds: URLs, with spaces between
+msgstr Trackers en webbronnen: URL's, met spaties ertussen
+
+msgid  Trackers are URLs that start with http://, https:// or udp://
+msgstr Trackers zijn URL's die beginnen met http://, https:// of udp://
+
 msgid  Transfers · {filter} ({count})
 msgstr Overdrachten · {filter} ({count})
 
@@ -849,6 +903,12 @@ msgstr v  rechtsklik op kop
 msgid  Vitals
 msgstr Vitale functies
 
+msgid  Web seeds
+msgstr Webbronnen
+
+msgid  Web seeds are URLs that start with http:// or https://
+msgstr Webbronnen zijn URL's die beginnen met http:// of https://
+
 msgid  Wednesday
 msgstr Woensdag
 
@@ -857,6 +917,9 @@ msgstr Werkdagen
 
 msgid  Weekends
 msgstr Weekenden
+
+msgid  What it is, for whoever gets it
+msgstr Wat het is, voor wie het krijgt
 
 msgid  When a download finishes, move it to:
 msgstr Als een download klaar is, verplaatsen naar:

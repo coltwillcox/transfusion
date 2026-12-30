@@ -42,6 +42,8 @@ pub struct Job {
     pub name: str = "",
     pub line: str = "",
     pub env: Vec<str> = [],
+    /// For `MAKE`: hash `from`, write `to`, the torrent named `name`.
+    pub making: transfusion.meta.Making = transfusion.meta.Making {},
 }
 
 /// What came of one.
@@ -52,6 +54,9 @@ pub struct Answer {
     pub resp: transfusion.tracker.Response,
     /// Why it failed; "" when it worked.
     pub error: str,
+    /// For `MADE_SOME`: bytes hashed, of how many.
+    pub done: u64 = 0,
+    pub size: u64 = 0,
 }
 
 /// A worker: announce each job, answer, until the jobs channel closes.
@@ -62,6 +67,11 @@ pub fn worker(jobs: std.sync.Channel<Job>, answers: std.sync.Channel<Answer>)
         let event = job.req.event
         if job.url == MOVE {
             let _ = answers.send(Answer { torrent: job.torrent, url: MOVE, event, resp: transfusion.tracker.Response {}, error: move_files(job.from, job.to, job.name) })
+            continue
+        }
+        if job.url == MAKE {
+            let why = make_torrent(job, answers)
+            let _ = answers.send(Answer { torrent: job.torrent, url: MAKE, event, resp: transfusion.tracker.Response {}, error: why })
             continue
         }
         if job.url == RUN {
@@ -98,6 +108,42 @@ pub const PORTMAP: str = "net:portmap"
 /// The jobs that move a finished torrent and run its command.
 pub const MOVE: str = "fs:move"
 pub const RUN: str = "proc:run"
+/// Making a .torrent, and its progress on the way.
+pub const MAKE: str = "meta:make"
+pub const MADE_SOME: str = "meta:made-some"
+
+/// Make the .torrent `job` asks for: hash `from` (a file or folder) and
+/// write `to`, telling `answers` about each percent on the way. "" when it
+/// is written, else why not.
+pub fn make_torrent(job: Job, answers: std.sync.Channel<Answer>) -> str needs { std.sys.Fs } {
+    let files = transfusion.meta.sources(job.from, job.making.hidden) catch {
+        std.sys.IoError { kind, .. } => return "${job.from}: ${kind.message()}",
+    }
+    let size: u64 = 0
+    for f in files { size = size + f.size }
+    if size == 0 { return "nothing to share, no data in ${job.from}" }
+    if std.sys.Fs.exists(job.to) ?? false { return "${job.to} is already there" }
+    let m = job.making.clone()
+    if m.piece_length == 0 { m.piece_length = transfusion.meta.piece_length_for(size) }
+    let h = transfusion.meta.Hashing { files: files.clone(), piece_length: m.piece_length }
+    let told: u64 = 0
+    let _ = answers.send(Answer { torrent: job.torrent, url: MADE_SOME, event: job.req.event, resp: transfusion.tracker.Response {}, error: "", size })
+    while !h.finished() {
+        h.step(4) catch {
+            std.sys.IoError { kind, path } => return "$path: ${kind.message()}",
+        }
+        let percent = h.done * 100 / size
+        if percent > told {
+            told = percent
+            let _ = answers.send(Answer { torrent: job.torrent, url: MADE_SOME, event: job.req.event, resp: transfusion.tracker.Response {}, error: "", done: h.done, size })
+        }
+    }
+    let data = transfusion.meta.torrent_bytes(job.name, files, m.piece_length, h.hashes.clone(), m)
+    std.sys.Fs.write(job.to, data) catch {
+        std.sys.IoError { kind, .. } => return "${job.to}: ${kind.message()}",
+    }
+    ""
+}
 /// How often the watched folder is looked at.
 pub const WATCH_NS: u64 = 3_000_000_000
 
@@ -380,6 +426,20 @@ pub struct Engine {
     /// The latest notice and how many there have been (see `Totals`).
     pub notice: str = "",
     pub notices: u64 = 0,
+    pub notice_ok: bool = false,
+    /// The torrent being made: its name ("" for none), progress, where it
+    /// is written, and whether to seed it, from `make_dir`, when it is.
+    pub making: str = "",
+    pub making_done: u64 = 0,
+    pub making_size: u64 = 0,
+    pub make_out: str = "",
+    pub make_dir: str = "",
+    pub make_seed: bool = false,
+    /// Made torrents to add next turn, and the folders they seed from.
+    pub seed_next: Vec<str> = [],
+    pub seed_dirs: Vec<str> = [],
+    /// What new torrents say made them.
+    pub created_by: str = "Transfusion",
     /// The environment a finished torrent's command starts with.
     pub env: Vec<str> = [],
 }
@@ -917,6 +977,7 @@ pub fn Engine.apply(mut e: Engine, cmd: transfusion.model.Command, jobs: std.syn
                 e.unsaved = true
             }
         },
+        .Create(n) => e.start_making(n, jobs),
         .SetQueueing(q) => e.queueing = q,
         .SetSchedule(s) => {
             e.schedule = s
@@ -954,6 +1015,33 @@ pub fn Engine.apply(mut e: Engine, cmd: transfusion.model.Command, jobs: std.syn
 pub fn Engine.say(mut e: Engine, text: str) {
     e.notice = text.clone()
     e.notices = e.notices + 1
+    e.notice_ok = false
+}
+
+/// Say `text` in the status bar, as good news.
+pub fn Engine.tell(mut e: Engine, text: str) {
+    e.notice = text.clone()
+    e.notices = e.notices + 1
+    e.notice_ok = true
+}
+
+/// Start making the torrent `n` asks for, on a worker.
+priv fn Engine.start_making(mut e: Engine, n: transfusion.model.NewTorrent, jobs: std.sync.Channel<Job>) needs { std.sys.Clock } {
+    if e.making != "" { e.say("Still making ${e.making}"); return }
+    let path = e.expand(n.path)
+    let name = transfusion.meta.name_of_path(path)
+    let out = if std.text.trim(n.out) == "" { transfusion.meta.default_out(path) } else { e.expand(n.out) }
+    let m = transfusion.meta.Making {
+        trackers: n.trackers.clone(), web_seeds: n.web_seeds.clone(), comment: n.comment.clone(), private: n.private,
+        piece_length: n.piece_length, created: (std.sys.Clock.wall().ns / 1_000_000_000).to_u64(), created_by: e.created_by.clone(),
+    }
+    e.making = name.clone()
+    e.making_done = 0
+    e.making_size = 0
+    e.make_out = out.clone()
+    e.make_dir = std.path.parent_in(std.path.host_flavor(), path) catch { std.NotFound { .. } => path.clone() }
+    e.make_seed = n.seed
+    let _ = jobs.send(Job { torrent: 0, url: MAKE, req: e.no_request(), from: path, to: out, name, making: m })
 }
 
 /// The request a job that is not an announce carries.
@@ -1053,6 +1141,24 @@ priv fn Engine.take_answers(mut e: Engine, answers: std.sync.Channel<Answer>, jo
             }
             continue
         }
+        if a.url == MADE_SOME {
+            e.making_done = a.done
+            e.making_size = a.size
+            continue
+        }
+        if a.url == MAKE {
+            let name = std.mem.take(mut e.making)
+            if a.error != "" {
+                e.say("Could not create $name.torrent: ${a.error}")
+            } else {
+                e.tell("Created ${e.make_out}")
+                if e.make_seed {
+                    e.seed_next.push(e.make_out.clone())
+                    e.seed_dirs.push(e.make_dir.clone())
+                }
+            }
+            continue
+        }
         if a.url == RUN {
             if a.error != "" {
                 let name = if e.find(a.torrent) is .Some(k) { e.items[k].t.name.clone() } else { "" }
@@ -1116,6 +1222,10 @@ pub fn Engine.busy(e: Engine) -> bool {
 pub fn Engine.tick(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync.Channel<Answer>)
     needs { std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Fs, std.tasks.Tasks } {
     e.take_answers(answers, jobs)
+    // Torrents just made, seeded from where their data is.
+    let outs = std.mem.take(mut e.seed_next)
+    let dirs = std.mem.take(mut e.seed_dirs)
+    for i in 0..outs.len() { e.add(outs[i].clone(), dirs[i].clone(), false) }
     e.take_incoming()
     if e.schedule.on && std.sys.Clock.now() >= e.sched_next {
         e.sched_next = std.sys.Clock.now() + 10_000_000_000
@@ -1593,7 +1703,8 @@ pub fn Engine.snapshot(e: Engine) -> transfusion.model.Snapshot {
         down_limit: e.down_limit, up_limit: e.up_limit, alt_down_limit: e.alt_down, alt_up_limit: e.alt_up, alt_speed: e.alt,
         dht_nodes: if e.dht_on() { .Some(e.dht.nodes()) } else { .None },
         port: if e.listener >= 0 { e.port } else { 0 }, port_mapped: e.port_mapped, port_note: e.port_note.clone(),
-        donor: e.donor, notice: e.notice.clone(), notices: e.notices,
+        donor: e.donor, notice: e.notice.clone(), notices: e.notices, notice_ok: e.notice_ok,
+        making: e.making.clone(), making_done: e.making_done, making_size: e.making_size,
     }
     let rows: Vec<transfusion.model.Row> = []
     for it in e.items {

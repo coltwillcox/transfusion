@@ -47,7 +47,19 @@ pub struct Demo {
     alt_down: u64 = 0,
     alt_up: u64 = 0,
     alt: bool = false,
+    /// A torrent being made: what was asked, its name ("" for none) and
+    /// how far the pretend hashing is.
+    making: transfusion.model.NewTorrent = transfusion.model.NewTorrent { path: "" },
+    making_name: str = "",
+    making_done: u64 = 0,
+    making_size: u64 = 0,
+    notice: str = "",
+    notices: u64 = 0,
+    notice_ok: bool = false,
 }
+
+/// How fast the demo pretends to hash.
+pub const MAKE_RATE: u64 = 600 * MIB
 
 /// xorshift64*: deterministic noise for wobbling speeds and fake peers.
 @overflow(wrap)
@@ -211,6 +223,16 @@ pub fn Demo.apply(mut d: Demo, cmd: transfusion.model.Command) {
         .SetQueueing(_) => {},
         .SetSchedule(_) => {},
         .SetAutomation(_) => {},
+        .Create(n) => {
+            if d.making_name != "" {
+                d.say("Still making ${d.making_name}", false)
+            } else {
+                d.making_name = transfusion.meta.name_of_path(n.path)
+                d.making = n.clone()
+                d.making_done = 0
+                d.making_size = (300 + d.next() % 2500) * MIB
+            }
+        }
         .Add { source, save_path, paused } => {
             let id = d.next_id
             d.next_id += 1
@@ -299,7 +321,40 @@ pub fn cap(mut rates: Vec<u64>, limit: u64) {
 }
 
 /// Let `ms` milliseconds pass.
+pub fn Demo.say(mut d: Demo, text: str, ok: bool) {
+    d.notice = text.clone()
+    d.notices += 1
+    d.notice_ok = ok
+}
+
+/// Hash some more of the torrent being made; when it is all done, say
+/// so, and seed it if asked.
+pub fn Demo.make_some(mut d: Demo, ms: u64) {
+    if d.making_name == "" { return }
+    d.making_done = std.num.min(d.making_size, d.making_done + MAKE_RATE * ms / 1000)
+    if d.making_done < d.making_size { return }
+    let n = d.making.clone()
+    let out = if std.text.trim(n.out) == "" { transfusion.meta.default_out(n.path) } else { std.text.trim(n.out) }
+    d.say("Created $out", true)
+    if n.seed {
+        let id = d.next_id
+        d.next_id += 1
+        let name = d.making_name.clone()
+        let t = fake(id, name.clone(), [(name.clone(), d.making_size / MIB)], d.making_size / MIB, .Donating, if n.trackers.len() > 0 { tracker_host(n.trackers[0]) } else { "" })
+        t.row.save_path = std.path.parent_in(std.path.host_flavor(), n.path) catch { std.NotFound { .. } => n.path.clone() }
+        t.row.added = d.now
+        d.torrents.push(move t)
+    }
+    d.making_name = ""
+}
+
+priv fn tracker_host(url: str) -> str {
+    let u = transfusion.net.parse_url(url) catch { transfusion.net.NetError { .. } => return "" }
+    u.host
+}
+
 pub fn Demo.tick(mut d: Demo, ms: u64) {
+    d.make_some(ms)
     d.clock_ms += ms
     d.sample_ms += ms
     let downloading: u64 = 0
@@ -457,6 +512,8 @@ pub fn Demo.snapshot(d: Demo) -> transfusion.model.Snapshot {
     let totals = transfusion.model.Totals {
         downloaded: d.downloaded, uploaded: d.uploaded, dht_nodes: .Some(312 + d.clock_ms / 1000 % 40), free_space: 412 * 1024 * MIB,
         down_limit: d.down_limit, up_limit: d.up_limit, alt_down_limit: d.alt_down, alt_up_limit: d.alt_up, alt_speed: d.alt,
+        notice: d.notice.clone(), notices: d.notices, notice_ok: d.notice_ok,
+        making: d.making_name.clone(), making_done: d.making_done, making_size: d.making_size,
         // A seasoned donor: Gold, on the way to Platinum.
         donor: transfusion.model.Donor { uploaded: 187 * 1024 * MIB + d.uploaded, downloaded: 96 * 1024 * MIB + d.downloaded, peak_up: 9 * MIB, peak_down: 38 * MIB, since: 1_735_689_600 },
     }

@@ -94,6 +94,9 @@ msgstr Pýtať sa
 msgid  Auto
 msgstr Auto
 
+msgid  Automatic
+msgstr Automaticky
+
 msgid  Automatic ({language})
 msgstr Automaticky ({language})
 
@@ -114,6 +117,9 @@ msgstr Pred ukončením
 
 msgid  Before removing
 msgstr Pred odobratím
+
+msgid  beside the file or folder
+msgstr vedľa súboru alebo priečinka
 
 msgid  Blood bags
 msgstr Vaky krvi
@@ -187,8 +193,20 @@ msgstr Príkazy
 msgid  Commands: every action, filter, tab and sort
 msgstr Príkazy: každá akcia, filter, karta a triedenie
 
+msgid  Comment
+msgstr Komentár
+
 msgid  Content
 msgstr Obsah
+
+msgid  Create
+msgstr Vytvoriť
+
+msgid  Create a torrent from a file or folder
+msgstr Vytvoriť torrent zo súboru alebo priečinka
+
+msgid  Create Torrent
+msgstr Vytvoriť torrent
 
 msgid  Days
 msgstr Dni
@@ -258,6 +276,9 @@ msgstr F2  a  vložiť
 msgid  Fetching metadata
 msgstr Získavanie metadát
 
+msgid  File or folder
+msgstr Súbor alebo priečinok
+
 msgid  Files
 msgstr Súbory
 
@@ -315,6 +336,9 @@ msgstr Všeobecné
 msgid  Gold
 msgstr Zlato
 
+msgid  Hashing {name}
+msgstr Hašovanie: {name}
+
 msgid  Help
 msgstr Pomocník
 
@@ -326,6 +350,9 @@ msgstr skrytý
 
 msgid  Hidden
 msgstr Skryté
+
+msgid  Hide
+msgstr Skryť
 
 msgid  Hide column: {column}
 msgstr Skryť stĺpec: {column}
@@ -384,6 +411,9 @@ msgstr Nízka
 msgid  Magnet link, URL, info hash or .torrent file:
 msgstr Magnet odkaz, URL, info hash alebo súbor .torrent:
 
+msgid  Making {name}
+msgstr Vytvára sa {name}
+
 msgid  Mark
 msgstr Označiť
 
@@ -437,6 +467,9 @@ msgstr Hore vo fronte: {torrents}
 
 msgid  Name
 msgstr Názov
+
+msgid  Name the file or folder to share
+msgstr Zadajte súbor alebo priečinok na zdieľanie
 
 msgid  Next
 msgstr Ďalej
@@ -561,6 +594,9 @@ msgstr NAJRÝCHLEJŠIE ODOSIELANIE
 msgid  Peers
 msgstr Peeri
 
+msgid  Piece size
+msgstr Veľkosť časti
+
 msgid  Pieces
 msgstr Časti
 
@@ -587,6 +623,9 @@ msgstr Priorita
 
 msgid  Private torrent
 msgstr Súkromný torrent
+
+msgid  Private: its trackers only, no DHT or peer exchange
+msgstr Súkromný: iba jeho trackery, bez DHT a výmeny peerov
 
 msgid  Progress
 msgstr Priebeh
@@ -662,6 +701,9 @@ msgstr Sobota
 msgid  Save
 msgstr Uložiť
 
+msgid  Save as
+msgstr Uložiť ako
+
 msgid  Save path
 msgstr Priečinok
 
@@ -670,6 +712,9 @@ msgstr Uložiť do:
 
 msgid  Saved on quit to
 msgstr Ukladá sa pri ukončení do
+
+msgid  Seed it when made
+msgstr Zdieľať po vytvorení
 
 msgid  Seeding
 msgstr Zdieľa
@@ -746,6 +791,9 @@ msgstr Stav: {name}
 msgid  Stay
 msgstr Zostať
 
+msgid  Still making {name}
+msgstr {name} sa ešte vytvára
+
 msgid  Sunday
 msgstr Nedeľa
 
@@ -800,6 +848,12 @@ msgstr Bez trackera
 msgid  Trackers
 msgstr Trackery
 
+msgid  Trackers and web seeds: URLs, with spaces between
+msgstr Trackery a webové zdroje: URL oddelené medzerami
+
+msgid  Trackers are URLs that start with http://, https:// or udp://
+msgstr Trackery sú URL, ktoré začínajú http://, https:// alebo udp://
+
 msgid  Transfers · {filter} ({count})
 msgstr Prenosy · {filter} ({count})
 
@@ -851,6 +905,12 @@ msgstr v  pravé tlačidlo na hlavičke
 msgid  Vitals
 msgstr Životné funkcie
 
+msgid  Web seeds
+msgstr Webové zdroje
+
+msgid  Web seeds are URLs that start with http:// or https://
+msgstr Webové zdroje sú URL, ktoré začínajú http:// alebo https://
+
 msgid  Wednesday
 msgstr Streda
 
@@ -859,6 +919,9 @@ msgstr Pracovné dni
 
 msgid  Weekends
 msgstr Víkendy
+
+msgid  What it is, for whoever gets it
+msgstr Čo to je, pre toho, kto to dostane
 
 msgid  When a download finishes, move it to:
 msgstr Po dokončení sťahovania ho presunúť do:

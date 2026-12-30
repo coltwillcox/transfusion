@@ -94,6 +94,9 @@ msgstr Întreabă
 msgid  Auto
 msgstr Auto
 
+msgid  Automatic
+msgstr Automat
+
 msgid  Automatic ({language})
 msgstr Automat ({language})
 
@@ -114,6 +117,9 @@ msgstr Înainte de ieșire
 
 msgid  Before removing
 msgstr Înainte de eliminare
+
+msgid  beside the file or folder
+msgstr lângă fișier sau dosar
 
 msgid  Blood bags
 msgstr Pungi de sânge
@@ -187,8 +193,20 @@ msgstr Comenzi
 msgid  Commands: every action, filter, tab and sort
 msgstr Comenzi: fiecare acțiune, filtru, filă și sortare
 
+msgid  Comment
+msgstr Comentariu
+
 msgid  Content
 msgstr Conținut
+
+msgid  Create
+msgstr Creează
+
+msgid  Create a torrent from a file or folder
+msgstr Creează un torrent dintr-un fișier sau dosar
+
+msgid  Create Torrent
+msgstr Creează torrent
 
 msgid  Days
 msgstr Zile
@@ -258,6 +276,9 @@ msgstr F2  a  lipește
 msgid  Fetching metadata
 msgstr Obține metadate
 
+msgid  File or folder
+msgstr Fișier sau dosar
+
 msgid  Files
 msgstr Fișiere
 
@@ -315,6 +336,9 @@ msgstr General
 msgid  Gold
 msgstr Aur
 
+msgid  Hashing {name}
+msgstr Se calculează hash-urile pentru {name}
+
 msgid  Help
 msgstr Ajutor
 
@@ -326,6 +350,9 @@ msgstr ascunsă
 
 msgid  Hidden
 msgstr Ascunse
+
+msgid  Hide
+msgstr Ascunde
 
 msgid  Hide column: {column}
 msgstr Ascunde coloana: {column}
@@ -384,6 +411,9 @@ msgstr Mică
 msgid  Magnet link, URL, info hash or .torrent file:
 msgstr Link magnet, URL, info hash sau fișier .torrent:
 
+msgid  Making {name}
+msgstr Se creează {name}
+
 msgid  Mark
 msgstr Marchează
 
@@ -437,6 +467,9 @@ msgstr Mai sus în coadă: {torrents}
 
 msgid  Name
 msgstr Nume
+
+msgid  Name the file or folder to share
+msgstr Indicați fișierul sau dosarul de partajat
 
 msgid  Next
 msgstr Înainte
@@ -561,6 +594,9 @@ msgstr ÎNCĂRCARE MAXIMĂ
 msgid  Peers
 msgstr Parteneri
 
+msgid  Piece size
+msgstr Mărimea bucății
+
 msgid  Pieces
 msgstr Bucăți
 
@@ -587,6 +623,9 @@ msgstr Prioritate
 
 msgid  Private torrent
 msgstr Torrent privat
+
+msgid  Private: its trackers only, no DHT or peer exchange
+msgstr Privat: doar trackerele sale, fără DHT sau schimb de parteneri
 
 msgid  Progress
 msgstr Progres
@@ -662,6 +701,9 @@ msgstr Sâmbătă
 msgid  Save
 msgstr Salvează
 
+msgid  Save as
+msgstr Salvează ca
+
 msgid  Save path
 msgstr Dosar
 
@@ -670,6 +712,9 @@ msgstr Salvează în:
 
 msgid  Saved on quit to
 msgstr Se salvează la ieșire în
+
+msgid  Seed it when made
+msgstr Partajează-l când e gata
 
 msgid  Seeding
 msgstr Distribuie
@@ -746,6 +791,9 @@ msgstr Stare: {name}
 msgid  Stay
 msgstr Rămâi
 
+msgid  Still making {name}
+msgstr Încă se creează {name}
+
 msgid  Sunday
 msgstr Duminică
 
@@ -800,6 +848,12 @@ msgstr Fără tracker
 msgid  Trackers
 msgstr Trackere
 
+msgid  Trackers and web seeds: URLs, with spaces between
+msgstr Trackere și surse web: URL-uri, separate prin spații
+
+msgid  Trackers are URLs that start with http://, https:// or udp://
+msgstr Trackerele sunt URL-uri care încep cu http://, https:// sau udp://
+
 msgid  Transfers · {filter} ({count})
 msgstr Transferuri · {filter} ({count})
 
@@ -851,6 +905,12 @@ msgstr v  clic dreapta pe antet
 msgid  Vitals
 msgstr Semne vitale
 
+msgid  Web seeds
+msgstr Surse web
+
+msgid  Web seeds are URLs that start with http:// or https://
+msgstr Sursele web sunt URL-uri care încep cu http:// sau https://
+
 msgid  Wednesday
 msgstr Miercuri
 
@@ -859,6 +919,9 @@ msgstr Zile lucrătoare
 
 msgid  Weekends
 msgstr Weekenduri
+
+msgid  What it is, for whoever gets it
+msgstr Ce este, pentru cine îl primește
 
 msgid  When a download finishes, move it to:
 msgstr Când o descărcare se termină, mut-o în:

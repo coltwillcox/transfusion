@@ -945,3 +945,45 @@ test "an allowance: the bytes for the time gone, the rest carried, inside 64 bit
     let (h, rh) = allowance(999_999_999 * 1024, 60_000_000_000, 999_999_999)
     assert h == 10_000_000_000 && rh == 999_999_999
 }
+
+test "Ctrl+N's torrent: made on a worker with progress, written beside the data, then seeded" {
+    provide { std.sys.Host } {
+    provide { std.sys.MemFs, std.tasks.Tasks.Deterministic } {
+        let all = content()
+        std.sys.Fs.create_dir("/dl")?
+        std.sys.Fs.write("/dl/movie.bin", all)?
+        let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
+        defer std.sync.Channel.release(move jobs)
+        let answers: std.sync.Channel<Answer> = std.sync.Channel.unbounded()
+        defer std.sync.Channel.release(move answers)
+        let e = engine()
+        e.created_by = "Transfusion 9.9"
+        e.apply(.Create(transfusion.model.NewTorrent { path: "/dl/movie.bin", trackers: ["http://t.example.org/announce"], private: true, comment: "a test" }), jobs)
+        assert e.snapshot().totals.making == "movie.bin"
+        // One at a time.
+        e.apply(.Create(transfusion.model.NewTorrent { path: "/dl/movie.bin" }), jobs)
+        assert e.snapshot().totals.notice == "Still making movie.bin" && !e.snapshot().totals.notice_ok
+        let job = jobs.recv() catch { std.sync.ChannelClosed { .. } => return }
+        assert job.url == MAKE && job.from == "/dl/movie.bin" && job.to == "/dl/movie.bin.torrent" && job.name == "movie.bin"
+        // What the worker does.
+        assert make_torrent(job, answers) == ""
+        let _ = answers.send(Answer { torrent: 0, url: MAKE, event: job.req.event, resp: transfusion.tracker.Response {}, error: "" })
+        let written = std.sys.Fs.read("/dl/movie.bin.torrent")?
+        let t = transfusion.meta.parse(written, transfusion.meta.Rules.host()) catch { transfusion.meta.Error { .. } => return }
+        assert t.name == "movie.bin" && t.private && t.comment == "a test" && t.created_by == "Transfusion 9.9" && t.size == all.len()
+        assert t.trackers.len() == 1 && t.trackers[0][0] == "http://t.example.org/announce"
+        settle(mut e, jobs, answers)
+        let s = e.snapshot()
+        assert s.totals.making == "" && s.totals.notice == "Created /dl/movie.bin.torrent" && s.totals.notice_ok
+        assert s.rows.len() == 1 && s.rows[0].name == "movie.bin" && s.rows[0].status == .Donating && s.rows[0].save_path == "/dl"
+        // Not over a file that is there, nor of nothing.
+        let again = Job { torrent: 0, url: MAKE, req: job.req.clone(), from: "/dl/movie.bin", to: "/dl/movie.bin.torrent", name: "movie.bin" }
+        assert make_torrent(again, answers) == "/dl/movie.bin.torrent is already there"
+        std.sys.Fs.create_dir("/empty")?
+        let none = Job { torrent: 0, url: MAKE, req: job.req.clone(), from: "/empty", to: "/empty.torrent", name: "empty" }
+        assert make_torrent(none, answers) == "nothing to share, no data in /empty"
+        jobs.close()
+        answers.close()
+    }
+    }
+}

@@ -94,6 +94,9 @@ msgstr Demander
 msgid  Auto
 msgstr Auto
 
+msgid  Automatic
+msgstr Automatique
+
 msgid  Automatic ({language})
 msgstr Automatique ({language})
 
@@ -114,6 +117,9 @@ msgstr Avant de quitter
 
 msgid  Before removing
 msgstr Avant de retirer
+
+msgid  beside the file or folder
+msgstr à côté du fichier ou du dossier
 
 msgid  Blood bags
 msgstr Poches de sang
@@ -187,8 +193,20 @@ msgstr Commandes
 msgid  Commands: every action, filter, tab and sort
 msgstr Commandes : chaque action, filtre, onglet et tri
 
+msgid  Comment
+msgstr Commentaire
+
 msgid  Content
 msgstr Contenu
+
+msgid  Create
+msgstr Créer
+
+msgid  Create a torrent from a file or folder
+msgstr Créer un torrent depuis un fichier ou un dossier
+
+msgid  Create Torrent
+msgstr Créer un torrent
 
 msgid  Days
 msgstr Jours
@@ -257,6 +275,9 @@ msgstr F2  a  coller
 msgid  Fetching metadata
 msgstr Récupération des métadonnées
 
+msgid  File or folder
+msgstr Fichier ou dossier
+
 msgid  Files
 msgstr Fichiers
 
@@ -314,6 +335,9 @@ msgstr Général
 msgid  Gold
 msgstr Or
 
+msgid  Hashing {name}
+msgstr Hachage de {name}
+
 msgid  Help
 msgstr Aide
 
@@ -325,6 +349,9 @@ msgstr masquée
 
 msgid  Hidden
 msgstr Masqués
+
+msgid  Hide
+msgstr Masquer
 
 msgid  Hide column: {column}
 msgstr Masquer la colonne : {column}
@@ -383,6 +410,9 @@ msgstr Basse
 msgid  Magnet link, URL, info hash or .torrent file:
 msgstr Lien magnet, URL, info-hash ou fichier .torrent :
 
+msgid  Making {name}
+msgstr Création de {name}
+
 msgid  Mark
 msgstr Marquer
 
@@ -436,6 +466,9 @@ msgstr Monté dans la file : {torrents}
 
 msgid  Name
 msgstr Nom
+
+msgid  Name the file or folder to share
+msgstr Indiquez le fichier ou le dossier à partager
 
 msgid  Next
 msgstr Suivant
@@ -560,6 +593,9 @@ msgstr ENVOI MAX
 msgid  Peers
 msgstr Pairs
 
+msgid  Piece size
+msgstr Taille des pièces
+
 msgid  Pieces
 msgstr Morceaux
 
@@ -586,6 +622,9 @@ msgstr Priorité
 
 msgid  Private torrent
 msgstr Torrent privé
+
+msgid  Private: its trackers only, no DHT or peer exchange
+msgstr Privé : ses trackers seulement, ni DHT ni échange de pairs
 
 msgid  Progress
 msgstr Progression
@@ -660,6 +699,9 @@ msgstr Samedi
 msgid  Save
 msgstr Enregistrer
 
+msgid  Save as
+msgstr Enregistrer sous
+
 msgid  Save path
 msgstr Dossier
 
@@ -668,6 +710,9 @@ msgstr Enregistrer dans :
 
 msgid  Saved on quit to
 msgstr Enregistré en quittant dans
+
+msgid  Seed it when made
+msgstr Le partager une fois créé
 
 msgid  Seeding
 msgstr Partage
@@ -744,6 +789,9 @@ msgstr État : {name}
 msgid  Stay
 msgstr Rester
 
+msgid  Still making {name}
+msgstr {name} est encore en création
+
 msgid  Sunday
 msgstr Dimanche
 
@@ -798,6 +846,12 @@ msgstr Sans tracker
 msgid  Trackers
 msgstr Trackers
 
+msgid  Trackers and web seeds: URLs, with spaces between
+msgstr Trackers et sources web : des URL, séparées par des espaces
+
+msgid  Trackers are URLs that start with http://, https:// or udp://
+msgstr Les trackers sont des URL commençant par http://, https:// ou udp://
+
 msgid  Transfers · {filter} ({count})
 msgstr Transferts · {filter} ({count})
 
@@ -849,6 +903,12 @@ msgstr v  clic droit sur l'en-tête
 msgid  Vitals
 msgstr Constantes
 
+msgid  Web seeds
+msgstr Sources web
+
+msgid  Web seeds are URLs that start with http:// or https://
+msgstr Les sources web sont des URL commençant par http:// ou https://
+
 msgid  Wednesday
 msgstr Mercredi
 
@@ -857,6 +917,9 @@ msgstr En semaine
 
 msgid  Weekends
 msgstr Le week-end
+
+msgid  What it is, for whoever gets it
+msgstr Ce que c'est, pour qui le reçoit
 
 msgid  When a download finishes, move it to:
 msgstr Quand un téléchargement est fini, le déplacer vers :

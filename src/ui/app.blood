@@ -11,7 +11,7 @@ pub enum Focus { Sidebar, List, Details }
 pub enum Section { Status, Category, Tag, Tracker }
 
 @derive(Copy, Eq)
-pub enum DialogKind { None, Add, Remove, Help, Limits, Palette, Options, Columns, Donor, Automation, Browse, Quit, TorrentLimits }
+pub enum DialogKind { None, Add, Remove, Help, Limits, Palette, Options, Columns, Donor, Automation, Browse, Quit, TorrentLimits, Create }
 
 /// Status filters. As in qBittorrent they overlap: Full bag counts every
 /// complete torrent, so it includes Donating.
@@ -144,6 +144,14 @@ pub struct App {
     pub own_inputs: Vec<str> = ["", ""],
     pub own_field: u64 = 0,
     pub own_ids: Vec<u64> = [],
+    /// The Create Torrent dialog: path, trackers, web seeds, comment and
+    /// where to save it; the field; the piece size (0 automatic, else an
+    /// index into the sizes); private; seed it when made.
+    pub make_inputs: Vec<str> = ["", "", "", "", ""],
+    pub make_field: u64 = 0,
+    pub make_piece: u64 = 0,
+    pub make_private: bool = false,
+    pub make_seed: bool = true,
     pub limits_field: u64 = 0,
     /// The Open Torrent browser: the folder shown, the cursor and first row
     /// shown (in the filtered view), what is typed to filter by name,
@@ -223,9 +231,17 @@ pub fn App.update(mut app: App, move snap: transfusion.model.Snapshot) {
     let changed = note != "" && note != app.snap.totals.port_note
     // Something the engine did on its own went wrong.
     let notice = if snap.totals.notices > app.snap.totals.notices { snap.totals.notice.clone() } else { "" }
+    let good = snap.totals.notice_ok
+    // A torrent was made: the next one starts afresh.
+    let made = app.snap.totals.making != "" && snap.totals.making == "" && good
     app.snap = snap
     if changed { app.say(note, failed) }
-    if notice != "" { app.say(notice, true) }
+    if notice != "" { app.say(notice, !good) }
+    if made {
+        app.make_inputs = ["", "", "", "", ""]
+        app.make_field = 0
+        if app.dialog == .Create { app.dialog = .None }
+    }
     let keep: Vec<u64> = []
     for id in app.marked { if app.row_index(id) is .Some(_) { keep.push(id) } }
     app.marked = keep
@@ -582,6 +598,7 @@ pub fn key_name(k: str) -> str {
         "\x10" => "C-P",
         "\x01" => "C-A",
         "\x0f" => "C-O",
+        "\x0e" => "C-N",
         "\x1b." => "A-.",
         _ => k.clone(),
     }
@@ -614,6 +631,7 @@ pub fn App.key(mut app: App, raw: str) -> batatui.Action {
         .Remove => { app.remove_key(k); return .Redraw }
         .Limits => { app.limits_key(k); return .Redraw }
         .TorrentLimits => { app.own_limits_key(k); return .Redraw }
+        .Create => { app.create_key(k); return .Redraw }
         .Automation => { app.automation_key(k); return .Redraw }
         .Browse => { app.browse_key(k); return .Redraw }
         // q or F10 again, y or Enter quits; anything else stays.
@@ -661,6 +679,7 @@ pub fn App.key(mut app: App, raw: str) -> batatui.Action {
         "F1" | "?" => app.dialog = .Help,
         "F2" | "a" => app.open_add(""),
         "F3" | "C-O" => app.open_browse(false),
+        "C-N" => { app.dialog = .Create }
         "F4" | "p" => app.act("pause"),
         "F5" | "s" => app.act("resume"),
         "F6" | "c" | "C" => app.act("recheck"),
@@ -1059,6 +1078,85 @@ pub fn App.own_limits_key(mut app: App, k: str) {
     }
 }
 
+/// The Create Torrent dialog's fields: path, trackers, web seeds, comment,
+/// piece size, private, seed it, save as.
+pub const MAKE_FIELDS: u64 = 8
+/// The piece sizes on offer after Automatic: 16 KiB to 64 MiB.
+pub const MAKE_PIECES: u64 = 13
+
+/// Which text box field `f` types into, if it is one.
+pub fn make_input(f: u64) -> Option<u64> {
+    if f < 4 { .Some(f) } else if f == 7 { .Some(4) } else { .None }
+}
+
+/// The piece size for choice `k`: 0 is automatic.
+pub fn piece_of(k: u64) -> u64 { if k == 0 { 0 } else { 16_384 << (k - 1) } }
+
+/// "16 KiB", "4 MiB".
+pub fn piece_text(n: u64) -> str { if n >= 1_048_576 { "${n / 1_048_576} MiB" } else { "${n / 1024} KiB" } }
+
+/// The words of `s`, split at spaces and commas.
+pub fn words_of(s: str) -> Vec<str> {
+    let out: Vec<str> = []
+    for part in std.text.split(std.text.replace(s, ",", " "), " ") {
+        let w = std.text.trim(part)
+        if w != "" { out.push(w) }
+    }
+    out
+}
+
+/// `u` is a URL of a kind a tracker (with `udp`) or web seed can be.
+pub fn url_like(u: str, udp: bool) -> bool {
+    let l = std.text.ascii_lower_str(u)
+    for p in ["http://", "https://", "udp://"] {
+        if (udp || p != "udp://") && l.starts_with(p) && l.len() > p.len() { return true }
+    }
+    false
+}
+
+pub fn App.create_key(mut app: App, k: str) {
+    let f = app.make_field
+    match k {
+        "Esc" => app.dialog = .None,
+        "Tab" | "Down" => app.make_field = (f + 1) % MAKE_FIELDS,
+        "BackTab" | "Up" => app.make_field = (f + MAKE_FIELDS - 1) % MAKE_FIELDS,
+        "Left" => if f == 4 { app.make_piece = (app.make_piece + MAKE_PIECES) % (MAKE_PIECES + 1) },
+        "Right" => if f == 4 { app.make_piece = (app.make_piece + 1) % (MAKE_PIECES + 1) },
+        "Enter" => app.create_now(),
+        "Backspace" => if make_input(f) is .Some(i) { app.make_inputs[i] = drop_last(app.make_inputs[i]) },
+        "C-U" => if make_input(f) is .Some(i) { app.make_inputs[i] = "" },
+        _ => {
+            if make_input(f) is .Some(i) {
+                if printable(k) || k == " " { app.make_inputs[i].push(k) }
+            } else if k == " " {
+                if f == 4 { app.make_piece = (app.make_piece + 1) % (MAKE_PIECES + 1) }
+                if f == 5 { app.make_private = !app.make_private }
+                if f == 6 { app.make_seed = !app.make_seed }
+            }
+        }
+    }
+}
+
+/// Check what was typed, then ask for the torrent.
+pub fn App.create_now(mut app: App) {
+    if app.snap.totals.making != "" { app.say(app.tf("Still making {name}", [("name", app.snap.totals.making.clone())]), true); return }
+    let path = std.text.trim(app.make_inputs[0])
+    if path == "" { app.say("Name the file or folder to share", true); app.make_field = 0; return }
+    let trackers = words_of(app.make_inputs[1])
+    for t in trackers {
+        if !url_like(t, true) { app.say("Trackers are URLs that start with http://, https:// or udp://", true); app.make_field = 1; return }
+    }
+    let seeds = words_of(app.make_inputs[2])
+    for s in seeds {
+        if !url_like(s, false) { app.say("Web seeds are URLs that start with http:// or https://", true); app.make_field = 2; return }
+    }
+    app.outbox.push(.Create(transfusion.model.NewTorrent {
+        path: path.clone(), out: std.text.trim(app.make_inputs[4]), trackers, web_seeds: seeds, comment: std.text.trim(app.make_inputs[3]),
+        private: app.make_private, piece_length: piece_of(app.make_piece), seed: app.make_seed,
+    }))
+    app.say(app.tf("Making {name}", [("name", transfusion.meta.name_of_path(path))]), false)
+}
+
 /// The Limits dialog's fields: four rates, "now", the schedule's switch,
 /// from, to, and the days.
 pub const LIMIT_FIELDS: u64 = 9
@@ -1159,9 +1257,10 @@ pub struct PaletteItem {
 }
 
 /// Label, the key shown, and the key replayed.
-pub const PALETTE_COMMANDS: [str; 81] = [
+pub const PALETTE_COMMANDS: [str; 84] = [
     "Add a torrent", "F2", "F2",
     "Open a .torrent file from a folder", "F3", "F3",
+    "Create a torrent from a file or folder", "Ctrl+N", "C-N",
     "Pause (on ice)", "F4", "F4",
     "Resume", "F5", "F5",
     "Recheck (blood test)", "F6", "F6",
@@ -1508,6 +1607,8 @@ pub fn App.paste(mut app: App, text: str) -> batatui.Action {
         app.type_text(t)
     } else if app.dialog == .Automation {
         app.auto_inputs[app.auto_field].push(t)
+    } else if app.dialog == .Create {
+        if make_input(app.make_field) is .Some(i) { app.make_inputs[i].push(t) }
     } else if app.dialog == .Palette {
         app.palette_query.push(t)
         app.palette_cursor = 0

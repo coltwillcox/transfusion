@@ -94,6 +94,9 @@ msgstr Kérdez
 msgid  Auto
 msgstr Auto
 
+msgid  Automatic
+msgstr Automatikus
+
 msgid  Automatic ({language})
 msgstr Automatikus ({language})
 
@@ -114,6 +117,9 @@ msgstr Kilépés előtt
 
 msgid  Before removing
 msgstr Eltávolítás előtt
+
+msgid  beside the file or folder
+msgstr a fájl vagy mappa mellé
 
 msgid  Blood bags
 msgstr Vérzsákok
@@ -187,8 +193,20 @@ msgstr Parancsok
 msgid  Commands: every action, filter, tab and sort
 msgstr Parancsok: minden művelet, szűrő, lap és rendezés
 
+msgid  Comment
+msgstr Megjegyzés
+
 msgid  Content
 msgstr Tartalom
+
+msgid  Create
+msgstr Létrehozás
+
+msgid  Create a torrent from a file or folder
+msgstr Torrent létrehozása fájlból vagy mappából
+
+msgid  Create Torrent
+msgstr Torrent létrehozása
 
 msgid  Days
 msgstr Napok
@@ -257,6 +275,9 @@ msgstr F2  a  beillesztés
 msgid  Fetching metadata
 msgstr Metaadatok lekérése
 
+msgid  File or folder
+msgstr Fájl vagy mappa
+
 msgid  Files
 msgstr Fájlok
 
@@ -314,6 +335,9 @@ msgstr Általános
 msgid  Gold
 msgstr Arany
 
+msgid  Hashing {name}
+msgstr Hash készítése: {name}
+
 msgid  Help
 msgstr Súgó
 
@@ -325,6 +349,9 @@ msgstr rejtett
 
 msgid  Hidden
 msgstr Rejtett
+
+msgid  Hide
+msgstr Elrejtés
 
 msgid  Hide column: {column}
 msgstr Oszlop elrejtése: {column}
@@ -383,6 +410,9 @@ msgstr Alacsony
 msgid  Magnet link, URL, info hash or .torrent file:
 msgstr Magnet hivatkozás, URL, info hash vagy .torrent fájl:
 
+msgid  Making {name}
+msgstr Létrehozás: {name}
+
 msgid  Mark
 msgstr Jelölés
 
@@ -436,6 +466,9 @@ msgstr Feljebb a sorban: {torrents}
 
 msgid  Name
 msgstr Név
+
+msgid  Name the file or folder to share
+msgstr Add meg a megosztandó fájlt vagy mappát
 
 msgid  Next
 msgstr Tovább
@@ -560,6 +593,9 @@ msgstr CSÚCS FELTÖLTÉS
 msgid  Peers
 msgstr Partnerek
 
+msgid  Piece size
+msgstr Darabméret
+
 msgid  Pieces
 msgstr Darabok
 
@@ -586,6 +622,9 @@ msgstr Prioritás
 
 msgid  Private torrent
 msgstr Privát torrent
+
+msgid  Private: its trackers only, no DHT or peer exchange
+msgstr Privát: csak a saját trackerei, se DHT, se partnercsere
 
 msgid  Progress
 msgstr Folyamat
@@ -660,6 +699,9 @@ msgstr Szombat
 msgid  Save
 msgstr Mentés
 
+msgid  Save as
+msgstr Mentés másként
+
 msgid  Save path
 msgstr Mappa
 
@@ -668,6 +710,9 @@ msgstr Mentés ide:
 
 msgid  Saved on quit to
 msgstr Kilépéskor mentve ide
+
+msgid  Seed it when made
+msgstr Megosztás, ha elkészült
 
 msgid  Seeding
 msgstr Seedel
@@ -744,6 +789,9 @@ msgstr Állapot: {name}
 msgid  Stay
 msgstr Maradok
 
+msgid  Still making {name}
+msgstr Még készül: {name}
+
 msgid  Sunday
 msgstr Vasárnap
 
@@ -798,6 +846,12 @@ msgstr Tracker nélkül
 msgid  Trackers
 msgstr Trackerek
 
+msgid  Trackers and web seeds: URLs, with spaces between
+msgstr Trackerek és webes források: URL-ek, szóközzel elválasztva
+
+msgid  Trackers are URLs that start with http://, https:// or udp://
+msgstr A trackerek http://, https:// vagy udp:// kezdetű URL-ek
+
 msgid  Transfers · {filter} ({count})
 msgstr Átvitelek · {filter} ({count})
 
@@ -849,6 +903,12 @@ msgstr v  jobb klikk a fejlécen
 msgid  Vitals
 msgstr Életjelek
 
+msgid  Web seeds
+msgstr Webes források
+
+msgid  Web seeds are URLs that start with http:// or https://
+msgstr A webes források http:// vagy https:// kezdetű URL-ek
+
 msgid  Wednesday
 msgstr Szerda
 
@@ -857,6 +917,9 @@ msgstr Hétköznap
 
 msgid  Weekends
 msgstr Hétvégén
+
+msgid  What it is, for whoever gets it
+msgstr Mi ez, annak, aki megkapja
 
 msgid  When a download finishes, move it to:
 msgstr Ha egy letöltés befejeződik, áthelyezés ide:

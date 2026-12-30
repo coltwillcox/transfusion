@@ -89,7 +89,7 @@ SOURCES = ["src/ui/view.blood", "src/ui/app.blood", "src/ui/settings.blood", "sr
 CALLS = re.compile(r"\b(?:app\.(?:t|tf|tn|say|muted_line|field|checkbox|panel|dialog_box|field_label|limits_label)|small_table)\(")
 LISTS = {"STATUS_FILTERS": 1, "COLUMNS": 1, "OPTION_LABELS": 1, "BADGE_NAMES": 1, "HINTS": 2, "HELP_KEYS": 2,
          "PALETTE_COMMANDS": 3, "SCHEDULE_DAYS": 1, "LIMIT_LABELS": 1,
-         "AUTO_LABELS": 1, "AUTO_EMPTY": 1, "AUTO_NOTES": 1}
+         "AUTO_LABELS": 1, "AUTO_EMPTY": 1, "AUTO_NOTES": 1, "MAKE_LABELS": 1}
 LITERAL = re.compile(r'"((?:[^"\\]|\\.)*)"')
 
 
@@ -119,7 +119,7 @@ def wanted(s):
 EXTRA = ["PEAK DOWNLOAD", "PEAK UPLOAD", "MOST DONATED", "Working", "Not working", "Updating", "Not contacted",
          "Categories", "Path", "Priority", "always", "none", "hidden", "shown", "Colors",
          "For this session only", "Not saved: no folder for settings (is HOME set?)", "Not saved: fix or remove", "Saved on quit to",
-         "F2  a  paste", "v  right-click header", "Mouse", "unlimited", "Type to filter by name"]
+         "F2  a  paste", "v  right-click header", "Mouse", "unlimited", "Type to filter by name", "What it is, for whoever gets it", "Hide"]
 
 
 def ids():

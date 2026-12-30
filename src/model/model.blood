@@ -135,6 +135,29 @@ pub struct Totals {
     /// new notice, said once.
     pub notice: str = "",
     pub notices: u64 = 0,
+    /// The notice is good news, not a problem.
+    pub notice_ok: bool = false,
+    /// The torrent being made (Ctrl+N), "" when none, and how far its
+    /// hashing is: bytes done of its size (0 until it is known).
+    pub making: str = "",
+    pub making_done: u64 = 0,
+    pub making_size: u64 = 0,
+}
+
+/// A new torrent to make of a file or folder.
+pub struct NewTorrent {
+    pub path: str,
+    /// The .torrent to write; "" for next to `path`, named after it.
+    pub out: str = "",
+    /// One tier each.
+    pub trackers: Vec<str> = [],
+    pub web_seeds: Vec<str> = [],
+    pub comment: str = "",
+    pub private: bool = false,
+    /// Bytes; 0 picks one from the size.
+    pub piece_length: u64 = 0,
+    /// Add it when made, seeding from where `path` is.
+    pub seed: bool = true,
 }
 
 /// The donor card: totals since `since` (seconds since 1970; 0 not known)
@@ -290,6 +313,8 @@ pub enum Command {
     SetFirstLast { ids: Vec<u64>, on: bool },
     /// Speed limits of their own, in bytes per second; 0 for none.
     SetTorrentLimits { ids: Vec<u64>, down: u64, up: u64 },
+    /// Make a .torrent (one at a time).
+    Create(NewTorrent),
     /// Queueing on or off, and how many torrents may be active: downloading,
     /// seeding, and in all (0 is no limit).
     SetQueueing(Queueing),

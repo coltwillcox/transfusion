@@ -94,6 +94,9 @@ msgstr Fråga
 msgid  Auto
 msgstr Auto
 
+msgid  Automatic
+msgstr Automatisk
+
 msgid  Automatic ({language})
 msgstr Automatiskt ({language})
 
@@ -114,6 +117,9 @@ msgstr Innan avslut
 
 msgid  Before removing
 msgstr Innan borttagning
+
+msgid  beside the file or folder
+msgstr bredvid filen eller mappen
 
 msgid  Blood bags
 msgstr Blodpåsar
@@ -187,8 +193,20 @@ msgstr Kommandon
 msgid  Commands: every action, filter, tab and sort
 msgstr Kommandon: varje åtgärd, filter, flik och sortering
 
+msgid  Comment
+msgstr Kommentar
+
 msgid  Content
 msgstr Innehåll
+
+msgid  Create
+msgstr Skapa
+
+msgid  Create a torrent from a file or folder
+msgstr Skapa en torrent av en fil eller mapp
+
+msgid  Create Torrent
+msgstr Skapa torrent
 
 msgid  Days
 msgstr Dagar
@@ -257,6 +275,9 @@ msgstr F2  a  klistra in
 msgid  Fetching metadata
 msgstr Hämtar metadata
 
+msgid  File or folder
+msgstr Fil eller mapp
+
 msgid  Files
 msgstr Filer
 
@@ -314,6 +335,9 @@ msgstr Allmänt
 msgid  Gold
 msgstr Guld
 
+msgid  Hashing {name}
+msgstr Hashar {name}
+
 msgid  Help
 msgstr Hjälp
 
@@ -325,6 +349,9 @@ msgstr dold
 
 msgid  Hidden
 msgstr Dolda
+
+msgid  Hide
+msgstr Dölj
 
 msgid  Hide column: {column}
 msgstr Dölj kolumn: {column}
@@ -383,6 +410,9 @@ msgstr Låg
 msgid  Magnet link, URL, info hash or .torrent file:
 msgstr Magnetlänk, URL, info-hash eller .torrent-fil:
 
+msgid  Making {name}
+msgstr Skapar {name}
+
 msgid  Mark
 msgstr Markera
 
@@ -436,6 +466,9 @@ msgstr Flyttade upp i kön: {torrents}
 
 msgid  Name
 msgstr Namn
+
+msgid  Name the file or folder to share
+msgstr Ange filen eller mappen som ska delas
 
 msgid  Next
 msgstr Nästa
@@ -560,6 +593,9 @@ msgstr TOPP UPP
 msgid  Peers
 msgstr Peers
 
+msgid  Piece size
+msgstr Delstorlek
+
 msgid  Pieces
 msgstr Delar
 
@@ -586,6 +622,9 @@ msgstr Prioritet
 
 msgid  Private torrent
 msgstr Privat torrent
+
+msgid  Private: its trackers only, no DHT or peer exchange
+msgstr Privat: bara egna trackers, ingen DHT eller peer-utbyte
 
 msgid  Progress
 msgstr Förlopp
@@ -660,6 +699,9 @@ msgstr Lördag
 msgid  Save
 msgstr Spara
 
+msgid  Save as
+msgstr Spara som
+
 msgid  Save path
 msgstr Sparas i
 
@@ -668,6 +710,9 @@ msgstr Spara i:
 
 msgid  Saved on quit to
 msgstr Sparas vid avslut i
+
+msgid  Seed it when made
+msgstr Dela den när den är klar
 
 msgid  Seeding
 msgstr Seedar
@@ -744,6 +789,9 @@ msgstr Status: {name}
 msgid  Stay
 msgstr Stanna
 
+msgid  Still making {name}
+msgstr Skapar fortfarande {name}
+
 msgid  Sunday
 msgstr Söndag
 
@@ -798,6 +846,12 @@ msgstr Utan tracker
 msgid  Trackers
 msgstr Trackers
 
+msgid  Trackers and web seeds: URLs, with spaces between
+msgstr Trackers och webbkällor: URL:er, med mellanslag mellan
+
+msgid  Trackers are URLs that start with http://, https:// or udp://
+msgstr Trackers är URL:er som börjar med http://, https:// eller udp://
+
 msgid  Transfers · {filter} ({count})
 msgstr Överföringar · {filter} ({count})
 
@@ -849,6 +903,12 @@ msgstr v  högerklick på rubrik
 msgid  Vitals
 msgstr Vitalvärden
 
+msgid  Web seeds
+msgstr Webbkällor
+
+msgid  Web seeds are URLs that start with http:// or https://
+msgstr Webbkällor är URL:er som börjar med http:// eller https://
+
 msgid  Wednesday
 msgstr Onsdag
 
@@ -857,6 +917,9 @@ msgstr Vardagar
 
 msgid  Weekends
 msgstr Helger
+
+msgid  What it is, for whoever gets it
+msgstr Vad det är, för den som får det
 
 msgid  When a download finishes, move it to:
 msgstr När en nedladdning är klar, flytta den till:

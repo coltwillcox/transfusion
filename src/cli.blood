@@ -115,11 +115,7 @@ priv fn create_of(args: Vec<str>) -> Command {
 }
 
 /// The name a torrent of `path` gets: its last part.
-pub fn name_of_path(path: str) -> str {
-    let t = path.clone()
-    while t.len() > 1 && (t.ends_with("/") || t.ends_with("\\")) { t = t[0..t.len() - 1].clone() }
-    std.path.file_name(t) ?? t
-}
+pub fn name_of_path(path: str) -> str { transfusion.meta.name_of_path(path) }
 
 /// Make the torrent `c` asks for; `created_by` names us. Exits 0 when it is
 /// written, 1 when not.

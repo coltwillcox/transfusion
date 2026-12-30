@@ -94,6 +94,9 @@ msgstr Fiafraigh
 msgid  Auto
 msgstr Uath.
 
+msgid  Automatic
+msgstr Uathoibríoch
+
 msgid  Automatic ({language})
 msgstr Uathoibríoch ({language})
 
@@ -114,6 +117,9 @@ msgstr Roimh scor
 
 msgid  Before removing
 msgstr Roimh bhaint
+
+msgid  beside the file or folder
+msgstr in aice leis an gcomhad nó leis an bhfillteán
 
 msgid  Blood bags
 msgstr Málaí fola
@@ -187,8 +193,20 @@ msgstr Orduithe
 msgid  Commands: every action, filter, tab and sort
 msgstr Orduithe: gach gníomh, scagaire, cluaisín agus sórtáil
 
+msgid  Comment
+msgstr Nóta tráchta
+
 msgid  Content
 msgstr Ábhar
+
+msgid  Create
+msgstr Cruthaigh
+
+msgid  Create a torrent from a file or folder
+msgstr Cruthaigh torrent ó chomhad nó ó fhillteán
+
+msgid  Create Torrent
+msgstr Cruthaigh Torrent
 
 msgid  Days
 msgstr Laethanta
@@ -260,6 +278,9 @@ msgstr F2  a  greamaigh
 msgid  Fetching metadata
 msgstr Meiteashonraí á bhfáil
 
+msgid  File or folder
+msgstr Comhad nó fillteán
+
 msgid  Files
 msgstr Comhaid
 
@@ -317,6 +338,9 @@ msgstr Ginearálta
 msgid  Gold
 msgstr Ór
 
+msgid  Hashing {name}
+msgstr Haiseáil {name}
+
 msgid  Help
 msgstr Cabhair
 
@@ -328,6 +352,9 @@ msgstr folaithe
 
 msgid  Hidden
 msgstr Folaithe
+
+msgid  Hide
+msgstr Folaigh
 
 msgid  Hide column: {column}
 msgstr Folaigh colún: {column}
@@ -386,6 +413,9 @@ msgstr Íseal
 msgid  Magnet link, URL, info hash or .torrent file:
 msgstr Nasc maighnéid, URL, info hash nó comhad .torrent:
 
+msgid  Making {name}
+msgstr {name} á chruthú
+
 msgid  Mark
 msgstr Marcáil
 
@@ -439,6 +469,9 @@ msgstr Bogtha suas sa scuaine: {torrents}
 
 msgid  Name
 msgstr Ainm
+
+msgid  Name the file or folder to share
+msgstr Ainmnigh an comhad nó an fillteán le roinnt
 
 msgid  Next
 msgstr Ar aghaidh
@@ -563,6 +596,9 @@ msgstr BUAICUASLÓDÁIL
 msgid  Peers
 msgstr Piaraí
 
+msgid  Piece size
+msgstr Méid píosa
+
 msgid  Pieces
 msgstr Píosaí
 
@@ -589,6 +625,9 @@ msgstr Tosaíocht
 
 msgid  Private torrent
 msgstr Torrent príobháideach
+
+msgid  Private: its trackers only, no DHT or peer exchange
+msgstr Príobháideach: a rianairí féin amháin, gan DHT ná malartú piaraí
 
 msgid  Progress
 msgstr Dul chun cinn
@@ -666,6 +705,9 @@ msgstr Satharn
 msgid  Save
 msgstr Sábháil
 
+msgid  Save as
+msgstr Sábháil mar
+
 msgid  Save path
 msgstr Fillteán
 
@@ -674,6 +716,9 @@ msgstr Sábháil i:
 
 msgid  Saved on quit to
 msgstr Sábháiltear ar scor i
+
+msgid  Seed it when made
+msgstr Síolaigh é nuair a bheidh sé déanta
 
 msgid  Seeding
 msgstr Ag síolú
@@ -750,6 +795,9 @@ msgstr Stádas: {name}
 msgid  Stay
 msgstr Fan
 
+msgid  Still making {name}
+msgstr {name} á chruthú fós
+
 msgid  Sunday
 msgstr Domhnach
 
@@ -804,6 +852,12 @@ msgstr Gan rianaire
 msgid  Trackers
 msgstr Rianairí
 
+msgid  Trackers and web seeds: URLs, with spaces between
+msgstr Rianairí agus síolta gréasáin: URLanna, le spásanna eatarthu
+
+msgid  Trackers are URLs that start with http://, https:// or udp://
+msgstr Is URLanna iad rianairí a thosaíonn le http://, https:// nó udp://
+
 msgid  Transfers · {filter} ({count})
 msgstr Aistrithe · {filter} ({count})
 
@@ -855,6 +909,12 @@ msgstr v  deaschliceáil ar cheannteideal
 msgid  Vitals
 msgstr Comharthaí beatha
 
+msgid  Web seeds
+msgstr Síolta gréasáin
+
+msgid  Web seeds are URLs that start with http:// or https://
+msgstr Is URLanna iad síolta gréasáin a thosaíonn le http:// nó https://
+
 msgid  Wednesday
 msgstr Céadaoin
 
@@ -863,6 +923,9 @@ msgstr Laethanta oibre
 
 msgid  Weekends
 msgstr Deirí seachtaine
+
+msgid  What it is, for whoever gets it
+msgstr Cad é, don té a gheobhaidh é
 
 msgid  When a download finishes, move it to:
 msgstr Nuair a chríochnaíonn íoslódáil, bog í go:

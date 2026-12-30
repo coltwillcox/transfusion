@@ -22,6 +22,22 @@ pub struct Making {
 /// One file to put in: its path inside the torrent, where it is, its size.
 pub struct Source { pub parts: Vec<str>, pub path: str, pub size: u64 }
 
+/// The name a torrent of `path` gets: its last part.
+pub fn name_of_path(path: str) -> str {
+    let t = path.clone()
+    while t.len() > 1 && (t.ends_with("/") || t.ends_with("\\")) { t = t[0..t.len() - 1].clone() }
+    std.path.file_name(t) ?? t
+}
+
+/// Where a torrent of `path` goes by default: beside it, named after it.
+pub fn default_out(path: str) -> str {
+    let name = name_of_path(path)
+    let t = path.clone()
+    while t.len() > 1 && (t.ends_with("/") || t.ends_with("\\")) { t = t[0..t.len() - 1].clone() }
+    let up = std.path.parent_in(std.path.host_flavor(), t) catch { std.NotFound { .. } => return "$name.torrent" }
+    std.path.join_in(std.path.host_flavor(), up, "$name.torrent")
+}
+
 /// About 1500 pieces, between 16 KiB and 16 MiB, a power of two.
 pub fn piece_length_for(size: u64) -> u64 {
     let len: u64 = 16_384

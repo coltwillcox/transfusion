@@ -319,6 +319,7 @@ pub fn main() fails { std.sys.IoError } {
         let engine = transfusion.engine.Engine.new(home, transfusion.tracker.peer_id(VERSION, random))
         // A finished torrent's command gets our environment (and its own variables).
         for (k, v) in std.sys.Env.vars() { engine.env.push("$k=$v") }
+        engine.created_by = "Transfusion $VERSION"
         // Torrents are kept next to config.toml, in "torrents".
         let cfg = transfusion.config.path() ?? ""
         let up = std.path.parent_in(std.path.host_flavor(), cfg) ?? ""

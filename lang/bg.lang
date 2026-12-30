@@ -94,6 +94,9 @@ msgstr Питай
 msgid  Auto
 msgstr Автом.
 
+msgid  Automatic
+msgstr Автоматично
+
 msgid  Automatic ({language})
 msgstr Автоматично ({language})
 
@@ -114,6 +117,9 @@ msgstr Преди изход
 
 msgid  Before removing
 msgstr Преди премахване
+
+msgid  beside the file or folder
+msgstr до файла или папката
 
 msgid  Blood bags
 msgstr Сакове с кръв
@@ -187,8 +193,20 @@ msgstr Команди
 msgid  Commands: every action, filter, tab and sort
 msgstr Команди: всяко действие, филтър, раздел и подредба
 
+msgid  Comment
+msgstr Коментар
+
 msgid  Content
 msgstr Съдържание
+
+msgid  Create
+msgstr Създай
+
+msgid  Create a torrent from a file or folder
+msgstr Създай торент от файл или папка
+
+msgid  Create Torrent
+msgstr Създаване на торент
 
 msgid  Days
 msgstr Дни
@@ -257,6 +275,9 @@ msgstr F2  a  постави
 msgid  Fetching metadata
 msgstr Изтегля метаданни
 
+msgid  File or folder
+msgstr Файл или папка
+
 msgid  Files
 msgstr Файлове
 
@@ -314,6 +335,9 @@ msgstr Общи
 msgid  Gold
 msgstr Злато
 
+msgid  Hashing {name}
+msgstr Хеширане на {name}
+
 msgid  Help
 msgstr Помощ
 
@@ -325,6 +349,9 @@ msgstr скрита
 
 msgid  Hidden
 msgstr Скрити
+
+msgid  Hide
+msgstr Скрий
 
 msgid  Hide column: {column}
 msgstr Скрий колона: {column}
@@ -383,6 +410,9 @@ msgstr Нисък
 msgid  Magnet link, URL, info hash or .torrent file:
 msgstr Магнитна връзка, URL, info хеш или .torrent файл:
 
+msgid  Making {name}
+msgstr Създава се {name}
+
 msgid  Mark
 msgstr Отбележи
 
@@ -436,6 +466,9 @@ msgstr Нагоре в опашката: {torrents}
 
 msgid  Name
 msgstr Име
+
+msgid  Name the file or folder to share
+msgstr Посочете файла или папката за споделяне
 
 msgid  Next
 msgstr Напред
@@ -560,6 +593,9 @@ msgstr НАЙ-БЪРЗО КАЧВАНЕ
 msgid  Peers
 msgstr Пиъри
 
+msgid  Piece size
+msgstr Размер на частта
+
 msgid  Pieces
 msgstr Части
 
@@ -586,6 +622,9 @@ msgstr Приоритет
 
 msgid  Private torrent
 msgstr Частен торент
+
+msgid  Private: its trackers only, no DHT or peer exchange
+msgstr Частен: само неговите тракери, без DHT и обмен на пиъри
 
 msgid  Progress
 msgstr Напредък
@@ -660,6 +699,9 @@ msgstr Събота
 msgid  Save
 msgstr Запази
 
+msgid  Save as
+msgstr Запази като
+
 msgid  Save path
 msgstr Папка
 
@@ -668,6 +710,9 @@ msgstr Запази в:
 
 msgid  Saved on quit to
 msgstr Запазва се при изход в
+
+msgid  Seed it when made
+msgstr Сподели го, когато е готов
 
 msgid  Seeding
 msgstr Споделя
@@ -744,6 +789,9 @@ msgstr Състояние: {name}
 msgid  Stay
 msgstr Остани
 
+msgid  Still making {name}
+msgstr Все още се създава {name}
+
 msgid  Sunday
 msgstr Неделя
 
@@ -798,6 +846,12 @@ msgstr Без тракер
 msgid  Trackers
 msgstr Тракери
 
+msgid  Trackers and web seeds: URLs, with spaces between
+msgstr Тракери и уеб източници: URL адреси, разделени с интервали
+
+msgid  Trackers are URLs that start with http://, https:// or udp://
+msgstr Тракерите са URL адреси, които започват с http://, https:// или udp://
+
 msgid  Transfers · {filter} ({count})
 msgstr Трансфери · {filter} ({count})
 
@@ -849,6 +903,12 @@ msgstr v  десен клик на заглавие
 msgid  Vitals
 msgstr Жизнени показатели
 
+msgid  Web seeds
+msgstr Уеб източници
+
+msgid  Web seeds are URLs that start with http:// or https://
+msgstr Уеб източниците са URL адреси, които започват с http:// или https://
+
 msgid  Wednesday
 msgstr Сряда
 
@@ -857,6 +917,9 @@ msgstr Делнични дни
 
 msgid  Weekends
 msgstr Почивни дни
+
+msgid  What it is, for whoever gets it
+msgstr Какво е, за този, който го получи
 
 msgid  When a download finishes, move it to:
 msgstr Когато изтеглянето приключи, премести го в:

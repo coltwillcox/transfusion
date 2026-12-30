@@ -132,6 +132,7 @@ pub fn App.draw(mut app: App, mut f: batatui.Frame) {
         .Add => app.draw_add(mut f, area),
         .Remove => app.draw_remove(mut f, area),
         .TorrentLimits => app.draw_own_limits(mut f, area),
+        .Create => app.draw_create(mut f, area),
         .Quit => app.draw_quit(mut f, area),
         .Help => app.draw_help(mut f, area),
         .Limits => app.draw_limits(mut f, area),
@@ -701,6 +702,50 @@ pub fn App.some_names(app: App, ids: [u64]) -> str {
     names
 }
 
+/// The Create Torrent dialog's labels, for the text boxes and the piece size.
+pub const MAKE_LABELS: [str; 6] = ["File or folder", "Trackers", "Web seeds", "Comment", "Piece size", "Save as"]
+pub const MAKE_EMPTY: [str; 4] = ["~/Videos/holiday", "http://tracker.example.org/announce", "https://example.org/files/", "What it is, for whoever gets it"]
+
+priv fn App.make_label(app: App, n: u64, text: str, w: u64) -> batatui.Span {
+    batatui.span(pad_right(app.t(text), w), if app.make_field == n { bold(app.p.highlight) } else { batatui.fg(app.p.info) })
+}
+
+pub fn App.draw_create(app: App, mut f: batatui.Frame, area: batatui.Rect) {
+    let inner = app.dialog_box(mut f, "Create Torrent", centered(area, 84, 19))
+    if inner.h < 16 { return }
+    let at: u64 = 12
+    for x in MAKE_LABELS { at = std.num.max(at, batatui.width(app.t(x)) + 2) }
+    for k in 0..4 {
+        let y = inner.row(k)
+        f.render_widget(app.make_label(k, MAKE_LABELS[k], at), y)
+        app.input(mut f, batatui.rect(y.x + at, y.y, batatui.sub(y.w, at), 1), app.make_inputs[k], MAKE_EMPTY[k], app.make_field == k)
+    }
+    let size = if app.make_piece == 0 { app.t("Automatic") } else { piece_text(piece_of(app.make_piece)) }
+    f.render_widget(batatui.rich([
+        app.make_label(4, MAKE_LABELS[4], at),
+        batatui.span("◂ ", batatui.fg(app.p.muted)),
+        batatui.span(size, if app.make_field == 4 { bold(app.p.highlight) } else { batatui.fg(app.p.text) }),
+        batatui.span(" ▸", batatui.fg(app.p.muted)),
+    ]), inner.row(4))
+    f.render_widget(app.checkbox(app.make_private, "Private: its trackers only, no DHT or peer exchange", app.make_field == 5), inner.row(6))
+    f.render_widget(app.checkbox(app.make_seed, "Seed it when made", app.make_field == 6), inner.row(7))
+    let y = inner.row(9)
+    f.render_widget(app.make_label(7, MAKE_LABELS[5], at), y)
+    let path = std.text.trim(app.make_inputs[0])
+    let beside = if path == "" { app.t("beside the file or folder") } else { transfusion.meta.default_out(path) }
+    app.input(mut f, batatui.rect(y.x + at, y.y, batatui.sub(y.w, at), 1), app.make_inputs[4], beside, app.make_field == 7)
+    f.render_widget(app.muted_line("Trackers and web seeds: URLs, with spaces between"), inner.row(11))
+    let t = app.snap.totals
+    if t.making != "" {
+        f.render_widget(batatui.span(fit(app.tf("Hashing {name}", [("name", t.making.clone())]), inner.w), bold(app.p.emphasis)), inner.row(13))
+        let permille = if t.making_size == 0 { 0 } else { t.making_done * 1000 / t.making_size }
+        f.render_widget(batatui.rich(app.progress(permille, inner.w, app.p.info)), inner.row(14))
+    }
+    // Esc hides it while hashing goes on.
+    let close = if t.making == "" { "Cancel" } else { "Hide" }
+    f.render_widget(app.keys_line(["Enter", "Create", "Tab", "Next field", "Esc", close]), inner.row(inner.h - 1))
+}
+
 pub fn App.draw_own_limits(app: App, mut f: batatui.Frame, area: batatui.Rect) {
     let inner = app.dialog_box(mut f, "Torrent Speed Limits", centered(area, 56, 9))
     if inner.h < 7 { return }
@@ -725,10 +770,11 @@ pub fn App.draw_remove(app: App, mut f: batatui.Frame, area: batatui.Rect) {
     f.render_widget(app.keys_line(["Enter", "Remove", "Tab", "Toggle files", "Esc", "Cancel"]), inner.row(inner.h - 1))
 }
 
-pub const HELP_KEYS: [str; 56] = [
+pub const HELP_KEYS: [str; 58] = [
     "Ctrl+P", "Commands: every action, filter, tab and sort",
     "F2  a  paste", "Add a torrent (or just paste a magnet)",
     "F3  Ctrl+O", "Open a .torrent file from a folder",
+    "Ctrl+N", "Create a torrent from a file or folder",
     "F4  p", "Pause (on ice)",
     "F5  s", "Resume",
     "F6  c", "Recheck (blood test)",
