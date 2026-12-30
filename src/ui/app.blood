@@ -249,6 +249,8 @@ pub struct App {
     pub sidebar_area: batatui.Rect = batatui.Rect {},
     pub table_area: batatui.Rect = batatui.Rect {},
     pub tabs_area: batatui.Rect = batatui.Rect {},
+    /// The whole details panel, border and all; empty when it is hidden.
+    pub details_area: batatui.Rect = batatui.Rect {},
     /// Column, first and last x of each list column as last drawn.
     pub column_spans: Vec<(u64, u64, u64)> = [],
 }
@@ -2039,13 +2041,19 @@ pub fn App.mouse(mut app: App, button: u64, x: u64, y: u64, released: bool) -> b
         return .Redraw
     }
     if app.show_details && app.tabs_area.contains(x, y) {
-        // " name " per tab, "│" between them.
+        app.focus = .Details
+        // " name " per tab, "│" between them, as drawn: translated.
         let at: u64 = app.tabs_area.x
         for k in 0..transfusion.model.TABS.len() {
-            let end = at + batatui.width(transfusion.model.TABS[k].label()) + 2
+            let end = at + batatui.width(app.t(transfusion.model.TABS[k].label())) + 2
             if x >= at && x < end { app.set_tab(k) }
             at = end + 1
         }
+        return .Redraw
+    }
+    // Anywhere else in the panel focuses it, as Tab does.
+    if app.show_details && app.details_area.contains(x, y) {
+        app.focus = .Details
         return .Redraw
     }
     .Continue

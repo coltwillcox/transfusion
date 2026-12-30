@@ -1490,3 +1490,23 @@ test "a category in the sidebar is renamed, given a folder, or removed; its torr
     let _ = r.handle(.Tick)
     assert row_named(r, "debian-13.2-amd64-netinst.iso").category == "" && !transfusion.config.has_category(r.app.categories, "gnu")
 }
+
+test "a click anywhere in the details panel focuses it, and tab clicks hit translated names" {
+    let r = transfusion.Runner.new()
+    let _ = screen(mut r, 140, 36)
+    assert r.app.focus == .List
+    let d = r.app.details_area
+    assert d.h > 3
+    // In the General tab's body, not on a tab name.
+    let _ = r.handle(.Mouse { button: 0, x: d.x + d.w / 2, y: d.y + 3, released: false })
+    assert r.app.focus == .Details && r.app.tab == .General
+    r.app.focus = .List
+    // In German the tabs are longer: the last one is still the last.
+    r.app.set_language("de")
+    let s = screen(mut r, 140, 36)
+    let line = s.lines()[r.app.tabs_area.y].clone()
+    let at = line.find("Vitalwerte") ?? 0
+    assert at > 0
+    let _ = r.handle(.Mouse { button: 0, x: batatui.width(line[0..at].clone()) + 2, y: r.app.tabs_area.y, released: false })
+    assert r.app.tab == .Vitals && r.app.focus == .Details
+}

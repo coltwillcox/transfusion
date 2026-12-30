@@ -26,6 +26,7 @@ All notable changes to Transfusion will be documented in this file.
 - 🩸 **The selected row keeps its blood bag**, drawn in the selection's text color on the theme's background so it shows on the highlight; it was a plain bar
 
 ### 🐛 Fixed
+- 🖱️ **A click in the details panel focuses it**, on any tab and on the tab names, as Tab does; before, only the Content tab's files took a click. Tab clicks also measured the English names, so in other languages a click could pick the wrong tab
 - 🚦 **A very high speed limit could overflow** the engine's byte arithmetic (a 9-digit KiB/s limit over a slow turn passed 64 bits); rates now count as 10^10 B/s at most, more than any link moves, and a turn as one second at most
 
 ## [0.6.0] - 2026-12-30
