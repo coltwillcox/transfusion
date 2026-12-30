@@ -136,6 +136,15 @@ goes on. The
 goes beside the data unless Save as names another place, and with
 "Seed it when made" it is added and seeds from where the data is.
 .TP
+.B Alt+Shift+Q
+The phone link: a QR code of an address on the local network, with a
+one\-time random path, for a phone on the same network to open. Its page
+takes a magnet link, an info\-hash or a
+.I .torrent
+file (up to 10 MiB), which opens the Add dialog here; nothing is added
+until Enter. It stops after one, after five minutes, or when the dialog
+closes. See NETWORK.
+.TP
 .BR F4 ", " p
 Pause (on ice).
 .TP
@@ -297,6 +306,10 @@ place, limits, category and tags),
 (the DHT's id and nodes) and
 .I donor.txt
 (the donor card's totals).
+.TP
+.I phone/
+.I .torrent
+files sent by the phone link, named by info\-hash.
 .SH ENVIRONMENT
 .TP
 .BR LANGUAGE ", " LC_ALL ", " LC_MESSAGES ", " LANG
@@ -332,6 +345,11 @@ asks the router to forward it by NAT\-PMP or else UPnP, at start and every
 twenty minutes.
 The status bar says whether the port is open.
 Where neither works, forward 6881 by hand so that peers can reach you.
+.PP
+The phone link (Alt+Shift+Q) listens, only while its dialog is open, on
+the computer's address on the local network and a port the system picks,
+over plain HTTP; it answers only the random path in its QR code, and is
+never forwarded by the router.
 .SH EXIT STATUS
 0 on success, 1 on an error it reports, 2 when the arguments make no sense,
 3 when

@@ -112,3 +112,66 @@ test "while running, settings are written when they changed since last written, 
         assert r.app.notice.starts_with("Could not save settings to /blocked/config.toml: ") && r.app.notice_error
     }
 }
+
+/// A .torrent of one 5-byte file, "clip.bin".
+priv fn clip_torrent() -> Vec<u8> {
+    let top: Vec<(str, transfusion.bencode.Value)> = [
+        ("info", transfusion.bencode.Value.dict([
+            ("length", transfusion.bencode.Value.Int { v: 5 }),
+            ("name", transfusion.bencode.Value.str("clip.bin")),
+            ("piece length", transfusion.bencode.Value.Int { v: 16384 }),
+            ("pieces", transfusion.bencode.Value.Bytes { v: std.crypto.sha1(std.bytes.of_str("hello")).to_vec() }),
+        ])),
+    ]
+    transfusion.bencode.encode(transfusion.bencode.Value.dict(top))
+}
+
+/// Send `request` to our port, and read the answer until it closes.
+priv fn post_raw(port: u64, request: [u8]) -> str needs { std.sys.Net, std.sys.Poll, std.sys.Clock } {
+    let conn = std.sys.Net.connect(std.sys.SocketAddr.localhost(port.to_u16()), .None) catch { std.sys.IoError { .. } => return "" }
+    defer std.sys.Net.close_quiet(move conn)
+    let out = std.bytes.Bytes.with_capacity(4096)
+    let ok = try {
+        std.sys.Net.set_nonblocking(conn, true)?
+        let deadline = transfusion.net.deadline_in(5_000 * transfusion.net.MS)
+        transfusion.net.send_all(conn, request, deadline) catch { transfusion.net.NetError { .. } => return "" }
+        while std.sys.Clock.now() < deadline {
+            let n = try { std.sys.Net.recv_upto(conn, mut out, 4096)? } catch {
+                std.sys.IoError { kind: .WouldBlock, .. } => 1u64,
+                std.sys.IoError { .. } => 0u64,
+            }
+            if n == 0 { break }
+        }
+        true
+    } catch { std.sys.IoError { .. } => false }
+    if ok { std.text.from_utf8_lossy(out.view_of().to_vec()) } else { "" }
+}
+
+test "a .torrent from a phone is kept next to the store and opens the Add dialog" {
+    provide { std.sys.Host, std.tasks.PoolTasks } {
+        provide { std.sys.MemFs } {
+            let r = Runner.new()
+            let (raw, port) = transfusion.net.intake_listen(std.sys.Ipv4Addr.from_octets([127u8, 0u8, 0u8, 1u8])) ?? (-1, 0)
+            assert raw >= 0
+            r.app.open_intake()
+            r.app.intake_want = false
+            r.app.intake_ready("http://127.0.0.1:$port/t0k", "")
+            r.intake = .Some(transfusion.net.Intake { listener: raw, token: "t0k", url: r.app.intake_url.clone() })
+            let body = clip_torrent()
+            let head = std.bytes.of_str("POST /t0k/torrent HTTP/1.1\r\nContent-Length: ${body.len()}\r\n\r\n")
+            for b in body { head.push(b) }
+            let answer = scope {
+                let t = fork { post_raw(port, head) }
+                let until = std.sys.Clock.now() + 5_000_000_000
+                while std.sys.Clock.now() < until && r.app.dialog == .Intake { let _ = r.intake_turn("/data/torrents", "/home/ada") }
+                // The reply goes out after the dialog changed.
+                while std.sys.Clock.now() < until && r.intake is .Some(_) { let _ = r.intake_turn("/data/torrents", "/home/ada") }
+                std.tasks.Task.join_ok(move t)
+            }
+            assert answer.starts_with("HTTP/1.1 200 OK") && answer.contains("Sent: clip.bin.")
+            assert r.app.dialog == .Add && r.app.add_source.starts_with("/data/phone/") && r.app.add_source.ends_with(".torrent")
+            assert std.sys.Fs.read(r.app.add_source)? == clip_torrent()
+            assert r.app.notice == "From the phone: clip.bin"
+        }
+    }
+}

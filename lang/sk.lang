@@ -16,6 +16,9 @@ msgstr ... a ďalších {count}
 msgid  A category needs a name
 msgstr Kategória potrebuje názov
 
+msgid  A magnet link or info hash
+msgstr Magnet odkaz alebo info hash
+
 msgid  Active
 msgstr Aktívne
 
@@ -187,6 +190,9 @@ msgstr Zmeniť
 msgid  Checking
 msgstr Kontrola
 
+msgid  Choose a .torrent file
+msgstr Vyber súbor .torrent
+
 msgid  Choose a Block List
 msgstr Vyberte zoznam blokovaných
 
@@ -201,6 +207,9 @@ msgstr Klient
 
 msgid  Close
 msgstr Zavrieť
+
+msgid  Closes in {time}. What comes opens here, to confirm.
+msgstr Zatvorí sa o {time}. Čo príde, otvorí sa tu na potvrdenie.
 
 msgid  Clotted
 msgstr Zrazené
@@ -228,6 +237,12 @@ msgstr Komentár
 
 msgid  Content
 msgstr Obsah
+
+msgid  Could not keep the phone's file in {path}
+msgstr Súbor z telefónu sa nepodarilo uložiť do {path}
+
+msgid  Could not listen for the phone
+msgstr Nedá sa počúvať pre telefón
 
 msgid  Create
 msgstr Vytvoriť
@@ -362,6 +377,9 @@ msgstr Piatok
 
 msgid  From
 msgstr Od
+
+msgid  From the phone: {name}
+msgstr Z telefónu: {name}
 
 msgid  Full bag
 msgstr Plný vak
@@ -540,8 +558,14 @@ msgstr Bez obmedzenia
 msgid  No matches
 msgstr Žiadne zhody
 
+msgid  No network address a phone could reach
+msgstr Žiadna sieťová adresa, na ktorú sa telefón dostane
+
 msgid  No peers connected
 msgstr Žiadni pripojení peeri
+
+msgid  No random numbers for the link
+msgstr Žiadne náhodné čísla pre odkaz
 
 msgid  no room
 msgstr bez miesta
@@ -624,6 +648,9 @@ msgstr Možnosti
 msgid  Options: theme, background, hints, removing
 msgstr Možnosti: motív, pozadie, pomoc, odoberanie
 
+msgid  Or a .torrent file:
+msgstr Alebo súbor .torrent:
+
 msgid  or paste a magnet link to add one
 msgstr alebo vložte magnet odkaz a pridajte ho
 
@@ -656,6 +683,12 @@ msgstr NAJRÝCHLEJŠIE ODOSIELANIE
 
 msgid  Peers
 msgstr Peeri
+
+msgid  Phone Link
+msgstr Prepojenie s telefónom
+
+msgid  Phone link: send a torrent from a phone
+msgstr Prepojenie s telefónom: pošli torrent z telefónu
 
 msgid  Pick What to Share
 msgstr Vyberte, čo zdieľať
@@ -797,6 +830,9 @@ msgstr Ukladá sa pri ukončení do
 msgid  Saved to
 msgstr Ukladá sa do
 
+msgid  Scan it with a phone on the same network:
+msgstr Naskenuj telefónom v tej istej sieti:
+
 msgid  Seed it when made
 msgstr Zdieľať po vytvorení
 
@@ -805,6 +841,18 @@ msgstr Zdieľa
 
 msgid  Seeds
 msgstr Seedy
+
+msgid  Send
+msgstr Poslať
+
+msgid  Send to Transfusion
+msgstr Poslať do Transfusion
+
+msgid  Sending...
+msgstr Posiela sa...
+
+msgid  Sent: {name}. Confirm it on the computer.
+msgstr Poslané: {name}. Potvrď na počítači.
 
 msgid  Sequential download off: {torrents}
 msgstr Postupné sťahovanie vypnuté: {torrents}
@@ -872,6 +920,9 @@ msgstr Limity rýchlosti vybraných torrentov
 msgid  Stalled
 msgstr Viazne
 
+msgid  Starting...
+msgstr Spúšťa sa...
+
 msgid  Startup screen
 msgstr Úvodná obrazovka
 
@@ -902,11 +953,20 @@ msgstr Štítky
 msgid  Terminal's own
 msgstr Z terminálu
 
+msgid  That is not a .torrent file
+msgstr To nie je súbor .torrent
+
+msgid  That is not a magnet link or info hash
+msgstr To nie je magnet odkaz ani info hash
+
 msgid  The default folder
 msgstr Predvolený priečinok
 
 msgid  The name always shows
 msgstr Názov je vždy zobrazený
+
+msgid  The phone link closed after 5 minutes
+msgstr Prepojenie s telefónom sa zatvorilo po 5 minútach
 
 msgid  Theme
 msgstr Motív
@@ -935,6 +995,9 @@ msgstr Do
 msgid  Toggle files
 msgstr Súbory áno/nie
 
+msgid  Too big for a .torrent file
+msgstr Príliš veľké na súbor .torrent
+
 msgid  Torrent Speed Limits
 msgstr Limity rýchlosti torrentu
 
@@ -961,6 +1024,9 @@ msgstr Stiahnuté
 
 msgid  Transfusing
 msgstr Transfúzia
+
+msgid  Transfusion could not be reached
+msgstr Transfusion je nedostupný
 
 msgid  Triage
 msgstr Triáž

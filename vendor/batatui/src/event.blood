@@ -16,6 +16,9 @@ pub fn decode_events(input: str) -> Vec<Event> {
             i += 1
             while i < input.len() && input.byte(i) < 64 { i += 1 }
             if i < input.len() { i = std.text.next_grapheme(input,i) }
+        } else if input.byte(start) == 27 && i < input.len() && input.byte(i) >= 32 && input.byte(i) < 127 {
+            // Alt with a key: ESC and the key in the same read.
+            i = std.text.next_grapheme(input,i)
         }
         let s = input[start..i].clone()
         if s == "\x1b[I" || s == "\x1b[O" { events.push(.Focus(s == "\x1b[I")); continue }
@@ -61,6 +64,14 @@ test "batched UTF-8 keys, focus, mouse and bracketed paste" {
     assert events[3] is .Focus(true)
     assert events[4] is .Mouse { x: 3, y: 5, .. }
     assert events[5] is .Paste("q")
+}
+test "Alt with a key is one key; Esc alone, and Esc then an arrow, stay as they are" {
+    let alt = decode_events("\x1bQ\x1b.")
+    assert alt.len() == 2 && alt[0] is .Key("\x1bQ") && alt[1] is .Key("\x1b.")
+    let esc = decode_events("\x1b")
+    assert esc.len() == 1 && esc[0] is .Key("\x1b")
+    let arrow = decode_events("\x1b\x1b[A")
+    assert arrow.len() == 2 && arrow[0] is .Key("\x1b") && arrow[1] is .Key("\x1b[A")
 }
 
 @derive(Copy, Eq)

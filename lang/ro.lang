@@ -16,6 +16,9 @@ msgstr ... și încă {count}
 msgid  A category needs a name
 msgstr O categorie are nevoie de un nume
 
+msgid  A magnet link or info hash
+msgstr Un link magnet sau un info hash
+
 msgid  Active
 msgstr Active
 
@@ -187,6 +190,9 @@ msgstr Schimbă
 msgid  Checking
 msgstr Verificare
 
+msgid  Choose a .torrent file
+msgstr Alege un fișier .torrent
+
 msgid  Choose a Block List
 msgstr Alegeți o listă de blocare
 
@@ -201,6 +207,9 @@ msgstr Client
 
 msgid  Close
 msgstr Închide
+
+msgid  Closes in {time}. What comes opens here, to confirm.
+msgstr Se închide în {time}. Ce sosește se deschide aici, pentru confirmare.
 
 msgid  Clotted
 msgstr Coagulat
@@ -228,6 +237,12 @@ msgstr Comentariu
 
 msgid  Content
 msgstr Conținut
+
+msgid  Could not keep the phone's file in {path}
+msgstr Fișierul de pe telefon nu a putut fi păstrat în {path}
+
+msgid  Could not listen for the phone
+msgstr Nu se poate asculta pentru telefon
 
 msgid  Create
 msgstr Creează
@@ -362,6 +377,9 @@ msgstr Vineri
 
 msgid  From
 msgstr De la
+
+msgid  From the phone: {name}
+msgstr De pe telefon: {name}
 
 msgid  Full bag
 msgstr Pungă plină
@@ -540,8 +558,14 @@ msgstr Fără limită
 msgid  No matches
 msgstr Nicio potrivire
 
+msgid  No network address a phone could reach
+msgstr Nicio adresă de rețea la care să ajungă un telefon
+
 msgid  No peers connected
 msgstr Niciun partener conectat
+
+msgid  No random numbers for the link
+msgstr Nu există numere aleatoare pentru link
 
 msgid  no room
 msgstr fără loc
@@ -624,6 +648,9 @@ msgstr Opțiuni
 msgid  Options: theme, background, hints, removing
 msgstr Opțiuni: temă, fundal, indicii, eliminare
 
+msgid  Or a .torrent file:
+msgstr Sau un fișier .torrent:
+
 msgid  or paste a magnet link to add one
 msgstr sau lipiți un link magnet pentru a adăuga unul
 
@@ -656,6 +683,12 @@ msgstr ÎNCĂRCARE MAXIMĂ
 
 msgid  Peers
 msgstr Parteneri
+
+msgid  Phone Link
+msgstr Legătură cu telefonul
+
+msgid  Phone link: send a torrent from a phone
+msgstr Legătură cu telefonul: trimite un torrent de pe un telefon
 
 msgid  Pick What to Share
 msgstr Alegeți ce partajați
@@ -797,6 +830,9 @@ msgstr Se salvează la ieșire în
 msgid  Saved to
 msgstr Se salvează în
 
+msgid  Scan it with a phone on the same network:
+msgstr Scanează cu un telefon din aceeași rețea:
+
 msgid  Seed it when made
 msgstr Partajează-l când e gata
 
@@ -805,6 +841,18 @@ msgstr Distribuie
 
 msgid  Seeds
 msgstr Surse
+
+msgid  Send
+msgstr Trimite
+
+msgid  Send to Transfusion
+msgstr Trimite la Transfusion
+
+msgid  Sending...
+msgstr Se trimite...
+
+msgid  Sent: {name}. Confirm it on the computer.
+msgstr Trimis: {name}. Confirmă pe calculator.
 
 msgid  Sequential download off: {torrents}
 msgstr Descărcare secvențială oprită: {torrents}
@@ -872,6 +920,9 @@ msgstr Limite de viteză pentru torrentele alese
 msgid  Stalled
 msgstr Blocat
 
+msgid  Starting...
+msgstr Pornire...
+
 msgid  Startup screen
 msgstr Ecran de pornire
 
@@ -902,11 +953,20 @@ msgstr Etichete
 msgid  Terminal's own
 msgstr Al terminalului
 
+msgid  That is not a .torrent file
+msgstr Acesta nu este un fișier .torrent
+
+msgid  That is not a magnet link or info hash
+msgstr Acesta nu este un link magnet sau un info hash
+
 msgid  The default folder
 msgstr Dosarul implicit
 
 msgid  The name always shows
 msgstr Numele se vede mereu
+
+msgid  The phone link closed after 5 minutes
+msgstr Legătura cu telefonul s-a închis după 5 minute
 
 msgid  Theme
 msgstr Temă
@@ -935,6 +995,9 @@ msgstr Până la
 msgid  Toggle files
 msgstr Fișiere da/nu
 
+msgid  Too big for a .torrent file
+msgstr Prea mare pentru un fișier .torrent
+
 msgid  Torrent Speed Limits
 msgstr Limite de viteză ale torrentului
 
@@ -961,6 +1024,9 @@ msgstr Primit
 
 msgid  Transfusing
 msgstr Transfuzie
+
+msgid  Transfusion could not be reached
+msgstr Transfusion nu a putut fi contactat
 
 msgid  Triage
 msgstr Triaj

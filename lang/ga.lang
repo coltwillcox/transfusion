@@ -16,6 +16,9 @@ msgstr ... agus {count} eile
 msgid  A category needs a name
 msgstr Tá ainm de dhíth ar chatagóir
 
+msgid  A magnet link or info hash
+msgstr Nasc magnet nó info hash
+
 msgid  Active
 msgstr Gníomhach
 
@@ -187,6 +190,9 @@ msgstr Athraigh
 msgid  Checking
 msgstr Á sheiceáil
 
+msgid  Choose a .torrent file
+msgstr Roghnaigh comhad .torrent
+
 msgid  Choose a Block List
 msgstr Roghnaigh Liosta Coiscthe
 
@@ -201,6 +207,9 @@ msgstr Cliant
 
 msgid  Close
 msgstr Dún
+
+msgid  Closes in {time}. What comes opens here, to confirm.
+msgstr Dúnfaidh i {time}. Osclóidh a dtagann anseo, le deimhniú.
 
 msgid  Clotted
 msgstr Téachta
@@ -228,6 +237,12 @@ msgstr Nóta tráchta
 
 msgid  Content
 msgstr Ábhar
+
+msgid  Could not keep the phone's file in {path}
+msgstr Níorbh fhéidir comhad an fhóin a choinneáil i {path}
+
+msgid  Could not listen for the phone
+msgstr Níorbh fhéidir éisteacht leis an bhfón
 
 msgid  Create
 msgstr Cruthaigh
@@ -364,6 +379,9 @@ msgstr Aoine
 
 msgid  From
 msgstr Ó
+
+msgid  From the phone: {name}
+msgstr Ón bhfón: {name}
 
 msgid  Full bag
 msgstr Mála lán
@@ -542,8 +560,14 @@ msgstr Gan teorainn
 msgid  No matches
 msgstr Gan toradh
 
+msgid  No network address a phone could reach
+msgstr Níl seoladh líonra ar féidir le fón é a bhaint amach
+
 msgid  No peers connected
 msgstr Níl aon phiara ceangailte
+
+msgid  No random numbers for the link
+msgstr Níl uimhreacha randamacha ann don nasc
 
 msgid  no room
 msgstr gan spás
@@ -626,6 +650,9 @@ msgstr Roghanna
 msgid  Options: theme, background, hints, removing
 msgstr Roghanna: téama, cúlra, leideanna, baint
 
+msgid  Or a .torrent file:
+msgstr Nó comhad .torrent:
+
 msgid  or paste a magnet link to add one
 msgstr nó greamaigh nasc maighnéid chun ceann a chur leis
 
@@ -658,6 +685,12 @@ msgstr BUAICUASLÓDÁIL
 
 msgid  Peers
 msgstr Piaraí
+
+msgid  Phone Link
+msgstr Nasc fóin
+
+msgid  Phone link: send a torrent from a phone
+msgstr Nasc fóin: seol torrent ó fhón
 
 msgid  Pick What to Share
 msgstr Roghnaigh Cad le Roinnt
@@ -801,6 +834,9 @@ msgstr Sábháiltear ar scor i
 msgid  Saved to
 msgstr Sábháilte i
 
+msgid  Scan it with a phone on the same network:
+msgstr Scanáil é le fón ar an líonra céanna:
+
 msgid  Seed it when made
 msgstr Síolaigh é nuair a bheidh sé déanta
 
@@ -809,6 +845,18 @@ msgstr Ag síolú
 
 msgid  Seeds
 msgstr Síolta
+
+msgid  Send
+msgstr Seol
+
+msgid  Send to Transfusion
+msgstr Seol chuig Transfusion
+
+msgid  Sending...
+msgstr Á sheoladh...
+
+msgid  Sent: {name}. Confirm it on the computer.
+msgstr Seolta: {name}. Deimhnigh é ar an ríomhaire.
 
 msgid  Sequential download off: {torrents}
 msgstr Íoslódáil seicheamhach as: {torrents}
@@ -876,6 +924,9 @@ msgstr Teorainneacha luais na dtorrent roghnaithe
 msgid  Stalled
 msgstr Stoptha
 
+msgid  Starting...
+msgstr Ag tosú...
+
 msgid  Startup screen
 msgstr Scáileán tosaithe
 
@@ -906,11 +957,20 @@ msgstr Clibeanna
 msgid  Terminal's own
 msgstr Cinn an teirminéil
 
+msgid  That is not a .torrent file
+msgstr Ní comhad .torrent é sin
+
+msgid  That is not a magnet link or info hash
+msgstr Ní nasc magnet ná info hash é sin
+
 msgid  The default folder
 msgstr An fillteán réamhshocraithe
 
 msgid  The name always shows
 msgstr Bíonn an t-ainm le feiceáil i gcónaí
+
+msgid  The phone link closed after 5 minutes
+msgstr Dúnadh an nasc fóin tar éis 5 nóiméad
 
 msgid  Theme
 msgstr Téama
@@ -939,6 +999,9 @@ msgstr Go
 msgid  Toggle files
 msgstr Comhaid ar siúl/as
 
+msgid  Too big for a .torrent file
+msgstr Rómhór do chomhad .torrent
+
 msgid  Torrent Speed Limits
 msgstr Teorainneacha luais an torrent
 
@@ -965,6 +1028,9 @@ msgstr Faighte
 
 msgid  Transfusing
 msgstr Fuilaistriú
+
+msgid  Transfusion could not be reached
+msgstr Níorbh fhéidir Transfusion a bhaint amach
 
 msgid  Triage
 msgstr Tréáiseadh

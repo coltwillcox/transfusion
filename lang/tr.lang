@@ -16,6 +16,9 @@ msgstr ... ve {count} tane daha
 msgid  A category needs a name
 msgstr Kategorinin bir adı olmalı
 
+msgid  A magnet link or info hash
+msgstr Magnet bağlantısı veya bilgi karması
+
 msgid  Active
 msgstr Etkin
 
@@ -187,6 +190,9 @@ msgstr Değiştir
 msgid  Checking
 msgstr Denetleniyor
 
+msgid  Choose a .torrent file
+msgstr Bir .torrent dosyası seç
+
 msgid  Choose a Block List
 msgstr Engel Listesi Seçin
 
@@ -201,6 +207,9 @@ msgstr İstemci
 
 msgid  Close
 msgstr Kapat
+
+msgid  Closes in {time}. What comes opens here, to confirm.
+msgstr {time} içinde kapanır. Gelen şey onay için burada açılır.
 
 msgid  Clotted
 msgstr Pıhtılaştı
@@ -228,6 +237,12 @@ msgstr Yorum
 
 msgid  Content
 msgstr İçerik
+
+msgid  Could not keep the phone's file in {path}
+msgstr Telefondan gelen dosya {path} içinde saklanamadı
+
+msgid  Could not listen for the phone
+msgstr Telefon için dinlenemedi
 
 msgid  Create
 msgstr Oluştur
@@ -361,6 +376,9 @@ msgstr Cuma
 
 msgid  From
 msgstr Başlangıç
+
+msgid  From the phone: {name}
+msgstr Telefondan: {name}
 
 msgid  Full bag
 msgstr Dolu torba
@@ -539,8 +557,14 @@ msgstr Sınır yok
 msgid  No matches
 msgstr Eşleşme yok
 
+msgid  No network address a phone could reach
+msgstr Telefonun ulaşabileceği bir ağ adresi yok
+
 msgid  No peers connected
 msgstr Bağlı eş yok
+
+msgid  No random numbers for the link
+msgstr Bağlantı için rastgele sayı yok
 
 msgid  no room
 msgstr yer yok
@@ -623,6 +647,9 @@ msgstr Seçenekler
 msgid  Options: theme, background, hints, removing
 msgstr Seçenekler: tema, arka plan, ipuçları, kaldırma
 
+msgid  Or a .torrent file:
+msgstr Ya da bir .torrent dosyası:
+
 msgid  or paste a magnet link to add one
 msgstr ya da eklemek için bir magnet bağlantısı yapıştırın
 
@@ -655,6 +682,12 @@ msgstr EN HIZLI YÜKLEME
 
 msgid  Peers
 msgstr Eşler
+
+msgid  Phone Link
+msgstr Telefon Bağlantısı
+
+msgid  Phone link: send a torrent from a phone
+msgstr Telefon bağlantısı: telefondan torrent gönder
 
 msgid  Pick What to Share
 msgstr Paylaşılacak Olanı Seçin
@@ -795,6 +828,9 @@ msgstr Çıkışta şuraya kaydedilir
 msgid  Saved to
 msgstr Şuraya kaydedilir
 
+msgid  Scan it with a phone on the same network:
+msgstr Aynı ağdaki bir telefonla tara:
+
 msgid  Seed it when made
 msgstr Hazır olunca paylaş
 
@@ -803,6 +839,18 @@ msgstr Paylaşıyor
 
 msgid  Seeds
 msgstr Kaynaklar
+
+msgid  Send
+msgstr Gönder
+
+msgid  Send to Transfusion
+msgstr Transfusion'a gönder
+
+msgid  Sending...
+msgstr Gönderiliyor...
+
+msgid  Sent: {name}. Confirm it on the computer.
+msgstr Gönderildi: {name}. Bilgisayarda onayla.
 
 msgid  Sequential download off: {torrents}
 msgstr Sıralı indirme kapalı: {torrents}
@@ -870,6 +918,9 @@ msgstr Seçili torrentlerin hız sınırları
 msgid  Stalled
 msgstr Takıldı
 
+msgid  Starting...
+msgstr Başlatılıyor...
+
 msgid  Startup screen
 msgstr Açılış ekranı
 
@@ -900,11 +951,20 @@ msgstr Etiketler
 msgid  Terminal's own
 msgstr Terminalinki
 
+msgid  That is not a .torrent file
+msgstr Bu bir .torrent dosyası değil
+
+msgid  That is not a magnet link or info hash
+msgstr Bu bir magnet bağlantısı veya bilgi karması değil
+
 msgid  The default folder
 msgstr Varsayılan klasör
 
 msgid  The name always shows
 msgstr Ad her zaman görünür
+
+msgid  The phone link closed after 5 minutes
+msgstr Telefon bağlantısı 5 dakika sonra kapandı
 
 msgid  Theme
 msgstr Tema
@@ -933,6 +993,9 @@ msgstr Bitiş
 msgid  Toggle files
 msgstr Dosyalar açık/kapalı
 
+msgid  Too big for a .torrent file
+msgstr Bir .torrent dosyası için çok büyük
+
 msgid  Torrent Speed Limits
 msgstr Torrent Hız Sınırları
 
@@ -959,6 +1022,9 @@ msgstr Alınan
 
 msgid  Transfusing
 msgstr Nakil
+
+msgid  Transfusion could not be reached
+msgstr Transfusion'a ulaşılamadı
 
 msgid  Triage
 msgstr Triyaj

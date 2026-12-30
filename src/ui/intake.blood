@@ -1,0 +1,112 @@
+namespace transfusion.ui
+
+// The phone intake's dialog (Alt+Shift+Q): a QR code of the address a
+// phone opens to send a magnet link or a .torrent file, and the address
+// itself. The runner owns the socket: `intake_want` asks it to start, and
+// it stops once the dialog is gone. What comes opens the Add dialog.
+
+/// How long the intake waits for a phone (milliseconds).
+pub const INTAKE_MS: u64 = 300_000
+
+pub fn App.open_intake(mut app: App) {
+    app.dialog = .Intake
+    app.intake_want = true
+    app.intake_url = ""
+    app.intake_error = ""
+    app.intake_qr = .None
+    app.intake_left_ms = INTAKE_MS
+}
+
+/// The runner's answer: the address (with its code), or why there is none.
+pub fn App.intake_ready(mut app: App, url: str, error: str) {
+    app.intake_url = url.clone()
+    app.intake_error = error.clone()
+    app.intake_qr = if url == "" { .None } else { transfusion.net.qr_of(url) }
+}
+
+/// What a phone sent: a link, or a kept .torrent file's path, and the
+/// name to say. It goes to the Add dialog, to be confirmed here.
+pub fn App.intake_took(mut app: App, source: str, name: str) {
+    app.open_add(source)
+    app.say(app.tf("From the phone: {name}", [("name", name.clone())]), false)
+}
+
+pub fn App.intake_key(mut app: App, k: str) {
+    if k == "Esc" || k == "Enter" || k == "q" || k == "A-Q" { app.dialog = .None }
+}
+
+pub fn App.intake_tick(mut app: App, ms: u64) {
+    if app.dialog != .Intake || app.intake_url == "" { return }
+    app.intake_left_ms = batatui.sub(app.intake_left_ms, ms)
+    if app.intake_left_ms == 0 {
+        app.dialog = .None
+        app.say(app.t("The phone link closed after 5 minutes"), false)
+    }
+}
+
+/// The phone page's words, in this language.
+pub fn App.intake_words(app: App) -> transfusion.net.IntakeWords {
+    transfusion.net.IntakeWords {
+        lang: app.l.code.clone(),
+        title: app.t("Send to Transfusion"),
+        magnet: app.t("A magnet link or info hash"),
+        send: app.t("Send"),
+        or_file: app.t("Or a .torrent file:"),
+        choose: app.t("Choose a .torrent file"),
+        sending: app.t("Sending..."),
+        failed: app.t("Transfusion could not be reached"),
+        sent: app.t("Sent: {name}. Confirm it on the computer."),
+        not_magnet: app.t("That is not a magnet link or info hash"),
+        not_torrent: app.t("That is not a .torrent file"),
+        too_big: app.t("Too big for a .torrent file"),
+    }
+}
+
+/// "4:59".
+pub fn clock_of(ms: u64) -> str {
+    let s = (ms + 999) / 1000
+    let sec = s % 60
+    "${s / 60}:${if sec < 10 { "0" } else { "" }}$sec"
+}
+
+pub fn App.draw_intake(app: App, mut f: batatui.Frame, area: batatui.Rect) {
+    let size = match app.intake_qr { .Some(q) => q.size + 4, .None => 0 }
+    // Two rows of modules to a cell, a quiet zone of two all round.
+    let qr_rows = (size + 1) / 2
+    let head = app.t("Scan it with a phone on the same network:")
+    let note = app.tf("Closes in {time}. What comes opens here, to confirm.", [("time", clock_of(app.intake_left_ms))])
+    let w = std.num.max(std.num.max(size, batatui.width(app.intake_url)), std.num.max(batatui.width(head), batatui.width(note))) + 4
+    let fits = qr_rows > 0 && area.h >= qr_rows + 9
+    let h = if fits { qr_rows + 9 } else { 9 }
+    let inner = app.dialog_box(mut f, "Phone Link", centered(area, std.num.max(w, 52), h))
+    if inner.h < 5 { return }
+    if app.intake_error != "" {
+        f.render_widget(batatui.span(fit(app.t(app.intake_error), inner.w), bold(app.p.error)), inner.row(0))
+        f.render_widget(app.keys_line(["Esc", "Close"]), inner.row(inner.h - 1))
+        return
+    }
+    if app.intake_url == "" {
+        f.render_widget(batatui.span(app.t("Starting..."), batatui.fg(app.p.muted)), inner.row(0))
+        f.render_widget(app.keys_line(["Esc", "Close"]), inner.row(inner.h - 1))
+        return
+    }
+    f.render_widget(line_at([batatui.span(fit(head, inner.w), batatui.fg(app.p.muted))], .Center), inner.row(0))
+    let at: u64 = 2
+    if fits && app.intake_qr is .Some(q) {
+        // Black on white whatever the theme: phones want the contrast.
+        let dark = batatui.Color.Rgb(0u8, 0u8, 0u8)
+        let light = batatui.Color.Rgb(255u8, 255u8, 255u8)
+        let x0 = inner.x + batatui.sub(inner.w, size) / 2
+        for r in 0..qr_rows {
+            for c in 0..size {
+                let top = c >= 2 && r >= 1 && q.at(c - 2, 2 * r - 2)
+                let low = c >= 2 && r >= 1 && q.at(c - 2, 2 * r - 1)
+                f.buffer.set(x0 + c, inner.y + at - 1 + r, "▀", batatui.Style { fg: if top { dark } else { light }, bg: if low { dark } else { light } })
+            }
+        }
+        at = at + qr_rows
+    }
+    f.render_widget(line_at([batatui.span(fit(app.intake_url, inner.w), bold(app.p.accent))], .Center), inner.row(at))
+    f.render_widget(line_at([batatui.span(fit(note, inner.w), batatui.fg(app.p.muted))], .Center), inner.row(at + 1))
+    f.render_widget(app.keys_line(["Esc", "Close"]), inner.row(inner.h - 1))
+}

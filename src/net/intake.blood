@@ -1,0 +1,301 @@
+namespace transfusion.net
+
+// The phone intake: a one-page HTTP server on the local network, for a
+// phone to send a magnet link or a .torrent file. Nothing listens until
+// Alt+Shift+Q asks: then one socket on the LAN address, a port the system
+// picks, and a random token as the only path that answers. It stops after
+// one thing sent, or when the dialog closes or times out. What comes is
+// not added: it opens the Add dialog, to be confirmed at the computer.
+//
+// Polled like everything else (non-blocking sockets, a little each turn),
+// HTTP/1.1 only as far as a page and two POSTs need: no keep-alive, no
+// chunked bodies, a body only with Content-Length.
+
+/// The most a .torrent file may be, how long the head of a request may
+/// be, how many connections at once, and how long each may take.
+pub const INTAKE_MAX_BYTES: u64 = 10 * 1024 * 1024
+pub const INTAKE_HEAD_MAX: u64 = 16 * 1024
+pub const INTAKE_CONNS: u64 = 8
+pub const INTAKE_CONN_NS: u64 = 20_000_000_000
+
+/// What a phone sent: a link as typed, or a .torrent file's bytes, and
+/// the name to say.
+pub enum IntakeGot {
+    Link { text: str },
+    File { data: Vec<u8>, name: str, hash: str },
+}
+
+/// The page's and the replies' words, in the interface's language.
+pub struct IntakeWords {
+    pub lang: str = "en",
+    pub title: str = "Send to Transfusion",
+    pub magnet: str = "A magnet link or info hash",
+    pub send: str = "Send",
+    pub or_file: str = "Or a .torrent file:",
+    pub choose: str = "Choose a .torrent file",
+    pub sending: str = "Sending...",
+    pub failed: str = "Transfusion could not be reached",
+    /// With {name}.
+    pub sent: str = "Sent: {name}. Confirm it on the computer.",
+    pub not_magnet: str = "That is not a magnet link or info hash",
+    pub not_torrent: str = "That is not a .torrent file",
+    pub too_big: str = "Too big for a .torrent file",
+}
+
+pub struct IntakeConn {
+    pub raw: i32,
+    pub since: u64,
+    pub inbox: Vec<u8> = [],
+    pub out: Vec<u8> = [],
+    pub sent: u64 = 0,
+    pub answered: bool = false,
+}
+
+pub struct Intake {
+    pub listener: i32 = -1,
+    pub token: str,
+    pub url: str,
+    pub words: IntakeWords = IntakeWords {},
+    pub conns: Vec<IntakeConn> = [],
+    /// Something came: no more is taken.
+    pub done: bool = false,
+}
+
+/// The address a phone on the same network reaches: the first private
+/// one, else the first that is not loopback or link-local.
+pub fn lan_ip(locals: [std.sys.Ipv4Addr]) -> Option<std.sys.Ipv4Addr> {
+    for l in locals { if private_ip(l) { return .Some(l) } }
+    for l in locals {
+        let o = l.octets()
+        if o[0] != 127u8 && !(o[0] == 169u8 && o[1] == 254u8) && o[0] != 0u8 { return .Some(l) }
+    }
+    .None
+}
+
+/// Listen on `ip`, a port the system picks: the socket and its port.
+pub fn intake_listen(ip: std.sys.Ipv4Addr) -> Option<(i32, u64)> needs { std.sys.Net } {
+    let fd = std.sys.Net.listen(std.sys.SocketAddr.v4(ip, 0u16), std.sys.ListenOptions {}) catch { std.sys.IoError { .. } => return .None }
+    let port = try { std.sys.Net.set_nonblocking(fd, true)?; std.sys.Net.local_port(fd)?.to_u64() } catch { std.sys.IoError { .. } => 0 }
+    if port == 0 {
+        std.sys.Net.close_quiet(move fd)
+        return .None
+    }
+    .Some((std.os.into_raw(move fd), port))
+}
+
+/// The intake on `locals`' LAN address, under `token`; else why not.
+pub fn Intake.start(token: str, words: IntakeWords, locals: [std.sys.Ipv4Addr]) -> Result<Intake, str> needs { std.sys.Net } {
+    let ip = match lan_ip(locals) { .Some(ip) => ip, .None => return .Err("No network address a phone could reach") }
+    let (raw, port) = match intake_listen(ip) { .Some(x) => x, .None => return .Err("Could not listen for the phone") }
+    .Ok(Intake { listener: raw, token: token.clone(), url: "http://${ip.text()}:$port/$token", words: words.clone() })
+}
+
+pub fn Intake.stop(mut i: Intake) needs { std.sys.Net } {
+    for c in i.conns { raw_close(c.raw) }
+    i.conns = []
+    if i.listener >= 0 { raw_close(i.listener) }
+    i.listener = -1
+}
+
+/// A turn: newcomers taken, requests read and answered. What a phone sent,
+/// once; after it, no more connections.
+pub fn Intake.turn(mut i: Intake, now: u64) -> Option<IntakeGot> needs { std.sys.Net } {
+    let got: Option<IntakeGot> = .None
+    if !i.done && i.listener >= 0 {
+        for _ in 0..8 {
+            if i.conns.len() >= INTAKE_CONNS { break }
+            let raw = match raw_accept(i.listener) { .Some(r) => r, .None => break }
+            i.conns.push(IntakeConn { raw, since: now })
+        }
+    }
+    let keep: Vec<IntakeConn> = []
+    for c0 in i.conns {
+        let c = c0.clone()
+        let gone = false
+        if !c.answered {
+            loop {
+                let b = std.bytes.Bytes.with_capacity(65536)
+                let n = raw_recv(c.raw, mut b, 65536) catch { NetError { .. } => { gone = true; break } }
+                if n == 0 { break }
+                for x in b.view_of() { c.inbox.push(x) }
+                if c.inbox.len() > INTAKE_MAX_BYTES + INTAKE_HEAD_MAX { break }
+            }
+            if !gone {
+                match parse_http(c.inbox, INTAKE_MAX_BYTES) {
+                    .More => {},
+                    .Bad { status } => {
+                        c.out = http_reply(status, "text/plain; charset=utf-8", std.bytes.of_str(if status == 413 { i.words.too_big } else { reason_of(status) }))
+                        c.answered = true
+                    },
+                    .Done { method, path, body } => {
+                        let (status, ctype, text, sent) = intake_answer(i.token, i.words, method, path, body, i.done)
+                        c.out = http_reply(status, ctype, text)
+                        c.answered = true
+                        if sent is .Some(g) {
+                            if got is .None { got = .Some(g) }
+                            i.done = true
+                        }
+                    },
+                }
+            }
+        }
+        if !gone && c.answered {
+            while c.sent < c.out.len() {
+                let n = raw_send(c.raw, std.bytes.Bytes.from_vec(c.out.clone()), c.sent) catch { NetError { .. } => { gone = true; break } }
+                if n == 0 { break }
+                c.sent = c.sent + n
+            }
+            if c.sent >= c.out.len() { gone = true }
+        }
+        if now - c.since > INTAKE_CONN_NS { gone = true }
+        if gone { raw_close(c.raw) } else { keep.push(c) }
+    }
+    i.conns = keep
+    if i.done && i.listener >= 0 {
+        raw_close(i.listener)
+        i.listener = -1
+    }
+    got
+}
+
+/// A request as far as it has come.
+pub enum Parsed {
+    More,
+    Bad { status: u64 },
+    Done { method: str, path: str, body: Vec<u8> },
+}
+
+/// Read an HTTP request from `inbox`: its method, path (no query) and body.
+pub fn parse_http(inbox: [u8], max_body: u64) -> Parsed {
+    let end = match head_end(inbox) {
+        .Some(e) => e,
+        .None => return if inbox.len() > INTAKE_HEAD_MAX { .Bad { status: 431 } } else { .More },
+    }
+    if end > INTAKE_HEAD_MAX { return .Bad { status: 431 } }
+    let head = std.text.from_utf8_lossy(inbox[0..end].to_vec())
+    let lines = std.text.split(head, "\r\n")
+    let first = std.text.split(lines[0], " ")
+    if first.len() != 3 || !first[2].starts_with("HTTP/1.") { return .Bad { status: 400 } }
+    let method = first[0].clone()
+    let target = first[1].clone()
+    let path = target[0..(target.find("?") ?? target.len())].clone()
+    let length: Option<u64> = .None
+    for k in 1..lines.len() {
+        let colon = lines[k].find(":") ?? continue
+        let name = std.text.ascii_lower_str(std.text.trim(lines[k][0..colon].clone()))
+        let value = std.text.trim(lines[k][colon + 1..lines[k].len()].clone())
+        if name == "transfer-encoding" { return .Bad { status: 411 } }
+        if name == "content-length" {
+            length = .Some(std.text.parse_u64(value) ?? return .Bad { status: 400 })
+        }
+    }
+    if method != "POST" { return .Done { method, path, body: [] } }
+    let n = match length { .Some(n) => n, .None => return .Bad { status: 411 } }
+    if n > max_body { return .Bad { status: 413 } }
+    let from = end + 4
+    if inbox.len() < from + n { return .More }
+    .Done { method, path, body: inbox[from..from + n].to_vec() }
+}
+
+priv fn head_end(b: [u8]) -> Option<u64> {
+    if b.len() < 4 { return .None }
+    for k in 0..b.len() - 3 {
+        if b[k] == 13u8 && b[k + 1] == 10u8 && b[k + 2] == 13u8 && b[k + 3] == 10u8 { return .Some(k) }
+    }
+    .None
+}
+
+/// The answer to one request: status, type, body, and what was sent if it
+/// was taken. Only the token's paths answer; after one thing came, no more.
+pub fn intake_answer(token: str, w: IntakeWords, method: str, path: str, body: [u8], done: bool) -> (u64, str, Vec<u8>, Option<IntakeGot>) {
+    let base = "/$token"
+    let text = "text/plain; charset=utf-8"
+    if path == base || path == "$base/" {
+        if method != "GET" { return (405, text, std.bytes.of_str(reason_of(405)), .None) }
+        return (200, "text/html; charset=utf-8", std.bytes.of_str(intake_page(w)), .None)
+    }
+    if path != "$base/magnet" && path != "$base/torrent" { return (404, text, std.bytes.of_str(reason_of(404)), .None) }
+    if method != "POST" { return (405, text, std.bytes.of_str(reason_of(405)), .None) }
+    if done { return (409, text, std.bytes.of_str(reason_of(409)), .None) }
+    if path == "$base/magnet" {
+        let link = std.text.trim(std.text.from_utf8_lossy(body.to_vec()))
+        let name = match link_name(link) { .Some(n) => n, .None => return (400, text, std.bytes.of_str(w.not_magnet), .None) }
+        return (200, text, std.bytes.of_str(std.text.replace(w.sent, "{name}", name)), .Some(.Link { text: link }))
+    }
+    let t = transfusion.meta.parse(body.to_vec(), transfusion.meta.Rules.host()) catch {
+        transfusion.meta.Error { .. } => return (400, text, std.bytes.of_str(w.not_torrent), .None),
+    }
+    (200, text, std.bytes.of_str(std.text.replace(w.sent, "{name}", t.name)), .Some(.File { data: body.to_vec(), name: t.name.clone(), hash: transfusion.meta.hex(t.info_hash) }))
+}
+
+/// What to call a link: a magnet's name (or its hash), or a bare info
+/// hash; none when it is neither.
+pub fn link_name(link: str) -> Option<str> {
+    if std.text.ascii_lower_str(link).starts_with("magnet:") {
+        let m = transfusion.meta.parse_magnet(link) catch { transfusion.meta.Error { .. } => return .None }
+        return .Some(if m.name != "" { m.name.clone() } else { transfusion.meta.hex(m.info_hash) })
+    }
+    let hexy = link.len() == 40
+    for k in 0..link.len() {
+        let b = link.byte(k)
+        if !((b >= '0' && b <= '9') || (b >= 'a' && b <= 'f') || (b >= 'A' && b <= 'F')) { hexy = false }
+    }
+    let base32 = link.len() == 32
+    for k in 0..link.len() {
+        let b = link.byte(k)
+        if !((b >= 'A' && b <= 'Z') || (b >= 'a' && b <= 'z') || (b >= '2' && b <= '7')) { base32 = false }
+    }
+    if hexy || base32 { .Some(link.clone()) } else { .None }
+}
+
+pub fn reason_of(status: u64) -> str {
+    match status {
+        200 => "OK",
+        400 => "Bad Request",
+        404 => "Not Found",
+        405 => "Method Not Allowed",
+        409 => "Already sent",
+        411 => "Length Required",
+        413 => "Payload Too Large",
+        431 => "Request Header Fields Too Large",
+        _ => "Error",
+    }
+}
+
+/// A whole response. The token is in the address: no referrer leaves the
+/// page, nothing is cached, and the page may only talk to us.
+pub fn http_reply(status: u64, ctype: str, body: [u8]) -> Vec<u8> {
+    let head = "HTTP/1.1 $status ${reason_of(status)}\r\nContent-Type: $ctype\r\nContent-Length: ${body.len()}\r\nConnection: close\r\n"
+    head.push("Cache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nX-Content-Type-Options: nosniff\r\n")
+    head.push("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'\r\n\r\n")
+    let out = std.bytes.of_str(head)
+    for b in body { out.push(b) }
+    out
+}
+
+/// Text for HTML: & < > " escaped.
+pub fn html_text(s: str) -> str {
+    std.text.replace(std.text.replace(std.text.replace(std.text.replace(s, "&", "&amp;"), "<", "&lt;"), ">", "&gt;"), "\"", "&quot;")
+}
+
+/// The phone's page: a box for a link, a button, a file picker. Its words
+/// are escaped into the page, the script reads them from data attributes.
+pub fn intake_page(w: IntakeWords) -> str {
+    let out = "<!doctype html><html lang=\"${html_text(w.lang)}\"><head><meta charset=\"utf-8\">"
+    out.push("<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>${html_text(w.title)}</title><style>")
+    out.push("body{margin:0;font-family:system-ui,sans-serif;background:#1a1030;color:#f4e9ff;display:flex;justify-content:center}")
+    out.push("main{max-width:30rem;width:100%;padding:1.5rem;box-sizing:border-box}h1{color:#ff3d81;font-size:1.4rem}")
+    out.push("textarea{width:100%;box-sizing:border-box;min-height:6rem;background:#2a1a48;color:inherit;border:1px solid #7a4fd0;border-radius:.5rem;padding:.6rem;font:inherit}")
+    out.push("button,label{display:block;width:100%;margin:.8rem 0;padding:.8rem;border:0;border-radius:.5rem;background:#ff3d81;color:#fff;font:inherit;font-weight:600;text-align:center;box-sizing:border-box}")
+    out.push("label{background:#7a4fd0}input[type=file]{display:none}#msg{min-height:1.5rem}</style></head>")
+    out.push("<body><main data-sending=\"${html_text(w.sending)}\" data-failed=\"${html_text(w.failed)}\"><h1>${html_text(w.title)}</h1>")
+    out.push("<textarea id=\"m\" placeholder=\"${html_text(w.magnet)}\"></textarea><button id=\"s\">${html_text(w.send)}</button>")
+    out.push("<p>${html_text(w.or_file)}</p><label>${html_text(w.choose)}<input id=\"f\" type=\"file\" accept=\".torrent,application/x-bittorrent\"></label>")
+    out.push("<p id=\"msg\"></p></main><script>")
+    out.push("const d=document,M=d.querySelector('main'),msg=d.getElementById('msg');")
+    out.push("async function send(kind,body){msg.textContent=M.dataset.sending;try{const r=await fetch(location.pathname.replace(/\\/$$/,'')+'/'+kind,{method:'POST',body:body});msg.textContent=await r.text()}catch(e){msg.textContent=M.dataset.failed}}")
+    out.push("d.getElementById('s').onclick=()=>send('magnet',d.getElementById('m').value);")
+    out.push("d.getElementById('f').onchange=async e=>{const f=e.target.files[0];if(f)send('torrent',await f.arrayBuffer())};")
+    out.push("</script></body></html>")
+    out
+}

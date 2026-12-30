@@ -16,6 +16,9 @@ msgstr ... og {count} til
 msgid  A category needs a name
 msgstr En kategori trenger et navn
 
+msgid  A magnet link or info hash
+msgstr En magnetlenke eller info-hash
+
 msgid  Active
 msgstr Aktive
 
@@ -187,6 +190,9 @@ msgstr Endre
 msgid  Checking
 msgstr Kontrollerer
 
+msgid  Choose a .torrent file
+msgstr Velg en .torrent-fil
+
 msgid  Choose a Block List
 msgstr Velg blokkeringsliste
 
@@ -201,6 +207,9 @@ msgstr Klient
 
 msgid  Close
 msgstr Lukk
+
+msgid  Closes in {time}. What comes opens here, to confirm.
+msgstr Lukkes om {time}. Det som kommer åpnes her, for bekreftelse.
 
 msgid  Clotted
 msgstr Levret
@@ -228,6 +237,12 @@ msgstr Kommentar
 
 msgid  Content
 msgstr Innhold
+
+msgid  Could not keep the phone's file in {path}
+msgstr Kunne ikke lagre filen fra telefonen i {path}
+
+msgid  Could not listen for the phone
+msgstr Kunne ikke lytte etter telefonen
 
 msgid  Create
 msgstr Lag
@@ -361,6 +376,9 @@ msgstr Fredag
 
 msgid  From
 msgstr Fra
+
+msgid  From the phone: {name}
+msgstr Fra telefonen: {name}
 
 msgid  Full bag
 msgstr Full pose
@@ -539,8 +557,14 @@ msgstr Ingen grense
 msgid  No matches
 msgstr Ingen treff
 
+msgid  No network address a phone could reach
+msgstr Ingen nettverksadresse en telefon kan nå
+
 msgid  No peers connected
 msgstr Ingen peers tilkoblet
+
+msgid  No random numbers for the link
+msgstr Ingen tilfeldige tall til lenken
 
 msgid  no room
 msgstr ikke plass
@@ -623,6 +647,9 @@ msgstr Innstillinger
 msgid  Options: theme, background, hints, removing
 msgstr Innstillinger: tema, bakgrunn, tips, fjerning
 
+msgid  Or a .torrent file:
+msgstr Eller en .torrent-fil:
+
 msgid  or paste a magnet link to add one
 msgstr eller lim inn en magnetlenke for å legge til en
 
@@ -655,6 +682,12 @@ msgstr TOPP OPP
 
 msgid  Peers
 msgstr Peers
+
+msgid  Phone Link
+msgstr Telefonlenke
+
+msgid  Phone link: send a torrent from a phone
+msgstr Telefonlenke: send en torrent fra en telefon
 
 msgid  Pick What to Share
 msgstr Velg hva som skal deles
@@ -795,6 +828,9 @@ msgstr Lagres ved avslutning i
 msgid  Saved to
 msgstr Lagres i
 
+msgid  Scan it with a phone on the same network:
+msgstr Skann med en telefon på samme nettverk:
+
 msgid  Seed it when made
 msgstr Del den når den er laget
 
@@ -803,6 +839,18 @@ msgstr Seeder
 
 msgid  Seeds
 msgstr Seeds
+
+msgid  Send
+msgstr Send
+
+msgid  Send to Transfusion
+msgstr Send til Transfusion
+
+msgid  Sending...
+msgstr Sender...
+
+msgid  Sent: {name}. Confirm it on the computer.
+msgstr Sendt: {name}. Bekreft på datamaskinen.
 
 msgid  Sequential download off: {torrents}
 msgstr Sekvensiell nedlasting av: {torrents}
@@ -870,6 +918,9 @@ msgstr Fartsgrenser for valgte torrenter
 msgid  Stalled
 msgstr Står stille
 
+msgid  Starting...
+msgstr Starter...
+
 msgid  Startup screen
 msgstr Oppstartsskjerm
 
@@ -900,11 +951,20 @@ msgstr Etiketter
 msgid  Terminal's own
 msgstr Terminalens egen
 
+msgid  That is not a .torrent file
+msgstr Det er ikke en .torrent-fil
+
+msgid  That is not a magnet link or info hash
+msgstr Det er ikke en magnetlenke eller info-hash
+
 msgid  The default folder
 msgstr Standardmappen
 
 msgid  The name always shows
 msgstr Navnet vises alltid
+
+msgid  The phone link closed after 5 minutes
+msgstr Telefonlenken ble lukket etter 5 minutter
 
 msgid  Theme
 msgstr Tema
@@ -933,6 +993,9 @@ msgstr Til
 msgid  Toggle files
 msgstr Filer av/på
 
+msgid  Too big for a .torrent file
+msgstr For stor for en .torrent-fil
+
 msgid  Torrent Speed Limits
 msgstr Fartsgrenser for torrent
 
@@ -959,6 +1022,9 @@ msgstr Mottatt
 
 msgid  Transfusing
 msgstr Transfusjon
+
+msgid  Transfusion could not be reached
+msgstr Transfusion kunne ikke nås
 
 msgid  Triage
 msgstr Triage

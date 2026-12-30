@@ -138,6 +138,7 @@ pub fn App.draw(mut app: App, mut f: batatui.Frame) {
         .IpFilter => app.draw_filter(mut f, area),
         .Tags => app.draw_tags(mut f, area),
         .EditCategory => app.draw_edit_category(mut f, area),
+        .Intake => app.draw_intake(mut f, area),
         .Quit => app.draw_quit(mut f, area),
         .Help => app.draw_help(mut f, area),
         .Limits => app.draw_limits(mut f, area),

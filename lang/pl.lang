@@ -16,6 +16,9 @@ msgstr ... i {count} więcej
 msgid  A category needs a name
 msgstr Kategoria potrzebuje nazwy
 
+msgid  A magnet link or info hash
+msgstr Link magnet lub info hash
+
 msgid  Active
 msgstr Aktywne
 
@@ -187,6 +190,9 @@ msgstr Zmień
 msgid  Checking
 msgstr Sprawdzanie
 
+msgid  Choose a .torrent file
+msgstr Wybierz plik .torrent
+
 msgid  Choose a Block List
 msgstr Wybierz listę blokad
 
@@ -201,6 +207,9 @@ msgstr Klient
 
 msgid  Close
 msgstr Zamknij
+
+msgid  Closes in {time}. What comes opens here, to confirm.
+msgstr Zamknie się za {time}. To, co przyjdzie, otworzy się tu do potwierdzenia.
 
 msgid  Clotted
 msgstr Skrzep
@@ -228,6 +237,12 @@ msgstr Komentarz
 
 msgid  Content
 msgstr Zawartość
+
+msgid  Could not keep the phone's file in {path}
+msgstr Nie udało się zapisać pliku z telefonu w {path}
+
+msgid  Could not listen for the phone
+msgstr Nie można nasłuchiwać dla telefonu
 
 msgid  Create
 msgstr Utwórz
@@ -362,6 +377,9 @@ msgstr Piątek
 
 msgid  From
 msgstr Od
+
+msgid  From the phone: {name}
+msgstr Z telefonu: {name}
 
 msgid  Full bag
 msgstr Pełny worek
@@ -540,8 +558,14 @@ msgstr Bez limitu
 msgid  No matches
 msgstr Brak wyników
 
+msgid  No network address a phone could reach
+msgstr Brak adresu sieciowego, do którego dotrze telefon
+
 msgid  No peers connected
 msgstr Brak połączonych peerów
+
+msgid  No random numbers for the link
+msgstr Brak liczb losowych dla linku
 
 msgid  no room
 msgstr brak miejsca
@@ -624,6 +648,9 @@ msgstr Opcje
 msgid  Options: theme, background, hints, removing
 msgstr Opcje: motyw, tło, podpowiedzi, usuwanie
 
+msgid  Or a .torrent file:
+msgstr Albo plik .torrent:
+
 msgid  or paste a magnet link to add one
 msgstr albo wklej link magnet, aby go dodać
 
@@ -656,6 +683,12 @@ msgstr SZCZYT WYSYŁANIA
 
 msgid  Peers
 msgstr Peery
+
+msgid  Phone Link
+msgstr Połączenie z telefonem
+
+msgid  Phone link: send a torrent from a phone
+msgstr Połączenie z telefonem: wyślij torrent z telefonu
 
 msgid  Pick What to Share
 msgstr Wybierz, co udostępnić
@@ -797,6 +830,9 @@ msgstr Zapisywane przy wyjściu w
 msgid  Saved to
 msgstr Zapisywane do
 
+msgid  Scan it with a phone on the same network:
+msgstr Zeskanuj telefonem w tej samej sieci:
+
 msgid  Seed it when made
 msgstr Udostępniaj po utworzeniu
 
@@ -805,6 +841,18 @@ msgstr Seedowanie
 
 msgid  Seeds
 msgstr Seedy
+
+msgid  Send
+msgstr Wyślij
+
+msgid  Send to Transfusion
+msgstr Wyślij do Transfusion
+
+msgid  Sending...
+msgstr Wysyłanie...
+
+msgid  Sent: {name}. Confirm it on the computer.
+msgstr Wysłano: {name}. Potwierdź na komputerze.
 
 msgid  Sequential download off: {torrents}
 msgstr Pobieranie sekwencyjne wyłączone: {torrents}
@@ -872,6 +920,9 @@ msgstr Limity prędkości wybranych torrentów
 msgid  Stalled
 msgstr Zastój
 
+msgid  Starting...
+msgstr Uruchamianie...
+
 msgid  Startup screen
 msgstr Ekran startowy
 
@@ -902,11 +953,20 @@ msgstr Tagi
 msgid  Terminal's own
 msgstr Z terminala
 
+msgid  That is not a .torrent file
+msgstr To nie jest plik .torrent
+
+msgid  That is not a magnet link or info hash
+msgstr To nie jest link magnet ani info hash
+
 msgid  The default folder
 msgstr Domyślny folder
 
 msgid  The name always shows
 msgstr Nazwa jest zawsze widoczna
+
+msgid  The phone link closed after 5 minutes
+msgstr Połączenie z telefonem zamknięto po 5 minutach
 
 msgid  Theme
 msgstr Motyw
@@ -935,6 +995,9 @@ msgstr Do
 msgid  Toggle files
 msgstr Pliki tak/nie
 
+msgid  Too big for a .torrent file
+msgstr Za duży na plik .torrent
+
 msgid  Torrent Speed Limits
 msgstr Limity prędkości torrenta
 
@@ -961,6 +1024,9 @@ msgstr Pobrano
 
 msgid  Transfusing
 msgstr Transfuzja
+
+msgid  Transfusion could not be reached
+msgstr Transfusion jest nieosiągalny
 
 msgid  Triage
 msgstr Triaż

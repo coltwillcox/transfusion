@@ -21,7 +21,12 @@ pub struct Runner {
     /// as last read or written, so they are written only when they change.
     settings_file: Option<str> = .None,
     settings_text: str = "",
+    /// The phone intake, while it runs.
+    intake: Option<transfusion.net.Intake> = .None,
 }
+
+/// The demo's phone link: a made-up address, and no socket.
+pub const DEMO_INTAKE_URL: str = "http://192.168.1.23:52817/5f1c9a3e7b2d48a6c0e4f9b1"
 
 /// A Runner on the demo engine.
 pub fn Runner.new() -> Runner {
@@ -48,6 +53,7 @@ pub fn Runner.flush(mut r: Runner) {
     // The demo's browser looks at made-up folders.
     if std.mem.take(mut r.app.browse_want) is .Some(d) { r.app.take_listing(transfusion.demo.listing(d, r.app.browse_pick)) }
     if std.mem.take(mut r.app.preview_want) is .Some(p) { r.app.take_preview(transfusion.demo.preview_of(p)) }
+    if std.mem.take(mut r.app.intake_want) { r.app.intake_ready(DEMO_INTAKE_URL, "") }
     if r.app.outbox.len() == 0 { return }
     let out = std.mem.take(mut r.app.outbox)
     for c in out { r.engine.apply(c) }
@@ -157,8 +163,63 @@ pub fn Runner.save_settings(mut r: Runner, quitting: bool) needs { std.sys.Fs, s
 /// The real engine's turn: commands the UI queued, a step of every
 /// torrent, and, four times a second, the UI's tick and a fresh snapshot.
 /// Whether the screen needs drawing.
+/// The phone intake's turn: started when asked, stopped once its dialog
+/// is gone (after the last reply is out), and what a phone sent handed to
+/// the Add dialog. A .torrent file is kept in "phone", next to `store` (or
+/// in `home`).
+pub fn Runner.intake_turn(mut r: Runner, store: str, home: str) -> bool needs { std.sys.Net, std.sys.Clock, std.sys.Fs, std.sys.Random } {
+    let changed = false
+    if std.mem.take(mut r.app.intake_want) {
+        if std.mem.take(mut r.intake) is .Some(old) { old.stop() }
+        let random = std.sys.Random.bytes(12) catch { std.os.Errno { .. } => [] }
+        if random.len() < 12 {
+            r.app.intake_ready("", "No random numbers for the link")
+            return true
+        }
+        let locals = std.sys.Net.local_addrs() ?? []
+        match transfusion.net.Intake.start(transfusion.meta.hex(random), r.app.intake_words(), locals) {
+            .Ok(i) => {
+                r.app.intake_ready(i.url, "")
+                r.intake = .Some(i)
+            },
+            .Err(why) => r.app.intake_ready("", why),
+        }
+        changed = true
+    }
+    let i = match std.mem.take(mut r.intake) { .Some(i) => i, .None => return changed }
+    if r.app.dialog != .Intake && !(i.done && i.conns.len() > 0) {
+        i.stop()
+        return changed
+    }
+    if r.app.dialog == .Intake {
+        match i.turn(std.sys.Clock.now()) {
+            .Some(.Link { text }) => {
+                r.app.intake_took(text, transfusion.net.link_name(text) ?? text.clone())
+                changed = true
+            },
+            .Some(.File { data, name, hash }) => {
+                let up = std.path.parent_in(std.path.host_flavor(), store) ?? ""
+                let dir = std.path.join_in(std.path.host_flavor(), if up != "" { up } else { home.clone() }, "phone")
+                let file = std.path.join_in(std.path.host_flavor(), dir, "$hash.torrent")
+                let kept = try { transfusion.storage.make_dirs(dir)?; std.sys.Fs.write(file, data)?; true } catch { std.sys.IoError { .. } => false }
+                if kept { r.app.intake_took(file, name) } else {
+                    r.app.dialog = .None
+                    r.app.say(r.app.tf("Could not keep the phone's file in {path}", [("path", dir)]), true)
+                }
+                changed = true
+            },
+            .None => {},
+        }
+    } else {
+        // Its reply still going out.
+        let _ = i.turn(std.sys.Clock.now())
+    }
+    r.intake = .Some(i)
+    changed
+}
+
 pub fn Runner.pump(mut r: Runner, jobs: std.sync.Channel<transfusion.engine.Job>, answers: std.sync.Channel<transfusion.engine.Answer>) -> bool
-    needs { std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Fs, std.tasks.Tasks, std.os.Libc } {
+    needs { std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Fs, std.sys.Random, std.tasks.Tasks, std.os.Libc } {
     let e = match std.mem.take(mut r.live) { .Some(e) => e, .None => return false }
     let changed = false
     // The browser's folder, then the preview of the file under its cursor.
@@ -171,6 +232,7 @@ pub fn Runner.pump(mut r: Runner, jobs: std.sync.Channel<transfusion.engine.Job>
         r.app.take_preview(transfusion.browse.preview(p))
         changed = true
     }
+    if r.intake_turn(e.store, e.home) { changed = true }
     if r.app.outbox.len() > 0 {
         let out = std.mem.take(mut r.app.outbox)
         for c in out { e.apply(c, jobs) }
@@ -247,7 +309,7 @@ pub fn run_live(mut r: Runner, file: Option<str>, before: str) needs { std.sys.T
 }
 
 priv fn ui_loop(mut r: Runner, jobs: std.sync.Channel<transfusion.engine.Job>, answers: std.sync.Channel<transfusion.engine.Answer>)
-    needs { std.sys.Tty, std.sys.Stdio, std.os.Libc, batatui.WinConsoleSys, std.sys.Clock, std.sys.Net, std.sys.Poll, std.sys.Fs, std.tasks.Tasks } fails { std.sys.IoError } {
+    needs { std.sys.Tty, std.sys.Stdio, std.os.Libc, batatui.WinConsoleSys, std.sys.Clock, std.sys.Net, std.sys.Poll, std.sys.Fs, std.sys.Random, std.tasks.Tasks } fails { std.sys.IoError } {
     let s = batatui.Screen.open(batatui.Options { tick_ms: TICK_MS.to_i32(), mouse: true, paste: true })?
     defer s.close()
     loop {

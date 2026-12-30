@@ -1,0 +1,122 @@
+namespace transfusion.net
+
+priv fn req(text: str) -> Vec<u8> { std.bytes.of_str(text) }
+
+test "requests: whole or not yet, the query cut, a body only by its length, limits held" {
+    assert parse_http(req("GET /abc HTTP/1.1\r\nHost: x"), 100) is .More
+    let got = parse_http(req("GET /abc?x=1 HTTP/1.1\r\nHost: x\r\n\r\n"), 100)
+    assert got is .Done { method, path, body } && method == "GET" && path == "/abc" && body.len() == 0
+    assert parse_http(req("POST /abc/magnet HTTP/1.1\r\nContent-Length: 5\r\n\r\nab"), 100) is .More
+    let post = parse_http(req("POST /abc/magnet HTTP/1.1\r\ncontent-length: 5\r\n\r\nabcdeXYZ"), 100)
+    assert post is .Done { method, path, body } && method == "POST" && body == std.bytes.of_str("abcde")
+    assert parse_http(req("POST /a HTTP/1.1\r\n\r\n"), 100) is .Bad { status: 411 }
+    assert parse_http(req("POST /a HTTP/1.1\r\nTransfer-Encoding: chunked\r\n\r\n"), 100) is .Bad { status: 411 }
+    assert parse_http(req("POST /a HTTP/1.1\r\nContent-Length: 101\r\n\r\n"), 100) is .Bad { status: 413 }
+    assert parse_http(req("POST /a HTTP/1.1\r\nContent-Length: lots\r\n\r\n"), 100) is .Bad { status: 400 }
+    assert parse_http(req("HELLO\r\n\r\n"), 100) is .Bad { status: 400 }
+    let long = ""
+    for _ in 0..INTAKE_HEAD_MAX { long.push("a") }
+    assert parse_http(req("GET /$long"), 100) is .Bad { status: 431 }
+}
+
+priv fn status_of(r: (u64, str, Vec<u8>, Option<IntakeGot>)) -> u64 { let (s, _, _, _) = r; s }
+
+test "only the token answers; a link or a .torrent is taken once, junk is refused with why" {
+    let w = IntakeWords { sent: "Got {name}" }
+    assert status_of(intake_answer("tok", w, "GET", "/", [], false)) == 404
+    assert status_of(intake_answer("tok", w, "GET", "/other", [], false)) == 404
+    assert status_of(intake_answer("tok", w, "GET", "/tok/magnet", [], false)) == 405
+    let (st, ctype, page, none) = intake_answer("tok", w, "GET", "/tok", [], false)
+    assert st == 200 && ctype.starts_with("text/html") && none is .None && std.text.from_utf8_lossy(page).contains("<title>Send to Transfusion</title>")
+    let link = "magnet:?xt=urn:btih:dd8255ecdc7ca55fb0bbf81323d87062db1f6d1c&dn=Big+Buck+Bunny"
+    let (st2, _, text, got) = intake_answer("tok", w, "POST", "/tok/magnet", std.bytes.of_str("  $link\n"), false)
+    assert st2 == 200 && std.text.from_utf8_lossy(text) == "Got Big Buck Bunny" && got is .Some(.Link { text: t }) && t == link
+    let (st3, _, why, nothing) = intake_answer("tok", w, "POST", "/tok/magnet", std.bytes.of_str("rm -rf"), false)
+    assert st3 == 400 && std.text.from_utf8_lossy(why) == w.not_magnet && nothing is .None
+    assert status_of(intake_answer("tok", w, "POST", "/tok/torrent", std.bytes.of_str("not bencode"), false)) == 400
+    // Once something came, no more.
+    assert status_of(intake_answer("tok", w, "POST", "/tok/magnet", std.bytes.of_str(link), true)) == 409
+    assert link_name("DD8255ECDC7CA55FB0BBF81323D87062DB1F6D1C") is .Some(_) && link_name("dd8255ec") is .None
+}
+
+test "the page escapes its words; replies keep the token to the page" {
+    let w = IntakeWords { title: "<b>\"Hi\" & bye</b>" }
+    let page = intake_page(w)
+    assert page.contains("&lt;b&gt;&quot;Hi&quot; &amp; bye&lt;/b&gt;") && !page.contains("<b>")
+    let r = std.text.from_utf8_lossy(http_reply(200, "text/plain", std.bytes.of_str("ok")))
+    assert r.starts_with("HTTP/1.1 200 OK\r\n") && r.contains("Content-Length: 2\r\n") && r.contains("Referrer-Policy: no-referrer") && r.contains("Cache-Control: no-store") && r.ends_with("\r\n\r\nok")
+}
+
+test "the LAN address: a private one first, never loopback or link-local" {
+    let lo = std.sys.Ipv4Addr.from_octets([127u8, 0u8, 0u8, 1u8])
+    let ll = std.sys.Ipv4Addr.from_octets([169u8, 254u8, 3u8, 4u8])
+    let pub_ = std.sys.Ipv4Addr.from_octets([203u8, 0u8, 113u8, 9u8])
+    let home = std.sys.Ipv4Addr.from_octets([192u8, 168u8, 1u8, 23u8])
+    assert lan_ip([lo, ll, pub_, home]) is .Some(a) && a == home
+    assert lan_ip([lo, ll, pub_]) is .Some(b) && b == pub_
+    assert lan_ip([lo, ll]) is .None
+}
+
+/// A phone, as far as sockets go: send `request`, read until closed.
+priv fn phone_says(port: u64, request: [u8]) -> str needs { std.sys.Net, std.sys.Poll, std.sys.Clock } {
+    let conn = std.sys.Net.connect(std.sys.SocketAddr.localhost(port.to_u16()), .None) catch { std.sys.IoError { .. } => return "no connection" }
+    defer std.sys.Net.close_quiet(move conn)
+    let out = std.bytes.Bytes.with_capacity(4096)
+    let r = try {
+        std.sys.Net.set_nonblocking(conn, true)?
+        let deadline = deadline_in(5_000 * MS)
+        send_all(conn, request, deadline)?
+        while std.sys.Clock.now() < deadline {
+            let n = try { std.sys.Net.recv_upto(conn, mut out, 65536)? } catch {
+                std.sys.IoError { kind: .WouldBlock, .. } => 1u64,
+                std.sys.IoError { .. } => 0u64,
+            }
+            if n == 0 { break }
+        }
+        ""
+    } catch {
+        std.sys.IoError { .. } => "failed",
+        NetError { .. } => "failed",
+    }
+    if r != "" { return r }
+    std.text.from_utf8_lossy(out.view_of().to_vec())
+}
+
+/// Turn the intake until one connection came and was answered; what it took.
+priv fn serve(mut i: Intake) -> Option<IntakeGot> needs { std.sys.Net, std.sys.Clock } {
+    let got: Option<IntakeGot> = .None
+    let seen = false
+    let until = deadline_in(5_000 * MS)
+    while std.sys.Clock.now() < until {
+        if i.turn(std.sys.Clock.now()) is .Some(g) { got = .Some(g) }
+        if i.conns.len() > 0 { seen = true }
+        if seen && i.conns.len() == 0 { break }
+    }
+    got
+}
+
+test "over a real socket: the page, then a link taken, and the door shut after it" {
+    provide { std.sys.Host, std.tasks.PoolTasks } {
+        let (raw, port) = intake_listen(std.sys.Ipv4Addr.from_octets([127u8, 0u8, 0u8, 1u8])) ?? (-1, 0)
+        assert raw >= 0 && port > 0
+        let i = Intake { listener: raw, token: "t0k", url: "http://127.0.0.1:$port/t0k" }
+        let page = scope {
+            let t = fork { phone_says(port, std.bytes.of_str("GET /t0k HTTP/1.1\r\nHost: x\r\n\r\n")) }
+            serve(mut i)
+            std.tasks.Task.join_ok(move t)
+        }
+        assert page.starts_with("HTTP/1.1 200 OK") && page.contains("id=\"f\"")
+        let link = "magnet:?xt=urn:btih:dd8255ecdc7ca55fb0bbf81323d87062db1f6d1c&dn=Bunny"
+        let got: Option<IntakeGot> = .None
+        let answer = scope {
+            let t = fork { phone_says(port, std.bytes.of_str("POST /t0k/magnet HTTP/1.1\r\nContent-Length: ${link.len()}\r\n\r\n$link")) }
+            got = serve(mut i)
+            std.tasks.Task.join_ok(move t)
+        }
+        assert answer.starts_with("HTTP/1.1 200 OK") && answer.ends_with("Sent: Bunny. Confirm it on the computer.")
+        assert got is .Some(.Link { text: t }) && t == link
+        // Nothing more is taken: the listener is gone.
+        assert i.done && i.listener < 0
+        i.stop()
+    }
+}

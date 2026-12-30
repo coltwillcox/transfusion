@@ -16,6 +16,9 @@ msgstr ... en nog {count}
 msgid  A category needs a name
 msgstr Een categorie heeft een naam nodig
 
+msgid  A magnet link or info hash
+msgstr Een magnetlink of info-hash
+
 msgid  Active
 msgstr Actief
 
@@ -187,6 +190,9 @@ msgstr Wijzigen
 msgid  Checking
 msgstr Controleren
 
+msgid  Choose a .torrent file
+msgstr Kies een .torrent-bestand
+
 msgid  Choose a Block List
 msgstr Kies een blokkeerlijst
 
@@ -201,6 +207,9 @@ msgstr Client
 
 msgid  Close
 msgstr Sluiten
+
+msgid  Closes in {time}. What comes opens here, to confirm.
+msgstr Sluit over {time}. Wat binnenkomt opent hier, ter bevestiging.
 
 msgid  Clotted
 msgstr Gestold
@@ -228,6 +237,12 @@ msgstr Opmerking
 
 msgid  Content
 msgstr Inhoud
+
+msgid  Could not keep the phone's file in {path}
+msgstr Kon het bestand van de telefoon niet bewaren in {path}
+
+msgid  Could not listen for the phone
+msgstr Kon niet luisteren voor de telefoon
 
 msgid  Create
 msgstr Maken
@@ -361,6 +376,9 @@ msgstr Vrijdag
 
 msgid  From
 msgstr Van
+
+msgid  From the phone: {name}
+msgstr Van de telefoon: {name}
 
 msgid  Full bag
 msgstr Volle zak
@@ -539,8 +557,14 @@ msgstr Geen limiet
 msgid  No matches
 msgstr Geen resultaten
 
+msgid  No network address a phone could reach
+msgstr Geen netwerkadres dat een telefoon bereikt
+
 msgid  No peers connected
 msgstr Geen peers verbonden
+
+msgid  No random numbers for the link
+msgstr Geen willekeurige getallen voor de link
 
 msgid  no room
 msgstr geen ruimte
@@ -623,6 +647,9 @@ msgstr Opties
 msgid  Options: theme, background, hints, removing
 msgstr Opties: thema, achtergrond, tips, verwijderen
 
+msgid  Or a .torrent file:
+msgstr Of een .torrent-bestand:
+
 msgid  or paste a magnet link to add one
 msgstr of plak een magnetlink om er een toe te voegen
 
@@ -655,6 +682,12 @@ msgstr TOPUPLOAD
 
 msgid  Peers
 msgstr Peers
+
+msgid  Phone Link
+msgstr Telefoonlink
+
+msgid  Phone link: send a torrent from a phone
+msgstr Telefoonlink: stuur een torrent vanaf een telefoon
 
 msgid  Pick What to Share
 msgstr Kies wat je deelt
@@ -795,6 +828,9 @@ msgstr Bij afsluiten opgeslagen in
 msgid  Saved to
 msgstr Opgeslagen in
 
+msgid  Scan it with a phone on the same network:
+msgstr Scan met een telefoon op hetzelfde netwerk:
+
 msgid  Seed it when made
 msgstr Delen zodra hij klaar is
 
@@ -803,6 +839,18 @@ msgstr Seedt
 
 msgid  Seeds
 msgstr Seeds
+
+msgid  Send
+msgstr Versturen
+
+msgid  Send to Transfusion
+msgstr Naar Transfusion sturen
+
+msgid  Sending...
+msgstr Versturen...
+
+msgid  Sent: {name}. Confirm it on the computer.
+msgstr Verstuurd: {name}. Bevestig op de computer.
 
 msgid  Sequential download off: {torrents}
 msgstr Sequentieel downloaden uit: {torrents}
@@ -870,6 +918,9 @@ msgstr Snelheidslimieten van de gekozen torrents
 msgid  Stalled
 msgstr Vastgelopen
 
+msgid  Starting...
+msgstr Starten...
+
 msgid  Startup screen
 msgstr Startscherm
 
@@ -900,11 +951,20 @@ msgstr Labels
 msgid  Terminal's own
 msgstr Van de terminal
 
+msgid  That is not a .torrent file
+msgstr Dat is geen .torrent-bestand
+
+msgid  That is not a magnet link or info hash
+msgstr Dat is geen magnetlink of info-hash
+
 msgid  The default folder
 msgstr De standaardmap
 
 msgid  The name always shows
 msgstr De naam staat er altijd
+
+msgid  The phone link closed after 5 minutes
+msgstr De telefoonlink sloot na 5 minuten
 
 msgid  Theme
 msgstr Thema
@@ -933,6 +993,9 @@ msgstr Tot
 msgid  Toggle files
 msgstr Bestanden aan/uit
 
+msgid  Too big for a .torrent file
+msgstr Te groot voor een .torrent-bestand
+
 msgid  Torrent Speed Limits
 msgstr Snelheidslimieten van torrent
 
@@ -959,6 +1022,9 @@ msgstr Ontvangen
 
 msgid  Transfusing
 msgstr Transfusie
+
+msgid  Transfusion could not be reached
+msgstr Transfusion was niet bereikbaar
 
 msgid  Triage
 msgstr Triage

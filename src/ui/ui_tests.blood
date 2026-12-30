@@ -1548,3 +1548,34 @@ test "the Triage POST screen: off unless F11 says, counts the plasma, types each
     press(mut r, ["\x1b[3~"])
     assert !r.app.post_on && r.app.dialog == .Options
 }
+
+test "Alt+Shift+Q shows the phone link: the demo's address as a QR code, closing after five minutes" {
+    let r = transfusion.Runner.new()
+    press(mut r, ["\x1bQ"])
+    assert r.app.dialog == .Intake && r.app.intake_url == transfusion.DEMO_INTAKE_URL
+    assert r.app.intake_qr is .Some(q) && q.version == 4 && q.size == 33
+    let f = frame_of(mut r, 150, 42)
+    let s = f.buffer.plain()
+    assert s.contains("Phone Link") && s.contains(transfusion.DEMO_INTAKE_URL) && s.contains("Closes in 5:00")
+    // The code is drawn black on white, half a cell to a module.
+    let at = std.text.find(s, "▀") ?? 0
+    assert at > 0
+    // Time runs out: closed, and said.
+    for _ in 0..(transfusion.ui.INTAKE_MS / 1000) { r.app.tick(1000) }
+    assert r.app.dialog == .None && r.app.notice == "The phone link closed after 5 minutes"
+    // Esc closes it too.
+    press(mut r, ["\x1bQ", "\x1b"])
+    assert r.app.dialog == .None
+}
+
+test "what a phone sends opens the Add dialog, for Enter here" {
+    let r = transfusion.Runner.new()
+    press(mut r, ["\x1bQ"])
+    r.app.intake_took("magnet:?xt=urn:btih:dd8255ecdc7ca55fb0bbf81323d87062db1f6d1c&dn=Bunny", "Bunny")
+    assert r.app.dialog == .Add && r.app.add_source.starts_with("magnet:?xt=") && r.app.notice == "From the phone: Bunny"
+    // Without an address, the reason is shown instead of a code.
+    press(mut r, ["\x1b", "\x1bQ"])
+    r.app.intake_ready("", "No network address a phone could reach")
+    let s = screen(mut r, 150, 42)
+    assert s.contains("No network address a phone could reach") && !s.contains("▀")
+}

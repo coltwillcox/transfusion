@@ -16,6 +16,9 @@ msgstr ... in še {count}
 msgid  A category needs a name
 msgstr Kategorija potrebuje ime
 
+msgid  A magnet link or info hash
+msgstr Magnetna povezava ali info hash
+
 msgid  Active
 msgstr Dejavni
 
@@ -187,6 +190,9 @@ msgstr Spremeni
 msgid  Checking
 msgstr Preverjanje
 
+msgid  Choose a .torrent file
+msgstr Izberi datoteko .torrent
+
 msgid  Choose a Block List
 msgstr Izberite seznam blokiranih
 
@@ -201,6 +207,9 @@ msgstr Odjemalec
 
 msgid  Close
 msgstr Zapri
+
+msgid  Closes in {time}. What comes opens here, to confirm.
+msgstr Zapre se čez {time}. Kar pride, se odpre tukaj v potrditev.
 
 msgid  Clotted
 msgstr Strjeno
@@ -228,6 +237,12 @@ msgstr Komentar
 
 msgid  Content
 msgstr Vsebina
+
+msgid  Could not keep the phone's file in {path}
+msgstr Datoteke s telefona ni bilo mogoče shraniti v {path}
+
+msgid  Could not listen for the phone
+msgstr Ni mogoče poslušati za telefon
 
 msgid  Create
 msgstr Ustvari
@@ -363,6 +378,9 @@ msgstr Petek
 
 msgid  From
 msgstr Od
+
+msgid  From the phone: {name}
+msgstr S telefona: {name}
 
 msgid  Full bag
 msgstr Polna vrečka
@@ -541,8 +559,14 @@ msgstr Brez omejitve
 msgid  No matches
 msgstr Ni zadetkov
 
+msgid  No network address a phone could reach
+msgstr Ni omrežnega naslova, ki bi ga telefon dosegel
+
 msgid  No peers connected
 msgstr Noben peer ni povezan
+
+msgid  No random numbers for the link
+msgstr Ni naključnih števil za povezavo
 
 msgid  no room
 msgstr ni prostora
@@ -625,6 +649,9 @@ msgstr Možnosti
 msgid  Options: theme, background, hints, removing
 msgstr Možnosti: tema, ozadje, namigi, odstranjevanje
 
+msgid  Or a .torrent file:
+msgstr Ali datoteka .torrent:
+
 msgid  or paste a magnet link to add one
 msgstr ali prilepite magnetno povezavo, da ga dodate
 
@@ -657,6 +684,12 @@ msgstr NAJHITREJE GOR
 
 msgid  Peers
 msgstr Peeri
+
+msgid  Phone Link
+msgstr Povezava s telefonom
+
+msgid  Phone link: send a torrent from a phone
+msgstr Povezava s telefonom: pošlji torrent s telefona
 
 msgid  Pick What to Share
 msgstr Izberite, kaj delite
@@ -799,6 +832,9 @@ msgstr Ob izhodu se shrani v
 msgid  Saved to
 msgstr Shranjeno v
 
+msgid  Scan it with a phone on the same network:
+msgstr Skeniraj s telefonom v istem omrežju:
+
 msgid  Seed it when made
 msgstr Deli, ko bo ustvarjen
 
@@ -807,6 +843,18 @@ msgstr Deli
 
 msgid  Seeds
 msgstr Seedi
+
+msgid  Send
+msgstr Pošlji
+
+msgid  Send to Transfusion
+msgstr Pošlji v Transfusion
+
+msgid  Sending...
+msgstr Pošiljanje...
+
+msgid  Sent: {name}. Confirm it on the computer.
+msgstr Poslano: {name}. Potrdi na računalniku.
 
 msgid  Sequential download off: {torrents}
 msgstr Zaporedni prenos izklopljen: {torrents}
@@ -874,6 +922,9 @@ msgstr Omejitve hitrosti za izbrane torrente
 msgid  Stalled
 msgstr Zastal
 
+msgid  Starting...
+msgstr Zagon...
+
 msgid  Startup screen
 msgstr Začetni zaslon
 
@@ -904,11 +955,20 @@ msgstr Oznake
 msgid  Terminal's own
 msgstr Od terminala
 
+msgid  That is not a .torrent file
+msgstr To ni datoteka .torrent
+
+msgid  That is not a magnet link or info hash
+msgstr To ni magnetna povezava ali info hash
+
 msgid  The default folder
 msgstr Privzeta mapa
 
 msgid  The name always shows
 msgstr Ime je vedno prikazano
+
+msgid  The phone link closed after 5 minutes
+msgstr Povezava s telefonom se je zaprla po 5 minutah
 
 msgid  Theme
 msgstr Tema
@@ -937,6 +997,9 @@ msgstr Do
 msgid  Toggle files
 msgstr Datoteke da/ne
 
+msgid  Too big for a .torrent file
+msgstr Preveliko za datoteko .torrent
+
 msgid  Torrent Speed Limits
 msgstr Omejitve hitrosti torrenta
 
@@ -963,6 +1026,9 @@ msgstr Prejeto
 
 msgid  Transfusing
 msgstr Transfuzija
+
+msgid  Transfusion could not be reached
+msgstr Transfusion ni dosegljiv
 
 msgid  Triage
 msgstr Triaža

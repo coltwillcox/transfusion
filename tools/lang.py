@@ -85,7 +85,7 @@ def generate():
 # Where the interface's English is: calls that translate what they get, and
 # the lists of labels. `--ids` prints it all; `--check` also fails when
 # a language's file lacks any of it.
-SOURCES = ["src/ui/view.blood", "src/ui/app.blood", "src/ui/settings.blood", "src/ui/post.blood", "src/model/model.blood"]
+SOURCES = ["src/ui/view.blood", "src/ui/app.blood", "src/ui/settings.blood", "src/ui/post.blood", "src/ui/intake.blood", "src/model/model.blood"]
 CALLS = re.compile(r"\b(?:app\.(?:t|tf|tn|say|muted_line|field|checkbox|panel|dialog_box|field_label|limits_label)|small_table)\(")
 LISTS = {"STATUS_FILTERS": 1, "COLUMNS": 1, "OPTION_LABELS": 1, "BADGE_NAMES": 1, "HINTS": 2, "HELP_KEYS": 2,
          "PALETTE_COMMANDS": 3, "SCHEDULE_DAYS": 1, "LIMIT_LABELS": 1,
@@ -119,7 +119,8 @@ def wanted(s):
 EXTRA = ["PEAK DOWNLOAD", "PEAK UPLOAD", "MOST DONATED", "Working", "Not working", "Updating", "Not contacted",
          "Categories", "Path", "Priority", "always", "none", "hidden", "shown", "Colors",
          "For this session only", "Not saved: no folder for settings (is HOME set?)", "Not saved: fix or remove", "Saved on quit to", "Saved to",
-         "F2  a  paste", "v  right-click header", "Mouse", "unlimited", "Type to filter by name", "What it is, for whoever gets it", "Mixed; type or ↑↓ to set one", "None (↑↓ to choose)", "The default folder", "Space or comma between", "Hide"]
+         "F2  a  paste", "v  right-click header", "Mouse", "unlimited", "Type to filter by name", "What it is, for whoever gets it", "Mixed; type or ↑↓ to set one", "None (↑↓ to choose)", "The default folder", "Space or comma between", "Hide",
+         "No network address a phone could reach", "Could not listen for the phone", "No random numbers for the link", "Could not keep the phone's file in {path}"]
 
 
 def ids():

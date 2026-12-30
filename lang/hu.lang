@@ -16,6 +16,9 @@ msgstr ... és még {count}
 msgid  A category needs a name
 msgstr A kategóriának kell egy név
 
+msgid  A magnet link or info hash
+msgstr Egy magnet link vagy info hash
+
 msgid  Active
 msgstr Aktív
 
@@ -187,6 +190,9 @@ msgstr Módosítás
 msgid  Checking
 msgstr Ellenőrzés
 
+msgid  Choose a .torrent file
+msgstr Válassz egy .torrent fájlt
+
 msgid  Choose a Block List
 msgstr Tiltólista választása
 
@@ -201,6 +207,9 @@ msgstr Kliens
 
 msgid  Close
 msgstr Bezárás
+
+msgid  Closes in {time}. What comes opens here, to confirm.
+msgstr {time} múlva bezárul. Ami érkezik, itt nyílik meg jóváhagyásra.
 
 msgid  Clotted
 msgstr Alvadt
@@ -228,6 +237,12 @@ msgstr Megjegyzés
 
 msgid  Content
 msgstr Tartalom
+
+msgid  Could not keep the phone's file in {path}
+msgstr A telefon fájlját nem sikerült ide menteni: {path}
+
+msgid  Could not listen for the phone
+msgstr Nem sikerült figyelni a telefonra
 
 msgid  Create
 msgstr Létrehozás
@@ -361,6 +376,9 @@ msgstr Péntek
 
 msgid  From
 msgstr Ettől
+
+msgid  From the phone: {name}
+msgstr A telefonról: {name}
 
 msgid  Full bag
 msgstr Teli zsák
@@ -539,8 +557,14 @@ msgstr Nincs korlát
 msgid  No matches
 msgstr Nincs találat
 
+msgid  No network address a phone could reach
+msgstr Nincs olyan hálózati cím, amit egy telefon elér
+
 msgid  No peers connected
 msgstr Nincs kapcsolódó partner
+
+msgid  No random numbers for the link
+msgstr Nincsenek véletlen számok a linkhez
 
 msgid  no room
 msgstr nincs hely
@@ -623,6 +647,9 @@ msgstr Beállítások
 msgid  Options: theme, background, hints, removing
 msgstr Beállítások: téma, háttér, tippek, eltávolítás
 
+msgid  Or a .torrent file:
+msgstr Vagy egy .torrent fájl:
+
 msgid  or paste a magnet link to add one
 msgstr vagy illesszen be egy magnet hivatkozást
 
@@ -655,6 +682,12 @@ msgstr CSÚCS FELTÖLTÉS
 
 msgid  Peers
 msgstr Partnerek
+
+msgid  Phone Link
+msgstr Telefonos kapcsolat
+
+msgid  Phone link: send a torrent from a phone
+msgstr Telefonos kapcsolat: torrent küldése telefonról
 
 msgid  Pick What to Share
 msgstr Válaszd ki, mit osztasz meg
@@ -795,6 +828,9 @@ msgstr Kilépéskor mentve ide
 msgid  Saved to
 msgstr Ide mentve
 
+msgid  Scan it with a phone on the same network:
+msgstr Olvasd be egy telefonnal ugyanazon a hálózaton:
+
 msgid  Seed it when made
 msgstr Megosztás, ha elkészült
 
@@ -803,6 +839,18 @@ msgstr Seedel
 
 msgid  Seeds
 msgstr Seedek
+
+msgid  Send
+msgstr Küldés
+
+msgid  Send to Transfusion
+msgstr Küldés a Transfusionnek
+
+msgid  Sending...
+msgstr Küldés...
+
+msgid  Sent: {name}. Confirm it on the computer.
+msgstr Elküldve: {name}. Hagyd jóvá a számítógépen.
 
 msgid  Sequential download off: {torrents}
 msgstr Sorrendi letöltés ki: {torrents}
@@ -870,6 +918,9 @@ msgstr A kijelölt torrentek sebességkorlátai
 msgid  Stalled
 msgstr Elakadt
 
+msgid  Starting...
+msgstr Indul...
+
 msgid  Startup screen
 msgstr Indítóképernyő
 
@@ -900,11 +951,20 @@ msgstr Címkék
 msgid  Terminal's own
 msgstr A terminálé
 
+msgid  That is not a .torrent file
+msgstr Ez nem .torrent fájl
+
+msgid  That is not a magnet link or info hash
+msgstr Ez nem magnet link és nem info hash
+
 msgid  The default folder
 msgstr Az alapértelmezett mappa
 
 msgid  The name always shows
 msgstr A név mindig látszik
+
+msgid  The phone link closed after 5 minutes
+msgstr A telefonos kapcsolat 5 perc után bezárult
 
 msgid  Theme
 msgstr Téma
@@ -933,6 +993,9 @@ msgstr Eddig
 msgid  Toggle files
 msgstr Fájlok be/ki
 
+msgid  Too big for a .torrent file
+msgstr Túl nagy egy .torrent fájlhoz
+
 msgid  Torrent Speed Limits
 msgstr Torrent sebességkorlátai
 
@@ -959,6 +1022,9 @@ msgstr Kapott
 
 msgid  Transfusing
 msgstr Transzfúzió
+
+msgid  Transfusion could not be reached
+msgstr A Transfusion nem érhető el
 
 msgid  Triage
 msgstr Triázs

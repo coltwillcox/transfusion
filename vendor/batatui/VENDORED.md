@@ -18,6 +18,9 @@ exist only here; upstream has none of them:
   and `close`, with `run_app` now a loop over them. Transfusion runs the
   steps itself, because its engine does network and disk work between
   events, which `Application`'s methods (declaring no services) cannot.
+- Alt keys (`src/event.blood`): ESC and a printable key that come in the
+  same read are one key, `"\x1bQ"` for Alt+Shift+Q, as terminals send Alt;
+  upstream gives Esc and then the key.
 - Demos left out: the gallery, examples, theme, apps and `main` (`EXCLUDE`).
   The four widget examples in `src/widgets/` and their helpers are removed,
   `logo` moved into `mascot.blood` (the public `BatatuiLogo` needs it), and the

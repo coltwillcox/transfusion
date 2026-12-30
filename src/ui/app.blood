@@ -11,7 +11,7 @@ pub enum Focus { Sidebar, List, Details }
 pub enum Section { Status, Category, Tag, Tracker }
 
 @derive(Copy, Eq)
-pub enum DialogKind { None, Add, Remove, Help, Limits, Palette, Options, Columns, Donor, Automation, Browse, Quit, TorrentLimits, Create, IpFilter, Tags, EditCategory }
+pub enum DialogKind { None, Add, Remove, Help, Limits, Palette, Options, Columns, Donor, Automation, Browse, Quit, TorrentLimits, Create, IpFilter, Tags, EditCategory, Intake }
 
 /// Status filters. As in qBittorrent they overlap: Full bag counts every
 /// complete torrent, so it includes Donating.
@@ -97,6 +97,13 @@ pub struct App {
     /// how long so far.
     pub post_screen: bool = false,
     pub post_on: bool = false,
+    /// The phone intake: asked for (the runner starts it), its address and
+    /// code, why it could not start, and how long it has left.
+    pub intake_want: bool = false,
+    pub intake_url: str = "",
+    pub intake_error: str = "",
+    pub intake_qr: Option<transfusion.net.Qr> = .None,
+    pub intake_left_ms: u64 = 0,
     pub post_ms: u64 = 0,
     /// The IP block list's path ("" for none) and whether it is used.
     pub ip_filter: str = "",
@@ -641,6 +648,7 @@ pub fn key_name(k: str) -> str {
         "\x0f" => "C-O",
         "\x0e" => "C-N",
         "\x1b." => "A-.",
+        "\x1bQ" => "A-Q",
         _ => k.clone(),
     }
 }
@@ -677,6 +685,7 @@ pub fn App.key(mut app: App, raw: str) -> batatui.Action {
         .IpFilter => { app.filter_key(k); return .Redraw }
         .Tags => { app.tags_key(k); return .Redraw }
         .EditCategory => { app.edit_category_key(k); return .Redraw }
+        .Intake => { app.intake_key(k); return .Redraw }
         .Automation => { app.automation_key(k); return .Redraw }
         .Browse => { app.browse_key(k); return .Redraw }
         // q or F10 again, y or Enter quits; anything else stays.
@@ -723,6 +732,7 @@ pub fn App.key(mut app: App, raw: str) -> batatui.Action {
         }
         "F1" | "?" => app.dialog = .Help,
         "F2" | "a" => app.open_add(""),
+        "A-Q" => app.open_intake(),
         "F3" | "C-O" => app.open_browse(false),
         "C-N" => { app.dialog = .Create }
         "F4" | "p" => app.act("pause"),
@@ -1574,7 +1584,7 @@ pub struct PaletteItem {
 }
 
 /// Label, the key shown, and the key replayed.
-pub const PALETTE_COMMANDS: [str; 87] = [
+pub const PALETTE_COMMANDS: [str; 90] = [
     "Add a torrent", "F2", "F2",
     "Open a .torrent file from a folder", "F3", "F3",
     "Create a torrent from a file or folder", "Ctrl+N", "C-N",
@@ -1594,6 +1604,7 @@ pub const PALETTE_COMMANDS: [str; 87] = [
     "Speed limits for the selected torrents", "L", "L",
     "Category and tags of the selected torrents", "e", "e",
     "Automation: move when done, watch folder, command", "F7", "F7",
+    "Phone link: send a torrent from a phone", "Alt+Shift+Q", "A-Q",
     "Options", "F11", "F11",
     "Columns", "v", "v",
     "Donor card: lifetime totals, awards, high scores", "b", "b",
@@ -2073,6 +2084,7 @@ pub fn App.mouse(mut app: App, button: u64, x: u64, y: u64, released: bool) -> b
 pub fn App.tick(mut app: App, ms: u64) {
     app.clock_ms = app.clock_ms + ms
     app.post_tick(ms)
+    app.intake_tick(ms)
     app.notice_ms = batatui.sub(app.notice_ms, ms)
     if app.notice_ms == 0 { app.notice = "" }
 }

@@ -16,6 +16,9 @@ msgstr ... και {count} ακόμη
 msgid  A category needs a name
 msgstr Μια κατηγορία χρειάζεται όνομα
 
+msgid  A magnet link or info hash
+msgstr Ένας σύνδεσμος magnet ή info hash
+
 msgid  Active
 msgstr Ενεργά
 
@@ -187,6 +190,9 @@ msgstr Αλλαγή
 msgid  Checking
 msgstr Έλεγχος
 
+msgid  Choose a .torrent file
+msgstr Επιλέξτε αρχείο .torrent
+
 msgid  Choose a Block List
 msgstr Επιλογή λίστας αποκλεισμού
 
@@ -201,6 +207,9 @@ msgstr Πρόγραμμα
 
 msgid  Close
 msgstr Κλείσιμο
+
+msgid  Closes in {time}. What comes opens here, to confirm.
+msgstr Κλείνει σε {time}. Ό,τι έρθει ανοίγει εδώ, για επιβεβαίωση.
 
 msgid  Clotted
 msgstr Θρόμβος
@@ -228,6 +237,12 @@ msgstr Σχόλιο
 
 msgid  Content
 msgstr Περιεχόμενο
+
+msgid  Could not keep the phone's file in {path}
+msgstr Το αρχείο του τηλεφώνου δεν αποθηκεύτηκε στο {path}
+
+msgid  Could not listen for the phone
+msgstr Αδύνατη η αναμονή για το τηλέφωνο
 
 msgid  Create
 msgstr Δημιουργία
@@ -361,6 +376,9 @@ msgstr Παρασκευή
 
 msgid  From
 msgstr Από
+
+msgid  From the phone: {name}
+msgstr Από το τηλέφωνο: {name}
 
 msgid  Full bag
 msgstr Γεμάτη ασκός
@@ -539,8 +557,14 @@ msgstr Χωρίς όριο
 msgid  No matches
 msgstr Κανένα αποτέλεσμα
 
+msgid  No network address a phone could reach
+msgstr Καμία διεύθυνση δικτύου που να φτάνει ένα τηλέφωνο
+
 msgid  No peers connected
 msgstr Κανένας ομότιμος συνδεδεμένος
+
+msgid  No random numbers for the link
+msgstr Δεν υπάρχουν τυχαίοι αριθμοί για τον σύνδεσμο
 
 msgid  no room
 msgstr χωρίς χώρο
@@ -623,6 +647,9 @@ msgstr Επιλογές
 msgid  Options: theme, background, hints, removing
 msgstr Επιλογές: θέμα, φόντο, υποδείξεις, αφαίρεση
 
+msgid  Or a .torrent file:
+msgstr Ή ένα αρχείο .torrent:
+
 msgid  or paste a magnet link to add one
 msgstr ή επικολλήστε έναν σύνδεσμο magnet για προσθήκη
 
@@ -655,6 +682,12 @@ msgstr ΜΕΓΙΣΤΗ ΑΠΟΣΤΟΛΗ
 
 msgid  Peers
 msgstr Ομότιμοι
+
+msgid  Phone Link
+msgstr Σύνδεση τηλεφώνου
+
+msgid  Phone link: send a torrent from a phone
+msgstr Σύνδεση τηλεφώνου: στείλτε torrent από τηλέφωνο
 
 msgid  Pick What to Share
 msgstr Επιλέξτε τι θα διαμοιραστεί
@@ -795,6 +828,9 @@ msgstr Αποθηκεύεται κατά την έξοδο στο
 msgid  Saved to
 msgstr Αποθηκεύεται στο
 
+msgid  Scan it with a phone on the same network:
+msgstr Σαρώστε με τηλέφωνο στο ίδιο δίκτυο:
+
 msgid  Seed it when made
 msgstr Διαμοιρασμός μόλις γίνει
 
@@ -803,6 +839,18 @@ msgstr Διαμοιρασμός
 
 msgid  Seeds
 msgstr Πηγές
+
+msgid  Send
+msgstr Αποστολή
+
+msgid  Send to Transfusion
+msgstr Αποστολή στο Transfusion
+
+msgid  Sending...
+msgstr Αποστολή...
+
+msgid  Sent: {name}. Confirm it on the computer.
+msgstr Στάλθηκε: {name}. Επιβεβαιώστε στον υπολογιστή.
 
 msgid  Sequential download off: {torrents}
 msgstr Σειριακή λήψη ανενεργή: {torrents}
@@ -870,6 +918,9 @@ msgstr Όρια ταχύτητας για τα επιλεγμένα torrent
 msgid  Stalled
 msgstr Κολλημένο
 
+msgid  Starting...
+msgstr Εκκίνηση...
+
 msgid  Startup screen
 msgstr Οθόνη εκκίνησης
 
@@ -900,11 +951,20 @@ msgstr Ετικέτες
 msgid  Terminal's own
 msgstr Του τερματικού
 
+msgid  That is not a .torrent file
+msgstr Αυτό δεν είναι αρχείο .torrent
+
+msgid  That is not a magnet link or info hash
+msgstr Αυτό δεν είναι σύνδεσμος magnet ούτε info hash
+
 msgid  The default folder
 msgstr Ο προεπιλεγμένος φάκελος
 
 msgid  The name always shows
 msgstr Το όνομα φαίνεται πάντα
+
+msgid  The phone link closed after 5 minutes
+msgstr Η σύνδεση τηλεφώνου έκλεισε μετά από 5 λεπτά
 
 msgid  Theme
 msgstr Θέμα
@@ -933,6 +993,9 @@ msgstr Έως
 msgid  Toggle files
 msgstr Αρχεία ναι/όχι
 
+msgid  Too big for a .torrent file
+msgstr Πολύ μεγάλο για αρχείο .torrent
+
 msgid  Torrent Speed Limits
 msgstr Όρια ταχύτητας torrent
 
@@ -959,6 +1022,9 @@ msgstr Ελήφθη
 
 msgid  Transfusing
 msgstr Μετάγγιση
+
+msgid  Transfusion could not be reached
+msgstr Το Transfusion δεν ήταν προσβάσιμο
 
 msgid  Triage
 msgstr Διαλογή
