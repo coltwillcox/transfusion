@@ -176,7 +176,7 @@ F1 lists them all inside Transfusion.
 | `F8` / `Del` / `d` | Remove (`D` or `Shift+Del`: with files) |
 | `F7` | Automation: move when done, watch folder, command |
 | `F9` / `t` | Speed limits / alternative limits on or off |
-| `L` | Speed limits of their own for the selected torrents |
+| `L` / `l` | Speed limits of their own for the selected torrents |
 | `F11` | Options |
 | `C` | Columns |
 | `b` | Donor card |
@@ -187,7 +187,7 @@ F1 lists them all inside Transfusion.
 | `←` `→` / `[` `]` | Details tabs |
 | `<` `>` / `r` | Sort by another column / reverse |
 | `i` / `Enter` | Show or hide details |
-| `q` / `F10` | Quit (asks first, unless F11 says not to; `Ctrl+C` quits at once) |
+| `q` / `Q` / `F10` | Quit (asks first, unless F11 says not to; `Ctrl+C` quits at once) |
 
 ---
 

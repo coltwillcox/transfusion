@@ -618,7 +618,7 @@ pub fn App.key(mut app: App, raw: str) -> batatui.Action {
         .Browse => { app.browse_key(k); return .Redraw }
         // q or F10 again, y or Enter quits; anything else stays.
         .Quit => {
-            if k == "Enter" || k == "y" || k == "Y" || k == "q" || k == "F10" { return .Quit }
+            if k == "Enter" || k == "y" || k == "Y" || k == "q" || k == "Q" || k == "F10" { return .Quit }
             app.dialog = .None
             return .Redraw
         }
@@ -654,7 +654,7 @@ pub fn App.key(mut app: App, raw: str) -> batatui.Action {
     let page: i64 = batatui.max(1, batatui.sub(app.table_area.h, 2)).to_i64()
     let list = app.focus != .Sidebar
     match k {
-        "q" | "F10" => {
+        "q" | "Q" | "F10" => {
             if !app.confirm_quit { return .Quit }
             app.dialog = .Quit
         }
@@ -670,7 +670,7 @@ pub fn App.key(mut app: App, raw: str) -> batatui.Action {
         "BackTab" => app.focus = match app.focus { .Sidebar => if app.show_details { .Details } else { .List }, .List => .Sidebar, .Details => .List },
         "\x13" | "/" => app.searching = true,
         "F9" => app.open_limits(),
-        "L" => app.open_own_limits(),
+        "L" | "l" => app.open_own_limits(),
         "F7" => app.open_automation(),
         "C-P" => app.open_palette(),
         "F11" => { app.options_cursor = 0; app.dialog = .Options },
