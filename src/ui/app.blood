@@ -11,7 +11,7 @@ pub enum Focus { Sidebar, List, Details }
 pub enum Section { Status, Category, Tag, Tracker }
 
 @derive(Copy, Eq)
-pub enum DialogKind { None, Add, Remove, Help, Limits, Palette, Options, Columns, Donor, Automation }
+pub enum DialogKind { None, Add, Remove, Help, Limits, Palette, Options, Columns, Donor, Automation, Browse }
 
 /// Status filters. As in qBittorrent they overlap: Full bag counts every
 /// complete torrent, so it includes Donating.
@@ -127,6 +127,9 @@ pub struct App {
     pub dialog: DialogKind = .None,
     pub add_source: str = "",
     pub add_path: str = "",
+    /// Several .torrent files picked in the browser at once, added together;
+    /// typing a source of its own clears them.
+    pub add_many: Vec<str> = [],
     pub add_paused: bool = false,
     /// 0 source, 1 save path, 2 the "on ice" checkbox.
     pub add_field: u64 = 0,
@@ -136,6 +139,29 @@ pub struct App {
     /// upload (KiB/s as typed), then the "use alternative" box.
     pub limit_inputs: Vec<str> = ["", "", "", ""],
     pub limits_field: u64 = 0,
+    /// The Open Torrent browser: the folder shown, the cursor and first row
+    /// shown (in the filtered view), what is typed to filter by name,
+    /// whether hidden entries show, the files marked (full paths, in any
+    /// folder), whether it came from the Add dialog (and goes back to it),
+    /// the preview of the file under the cursor, and the last click (for a
+    /// double click). The folder to start in is kept between runs.
+    pub browse: transfusion.model.Listing = transfusion.model.Listing {},
+    pub browse_cursor: u64 = 0,
+    pub browse_offset: u64 = 0,
+    pub browse_filter: str = "",
+    pub browse_hidden: bool = false,
+    pub browse_marked: Vec<str> = [],
+    pub browse_from_add: bool = false,
+    pub browse_preview: Option<transfusion.model.Preview> = .None,
+    pub browse_area: batatui.Rect = batatui.Rect {},
+    /// The row clicked last (1 + its place; 0 for none) and when.
+    pub browse_click_row: u64 = 0,
+    pub browse_click_ms: u64 = 0,
+    pub open_folder: str = "",
+    /// What the browser wants from the disk, for the runner to answer: a
+    /// folder to list ("" for where it starts), a file to preview.
+    pub browse_want: Option<str> = .None,
+    pub preview_want: Option<str> = .None,
     /// What happens on its own, and the Automation dialog's copy while it
     /// is edited (move to, watch folder, run; as typed) with its focus.
     pub automation: transfusion.model.Automation = transfusion.model.Automation {},
@@ -484,6 +510,7 @@ pub fn App.open_add(mut app: App, source: str) {
     app.add_path = ""
     app.add_paused = false
     app.add_field = 0
+    app.add_many = []
 }
 
 pub fn App.open_remove(mut app: App, with_files: bool) {
@@ -548,6 +575,8 @@ pub fn key_name(k: str) -> str {
         "\x15" => "C-U",
         "\x10" => "C-P",
         "\x01" => "C-A",
+        "\x0f" => "C-O",
+        "\x1b." => "A-.",
         _ => k.clone(),
     }
 }
@@ -579,6 +608,7 @@ pub fn App.key(mut app: App, raw: str) -> batatui.Action {
         .Remove => { app.remove_key(k); return .Redraw }
         .Limits => { app.limits_key(k); return .Redraw }
         .Automation => { app.automation_key(k); return .Redraw }
+        .Browse => { app.browse_key(k); return .Redraw }
         .Palette => return app.palette_key(k),
         .Options => { app.options_key(k); return .Redraw }
         .Columns => { app.columns_key(k); return .Redraw }
@@ -614,6 +644,7 @@ pub fn App.key(mut app: App, raw: str) -> batatui.Action {
         "q" | "F10" => return .Quit,
         "F1" | "?" => app.dialog = .Help,
         "F2" | "a" => app.open_add(""),
+        "F3" | "C-O" => app.open_browse(false),
         "F4" | "p" => app.act("pause"),
         "F5" | "s" => app.act("resume"),
         "F6" | "c" => app.act("recheck"),
@@ -667,7 +698,16 @@ pub fn App.add_key(mut app: App, k: str) {
         "Esc" => app.dialog = .None,
         "Tab" => app.add_field = (app.add_field + 1) % 3,
         "BackTab" => app.add_field = (app.add_field + 2) % 3,
+        "C-O" => app.open_browse(true),
         "Enter" => {
+            if app.add_many.len() > 0 {
+                let path = std.text.trim(app.add_path)
+                for src in app.add_many { app.outbox.push(.Add { source: src.clone(), save_path: path.clone(), paused: app.add_paused }) }
+                app.say(app.with_count("Added {torrents}", app.add_many.len()), false)
+                app.add_many = []
+                app.dialog = .None
+                return
+            }
             let source = std.text.trim(app.add_source)
             if source == "" { app.say("Paste a magnet link, URL, info hash or .torrent path", true); return }
             app.outbox.push(.Add { source: source.clone(), save_path: std.text.trim(app.add_path), paused: app.add_paused })
@@ -675,10 +715,11 @@ pub fn App.add_key(mut app: App, k: str) {
             app.dialog = .None
         }
         "Backspace" => {
-            if app.add_field == 0 { app.add_source = drop_last(app.add_source) }
+            if app.add_field == 0 && app.add_many.len() > 0 { app.add_many = [] }
+            else if app.add_field == 0 { app.add_source = drop_last(app.add_source) }
             else if app.add_field == 1 { app.add_path = drop_last(app.add_path) }
         }
-        "C-U" => { if app.add_field == 0 { app.add_source = "" } else if app.add_field == 1 { app.add_path = "" } }
+        "C-U" => { if app.add_field == 0 { app.add_source = ""; app.add_many = [] } else if app.add_field == 1 { app.add_path = "" } }
         " " => {
             if app.add_field == 2 { app.add_paused = !app.add_paused }
             else { app.type_text(" ") }
@@ -688,7 +729,195 @@ pub fn App.add_key(mut app: App, k: str) {
 }
 
 pub fn App.type_text(mut app: App, s: str) {
-    if app.add_field == 0 { app.add_source.push(s) } else if app.add_field == 1 { app.add_path.push(s) }
+    if app.add_field == 0 {
+        // A source typed by hand replaces the files picked.
+        if app.add_many.len() > 0 { app.add_many = []; app.add_source = "" }
+        app.add_source.push(s)
+    } else if app.add_field == 1 { app.add_path.push(s) }
+}
+
+// ---------------------------------------------------------------- browser
+
+/// Open the browser where it was left (or the start folder); from the Add
+/// dialog it goes back there with what was picked.
+pub fn App.open_browse(mut app: App, from_add: bool) {
+    app.browse_from_add = from_add
+    app.browse_filter = ""
+    app.browse_marked = []
+    app.browse_cursor = 0
+    app.browse_offset = 0
+    app.browse_preview = .None
+    app.browse_want = .Some(app.open_folder.clone())
+    app.dialog = .Browse
+}
+
+/// The listing's entries the browser shows, by index: hidden ones only when
+/// asked, and those matching what is typed.
+pub fn App.browse_view(app: App) -> Vec<u64> {
+    let out: Vec<u64> = []
+    for k in 0..app.browse.entries.len() {
+        let e = app.browse.entries[k]
+        if e.hidden && !app.browse_hidden { continue }
+        if app.browse_filter != "" && match_positions(e.name, app.browse_filter) is .None { continue }
+        out.push(k)
+    }
+    out
+}
+
+/// The full path of entry `k` of the listing.
+pub fn App.browse_path(app: App, k: u64) -> str {
+    let name = app.browse.entries[k].name
+    if app.browse.dir == transfusion.model.DRIVES { return name.clone() }
+    std.path.join_in(std.path.host_flavor(), app.browse.dir, name)
+}
+
+/// The entry under the cursor, as an index into the listing.
+pub fn App.browse_at(app: App) -> Option<u64> {
+    let view = app.browse_view()
+    if app.browse_cursor < view.len() { .Some(view[app.browse_cursor]) } else { .None }
+}
+
+/// A listing from the runner: shown, with the cursor on `select` if named.
+pub fn App.take_listing(mut app: App, move l: transfusion.model.Listing) {
+    let came_from = app.browse.dir.clone()
+    app.browse = l
+    app.browse_cursor = 0
+    app.browse_offset = 0
+    // Going up puts the cursor on the folder just left.
+    for i in 0..app.browse_view().len() {
+        let k = app.browse_view()[i]
+        if app.browse_path(k) == came_from { app.browse_cursor = i }
+    }
+    app.browse_settle()
+}
+
+pub fn App.take_preview(mut app: App, move p: transfusion.model.Preview) {
+    // One for a file the cursor has left is dropped.
+    if app.browse_at() is .Some(k) {
+        if app.browse_path(k) == p.path { app.browse_preview = .Some(p) }
+    }
+}
+
+/// After a move: the cursor in range, and the preview asked for if the
+/// file under it has none.
+pub fn App.browse_settle(mut app: App) {
+    let n = app.browse_view().len()
+    if app.browse_cursor >= n { app.browse_cursor = if n == 0 { 0 } else { n - 1 } }
+    match app.browse_at() {
+        .Some(k) => if !app.browse.entries[k].dir {
+            let path = app.browse_path(k)
+            let have = match app.browse_preview { .Some(p) => p.path == path, .None => false }
+            if !have { app.browse_preview = .None; app.preview_want = .Some(path) }
+        } else { app.browse_preview = .None },
+        .None => app.browse_preview = .None,
+    }
+}
+
+priv fn App.browse_move(mut app: App, delta: i64) {
+    let n = app.browse_view().len()
+    if n == 0 { return }
+    let pos = app.browse_cursor.to_i64() + delta
+    app.browse_cursor = if pos < 0 { 0 } else if pos >= n.to_i64() { n - 1 } else { pos.to_u64() }
+}
+
+/// Into a folder, or with a file (or the marked ones) to the Add dialog.
+pub fn App.browse_open(mut app: App) {
+    let k = match app.browse_at() { .Some(k) => k, .None => return }
+    let path = app.browse_path(k)
+    if app.browse.entries[k].dir {
+        app.browse_filter = ""
+        app.browse_want = .Some(path)
+        return
+    }
+    let picked: Vec<str> = if app.browse_marked.len() > 0 { app.browse_marked.clone() } else { [path] }
+    app.open_folder = app.browse.dir.clone()
+    if !app.browse_from_add { app.open_add("") }
+    app.dialog = .Add
+    if picked.len() == 1 {
+        app.add_many = []
+        app.add_source = picked[0].clone()
+    } else {
+        app.add_many = picked
+        app.add_source = ""
+    }
+    // On to where it is saved.
+    app.add_field = 1
+    app.browse_marked = []
+}
+
+pub fn App.browse_up(mut app: App) {
+    if app.browse.up == "" { return }
+    app.browse_filter = ""
+    app.browse_want = .Some(app.browse.up.clone())
+}
+
+/// Put the cursor back on entry `k` of the listing, if it shows.
+priv fn App.browse_hold(mut app: App, k: Option<u64>) {
+    let view = app.browse_view()
+    if k is .Some(i) { for p in 0..view.len() { if view[p] == i { app.browse_cursor = p } } }
+}
+
+pub fn App.browse_key(mut app: App, k: str) {
+    let held = app.browse_at()
+    match k {
+        "Esc" => {
+            // A wider filter keeps the cursor where it was.
+            if app.browse_filter != "" { app.browse_filter = ""; app.browse_hold(held) }
+            else { app.dialog = if app.browse_from_add { .Add } else { .None } }
+        }
+        "Up" => app.browse_move(-1),
+        "Down" => app.browse_move(1),
+        "PgUp" => app.browse_move(-10),
+        "PgDn" => app.browse_move(10),
+        "Home" => app.browse_cursor = 0,
+        "End" => app.browse_move(1_000_000),
+        "Enter" => app.browse_open(),
+        "Right" => if app.browse_at() is .Some(i) { if app.browse.entries[i].dir { app.browse_open() } },
+        "Left" => app.browse_up(),
+        "Backspace" => if app.browse_filter != "" { app.browse_filter = drop_last(app.browse_filter); app.browse_hold(held) } else { app.browse_up() },
+        "C-U" => { app.browse_filter = ""; app.browse_hold(held) }
+        "A-." => app.browse_hidden = !app.browse_hidden,
+        " " => if app.browse_at() is .Some(i) {
+            if !app.browse.entries[i].dir {
+                let path = app.browse_path(i)
+                if app.browse_marked.contains(path) {
+                    let keep: Vec<str> = []
+                    for m in app.browse_marked { if m != path { keep.push(m.clone()) } }
+                    app.browse_marked = keep
+                } else { app.browse_marked.push(path) }
+            }
+            app.browse_move(1)
+        },
+        _ => {
+            if k == "~" && app.browse_filter == "" { app.browse_want = .Some("~"); return }
+            if printable(k) { app.browse_filter.push(k); app.browse_cursor = 0 }
+        }
+    }
+    app.browse_settle()
+}
+
+/// The wheel scrolls; a click picks a row, a second on it opens it.
+pub fn App.browse_mouse(mut app: App, button: u64, x: u64, y: u64) -> batatui.Action {
+    if button == 64 || button == 65 {
+        app.browse_move(if button == 64 { -3 } else { 3 })
+        app.browse_settle()
+        return .Redraw
+    }
+    if button != 0 { return .Continue }
+    let a = app.browse_area
+    if !a.contains(x, y) { app.dialog = if app.browse_from_add { .Add } else { .None }; return .Redraw }
+    let pos = app.browse_offset + y - a.y
+    if pos >= app.browse_view().len() { return .Continue }
+    let again = app.browse_click_row == pos + 1 && app.clock_ms - app.browse_click_ms <= 500
+    app.browse_cursor = pos
+    app.browse_click_row = pos + 1
+    app.browse_click_ms = app.clock_ms
+    if again {
+        app.browse_click_row = 0
+        app.browse_open()
+    }
+    app.browse_settle()
+    .Redraw
 }
 
 pub fn App.remove_key(mut app: App, k: str) {
@@ -879,8 +1108,9 @@ pub struct PaletteItem {
 }
 
 /// Label, the key shown, and the key replayed.
-pub const PALETTE_COMMANDS: [str; 75] = [
+pub const PALETTE_COMMANDS: [str; 78] = [
     "Add a torrent", "F2", "F2",
+    "Open a .torrent file from a folder", "F3", "F3",
     "Pause (on ice)", "F4", "F4",
     "Resume", "F5", "F5",
     "Recheck (blood test)", "F6", "F6",
@@ -1240,6 +1470,7 @@ pub fn App.mouse(mut app: App, button: u64, x: u64, y: u64, released: bool) -> b
     if released { return .Continue }
     if app.dialog == .Palette { return app.palette_mouse(button, x, y) }
     if app.dialog == .Options { return app.options_mouse(button, x, y) }
+    if app.dialog == .Browse { return app.browse_mouse(button, x, y) }
     if app.dialog == .Columns { return app.columns_mouse(button, x, y) }
     if app.dialog != .None {
         if app.dialog == .Help { app.dialog = .None; return .Redraw }

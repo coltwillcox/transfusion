@@ -46,6 +46,9 @@ msgstr Fișierele .torrent adăugate sunt redenumite în .torrent.added
 msgid  Added {name}
 msgstr Adăugat: {name}
 
+msgid  Added {torrents}
+msgstr Adăugat: {torrents}
+
 msgid  Address
 msgstr Adresă
 
@@ -124,11 +127,17 @@ msgstr Analiză de sânge: {torrents}
 msgid  Bronze
 msgstr Bronz
 
+msgid  Browse
+msgstr Răsfoiește
+
 msgid  C  right-click header
 msgstr C  clic dreapta pe antet
 
 msgid  Cancel
 msgstr Anulează
+
+msgid  Cannot read this folder: {why}
+msgstr Dosarul nu poate fi citit: {why}
 
 msgid  Categories
 msgstr Categorii
@@ -225,6 +234,9 @@ msgstr Descărcare
 msgid  Downloading
 msgstr Descarcă
 
+msgid  Drives
+msgstr Unități
+
 msgid  Error
 msgstr Eroare
 
@@ -242,6 +254,9 @@ msgstr F2  a  lipește
 
 msgid  Fetching metadata
 msgstr Obține metadate
+
+msgid  Files
+msgstr Fișiere
 
 msgid  Filters
 msgstr Filtre
@@ -429,6 +444,9 @@ msgstr Câmpul următor
 msgid  Next: {award} at {bytes} donated
 msgstr Următoarea: {award} la {bytes} donați
 
+msgid  No folders or .torrent files here
+msgstr Niciun dosar sau fișier .torrent aici
+
 msgid  No limit
 msgstr Fără limită
 
@@ -452,6 +470,9 @@ msgstr niciuna
 
 msgid  Normal
 msgstr Normală
+
+msgid  Not a torrent: {why}
+msgstr Nu e torrent: {why}
 
 msgid  Not contacted
 msgstr Necontactat
@@ -486,6 +507,15 @@ msgstr La gheață: {torrents}
 msgid  Only for files
 msgstr Doar cu fișiere
 
+msgid  Open
+msgstr Deschide
+
+msgid  Open a .torrent file from a folder
+msgstr Deschide un fișier .torrent dintr-un dosar
+
+msgid  Open Torrent
+msgstr Deschide torrent
+
 msgid  Options
 msgstr Opțiuni
 
@@ -497,6 +527,9 @@ msgstr sau lipiți un link magnet pentru a adăuga unul
 
 msgid  Painted
 msgstr Pictat
+
+msgid  Parent folder
+msgstr Dosarul părinte
 
 msgid  Paste a magnet link, URL, info hash or .torrent path
 msgstr Lipiți un link magnet, URL, info hash sau calea unui .torrent
@@ -545,6 +578,9 @@ msgstr Fila de detalii anterioară / următoare
 
 msgid  Priority
 msgstr Prioritate
+
+msgid  Private torrent
+msgstr Torrent privat
 
 msgid  Progress
 msgstr Progres
@@ -758,6 +794,9 @@ msgstr Triaj
 msgid  Tuesday
 msgstr Marți
 
+msgid  Type to filter by name
+msgstr Scrie ca să filtrezi după nume
+
 msgid  Uncategorized
 msgstr Fără categorie
 
@@ -814,6 +853,14 @@ msgstr {column} ascunsă
 
 msgid  {column} shown
 msgstr {column} afișată
+
+msgid  {count} .torrent file
+msgstr[one]   {count} fișier .torrent
+msgstr[few]   {count} fișiere .torrent
+msgstr[other] {count} de fișiere .torrent
+
+msgid  {count} marked
+msgstr {count} marcate
 
 msgid  {count} torrent
 msgstr[one]   {count} torrent

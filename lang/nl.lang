@@ -46,6 +46,9 @@ msgstr Toegevoegde .torrent-bestanden heten daarna .torrent.added
 msgid  Added {name}
 msgstr {name} toegevoegd
 
+msgid  Added {torrents}
+msgstr Toegevoegd: {torrents}
+
 msgid  Address
 msgstr Adres
 
@@ -124,11 +127,17 @@ msgstr Bloedtest: {torrents}
 msgid  Bronze
 msgstr Brons
 
+msgid  Browse
+msgstr Bladeren
+
 msgid  C  right-click header
 msgstr C  rechtsklik op kop
 
 msgid  Cancel
 msgstr Annuleren
+
+msgid  Cannot read this folder: {why}
+msgstr Kan deze map niet lezen: {why}
 
 msgid  Categories
 msgstr Categorieën
@@ -224,6 +233,9 @@ msgstr Download
 msgid  Downloading
 msgstr Downloadt
 
+msgid  Drives
+msgstr Stations
+
 msgid  Error
 msgstr Fout
 
@@ -241,6 +253,9 @@ msgstr F2  a  plakken
 
 msgid  Fetching metadata
 msgstr Metadata ophalen
+
+msgid  Files
+msgstr Bestanden
 
 msgid  Filters
 msgstr Filters
@@ -428,6 +443,9 @@ msgstr Volgend veld
 msgid  Next: {award} at {bytes} donated
 msgstr Volgende: {award} bij {bytes} gedoneerd
 
+msgid  No folders or .torrent files here
+msgstr Geen mappen of .torrent-bestanden hier
+
 msgid  No limit
 msgstr Geen limiet
 
@@ -451,6 +469,9 @@ msgstr geen
 
 msgid  Normal
 msgstr Normaal
+
+msgid  Not a torrent: {why}
+msgstr Geen torrent: {why}
 
 msgid  Not contacted
 msgstr Niet benaderd
@@ -485,6 +506,15 @@ msgstr Op ijs: {torrents}
 msgid  Only for files
 msgstr Alleen met bestanden
 
+msgid  Open
+msgstr Openen
+
+msgid  Open a .torrent file from a folder
+msgstr Een .torrent-bestand uit een map openen
+
+msgid  Open Torrent
+msgstr Torrent openen
+
 msgid  Options
 msgstr Opties
 
@@ -496,6 +526,9 @@ msgstr of plak een magnetlink om er een toe te voegen
 
 msgid  Painted
 msgstr Geschilderd
+
+msgid  Parent folder
+msgstr Bovenliggende map
 
 msgid  Paste a magnet link, URL, info hash or .torrent path
 msgstr Plak een magnetlink, URL, info-hash of .torrent-pad
@@ -544,6 +577,9 @@ msgstr Vorig / volgend detailtabblad
 
 msgid  Priority
 msgstr Prioriteit
+
+msgid  Private torrent
+msgstr Privétorrent
 
 msgid  Progress
 msgstr Voortgang
@@ -756,6 +792,9 @@ msgstr Triage
 msgid  Tuesday
 msgstr Dinsdag
 
+msgid  Type to filter by name
+msgstr Typ om op naam te filteren
+
 msgid  Uncategorized
 msgstr Zonder categorie
 
@@ -812,6 +851,13 @@ msgstr {column} verborgen
 
 msgid  {column} shown
 msgstr {column} getoond
+
+msgid  {count} .torrent file
+msgstr[one]   {count} .torrent-bestand
+msgstr[other] {count} .torrent-bestanden
+
+msgid  {count} marked
+msgstr {count} gemarkeerd
 
 msgid  {count} torrent
 msgstr[one]   {count} torrent

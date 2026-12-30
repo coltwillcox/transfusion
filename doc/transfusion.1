@@ -111,6 +111,16 @@ or sort by name.
 .BR F2 ", " a ", or a paste"
 Add a torrent: a magnet link, a URL, an info\-hash or a .torrent file.
 .TP
+.BR F3 ", " Ctrl+O
+Open a
+.I .torrent
+file from a folder (also Ctrl+O in the Add dialog): folders first, then
+.I .torrent
+files, with a preview of the one under the cursor. Typing filters by
+name; \(<- goes to the parent folder; Alt+. shows hidden entries; Space
+marks several to add at once; Enter opens a folder or takes the file to
+the Add dialog. It opens where it was last used.
+.TP
 .BR F4 ", " p
 Pause (on ice).
 .TP
@@ -187,8 +197,8 @@ on macOS, and
 on Windows.
 .TP
 .I config.toml
-The settings: theme, language, columns, sort, queueing, the schedule and
-automation. Under
+The settings: theme, language, columns, sort, queueing, the schedule,
+the folder the Open Torrent browser starts in, and automation. Under
 .BR [automation] ,
 .B move_done_to
 is where a finished download moves (a rename, or on another drive a copy

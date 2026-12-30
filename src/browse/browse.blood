@@ -1,0 +1,131 @@
+namespace transfusion.browse
+
+// The disk side of the Open Torrent browser: a folder's folders and
+// .torrent files, and what one of those files holds. The interface asks
+// (`App.browse_want`, `App.preview_want`) and the runner answers from here,
+// as the interface itself never reaches the disk.
+
+/// The most entries a listing keeps: a folder of millions stays quick.
+pub const MAX_ENTRIES: u64 = 5000
+/// A .torrent file bigger than this is not read for its preview.
+pub const MAX_PREVIEW: u64 = 16 * 1024 * 1024
+
+/// `path` with a leading "~" as `home`.
+pub fn expand(path: str, home: str) -> str {
+    let p = std.text.trim(path)
+    if p == "~" { return home.clone() }
+    if (p.starts_with("~/") || p.starts_with("~\\")) && home != "" { return std.path.join_in(std.path.host_flavor(), home, p[2..p.len()].clone()) }
+    p.clone()
+}
+
+/// Where the browser opens: `wanted` if it is there, else the nearest
+/// folder above it that is; "" means `home`'s Downloads, or `home`.
+pub fn start_dir(wanted: str, home: str) -> str needs { std.sys.Fs } {
+    let dir = expand(wanted, home)
+    if dir == "" {
+        let downloads = std.path.join_in(std.path.host_flavor(), home, "Downloads")
+        return if is_dir(downloads) { downloads } else { home.clone() }
+    }
+    loop {
+        if is_dir(dir) { return dir }
+        let up = std.path.parent_in(std.path.host_flavor(), dir) catch { std.NotFound { .. } => return home.clone() }
+        if up == dir { return home.clone() }
+        dir = up
+    }
+}
+
+pub fn is_dir(path: str) -> bool needs { std.sys.Fs } {
+    if path == "" { return false }
+    match stat_follow(path) { .Some(s) => s.kind is .Dir, .None => false }
+}
+
+/// The folder above `dir`: "" at the top, or on Windows the drives.
+pub fn up_of(dir: str) -> str {
+    if dir == transfusion.model.DRIVES { return "" }
+    let windows = std.os.target() is .Windows
+    let up = std.path.parent_in(std.path.host_flavor(), dir) catch { std.NotFound { .. } => return if windows { transfusion.model.DRIVES } else { "" } }
+    if up == dir || up == "" { return if windows { transfusion.model.DRIVES } else { "" } }
+    up
+}
+
+/// `dir`'s folders and .torrent files (`DRIVES`: the drives that answer).
+pub fn list(dir: str) -> transfusion.model.Listing needs { std.sys.Fs } {
+    if dir == transfusion.model.DRIVES {
+        let out = transfusion.model.Listing { dir: dir.clone() }
+        // A and B were floppies: asking them can hang.
+        let letters = "CDEFGHIJKLMNOPQRSTUVWXYZ"
+        for i in 0..letters.len() {
+            let root = "${letters[i..i + 1]}:\\"
+            if is_dir(root) { out.entries.push(transfusion.model.FsEntry { name: root, dir: true }) }
+        }
+        return out
+    }
+    let out = transfusion.model.Listing { dir: dir.clone(), up: up_of(dir) }
+    let entries = std.sys.Fs.list(dir) catch {
+        std.sys.IoError { kind, .. } => { out.error = kind.message(); return out },
+    }
+    let dirs: Vec<transfusion.model.FsEntry> = []
+    let files: Vec<transfusion.model.FsEntry> = []
+    for d in entries {
+        if dirs.len() + files.len() >= MAX_ENTRIES { break }
+        let path = std.path.join_in(std.path.host_flavor(), dir, d.name)
+        let hidden = d.hidden || d.name.starts_with(".")
+        let torrent = std.text.ascii_lower_str(d.name).ends_with(".torrent")
+        // A link counts as what it leads to.
+        let kind = if d.kind is .Symlink || d.kind is .Other { stat_kind(path) } else { d.kind }
+        if kind is .Dir {
+            dirs.push(transfusion.model.FsEntry { name: d.name.clone(), dir: true, hidden })
+        } else if torrent && kind is .File {
+            let (size, modified) = match stat_follow(path) { .Some(s) => (s.len, if s.modified.ns > 0 { (s.modified.ns / 1_000_000_000).to_u64() } else { 0u64 }), .None => (0u64, 0u64) }
+            files.push(transfusion.model.FsEntry { name: d.name.clone(), dir: false, hidden, size, modified })
+        }
+    }
+    out.entries = sorted(dirs)
+    for f in sorted(files) { out.entries.push(f.clone()) }
+    out
+}
+
+priv fn stat_kind(path: str) -> std.sys.FileKind needs { std.sys.Fs } {
+    match stat_follow(path) { .Some(s) => s.kind, .None => .Other }
+}
+
+/// What `path` is, a link followed to what it leads to.
+priv fn stat_follow(path: str) -> Option<std.sys.Stat> needs { std.sys.Fs } {
+    try { Option.Some(std.sys.Fs.stat_follow_os(std.path.OsPath.from_str(path))?) } catch { std.sys.IoError { .. } => Option.None }
+}
+
+/// By name, case aside.
+pub fn sorted(entries: Vec<transfusion.model.FsEntry>) -> Vec<transfusion.model.FsEntry> {
+    let out = entries.clone()
+    // Insertion sort: folders hold thousands at most, already capped.
+    for i in 1..out.len() {
+        let k = i
+        while k > 0 && std.text.ascii_lower_str(out[k].name) < std.text.ascii_lower_str(out[k - 1].name) {
+            let t = out[k].clone()
+            out[k] = out[k - 1].clone()
+            out[k - 1] = t
+            k = k - 1
+        }
+    }
+    out
+}
+
+/// What the .torrent file at `path` holds, or why it would not load.
+pub fn preview(path: str) -> transfusion.model.Preview needs { std.sys.Fs } {
+    let out = transfusion.model.Preview { path: path.clone() }
+    let st: Option<std.sys.Stat> = try { Option.Some(std.sys.Fs.stat(path)?) } catch { std.sys.IoError { .. } => Option.None }
+    match st {
+        .Some(s) => if s.len > MAX_PREVIEW { out.error = "too big for a .torrent file"; return out },
+        .None => {},
+    }
+    let data = std.sys.Fs.read(path) catch { std.sys.IoError { kind, .. } => { out.error = kind.message(); return out } }
+    let t = transfusion.meta.parse(data, transfusion.meta.Rules.host()) catch { transfusion.meta.Error { msg } => { out.error = msg; return out } }
+    out.name = t.name.clone()
+    out.size = t.size
+    out.files = 0
+    for f in t.files { if !f.pad { out.files = out.files + 1 } }
+    for tier in t.trackers { for u in tier { out.trackers.push(u.clone()) } }
+    out.private = t.private
+    out.comment = t.comment.clone()
+    out
+}

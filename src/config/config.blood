@@ -35,6 +35,8 @@ pub struct Settings {
     pub schedule_from: str = "08:00",
     pub schedule_to: str = "20:00",
     pub schedule_days: str = "every",
+    /// The folder the Open Torrent browser starts in ("" for Downloads).
+    pub open_folder: str = "",
     /// A finished download's folder and command, and the folder watched for
     /// .torrent files; "" for none.
     pub move_done_to: str = "",
@@ -181,6 +183,7 @@ pub fn decode(text: str) -> Loaded {
     if read_bool(ui, "sort_descending", mut out.problems) is .Some(v) { out.settings.sort_descending = v }
     if read_strs(ui, "columns", mut out.problems) is .Some(v) { out.settings.columns = v }
     if read_strs(ui, "hidden_columns", mut out.problems) is .Some(v) { out.settings.hidden_columns = v }
+    if read_str(ui, "open_folder", mut out.problems) is .Some(v) { out.settings.open_folder = v }
     out
 }
 
@@ -281,7 +284,9 @@ pub fn encode(s: Settings) -> str {
     out.push("sort_descending = ${s.sort_descending}\n")
     out.push("# Every column, in order; the name always shows and stays first.\n")
     out.push("columns = ${quote_list(s.columns)}\n")
-    out.push("hidden_columns = ${quote_list(s.hidden_columns)}\n\n")
+    out.push("hidden_columns = ${quote_list(s.hidden_columns)}\n")
+    out.push("# Where F3's browser opens: the folder last opened from; \"\" is Downloads.\n")
+    out.push("open_folder = ${quote(s.open_folder)}\n\n")
     out.push("[queue]\n")
     out.push("# How many torrents may download, seed, and be active at once; the rest\n")
     out.push("# wait their turn. 0 is no limit.\n")

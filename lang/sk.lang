@@ -46,6 +46,9 @@ msgstr Pridané súbory .torrent sa premenujú na .torrent.added
 msgid  Added {name}
 msgstr Pridané {name}
 
+msgid  Added {torrents}
+msgstr Pridané: {torrents}
+
 msgid  Address
 msgstr Adresa
 
@@ -124,11 +127,17 @@ msgstr Krvný test: {torrents}
 msgid  Bronze
 msgstr Bronz
 
+msgid  Browse
+msgstr Prehľadávať
+
 msgid  C  right-click header
 msgstr C  pravé tlačidlo na hlavičke
 
 msgid  Cancel
 msgstr Zrušiť
+
+msgid  Cannot read this folder: {why}
+msgstr Tento priečinok sa nedá prečítať: {why}
 
 msgid  Categories
 msgstr Kategórie
@@ -225,6 +234,9 @@ msgstr Sťahovanie
 msgid  Downloading
 msgstr Sťahuje
 
+msgid  Drives
+msgstr Jednotky
+
 msgid  Error
 msgstr Chyba
 
@@ -242,6 +254,9 @@ msgstr F2  a  vložiť
 
 msgid  Fetching metadata
 msgstr Získavanie metadát
+
+msgid  Files
+msgstr Súbory
 
 msgid  Filters
 msgstr Filtre
@@ -429,6 +444,9 @@ msgstr Ďalšie pole
 msgid  Next: {award} at {bytes} donated
 msgstr Ďalšie: {award} pri {bytes} darovaných
 
+msgid  No folders or .torrent files here
+msgstr Nie sú tu priečinky ani súbory .torrent
+
 msgid  No limit
 msgstr Bez obmedzenia
 
@@ -452,6 +470,9 @@ msgstr žiadne
 
 msgid  Normal
 msgstr Normálna
+
+msgid  Not a torrent: {why}
+msgstr Nie je torrent: {why}
 
 msgid  Not contacted
 msgstr Nekontaktované
@@ -486,6 +507,15 @@ msgstr Pri ľade: {torrents}
 msgid  Only for files
 msgstr Len so súbormi
 
+msgid  Open
+msgstr Otvoriť
+
+msgid  Open a .torrent file from a folder
+msgstr Otvoriť súbor .torrent z priečinka
+
+msgid  Open Torrent
+msgstr Otvoriť torrent
+
 msgid  Options
 msgstr Možnosti
 
@@ -497,6 +527,9 @@ msgstr alebo vložte magnet odkaz a pridajte ho
 
 msgid  Painted
 msgstr Maľovaná
+
+msgid  Parent folder
+msgstr Nadradený priečinok
 
 msgid  Paste a magnet link, URL, info hash or .torrent path
 msgstr Vložte magnet odkaz, URL, info hash alebo cestu k .torrent
@@ -545,6 +578,9 @@ msgstr Predchádzajúca / ďalšia karta podrobností
 
 msgid  Priority
 msgstr Priorita
+
+msgid  Private torrent
+msgstr Súkromný torrent
 
 msgid  Progress
 msgstr Priebeh
@@ -758,6 +794,9 @@ msgstr Triáž
 msgid  Tuesday
 msgstr Utorok
 
+msgid  Type to filter by name
+msgstr Píšte na filtrovanie podľa názvu
+
 msgid  Uncategorized
 msgstr Bez kategórie
 
@@ -814,6 +853,14 @@ msgstr {column}: skrytý
 
 msgid  {column} shown
 msgstr {column}: zobrazený
+
+msgid  {count} .torrent file
+msgstr[one]   {count} súbor .torrent
+msgstr[few]   {count} súbory .torrent
+msgstr[other] {count} súborov .torrent
+
+msgid  {count} marked
+msgstr Označené: {count}
 
 msgid  {count} torrent
 msgstr[one]   {count} torrent

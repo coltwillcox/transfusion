@@ -1,0 +1,81 @@
+namespace transfusion.browse
+
+test "a folder lists its folders, then its .torrent files, by name; links count as what they lead to" {
+    provide { std.sys.Host } {
+    provide { std.sys.MemFs } {
+        std.sys.Fs.make_dir_all("/home/ada/Downloads/b-dir")?
+        std.sys.Fs.make_dir_all("/home/ada/Downloads/A-dir")?
+        std.sys.Fs.make_dir_all("/home/ada/Downloads/.hidden")?
+        std.sys.Fs.write("/home/ada/Downloads/z.torrent", [1u8, 2u8, 3u8])?
+        std.sys.Fs.write("/home/ada/Downloads/Y.TORRENT", [1u8])?
+        std.sys.Fs.write("/home/ada/Downloads/notes.txt", [1u8])?
+        let l = list("/home/ada/Downloads")
+        assert l.error == "" && l.up == "/home/ada"
+        let names: Vec<str> = []
+        for e in l.entries { names.push(e.name.clone()) }
+        assert names == [".hidden", "A-dir", "b-dir", "Y.TORRENT", "z.torrent"]
+        assert l.entries[0].hidden && l.entries[1].dir && !l.entries[4].dir && l.entries[4].size == 3
+        assert list("/nowhere").error != ""
+    }
+    }
+}
+
+test "the browser starts in Downloads, or the nearest folder that is there" {
+    provide { std.sys.Host } {
+    provide { std.sys.MemFs } {
+        std.sys.Fs.make_dir_all("/home/ada/Downloads")?
+        std.sys.Fs.make_dir_all("/home/ada/films")?
+        assert start_dir("", "/home/ada") == "/home/ada/Downloads"
+        assert start_dir("~/films", "/home/ada") == "/home/ada/films"
+        assert start_dir("/home/ada/films/gone/deeper", "/home/ada") == "/home/ada/films"
+        assert start_dir("", "/nobody") == "/nobody"
+    }
+    }
+}
+
+test "a preview says what a .torrent file holds, or why it does not load" {
+    provide { std.sys.Host } {
+    provide { std.sys.MemFs } {
+        let t = transfusion.bencode.encode(transfusion.bencode.Value.dict([
+            ("announce", transfusion.bencode.Value.str("udp://tracker.example.org:6969/announce")),
+            ("comment", transfusion.bencode.Value.str("hi")),
+            ("info", transfusion.bencode.Value.dict([
+                ("length", transfusion.bencode.Value.Int { v: 100 }),
+                ("name", transfusion.bencode.Value.str("a.bin")),
+                ("piece length", transfusion.bencode.Value.Int { v: 16384 }),
+                ("pieces", transfusion.bencode.Value.Bytes { v: Vec.filled(20, 0u8) }),
+                ("private", transfusion.bencode.Value.Int { v: 1 }),
+            ])),
+        ]))
+        std.sys.Fs.write("/a.torrent", t)?
+        std.sys.Fs.write("/junk.torrent", [120u8, 121u8])?
+        let p = preview("/a.torrent")
+        assert p.error == "" && p.name == "a.bin" && p.size == 100 && p.files == 1 && p.private && p.comment == "hi"
+        assert p.trackers == ["udp://tracker.example.org:6969/announce"]
+        assert preview("/junk.torrent").error != ""
+        assert preview("/gone.torrent").error != ""
+    }
+    }
+}
+
+test "on the real disk too: links to folders are folders, sizes and dates come through" {
+    if std.os.target() is .Windows { return }
+    provide { std.sys.Host } {
+        let tmp = std.r#test.TempDir.with_prefix("transfusion-browse")?
+        let dir = tmp.path()
+        std.sys.Fs.make_dir_all(std.path.join(dir, "real")) ?? ()
+        std.sys.Fs.symlink(std.path.join(dir, "real"), std.path.join(dir, "link")) ?? ()
+        std.sys.Fs.write(std.path.join(dir, "x.torrent"), [1u8, 2u8]) ?? ()
+        std.sys.Fs.write(std.path.join(dir, ".y.torrent"), [1u8]) ?? ()
+        let l = list(dir)
+        let names: Vec<str> = []
+        for e in l.entries { names.push(e.name.clone()) }
+        assert l.error == ""
+        assert names.len() == 4
+        assert names[0] == "link"
+        assert names[1] == "real"
+        assert names[2] == ".y.torrent"
+        assert l.entries[0].dir && l.entries[2].hidden && l.entries[3].size == 2 && l.entries[3].modified > 1_700_000_000
+        std.r#test.TempDir.close(move tmp) ?? ()
+    }
+}

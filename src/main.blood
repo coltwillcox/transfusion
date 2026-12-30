@@ -41,6 +41,9 @@ pub fn Runner.live(move e: transfusion.engine.Engine) -> Runner {
 /// commands wait for `pump`, which can reach the disk and the network.
 pub fn Runner.flush(mut r: Runner) {
     if r.live is .Some(_) { return }
+    // The demo's browser looks at made-up folders.
+    if std.mem.take(mut r.app.browse_want) is .Some(d) { r.app.take_listing(transfusion.demo.listing(d)) }
+    if std.mem.take(mut r.app.preview_want) is .Some(p) { r.app.take_preview(transfusion.demo.preview_of(p)) }
     if r.app.outbox.len() == 0 { return }
     let out = std.mem.take(mut r.app.outbox)
     for c in out { r.engine.apply(c) }
@@ -136,6 +139,16 @@ pub fn Runner.pump(mut r: Runner, jobs: std.sync.Channel<transfusion.engine.Job>
     needs { std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Fs, std.tasks.Tasks } {
     let e = match std.mem.take(mut r.live) { .Some(e) => e, .None => return false }
     let changed = false
+    // The browser's folder, then the preview of the file under its cursor.
+    if std.mem.take(mut r.app.browse_want) is .Some(d) {
+        let dir = if d == transfusion.model.DRIVES { d.clone() } else { transfusion.browse.start_dir(d, e.home) }
+        r.app.take_listing(transfusion.browse.list(dir))
+        changed = true
+    }
+    if std.mem.take(mut r.app.preview_want) is .Some(p) {
+        r.app.take_preview(transfusion.browse.preview(p))
+        changed = true
+    }
     if r.app.outbox.len() > 0 {
         let out = std.mem.take(mut r.app.outbox)
         for c in out { e.apply(c, jobs) }

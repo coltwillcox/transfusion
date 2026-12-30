@@ -121,6 +121,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 - **Languages**: fm84's 23: English, Serbian (Latin and Cyrillic), Turkish, Norwegian Bokmål, German, Italian, Greek, French, Slovenian, Croatian, Macedonian, Hungarian, Slovak, Czech, Polish, Swedish, Spanish, Brazilian Portuguese, Dutch, Danish, Irish, Romanian and Bulgarian, picked from `LANGUAGE`, `LC_ALL`, `LC_MESSAGES` and `LANG` or chosen in F11; translations live in `lang/*.lang` (fm84's format), and `tools/lang.py` builds them in
 
 ### 🧪 The first of the engine
+- **Open Torrent** (F3 or Ctrl+O): a browser for .torrent files, folders first, with a preview of the one under the cursor (name, size, files, trackers, private or not) and why a broken one will not load; type to filter, Space to mark several, the mouse to click and double-click; it opens where it was left
 - **In the interface**, `a` adds a .torrent file: it is checked against what is already in the save path, then downloaded, with live speeds, peers, pieces, files and trackers in the details; pause, resume, recheck and remove (with or without its files) work on it
 - Torrents are kept next to `config.toml`, in `torrents/`, and come back on the next start, checked again, paused or not as they were
 - Announces run on worker tasks, so a dead tracker never freezes the interface, and quitting never waits for one
@@ -168,6 +169,7 @@ F1 lists them all inside Transfusion.
 | `F1` / `?` | Help |
 | `Ctrl+P` | Command palette |
 | `F2` / `a` / paste | Add a torrent |
+| `F3` / `Ctrl+O` | Open a .torrent file from a folder (also `Ctrl+O` in Add) |
 | `F4` / `p` | Pause (on ice) |
 | `F5` / `s` | Resume |
 | `F6` / `c` | Recheck (blood test) |

@@ -464,3 +464,54 @@ pub fn Demo.snapshot(d: Demo) -> transfusion.model.Snapshot {
     }
     transfusion.model.Snapshot { rows, totals, detail }
 }
+
+// ---------------------------------------------------------------- folders
+
+/// The Open Torrent browser on the demo: a made-up home, as the demo
+/// touches no disk.
+pub const DEMO_HOME: str = "/home/ada"
+
+/// Each made-up folder: its path, its folders, then its .torrent files as
+/// name and size pairs.
+priv fn demo_folder(dir: str) -> (Vec<str>, Vec<(str, u64)>) {
+    match dir {
+        "/" => (["home"], []),
+        "/home" => (["ada"], []),
+        "/home/ada" => ([".config", "Documents", "Downloads", "Music", "Videos"], []),
+        "/home/ada/Downloads" => (["isos", "movies"], [("archlinux-2026.12.01-x86_64.iso.torrent", 48_312), ("blender-4.3-linux-x64.torrent", 17_904), ("broken.torrent", 311), ("gimp-3.0.torrent", 9_871)]),
+        "/home/ada/Downloads/isos" => ([], [("debian-13.2-amd64-netinst.iso.torrent", 15_022), ("fedora-workstation-43.iso.torrent", 43_877), ("ubuntu-26.04-desktop-amd64.iso.torrent", 120_318)]),
+        "/home/ada/Downloads/movies" => ([], [("big-buck-bunny-1080p.torrent", 11_190), ("sintel-4k.torrent", 32_456), ("tears-of-steel-4k.torrent", 52_870)]),
+        _ => ([], []),
+    }
+}
+
+/// A made-up folder's listing ("" is Downloads, where the browser starts).
+pub fn listing(dir: str) -> transfusion.model.Listing {
+    let d = if dir == "" { "/home/ada/Downloads" } else if dir == "~" { DEMO_HOME } else if dir.starts_with("~/") { "$DEMO_HOME/${dir[2..dir.len()]}" } else { dir.clone() }
+    let (dirs, files) = demo_folder(d)
+    let up = if d == "/" { "" } else {
+        let cut = 0
+        for i in 0..d.len() { if d.byte(i) == 47u8 { cut = i } }
+        if cut == 0 { "/" } else { d[0..cut].clone() }
+    }
+    let out = transfusion.model.Listing { dir: d.clone(), up }
+    for n in dirs { out.entries.push(transfusion.model.FsEntry { name: n.clone(), dir: true, hidden: n.starts_with(".") }) }
+    let k: u64 = 0
+    for (n, size) in files {
+        out.entries.push(transfusion.model.FsEntry { name: n.clone(), dir: false, size, modified: 1_798_000_000 + k * 86_400 })
+        k = k + 1
+    }
+    out
+}
+
+/// A made-up .torrent file's preview; "broken.torrent" does not load.
+pub fn preview_of(path: str) -> transfusion.model.Preview {
+    let file = std.path.file_name(path) ?? path.clone()
+    if file == "broken.torrent" { return transfusion.model.Preview { path: path.clone(), error: "not bencode: junk at byte 0" } }
+    let name = if file.ends_with(".torrent") { file[0..file.len() - 8].clone() } else { file.clone() }
+    let size: u64 = (name.len() * 97_000_000) % 6_000_000_000 + 250_000_000
+    transfusion.model.Preview {
+        path: path.clone(), name, size, files: 1,
+        trackers: ["udp://tracker.opentrackr.org:1337/announce", "https://torrent.example.org/announce"],
+    }
+}

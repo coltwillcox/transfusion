@@ -134,6 +134,7 @@ pub fn App.draw(mut app: App, mut f: batatui.Frame) {
         .Help => app.draw_help(mut f, area),
         .Limits => app.draw_limits(mut f, area),
         .Automation => app.draw_automation(mut f, area),
+        .Browse => app.draw_browse(mut f, area),
         .Palette => app.draw_palette(mut f, area),
         .Options => app.draw_options(mut f, area),
         .Columns => app.draw_columns(mut f, area),
@@ -550,7 +551,7 @@ pub fn App.draw_vitals(app: App, mut f: batatui.Frame, area: batatui.Rect, d: tr
 
 /// The status bar's key hints, cut from the end when there is no room:
 /// the F keys in order, then the others.
-pub const HINTS: [str; 28] = ["F1", "Help", "F2", "Add", "F4", "Pause", "F5", "Resume", "F6", "Recheck", "F7", "Auto", "F8", "Delete", "F9", "Limits", "F10", "Quit", "F11", "Options", "^P", "Commands", "^S", "Find", "Space", "Mark", "Tab", "Focus"]
+pub const HINTS: [str; 30] = ["F1", "Help", "F2", "Add", "F3", "Open", "F4", "Pause", "F5", "Resume", "F6", "Recheck", "F7", "Auto", "F8", "Delete", "F9", "Limits", "F10", "Quit", "F11", "Options", "^P", "Commands", "^S", "Find", "Space", "Mark", "Tab", "Focus"]
 
 /// "1.03 MiB/s" with " [500.00 KiB/s]" when a limit is in force.
 pub fn speed_with_limit(rate: u64, limit: u64) -> str {
@@ -662,11 +663,16 @@ pub fn App.draw_add(app: App, mut f: batatui.Frame, area: batatui.Rect) {
     let inner = app.dialog_box(mut f, "Add Torrent", centered(area, 76, 11))
     if inner.h < 8 { return }
     f.render_widget(app.field_label(0, "Magnet link, URL, info hash or .torrent file:"), inner.row(0))
-    app.input(mut f, inner.row(1), app.add_source, "", app.add_field == 0)
+    let source = if app.add_many.len() == 0 { app.add_source.clone() } else {
+        let names: Vec<str> = []
+        for p in app.add_many { names.push(std.path.file_name(p) ?? p.clone()) }
+        "${app.tn("{count} .torrent file", "{count} .torrent files", app.add_many.len(), [])}: ${std.text.join(names, ", ")}"
+    }
+    app.input(mut f, inner.row(1), source, "", app.add_field == 0)
     f.render_widget(app.field_label(1, "Save to:"), inner.row(3))
     app.input(mut f, inner.row(4), app.add_path, "~/Downloads", app.add_field == 1)
     f.render_widget(app.checkbox(app.add_paused, "Add on ice (paused)", app.add_field == 2), inner.row(6))
-    f.render_widget(app.keys_line(["Enter", "Add", "Tab", "Next field", "Esc", "Cancel"]), inner.row(inner.h - 1))
+    f.render_widget(app.keys_line(["Enter", "Add", "^O", "Browse", "Tab", "Next field", "Esc", "Cancel"]), inner.row(inner.h - 1))
 }
 
 pub fn App.draw_remove(app: App, mut f: batatui.Frame, area: batatui.Rect) {
@@ -688,9 +694,10 @@ pub fn App.draw_remove(app: App, mut f: batatui.Frame, area: batatui.Rect) {
     f.render_widget(app.keys_line(["Enter", "Remove", "Tab", "Toggle files", "Esc", "Cancel"]), inner.row(inner.h - 1))
 }
 
-pub const HELP_KEYS: [str; 52] = [
+pub const HELP_KEYS: [str; 54] = [
     "Ctrl+P", "Commands: every action, filter, tab and sort",
     "F2  a  paste", "Add a torrent (or just paste a magnet)",
+    "F3  Ctrl+O", "Open a .torrent file from a folder",
     "F4  p", "Pause (on ice)",
     "F5  s", "Resume",
     "F6  c", "Recheck (blood test)",
@@ -762,6 +769,109 @@ pub fn App.draw_limits(app: App, mut f: batatui.Frame, area: batatui.Rect) {
 /// The Automation dialog's labels and what an empty field means, in its order.
 pub const AUTO_LABELS: [str; 3] = ["When a download finishes, move it to:", "Add the .torrent files that land in:", "When a download finishes, run:"]
 pub const AUTO_EMPTY: [str; 3] = ["Leave it where it is", "No watch folder", "Nothing"]
+
+/// "2026-12-28", UTC, for seconds since 1970; "" for unknown.
+pub fn date_text(secs: u64) -> str {
+    if secs == 0 { return "" }
+    std.time.format_date(std.time.utc(std.time.Timestamp { ns: secs.to_i64() * 1_000_000_000 }).date)
+}
+
+/// A tracker URL's host, for the preview: "tracker.example.org".
+pub fn host_of(url: str) -> str {
+    let rest = match index_in(url, "://") { .Some(i) => url[i + 3..url.len()].clone(), .None => url.clone() }
+    let end = rest.len()
+    for i in 0..rest.len() { if (rest.byte(i) == 47u8 || rest.byte(i) == 58u8) && i < end { end = i } }
+    rest[0..end].clone()
+}
+
+priv fn index_in(s: str, part: str) -> Option<u64> {
+    if part.len() > s.len() { return .None }
+    for i in 0..s.len() - part.len() + 1 { if s[i..i + part.len()] == part { return .Some(i) } }
+    .None
+}
+
+pub fn App.draw_browse(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
+    let c = centered(area, std.num.min(area.w, 110), std.num.min(area.h, 30))
+    let inner = app.dialog_box(mut f, "Open Torrent", c)
+    app.browse_area = batatui.Rect {}
+    if inner.h < 8 || inner.w < 30 { return }
+    let view = app.browse_view()
+    // What is typed, and how many it leaves.
+    let prompt = inner.row(0)
+    f.render_widget(batatui.span("❯ ", bold(app.p.accent)), prompt)
+    app.input(mut f, batatui.rect(prompt.x + 2, prompt.y, prompt.w - 2, 1), app.browse_filter, "Type to filter by name", app.browse_filter != "")
+    let marked = if app.browse_marked.len() > 0 { "${app.tf("{count} marked", [("count", "${app.browse_marked.len()}")])}  " } else { "" }
+    f.render_widget(line_at([batatui.span("$marked${view.len()} ", batatui.Style { fg: app.p.muted, bg: app.p.surface })], .Right), prompt)
+    let where = if app.browse.dir == transfusion.model.DRIVES { app.t("Drives") } else { app.browse.dir.clone() }
+    // The end of a long path matters most.
+    let shown = where.clone()
+    while batatui.width(shown) > batatui.sub(inner.w, 1) { shown = shown[std.text.next_grapheme(shown, 0)..shown.len()].clone() }
+    f.render_widget(batatui.span(shown, bold(app.p.info)), inner.row(1))
+    // The list, and the preview beside it when there is room.
+    let wide = inner.w >= 84
+    let lw = if wide { inner.w * 58 / 100 } else { inner.w }
+    let list = batatui.rect(inner.x, inner.y + 3, lw, inner.h - 5)
+    app.browse_area = list
+    if app.browse.error != "" {
+        f.render_widget(batatui.span(fit(app.tf("Cannot read this folder: {why}", [("why", app.browse.error.clone())]), list.w), batatui.fg(app.p.error)), list.row(0))
+    } else if view.len() == 0 {
+        f.render_widget(app.muted_line("No folders or .torrent files here"), list.row(list.h / 2))
+    }
+    if app.browse_cursor < app.browse_offset { app.browse_offset = app.browse_cursor }
+    if app.browse_cursor >= app.browse_offset + list.h { app.browse_offset = app.browse_cursor + 1 - list.h }
+    for r in 0..list.h {
+        let pos = app.browse_offset + r
+        if pos >= view.len() { break }
+        let k = view[pos]
+        let e = app.browse.entries[k].clone()
+        let y = list.row(r)
+        let selected = pos == app.browse_cursor
+        let base = if selected { batatui.Style { fg: app.p.selected_text, bg: app.p.selection, add: batatui.BOLD } } else { batatui.fg(if e.hidden { app.p.muted } else { app.p.text }) }
+        if selected { f.buffer.paint(y, base) }
+        let mark = app.browse_marked.contains(app.browse_path(k))
+        let lead = if mark { "● " } else if e.dir { "▸ " } else { "  " }
+        let tail = if e.dir { "" } else { "  ${pad_left(bytes(e.size), 10)}  ${pad_left(date_text(e.modified), 10)}" }
+        let room = batatui.sub(y.w, 2 + batatui.width(tail) + 1)
+        let at = match_positions(e.name, app.browse_filter) ?? []
+        let spans: Vec<batatui.Span> = [batatui.span(lead, if selected { base } else { bold(if mark { app.p.accent } else { app.p.info }) })]
+        let label = if e.dir && app.browse.dir != transfusion.model.DRIVES { fit("${e.name}/", room) } else { fit(e.name, room) }
+        for sp in app.marked_spans(label, at, base) { spans.push(sp.clone()) }
+        f.render_widget(batatui.rich(spans), y)
+        if tail != "" { f.render_widget(line_at([batatui.span("$tail ", if selected { base } else { batatui.fg(app.p.muted) })], .Right), y) }
+    }
+    if wide { app.draw_preview(mut f, batatui.rect(list.x + list.w + 2, list.y, batatui.sub(inner.w, list.w + 2), list.h)) }
+    f.render_widget(app.keys_line(["Enter", "Open", "Space", "Mark", "←", "Parent folder", "Alt+.", "Hidden", "Esc", "Close"]), inner.row(inner.h - 1))
+}
+
+/// The file under the cursor: what it holds, or why it would not load.
+pub fn App.draw_preview(app: App, mut f: batatui.Frame, area: batatui.Rect) {
+    let p = match app.browse_preview { .Some(p) => p.clone(), .None => return }
+    if p.error != "" {
+        f.render_widget(batatui.span(fit(app.tf("Not a torrent: {why}", [("why", p.error.clone())]), area.w), batatui.fg(app.p.error)), area.row(0))
+        return
+    }
+    let lines: Vec<batatui.Line> = []
+    lines.push(batatui.rich([batatui.span(fit(p.name, area.w), bold(app.p.highlight))]))
+    lines.push(batatui.rich([batatui.plain("")]))
+    let lw = std.num.max(batatui.width(app.t("Size")), batatui.width(app.t("Files"))) + 2
+    lines.push(batatui.rich([batatui.span(pad_right(app.t("Size"), lw), batatui.fg(app.p.info)), batatui.plain(bytes(p.size))]))
+    lines.push(batatui.rich([batatui.span(pad_right(app.t("Files"), lw), batatui.fg(app.p.info)), batatui.plain("${p.files}")]))
+    if p.private { lines.push(batatui.rich([batatui.span(app.t("Private torrent"), bold(app.p.accent))])) }
+    lines.push(batatui.rich([batatui.plain("")]))
+    lines.push(batatui.rich([batatui.span(app.t("Trackers"), batatui.fg(app.p.info))]))
+    if p.trackers.len() == 0 { lines.push(batatui.rich([batatui.span(app.t("none"), batatui.fg(app.p.muted))])) }
+    let shown: u64 = 0
+    for u in p.trackers {
+        if shown == 5 { lines.push(batatui.rich([batatui.span(app.tf("and {count} more", [("count", "${p.trackers.len() - 5}")]), batatui.fg(app.p.muted))])); break }
+        lines.push(batatui.rich([batatui.plain(fit("  ${host_of(u)}", area.w))]))
+        shown = shown + 1
+    }
+    if p.comment != "" {
+        lines.push(batatui.rich([batatui.plain("")]))
+        lines.push(batatui.rich([batatui.span(fit(p.comment, area.w), batatui.fg(app.p.muted))]))
+    }
+    for i in 0..std.num.min(lines.len(), area.h) { f.render_widget(lines[i].clone(), area.row(i)) }
+}
 
 /// The Automation dialog's notes under the fields.
 pub const AUTO_NOTES: [str; 2] = ["%N name  %F file or folder  %D its folder  %I info-hash  %Z size", "Added .torrent files are renamed to .torrent.added"]

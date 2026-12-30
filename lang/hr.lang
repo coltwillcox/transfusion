@@ -46,6 +46,9 @@ msgstr Dodane .torrent datoteke preimenuju se u .torrent.added
 msgid  Added {name}
 msgstr Dodan {name}
 
+msgid  Added {torrents}
+msgstr Dodano: {torrents}
+
 msgid  Address
 msgstr Adresa
 
@@ -124,11 +127,17 @@ msgstr Krvna slika: {torrents}
 msgid  Bronze
 msgstr Bronca
 
+msgid  Browse
+msgstr Pregledaj
+
 msgid  C  right-click header
 msgstr C  desni klik na zaglavlje
 
 msgid  Cancel
 msgstr Odustani
+
+msgid  Cannot read this folder: {why}
+msgstr Ova se mapa ne može pročitati: {why}
 
 msgid  Categories
 msgstr Kategorije
@@ -225,6 +234,9 @@ msgstr Preuzimanje
 msgid  Downloading
 msgstr Preuzima
 
+msgid  Drives
+msgstr Pogoni
+
 msgid  Error
 msgstr Pogreška
 
@@ -242,6 +254,9 @@ msgstr F2  a  zalijepi
 
 msgid  Fetching metadata
 msgstr Dohvaća metapodatke
+
+msgid  Files
+msgstr Datoteke
 
 msgid  Filters
 msgstr Filtri
@@ -429,6 +444,9 @@ msgstr Sljedeće polje
 msgid  Next: {award} at {bytes} donated
 msgstr Sljedeća: {award} na {bytes} darovano
 
+msgid  No folders or .torrent files here
+msgstr Ovdje nema mapa ni .torrent datoteka
+
 msgid  No limit
 msgstr Bez ograničenja
 
@@ -452,6 +470,9 @@ msgstr bez
 
 msgid  Normal
 msgstr Normalan
+
+msgid  Not a torrent: {why}
+msgstr Nije torrent: {why}
 
 msgid  Not contacted
 msgstr Nije kontaktiran
@@ -486,6 +507,15 @@ msgstr Na ledu: {torrents}
 msgid  Only for files
 msgstr Samo za datoteke
 
+msgid  Open
+msgstr Otvori
+
+msgid  Open a .torrent file from a folder
+msgstr Otvori .torrent datoteku iz mape
+
+msgid  Open Torrent
+msgstr Otvori torrent
+
 msgid  Options
 msgstr Postavke
 
@@ -497,6 +527,9 @@ msgstr ili zalijepite magnet poveznicu da dodate torrent
 
 msgid  Painted
 msgstr Obojena
+
+msgid  Parent folder
+msgstr Nadređena mapa
 
 msgid  Paste a magnet link, URL, info hash or .torrent path
 msgstr Zalijepite magnet poveznicu, URL, info hash ili putanju do .torrent
@@ -545,6 +578,9 @@ msgstr Prethodna / sljedeća kartica pojedinosti
 
 msgid  Priority
 msgstr Prioritet
+
+msgid  Private torrent
+msgstr Privatni torrent
 
 msgid  Progress
 msgstr Napredak
@@ -758,6 +794,9 @@ msgstr Trijaža
 msgid  Tuesday
 msgstr Utorak
 
+msgid  Type to filter by name
+msgstr Tipkaj za filtriranje po imenu
+
 msgid  Uncategorized
 msgstr Bez kategorije
 
@@ -814,6 +853,14 @@ msgstr {column}: skriven
 
 msgid  {column} shown
 msgstr {column}: prikazan
+
+msgid  {count} .torrent file
+msgstr[one]   {count} .torrent datoteka
+msgstr[few]   {count} .torrent datoteke
+msgstr[other] {count} .torrent datoteka
+
+msgid  {count} marked
+msgstr Označeno: {count}
 
 msgid  {count} torrent
 msgstr[one]   {count} torrent

@@ -505,11 +505,11 @@ test "the palette moves, scrolls, edits, takes clicks and pastes, and closes" {
     // Enter with no matches just closes.
     press(mut r, ["q", "q", "q", "\r"])
     assert r.app.dialog == .None
-    // A click on the third entry runs it: Resume.
+    // A click on the fourth entry runs it: Resume.
     press(mut r, ["p", "\x10"])
     let _ = screen(mut r, 140, 36)
     let a = r.app.palette_area
-    let _ = r.handle(.Mouse { button: 0, x: a.x + 3, y: a.y + 2, released: false })
+    let _ = r.handle(.Mouse { button: 0, x: a.x + 3, y: a.y + 3, released: false })
     assert r.app.dialog == .None
     assert row_named(r, "archlinux-2026.12.01-x86_64.iso").status == .Donating
     // Paste goes into the query; a click outside closes.
@@ -1107,10 +1107,84 @@ test "a notice from the engine is said once" {
     assert app.notice == ""
 }
 
-test "F3 is free: only F2 and a open Add" {
+test "F3 browses folders for .torrent files, with a preview, and adds the one picked" {
     let r = transfusion.Runner.new()
     press(mut r, ["\x1b[13~"])
-    assert r.app.dialog == .None
-    press(mut r, ["\x1b[12~"])
+    assert r.app.dialog == .Browse
+    // It starts in Downloads: folders first, then .torrent files, by name.
+    assert r.app.browse.dir == "/home/ada/Downloads"
+    let s = screen(mut r, 140, 36)
+    assert s.contains("Open Torrent") && s.contains("▸ isos/") && s.contains("gimp-3.0.torrent")
+    // Into a folder, onto a file: its preview.
+    press(mut r, ["\r", "\x1b[B"])
+    assert r.app.browse.dir == "/home/ada/Downloads/isos"
+    let s2 = screen(mut r, 140, 36)
+    assert s2.contains("fedora-workstation-43.iso") && s2.contains("tracker.opentrackr.org")
+    // Up again: the cursor on the folder just left.
+    press(mut r, ["\x1b[D"])
+    assert r.app.browse.dir == "/home/ada/Downloads" && r.app.browse_cursor == 0
+    // Typing filters; Enter on the file opens Add with it, on to the save path.
+    press(mut r, ["g", "i", "m", "p"])
+    assert r.app.browse_view().len() == 1
+    press(mut r, ["\r"])
+    assert r.app.dialog == .Add && r.app.add_source == "/home/ada/Downloads/gimp-3.0.torrent" && r.app.add_field == 1
+    press(mut r, ["\r"])
+    assert row_named(r, "gimp-3.0.torrent").name == "gimp-3.0.torrent"
+    // The next time it opens where this one was left, and that is kept.
+    assert r.app.open_folder == "/home/ada/Downloads" && r.app.settings().open_folder == "/home/ada/Downloads"
+}
+
+test "the browser marks several files to add at once, shows hidden ones on Alt+., and says what will not load" {
+    let r = transfusion.Runner.new()
+    press(mut r, ["\x0f"])
+    assert r.app.dialog == .Browse
+    // Up to home: .config is hidden until asked for.
+    press(mut r, ["\x7f"])
+    assert r.app.browse.dir == "/home/ada"
+    assert r.app.browse_view().len() == 4
+    press(mut r, ["\x1b."])
+    assert r.app.browse_view().len() == 5
+    press(mut r, ["\x1b[B", "\x1b[B", "~"])
+    assert r.app.browse.dir == "/home/ada"
+    press(mut r, ["D", "o", "w", "\r"])
+    assert r.app.browse.dir == "/home/ada/Downloads"
+    // Broken: the preview says why.
+    // Fuzzy, as in the palette: "bro" would find blender's too.
+    press(mut r, ["b", "r", "o", "k", "e", "n"])
+    assert r.app.browse_view().len() == 1
+    let s = screen(mut r, 140, 36)
+    assert s.contains("Not a torrent: not bencode")
+    // Esc clears the filter, the cursor staying on the file.
+    press(mut r, ["\x1b"])
+    assert r.app.browse_filter == "" && r.app.browse_cursor == 4
+    // Two marked in movies, Enter adds both.
+    press(mut r, ["\x1b[H", "\x1b[B", "\r"])
+    assert r.app.browse.dir == "/home/ada/Downloads/movies"
+    press(mut r, [" ", " "])
+    assert r.app.browse_marked.len() == 2
+    press(mut r, ["\r"])
+    assert r.app.dialog == .Add && r.app.add_many.len() == 2
+    let a = screen(mut r, 140, 36)
+    assert a.contains("2 .torrent files: big-buck-bunny-1080p.torrent, sintel-4k.torrent")
+    let before = r.app.snap.rows.len()
+    press(mut r, ["\r"])
+    assert r.app.snap.rows.len() == before + 2
+    // From the Add dialog, Ctrl+O browses and Esc goes back to it.
+    press(mut r, ["a", "\x0f"])
+    assert r.app.dialog == .Browse && r.app.browse_from_add
+    press(mut r, ["\x1b"])
     assert r.app.dialog == .Add
+}
+
+test "a double click opens; a click outside closes" {
+    let r = transfusion.Runner.new()
+    press(mut r, ["\x1b[13~"])
+    let _ = screen(mut r, 140, 36)
+    let a = r.app.browse_area
+    let _ = r.handle(.Mouse { button: 0, x: a.x + 3, y: a.y + 1, released: false })
+    assert r.app.browse_cursor == 1 && r.app.browse.dir == "/home/ada/Downloads"
+    let _ = r.handle(.Mouse { button: 0, x: a.x + 3, y: a.y + 1, released: false })
+    assert r.app.browse.dir == "/home/ada/Downloads/movies"
+    let _ = r.handle(.Mouse { button: 0, x: 0, y: 0, released: false })
+    assert r.app.dialog == .None
 }

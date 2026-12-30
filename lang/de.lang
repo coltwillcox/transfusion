@@ -46,6 +46,9 @@ msgstr Hinzugefügte .torrent-Dateien werden in .torrent.added umbenannt
 msgid  Added {name}
 msgstr {name} hinzugefügt
 
+msgid  Added {torrents}
+msgstr Hinzugefügt: {torrents}
+
 msgid  Address
 msgstr Adresse
 
@@ -124,11 +127,17 @@ msgstr Bluttest: {torrents}
 msgid  Bronze
 msgstr Bronze
 
+msgid  Browse
+msgstr Durchsuchen
+
 msgid  C  right-click header
 msgstr C  Rechtsklick auf Kopfzeile
 
 msgid  Cancel
 msgstr Abbrechen
+
+msgid  Cannot read this folder: {why}
+msgstr Dieser Ordner kann nicht gelesen werden: {why}
 
 msgid  Categories
 msgstr Kategorien
@@ -224,6 +233,9 @@ msgstr Download
 msgid  Downloading
 msgstr Lädt herunter
 
+msgid  Drives
+msgstr Laufwerke
+
 msgid  Error
 msgstr Fehler
 
@@ -241,6 +253,9 @@ msgstr F2  a  einfügen
 
 msgid  Fetching metadata
 msgstr Lade Metadaten
+
+msgid  Files
+msgstr Dateien
 
 msgid  Filters
 msgstr Filter
@@ -428,6 +443,9 @@ msgstr Nächstes Feld
 msgid  Next: {award} at {bytes} donated
 msgstr Nächste: {award} bei {bytes} gespendet
 
+msgid  No folders or .torrent files here
+msgstr Hier gibt es keine Ordner oder .torrent-Dateien
+
 msgid  No limit
 msgstr Kein Limit
 
@@ -451,6 +469,9 @@ msgstr keins
 
 msgid  Normal
 msgstr Normal
+
+msgid  Not a torrent: {why}
+msgstr Kein Torrent: {why}
 
 msgid  Not contacted
 msgstr Nicht kontaktiert
@@ -485,6 +506,15 @@ msgstr Auf Eis: {torrents}
 msgid  Only for files
 msgstr Nur für Dateien
 
+msgid  Open
+msgstr Öffnen
+
+msgid  Open a .torrent file from a folder
+msgstr Eine .torrent-Datei aus einem Ordner öffnen
+
+msgid  Open Torrent
+msgstr Torrent öffnen
+
 msgid  Options
 msgstr Optionen
 
@@ -496,6 +526,9 @@ msgstr oder einen Magnet-Link einfügen, um einen hinzuzufügen
 
 msgid  Painted
 msgstr Gemalt
+
+msgid  Parent folder
+msgstr Übergeordneter Ordner
 
 msgid  Paste a magnet link, URL, info hash or .torrent path
 msgstr Magnet-Link, URL, Info-Hash oder .torrent-Pfad einfügen
@@ -544,6 +577,9 @@ msgstr Vorheriger / nächster Detail-Tab
 
 msgid  Priority
 msgstr Priorität
+
+msgid  Private torrent
+msgstr Privater Torrent
 
 msgid  Progress
 msgstr Fortschritt
@@ -756,6 +792,9 @@ msgstr Triage
 msgid  Tuesday
 msgstr Dienstag
 
+msgid  Type to filter by name
+msgstr Tippen, um nach Namen zu filtern
+
 msgid  Uncategorized
 msgstr Ohne Kategorie
 
@@ -812,6 +851,13 @@ msgstr {column} ausgeblendet
 
 msgid  {column} shown
 msgstr {column} angezeigt
+
+msgid  {count} .torrent file
+msgstr[one]   {count} .torrent-Datei
+msgstr[other] {count} .torrent-Dateien
+
+msgid  {count} marked
+msgstr {count} markiert
 
 msgid  {count} torrent
 msgstr[one]   {count} Torrent

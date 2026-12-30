@@ -293,6 +293,42 @@ pub enum Command {
     SetAutomation(Automation),
 }
 
+/// One entry of a folder in the Open Torrent browser: a folder, or a
+/// .torrent file with its size and when it last changed (seconds since 1970).
+pub struct FsEntry {
+    pub name: str,
+    pub dir: bool,
+    pub hidden: bool = false,
+    pub size: u64 = 0,
+    pub modified: u64 = 0,
+}
+
+/// What the browser asks for: the drives, on Windows (as the folder to list).
+pub const DRIVES: str = ":drives"
+
+/// A folder's folders and .torrent files, folders first, by name; `dir` is
+/// `DRIVES` for the list of drives. `up` is the folder above ("" at the top).
+pub struct Listing {
+    pub dir: str = "",
+    pub up: str = "",
+    pub entries: Vec<FsEntry> = [],
+    /// Why it could not be read; "" when it could.
+    pub error: str = "",
+}
+
+/// What a .torrent file holds, for the browser's preview.
+pub struct Preview {
+    pub path: str,
+    pub name: str = "",
+    pub size: u64 = 0,
+    pub files: u64 = 0,
+    pub trackers: Vec<str> = [],
+    pub private: bool = false,
+    pub comment: str = "",
+    /// Why it would not load; "" when it did.
+    pub error: str = "",
+}
+
 /// What happens without being asked; "" turns each off. A finished
 /// download moves to `move_to`, then `run` runs (a shell command line, with
 /// `%N` and the others of `HOOK_CODES` filled in); `.torrent` files that

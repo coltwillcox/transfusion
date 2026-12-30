@@ -46,6 +46,9 @@ msgstr Tilføjede .torrent-filer omdøbes til .torrent.added
 msgid  Added {name}
 msgstr Tilføjede {name}
 
+msgid  Added {torrents}
+msgstr Tilføjede {torrents}
+
 msgid  Address
 msgstr Adresse
 
@@ -124,11 +127,17 @@ msgstr Blodprøve: {torrents}
 msgid  Bronze
 msgstr Bronze
 
+msgid  Browse
+msgstr Gennemse
+
 msgid  C  right-click header
 msgstr C  højreklik på overskrift
 
 msgid  Cancel
 msgstr Annuller
+
+msgid  Cannot read this folder: {why}
+msgstr Kan ikke læse denne mappe: {why}
 
 msgid  Categories
 msgstr Kategorier
@@ -224,6 +233,9 @@ msgstr Download
 msgid  Downloading
 msgstr Henter
 
+msgid  Drives
+msgstr Drev
+
 msgid  Error
 msgstr Fejl
 
@@ -241,6 +253,9 @@ msgstr F2  a  indsæt
 
 msgid  Fetching metadata
 msgstr Henter metadata
+
+msgid  Files
+msgstr Filer
 
 msgid  Filters
 msgstr Filtre
@@ -428,6 +443,9 @@ msgstr Næste felt
 msgid  Next: {award} at {bytes} donated
 msgstr Næste: {award} ved {bytes} givet
 
+msgid  No folders or .torrent files here
+msgstr Ingen mapper eller .torrent-filer her
+
 msgid  No limit
 msgstr Ingen grænse
 
@@ -451,6 +469,9 @@ msgstr ingen
 
 msgid  Normal
 msgstr Normal
+
+msgid  Not a torrent: {why}
+msgstr Ikke en torrent: {why}
 
 msgid  Not contacted
 msgstr Ikke kontaktet
@@ -485,6 +506,15 @@ msgstr På is: {torrents}
 msgid  Only for files
 msgstr Kun med filer
 
+msgid  Open
+msgstr Åbn
+
+msgid  Open a .torrent file from a folder
+msgstr Åbn en .torrent-fil fra en mappe
+
+msgid  Open Torrent
+msgstr Åbn torrent
+
 msgid  Options
 msgstr Indstillinger
 
@@ -496,6 +526,9 @@ msgstr eller indsæt et magnetlink for at tilføje en
 
 msgid  Painted
 msgstr Malet
+
+msgid  Parent folder
+msgstr Overordnet mappe
 
 msgid  Paste a magnet link, URL, info hash or .torrent path
 msgstr Indsæt et magnetlink, en URL, en info-hash eller en .torrent-sti
@@ -544,6 +577,9 @@ msgstr Forrige / næste detaljefane
 
 msgid  Priority
 msgstr Prioritet
+
+msgid  Private torrent
+msgstr Privat torrent
 
 msgid  Progress
 msgstr Fremskridt
@@ -756,6 +792,9 @@ msgstr Triage
 msgid  Tuesday
 msgstr Tirsdag
 
+msgid  Type to filter by name
+msgstr Skriv for at filtrere på navn
+
 msgid  Uncategorized
 msgstr Uden kategori
 
@@ -812,6 +851,13 @@ msgstr {column} skjult
 
 msgid  {column} shown
 msgstr {column} vist
+
+msgid  {count} .torrent file
+msgstr[one]   {count} .torrent-fil
+msgstr[other] {count} .torrent-filer
+
+msgid  {count} marked
+msgstr {count} markeret
 
 msgid  {count} torrent
 msgstr[one]   {count} torrent

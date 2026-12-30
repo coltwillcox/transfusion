@@ -46,6 +46,9 @@ msgstr Os arquivos .torrent adicionados são renomeados para .torrent.added
 msgid  Added {name}
 msgstr Adicionado {name}
 
+msgid  Added {torrents}
+msgstr Adicionado: {torrents}
+
 msgid  Address
 msgstr Endereço
 
@@ -124,11 +127,17 @@ msgstr Exame: {torrents}
 msgid  Bronze
 msgstr Bronze
 
+msgid  Browse
+msgstr Procurar
+
 msgid  C  right-click header
 msgstr C  clique direito no cabeçalho
 
 msgid  Cancel
 msgstr Cancelar
+
+msgid  Cannot read this folder: {why}
+msgstr Não foi possível ler esta pasta: {why}
 
 msgid  Categories
 msgstr Categorias
@@ -224,6 +233,9 @@ msgstr Download
 msgid  Downloading
 msgstr Baixando
 
+msgid  Drives
+msgstr Unidades
+
 msgid  Error
 msgstr Erro
 
@@ -241,6 +253,9 @@ msgstr F2  a  colar
 
 msgid  Fetching metadata
 msgstr Obtendo metadados
+
+msgid  Files
+msgstr Arquivos
 
 msgid  Filters
 msgstr Filtros
@@ -428,6 +443,9 @@ msgstr Próximo campo
 msgid  Next: {award} at {bytes} donated
 msgstr Próximo: {award} com {bytes} doados
 
+msgid  No folders or .torrent files here
+msgstr Nenhuma pasta ou arquivo .torrent aqui
+
 msgid  No limit
 msgstr Sem limite
 
@@ -451,6 +469,9 @@ msgstr nenhum
 
 msgid  Normal
 msgstr Normal
+
+msgid  Not a torrent: {why}
+msgstr Não é um torrent: {why}
 
 msgid  Not contacted
 msgstr Não contatado
@@ -485,6 +506,15 @@ msgstr No gelo: {torrents}
 msgid  Only for files
 msgstr Só com arquivos
 
+msgid  Open
+msgstr Abrir
+
+msgid  Open a .torrent file from a folder
+msgstr Abrir um arquivo .torrent de uma pasta
+
+msgid  Open Torrent
+msgstr Abrir torrent
+
 msgid  Options
 msgstr Opções
 
@@ -496,6 +526,9 @@ msgstr ou cole um link magnet para adicionar um
 
 msgid  Painted
 msgstr Pintado
+
+msgid  Parent folder
+msgstr Pasta superior
 
 msgid  Paste a magnet link, URL, info hash or .torrent path
 msgstr Cole um link magnet, uma URL, um info hash ou o caminho de um .torrent
@@ -544,6 +577,9 @@ msgstr Aba de detalhes anterior / seguinte
 
 msgid  Priority
 msgstr Prioridade
+
+msgid  Private torrent
+msgstr Torrent privado
 
 msgid  Progress
 msgstr Progresso
@@ -756,6 +792,9 @@ msgstr Triagem
 msgid  Tuesday
 msgstr Terça
 
+msgid  Type to filter by name
+msgstr Digite para filtrar pelo nome
+
 msgid  Uncategorized
 msgstr Sem categoria
 
@@ -812,6 +851,13 @@ msgstr {column} oculta
 
 msgid  {column} shown
 msgstr {column} visível
+
+msgid  {count} .torrent file
+msgstr[one]   {count} arquivo .torrent
+msgstr[other] {count} arquivos .torrent
+
+msgid  {count} marked
+msgstr {count} marcados
 
 msgid  {count} torrent
 msgstr[one]   {count} torrent

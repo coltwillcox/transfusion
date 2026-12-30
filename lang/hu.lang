@@ -46,6 +46,9 @@ msgstr A hozzáadott .torrent fájlok új neve .torrent.added
 msgid  Added {name}
 msgstr Hozzáadva: {name}
 
+msgid  Added {torrents}
+msgstr Hozzáadva: {torrents}
+
 msgid  Address
 msgstr Cím
 
@@ -124,11 +127,17 @@ msgstr Vérvizsgálat: {torrents}
 msgid  Bronze
 msgstr Bronz
 
+msgid  Browse
+msgstr Tallózás
+
 msgid  C  right-click header
 msgstr C  jobb klikk a fejlécen
 
 msgid  Cancel
 msgstr Mégse
+
+msgid  Cannot read this folder: {why}
+msgstr Ez a mappa nem olvasható: {why}
 
 msgid  Categories
 msgstr Kategóriák
@@ -224,6 +233,9 @@ msgstr Letöltés
 msgid  Downloading
 msgstr Letölt
 
+msgid  Drives
+msgstr Meghajtók
+
 msgid  Error
 msgstr Hiba
 
@@ -241,6 +253,9 @@ msgstr F2  a  beillesztés
 
 msgid  Fetching metadata
 msgstr Metaadatok lekérése
+
+msgid  Files
+msgstr Fájlok
 
 msgid  Filters
 msgstr Szűrők
@@ -428,6 +443,9 @@ msgstr Következő mező
 msgid  Next: {award} at {bytes} donated
 msgstr Következő: {award} {bytes} adománynál
 
+msgid  No folders or .torrent files here
+msgstr Itt nincs mappa és .torrent fájl
+
 msgid  No limit
 msgstr Nincs korlát
 
@@ -451,6 +469,9 @@ msgstr nincs
 
 msgid  Normal
 msgstr Normál
+
+msgid  Not a torrent: {why}
+msgstr Nem torrent: {why}
 
 msgid  Not contacted
 msgstr Nem keresett
@@ -485,6 +506,15 @@ msgstr Jégen: {torrents}
 msgid  Only for files
 msgstr Csak fájlokkal
 
+msgid  Open
+msgstr Megnyitás
+
+msgid  Open a .torrent file from a folder
+msgstr .torrent fájl megnyitása egy mappából
+
+msgid  Open Torrent
+msgstr Torrent megnyitása
+
 msgid  Options
 msgstr Beállítások
 
@@ -496,6 +526,9 @@ msgstr vagy illesszen be egy magnet hivatkozást
 
 msgid  Painted
 msgstr Festett
+
+msgid  Parent folder
+msgstr Szülőmappa
 
 msgid  Paste a magnet link, URL, info hash or .torrent path
 msgstr Illesszen be magnet hivatkozást, URL-t, info hasht vagy .torrent útvonalat
@@ -544,6 +577,9 @@ msgstr Előző / következő részletlap
 
 msgid  Priority
 msgstr Prioritás
+
+msgid  Private torrent
+msgstr Privát torrent
 
 msgid  Progress
 msgstr Folyamat
@@ -756,6 +792,9 @@ msgstr Triázs
 msgid  Tuesday
 msgstr Kedd
 
+msgid  Type to filter by name
+msgstr Gépelj a név szerinti szűréshez
+
 msgid  Uncategorized
 msgstr Kategória nélkül
 
@@ -812,6 +851,13 @@ msgstr {column} rejtett
 
 msgid  {column} shown
 msgstr {column} látható
+
+msgid  {count} .torrent file
+msgstr[one]   {count} .torrent fájl
+msgstr[other] {count} .torrent fájl
+
+msgid  {count} marked
+msgstr {count} kijelölve
 
 msgid  {count} torrent
 msgstr[one]   {count} torrent

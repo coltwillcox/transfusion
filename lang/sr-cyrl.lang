@@ -47,6 +47,9 @@ msgstr Додати .torrent фајлови се преименују у .torren
 msgid  Added {name}
 msgstr Додат {name}
 
+msgid  Added {torrents}
+msgstr Додато: {torrents}
+
 msgid  Address
 msgstr Адреса
 
@@ -125,11 +128,17 @@ msgstr Анализа крви: {torrents}
 msgid  Bronze
 msgstr Бронза
 
+msgid  Browse
+msgstr Прегледај
+
 msgid  C  right-click header
 msgstr C  десни клик на заглавље
 
 msgid  Cancel
 msgstr Откажи
+
+msgid  Cannot read this folder: {why}
+msgstr Ова фасцикла се не може прочитати: {why}
 
 msgid  Categories
 msgstr Категорије
@@ -226,6 +235,9 @@ msgstr Преузимање
 msgid  Downloading
 msgstr Преузима
 
+msgid  Drives
+msgstr Дискови
+
 msgid  Error
 msgstr Грешка
 
@@ -243,6 +255,9 @@ msgstr F2  a  налепи
 
 msgid  Fetching metadata
 msgstr Преузима метаподатке
+
+msgid  Files
+msgstr Фајлови
 
 msgid  Filters
 msgstr Филтери
@@ -430,6 +445,9 @@ msgstr Следеће поље
 msgid  Next: {award} at {bytes} donated
 msgstr Следећа: {award} на {bytes} донирано
 
+msgid  No folders or .torrent files here
+msgstr Овде нема фасцикли ни .torrent фајлова
+
 msgid  No limit
 msgstr Без ограничења
 
@@ -453,6 +471,9 @@ msgstr без
 
 msgid  Normal
 msgstr Нормалан
+
+msgid  Not a torrent: {why}
+msgstr Није торент: {why}
 
 msgid  Not contacted
 msgstr Није контактиран
@@ -487,6 +508,15 @@ msgstr На леду: {torrents}
 msgid  Only for files
 msgstr Само за датотеке
 
+msgid  Open
+msgstr Отвори
+
+msgid  Open a .torrent file from a folder
+msgstr Отвори .torrent фајл из фасцикле
+
+msgid  Open Torrent
+msgstr Отвори торент
+
 msgid  Options
 msgstr Опције
 
@@ -498,6 +528,9 @@ msgstr или налепите магнет линк да додате торе�
 
 msgid  Painted
 msgstr Обојена
+
+msgid  Parent folder
+msgstr Надређена фасцикла
 
 msgid  Paste a magnet link, URL, info hash or .torrent path
 msgstr Налепите магнет линк, URL, инфо хеш или путању до .torrent
@@ -546,6 +579,9 @@ msgstr Претходна / следећа картица детаља
 
 msgid  Priority
 msgstr Приоритет
+
+msgid  Private torrent
+msgstr Приватни торент
 
 msgid  Progress
 msgstr Напредак
@@ -759,6 +795,9 @@ msgstr Тријажа
 msgid  Tuesday
 msgstr Уторак
 
+msgid  Type to filter by name
+msgstr Куцај да филтрираш по имену
+
 msgid  Uncategorized
 msgstr Без категорије
 
@@ -815,6 +854,14 @@ msgstr {column}: скривена
 
 msgid  {column} shown
 msgstr {column}: приказана
+
+msgid  {count} .torrent file
+msgstr[one] {count} .torrent фајл
+msgstr[few] {count} .torrent фајла
+msgstr[other] {count} .torrent фајлова
+
+msgid  {count} marked
+msgstr Означено: {count}
 
 msgid  {count} torrent
 msgstr[one] {count} торент

@@ -46,6 +46,9 @@ msgstr Tillagda .torrent-filer döps om till .torrent.added
 msgid  Added {name}
 msgstr La till {name}
 
+msgid  Added {torrents}
+msgstr Lade till {torrents}
+
 msgid  Address
 msgstr Adress
 
@@ -124,11 +127,17 @@ msgstr Blodprov: {torrents}
 msgid  Bronze
 msgstr Brons
 
+msgid  Browse
+msgstr Bläddra
+
 msgid  C  right-click header
 msgstr C  högerklick på rubrik
 
 msgid  Cancel
 msgstr Avbryt
+
+msgid  Cannot read this folder: {why}
+msgstr Kan inte läsa den här mappen: {why}
 
 msgid  Categories
 msgstr Kategorier
@@ -224,6 +233,9 @@ msgstr Nedladdning
 msgid  Downloading
 msgstr Laddar ned
 
+msgid  Drives
+msgstr Enheter
+
 msgid  Error
 msgstr Fel
 
@@ -241,6 +253,9 @@ msgstr F2  a  klistra in
 
 msgid  Fetching metadata
 msgstr Hämtar metadata
+
+msgid  Files
+msgstr Filer
 
 msgid  Filters
 msgstr Filter
@@ -428,6 +443,9 @@ msgstr Nästa fält
 msgid  Next: {award} at {bytes} donated
 msgstr Nästa: {award} vid {bytes} givet
 
+msgid  No folders or .torrent files here
+msgstr Inga mappar eller .torrent-filer här
+
 msgid  No limit
 msgstr Ingen gräns
 
@@ -451,6 +469,9 @@ msgstr inga
 
 msgid  Normal
 msgstr Normal
+
+msgid  Not a torrent: {why}
+msgstr Inte en torrent: {why}
 
 msgid  Not contacted
 msgstr Inte kontaktad
@@ -485,6 +506,15 @@ msgstr På is: {torrents}
 msgid  Only for files
 msgstr Bara för filer
 
+msgid  Open
+msgstr Öppna
+
+msgid  Open a .torrent file from a folder
+msgstr Öppna en .torrent-fil från en mapp
+
+msgid  Open Torrent
+msgstr Öppna torrent
+
 msgid  Options
 msgstr Alternativ
 
@@ -496,6 +526,9 @@ msgstr eller klistra in en magnetlänk för att lägga till en
 
 msgid  Painted
 msgstr Målad
+
+msgid  Parent folder
+msgstr Överordnad mapp
 
 msgid  Paste a magnet link, URL, info hash or .torrent path
 msgstr Klistra in en magnetlänk, URL, info-hash eller .torrent-sökväg
@@ -544,6 +577,9 @@ msgstr Föregående / nästa detaljflik
 
 msgid  Priority
 msgstr Prioritet
+
+msgid  Private torrent
+msgstr Privat torrent
 
 msgid  Progress
 msgstr Förlopp
@@ -756,6 +792,9 @@ msgstr Triage
 msgid  Tuesday
 msgstr Tisdag
 
+msgid  Type to filter by name
+msgstr Skriv för att filtrera på namn
+
 msgid  Uncategorized
 msgstr Utan kategori
 
@@ -812,6 +851,13 @@ msgstr {column} dold
 
 msgid  {column} shown
 msgstr {column} visad
+
+msgid  {count} .torrent file
+msgstr[one]   {count} .torrent-fil
+msgstr[other] {count} .torrent-filer
+
+msgid  {count} marked
+msgstr {count} markerade
 
 msgid  {count} torrent
 msgstr[one]   {count} torrent
