@@ -8,10 +8,14 @@ All notable changes to Transfusion will be documented in this file.
 
 ## [Unreleased]
 
+## [0.7.3] - 2026-12-30
+
 ### 🐛 Fixed
 - 🧪 **The automation test expects `cmd`'s form on Windows**: there the command gets the name quoted in its line, as it always did, where `sh` reads it from `$TRANSFUSION_NAME`; the test wanted the `sh` form everywhere, and the release build stopped there
 
 ## [0.7.2] - 2026-12-30
+
+Tagged, but its release build stopped at the tests, so it has no binaries: 0.7.3 has the same changes and the fixes.
 
 ### 🐛 Fixed
 - 🪟 **Paths on Windows keep one separator**: a name joined onto a folder written with `/` (the demo's folders, or one typed that way) put a `\` after it, so the demo's Open Torrent browser found its folders empty, and a new torrent's "Save as" mixed the two; a folder written with `\` still gets `\`. Thirteen tests failed on Windows over it, and the release build stopped there
@@ -19,14 +23,14 @@ All notable changes to Transfusion will be documented in this file.
 
 ## [0.7.1] - 2026-12-30
 
-Tagged, but its release build stopped at the tests, so it has no binaries: 0.7.2 has the same changes and the fixes.
+Tagged, but its release build stopped at the tests, so it has no binaries: 0.7.3 has the same changes and the fixes.
 
 ### ✨ Added
 - 🩸 **An icon, and version info on Windows** - a blood drop with an EKG pulse across it, on the interface's dark purple; `transfusion.exe` carries it, with its product name, description and copyright in the file's properties. A simpler drawing is used at 16 to 32 pixels, so the drop and the pulse still read in Explorer's lists. The sources are `images/icon.svg` and `images/icon-small.svg`; `tools/icon.sh` rebuilds the `.ico` from them
 
 ## [0.7.0] - 2026-12-30
 
-Tagged, but its release build stopped at the tests, so it has no binaries: 0.7.2 has the same changes and the fixes.
+Tagged, but its release build stopped at the tests, so it has no binaries: 0.7.3 has the same changes and the fixes.
 
 ### ✨ Added
 - 📱 **Phone link** (Alt+Shift+Q, or the palette) - a QR code of a one-time address on the local network: a phone on the same network opens it and sends a magnet link, an info-hash or a .torrent file (up to 10 MiB), and the Add dialog opens with it, filled in, for Enter at the computer; nothing is added by itself. Nothing listens until asked: then the LAN address, a port the system picks and a random path, every other path a 404, on plain HTTP and never forwarded by the router. It stops after one, after five minutes, or when the dialog closes. The phone's page is one small page in Transfusion's language, with no outside scripts; .torrent files are kept in `phone/` beside `torrents/`. The QR code is Transfusion's own encoder, drawn black on white whatever the theme; the demo shows a made-up address and opens no socket
@@ -145,7 +149,8 @@ Released again, with no changes to the program.
 - 📄 **`transfusion info`** describes a .torrent file, and **`transfusion check`** hashes its data on every core and says what is there
 - 📦 **Release binaries** for Linux, macOS and Windows, built when a tag is pushed
 
-[Unreleased]: https://github.com/coltwillcox/transfusion/compare/v0.7.2...HEAD
+[Unreleased]: https://github.com/coltwillcox/transfusion/compare/v0.7.3...HEAD
+[0.7.3]: https://github.com/coltwillcox/transfusion/compare/v0.7.2...v0.7.3
 [0.7.2]: https://github.com/coltwillcox/transfusion/compare/v0.7.1...v0.7.2
 [0.7.1]: https://github.com/coltwillcox/transfusion/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/coltwillcox/transfusion/compare/v0.6.0...v0.7.0

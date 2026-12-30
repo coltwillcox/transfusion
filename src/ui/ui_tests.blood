@@ -29,7 +29,7 @@ test "the main screen shows every region" {
     let r = transfusion.Runner.new()
     for _ in 0..4 { let _ = r.handle(.Tick) }
     let s = screen(mut r, 140, 36)
-    for want in ["🩸 TRANSFUSION", "v0.7.2", "╭ Filters ", " Status", "≡ All            (7)", " Categories", "• linux          (4)",
+    for want in ["🩸 TRANSFUSION", "v0.7.3", "╭ Filters ", " Status", "≡ All            (7)", " Categories", "• linux          (4)",
                  " Tags", "# 4k             (2)", " Trackers", "Transfers · All (7)", "Name ▲", "debian-13.2-amd64-netinst",
                  "754.00 MiB", "Transfusing", "General │ Trackers │ Peers │ Content │ Pieces │ Vitals", "Donating (Seeding)",
                  "F1 Help", "DHT: 31"] {
