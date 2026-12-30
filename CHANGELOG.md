@@ -14,12 +14,13 @@ All notable changes to Transfusion will be documented in this file.
 - 🌍 **German, Italian, French, Spanish and Brazilian Portuguese** - every string, with each language's plural forms (French and Portuguese count 0 as one)
 - 🌍 **Slovenian, Croatian, Slovak, Czech and Polish** - with the forms their counts take: Slovenian's dual, the few of 2 to 4
 - 🌍 **Turkish, Norwegian Bokmål, Swedish, Dutch and Danish** - `no_NO` picks Bokmål too
+- 🌍 **Greek, Macedonian, Hungarian, Irish, Romanian and Bulgarian** - all 23 of fm84's languages now, Irish with its five forms of a count
 - 📦 **Install notes** - `doc/INSTALL.md`: which archive to take, where to put the binary, what macOS and Windows say about an unsigned program and how to get past it, and building from source
 
 ### 🛠️ Changed
 - 🔤 **The locale is read as fm84 reads it** - `sr_RS.UTF-8` is now Serbian in Latin script; Cyrillic takes `sr_RS@cyrillic`. `LANGUAGE` no longer counts when the locale is C, as in gettext, and every plural rule fm84 has is in, ready for the languages to come
 - 🧰 **`tools/lang.py`** builds any number of languages and the list Options shows; `--check` names what each one lacks
-- 📐 **Help, Options, Speed Limits and the column picker grow to fit the language**, so longer words are not cut
+- 📐 **Help, Options, Speed Limits, the column picker and the donor card grow to fit the language**, so longer words are not cut
 
 ### 🐛 Fixed
 - 🔤 **The Speed Limits dialog was partly English in Serbian**: its four limits, "unlimited" and the days

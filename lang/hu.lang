@@ -1,0 +1,787 @@
+# Transfusion magyarul.
+#
+# Each msgid is the English as the code has it, and the msgstr under it what
+# is shown in its place. A sentence with a count in it has a msgstr for each
+# form the count takes: [one] for 1 and [other] for the rest. {name} is a
+# place the program fills, kept as it is. The keys to press - F1, Esc, Ctrl
+# and the like - stay as they are.
+
+
+msgid  Active
+msgstr Aktív
+
+msgid  Active downloads
+msgstr Letöltések
+
+msgid  Active torrents
+msgstr Aktív torrentek
+
+msgid  Active uploads
+msgstr Feltöltések
+
+msgid  Add
+msgstr Hozzáadás
+
+msgid  Add a torrent
+msgstr Torrent hozzáadása
+
+msgid  Add a torrent (or just paste a magnet)
+msgstr Torrent hozzáadása (vagy egy magnet beillesztése)
+
+msgid  Add on ice (paused)
+msgstr Hozzáadás jégre (szüneteltetve)
+
+msgid  Add Torrent
+msgstr Torrent hozzáadása
+
+msgid  Added {name}
+msgstr Hozzáadva: {name}
+
+msgid  Address
+msgstr Cím
+
+msgid  All
+msgstr Mind
+
+msgid  Also delete the files
+msgstr A fájlok törlése is
+
+msgid  ALT LIMITS
+msgstr ALT. KORLÁTOK
+
+msgid  Alternative download
+msgstr Alternatív letöltés
+
+msgid  Alternative limits off
+msgstr Alternatív korlátok ki
+
+msgid  Alternative limits on or off
+msgstr Alternatív korlátok be vagy ki
+
+msgid  Alternative limits on: ↓ {down}  ↑ {up}
+msgstr Alternatív korlátok be: ↓ {down}  ↑ {up}
+
+msgid  Alternative upload
+msgstr Alternatív feltöltés
+
+msgid  always
+msgstr mindig
+
+msgid  and {count} more
+msgstr és még {count}
+
+msgid  Any key closes this
+msgstr Bármely billentyű bezárja
+
+msgid  Apply
+msgstr Alkalmaz
+
+msgid  Ask
+msgstr Kérdez
+
+msgid  Automatic ({language})
+msgstr Automatikus ({language})
+
+msgid  Background
+msgstr Háttér
+
+msgid  Before removing
+msgstr Eltávolítás előtt
+
+msgid  BLOOD DONOR
+msgstr VÉRADÓ
+
+msgid  Blood test
+msgstr Vérvizsgálat
+
+msgid  Blood test: {torrents}
+msgstr Vérvizsgálat: {torrents}
+
+msgid  Bronze
+msgstr Bronz
+
+msgid  C  right-click header
+msgstr C  jobb klikk a fejlécen
+
+msgid  Cancel
+msgstr Mégse
+
+msgid  Categories
+msgstr Kategóriák
+
+msgid  Category
+msgstr Kategória
+
+msgid  Category: {name}
+msgstr Kategória: {name}
+
+msgid  Change
+msgstr Módosítás
+
+msgid  Checking
+msgstr Ellenőrzés
+
+msgid  Clear marks or the name filter
+msgstr Jelölések vagy a névszűrő törlése
+
+msgid  Click filters, rows, headers and tabs; scroll
+msgstr Kattintás szűrőkre, sorokra, fejlécekre és lapokra; görgetés
+
+msgid  Client
+msgstr Kliens
+
+msgid  Close
+msgstr Bezárás
+
+msgid  Clotted
+msgstr Alvadt
+
+msgid  Colors
+msgstr Színek
+
+msgid  Columns
+msgstr Oszlopok
+
+msgid  Columns back to the defaults
+msgstr Oszlopok visszaállítva
+
+msgid  Columns: show, hide and order
+msgstr Oszlopok: megjelenítés, elrejtés és sorrend
+
+msgid  Commands
+msgstr Parancsok
+
+msgid  Commands: every action, filter, tab and sort
+msgstr Parancsok: minden művelet, szűrő, lap és rendezés
+
+msgid  Content
+msgstr Tartalom
+
+msgid  Days
+msgstr Napok
+
+msgid  Delete
+msgstr Törlés
+
+msgid  Details: {tab}
+msgstr Részletek: {tab}
+
+msgid  DHT: off
+msgstr DHT: ki
+
+msgid  DHT: {count} node
+msgstr[one]   DHT: {count} csomópont
+msgstr[other] DHT: {count} csomópont
+
+msgid  Diamond
+msgstr Gyémánt
+
+msgid  Donated
+msgstr Adott
+
+msgid  Donating
+msgstr Ad
+
+msgid  Donor Card
+msgstr Véradó kártya
+
+msgid  Donor card: lifetime totals, awards, high scores
+msgstr Véradó kártya: összesen, kitüntetések, rekordok
+
+msgid  Donor card: what you have given, and the awards
+msgstr Véradó kártya: mennyit adott, és a kitüntetések
+
+msgid  Down
+msgstr Le
+
+msgid  Download
+msgstr Letöltés
+
+msgid  Downloading
+msgstr Letölt
+
+msgid  Error
+msgstr Hiba
+
+msgid  ETA
+msgstr Hátra
+
+msgid  Every award earned. Legendary.
+msgstr Minden kitüntetés megszerezve. Legendás.
+
+msgid  Every day
+msgstr Minden nap
+
+msgid  F2  a  paste
+msgstr F2  a  beillesztés
+
+msgid  Fetching metadata
+msgstr Metaadatok lekérése
+
+msgid  Filters
+msgstr Szűrők
+
+msgid  Find
+msgstr Keresés
+
+msgid  Find by name
+msgstr Keresés név szerint
+
+msgid  Find by name; Enter keeps it, Esc clears
+msgstr Keresés név szerint; Enter megtartja, Esc törli
+
+msgid  First / last
+msgstr Első / utolsó
+
+msgid  First and last pieces first off: {torrents}
+msgstr Első és utolsó darabok elsőként ki: {torrents}
+
+msgid  First and last pieces first on or off
+msgstr Első és utolsó darabok elsőként be vagy ki
+
+msgid  First and last pieces first on: {torrents}
+msgstr Első és utolsó darabok elsőként be: {torrents}
+
+msgid  First drop
+msgstr Első csepp
+
+msgid  Flags
+msgstr Jelzők
+
+msgid  FLATLINE: no peers connected
+msgstr EGYENES VONAL: nincs kapcsolódó partner
+
+msgid  Focus
+msgstr Fókusz
+
+msgid  For this session only
+msgstr Csak erre a munkamenetre
+
+msgid  Friday
+msgstr Péntek
+
+msgid  From
+msgstr Ettől
+
+msgid  Full bag
+msgstr Teli zsák
+
+msgid  General
+msgstr Általános
+
+msgid  Gold
+msgstr Arany
+
+msgid  Help
+msgstr Súgó
+
+msgid  Hemorrhage
+msgstr Vérzés
+
+msgid  hidden
+msgstr rejtett
+
+msgid  Hidden
+msgstr Rejtett
+
+msgid  Hide column: {column}
+msgstr Oszlop elrejtése: {column}
+
+msgid  High
+msgstr Magas
+
+msgid  HIGH SCORES
+msgstr REKORDOK
+
+msgid  In Content: file priority up, down, skip
+msgstr Tartalomban: fájl prioritása fel, le, kihagyás
+
+msgid  Inactive
+msgstr Inaktív
+
+msgid  Info hash
+msgstr Info hash
+
+msgid  Key hints
+msgstr Billentyűtippek
+
+msgid  Keys
+msgstr Billentyűk
+
+msgid  KiB/s; empty is unlimited
+msgstr KiB/s; üresen korlátlan
+
+msgid  Language
+msgstr Nyelv
+
+msgid  last {seconds} s
+msgstr utolsó {seconds} mp
+
+msgid  Limits
+msgstr Korlátok
+
+msgid  Limits: ↓ {down}  ↑ {up}
+msgstr Korlátok: ↓ {down}  ↑ {up}
+
+msgid  Limits: ↓ {down}  ↑ {up}  (alternative on)
+msgstr Korlátok: ↓ {down}  ↑ {up}  (alternatív be)
+
+msgid  Loading…
+msgstr Betöltés…
+
+msgid  Low
+msgstr Alacsony
+
+msgid  Magnet link, URL, info hash or .torrent file:
+msgstr Magnet hivatkozás, URL, info hash vagy .torrent fájl:
+
+msgid  Mark
+msgstr Jelölés
+
+msgid  Mark all shown
+msgstr Minden látható jelölése
+
+msgid  Mark rows for a batch action; Esc clears
+msgstr Sorok jelölése csoportos művelethez; Esc törli
+
+msgid  Message
+msgstr Üzenet
+
+msgid  Metadata
+msgstr Metaadatok
+
+msgid  Monday
+msgstr Hétfő
+
+msgid  MOST DONATED
+msgstr LEGTÖBB ADOMÁNY
+
+msgid  Mouse
+msgstr Egér
+
+msgid  Move
+msgstr Mozgatás
+
+msgid  Move down in the queue
+msgstr Lejjebb a sorban
+
+msgid  Move to the bottom of the queue
+msgstr A sor végére
+
+msgid  Move to the top of the queue
+msgstr A sor elejére
+
+msgid  Move up in the queue
+msgstr Feljebb a sorban
+
+msgid  Moved down in the queue: {torrents}
+msgstr Lejjebb a sorban: {torrents}
+
+msgid  Moved to the bottom of the queue: {torrents}
+msgstr A sor végére: {torrents}
+
+msgid  Moved to the top of the queue: {torrents}
+msgstr A sor elejére: {torrents}
+
+msgid  Moved up in the queue: {torrents}
+msgstr Feljebb a sorban: {torrents}
+
+msgid  Name
+msgstr Név
+
+msgid  Next
+msgstr Tovább
+
+msgid  Next / previous status filter
+msgstr Következő / előző állapotszűrő
+
+msgid  Next field
+msgstr Következő mező
+
+msgid  Next: {award} at {bytes} donated
+msgstr Következő: {award} {bytes} adománynál
+
+msgid  No limit
+msgstr Nincs korlát
+
+msgid  No matches
+msgstr Nincs találat
+
+msgid  No peers connected
+msgstr Nincs kapcsolódó partner
+
+msgid  no room
+msgstr nincs hely
+
+msgid  No torrents here
+msgstr Itt nincs torrent
+
+msgid  none
+msgstr nincs
+
+msgid  Normal
+msgstr Normál
+
+msgid  Not contacted
+msgstr Nem keresett
+
+msgid  Not saved: fix or remove
+msgstr Nincs mentve: javítsa vagy törölje
+
+msgid  Not saved: no folder for settings (is HOME set?)
+msgstr Nincs mentve: nincs mappa a beállításoknak (be van állítva a HOME?)
+
+msgid  Not working
+msgstr Nem működik
+
+msgid  Nothing selected
+msgstr Nincs kijelölés
+
+msgid  Off
+msgstr Ki
+
+msgid  On
+msgstr Be
+
+msgid  On ice
+msgstr Jégen
+
+msgid  On ice: {torrents}
+msgstr Jégen: {torrents}
+
+msgid  Only for files
+msgstr Csak fájlokkal
+
+msgid  Options
+msgstr Beállítások
+
+msgid  Options: theme, background, hints, removing
+msgstr Beállítások: téma, háttér, tippek, eltávolítás
+
+msgid  or paste a magnet link to add one
+msgstr vagy illesszen be egy magnet hivatkozást
+
+msgid  Painted
+msgstr Festett
+
+msgid  Paste a magnet link, URL, info hash or .torrent path
+msgstr Illesszen be magnet hivatkozást, URL-t, info hasht vagy .torrent útvonalat
+
+msgid  Path
+msgstr Útvonal
+
+msgid  Pause
+msgstr Szünet
+
+msgid  Pause (on ice)
+msgstr Szünet (jégre)
+
+msgid  Paused
+msgstr Szüneteltetve
+
+msgid  PEAK DOWNLOAD
+msgstr CSÚCS LETÖLTÉS
+
+msgid  PEAK UPLOAD
+msgstr CSÚCS FELTÖLTÉS
+
+msgid  Peers
+msgstr Partnerek
+
+msgid  Pieces
+msgstr Darabok
+
+msgid  Platinum
+msgstr Platina
+
+msgid  Port {port}
+msgstr Port {port}
+
+msgid  Port {port} not mapped
+msgstr Port {port} nincs továbbítva
+
+msgid  Port {port} open
+msgstr Port {port} nyitva
+
+msgid  Previous / next details tab
+msgstr Előző / következő részletlap
+
+msgid  Priority
+msgstr Prioritás
+
+msgid  Progress
+msgstr Folyamat
+
+msgid  Queued
+msgstr Sorban
+
+msgid  Queueing
+msgstr Sorban állás
+
+msgid  Quit
+msgstr Kilépés
+
+msgid  Ratio
+msgstr Arány
+
+msgid  Received
+msgstr Kapott
+
+msgid  Recheck
+msgstr Ellenőrzés
+
+msgid  Recheck (blood test)
+msgstr Újraellenőrzés (vérvizsgálat)
+
+msgid  Remove
+msgstr Eltávolítás
+
+msgid  Remove (D or Shift+Del: with files)
+msgstr Eltávolítás (D vagy Shift+Del: a fájlokkal)
+
+msgid  Remove this torrent from the list?
+msgstr[one]   Eltávolítja ezt a torrentet a listáról?
+msgstr[other] Eltávolítja ezt a(z) {count} torrentet a listáról?
+
+msgid  Remove Torrent
+msgstr Torrent eltávolítása
+
+msgid  Remove with files
+msgstr Eltávolítás a fájlokkal
+
+msgid  Removed {torrents}
+msgstr Eltávolítva: {torrents}
+
+msgid  Removed {torrents} and their files
+msgstr Eltávolítva a fájlokkal: {torrents}
+
+msgid  Reset
+msgstr Visszaállítás
+
+msgid  Resume
+msgstr Folytatás
+
+msgid  Resumed {torrents}
+msgstr Folytatva: {torrents}
+
+msgid  Reverse the sort
+msgstr Rendezés megfordítása
+
+msgid  Run
+msgstr Futtatás
+
+msgid  Saturday
+msgstr Szombat
+
+msgid  Save path
+msgstr Mappa
+
+msgid  Save to:
+msgstr Mentés ide:
+
+msgid  Saved on quit to
+msgstr Kilépéskor mentve ide
+
+msgid  Seeding
+msgstr Seedel
+
+msgid  Seeds
+msgstr Seedek
+
+msgid  Sequential download off: {torrents}
+msgstr Sorrendi letöltés ki: {torrents}
+
+msgid  Sequential download on or off
+msgstr Sorrendi letöltés be vagy ki
+
+msgid  Sequential download on: {torrents}
+msgstr Sorrendi letöltés be: {torrents}
+
+msgid  Show
+msgstr Megjelenítés
+
+msgid  Show column: {column}
+msgstr Oszlop megjelenítése: {column}
+
+msgid  Show or hide details
+msgstr Részletek megjelenítése vagy elrejtése
+
+msgid  shown
+msgstr látható
+
+msgid  Shown
+msgstr Látható
+
+msgid  Silver
+msgstr Ezüst
+
+msgid  since {date}
+msgstr {date} óta
+
+msgid  Size
+msgstr Méret
+
+msgid  Skip
+msgstr Kihagyás
+
+msgid  Sort by previous / next column
+msgstr Rendezés az előző / következő oszlop szerint
+
+msgid  Sort by {column}
+msgstr Rendezés: {column}
+
+msgid  Speed
+msgstr Sebesség
+
+msgid  Speed limits
+msgstr Sebességkorlátok
+
+msgid  Speed Limits
+msgstr Sebességkorlátok
+
+msgid  Speed limits (normal and alternative)
+msgstr Sebességkorlátok (normál és alternatív)
+
+msgid  Stalled
+msgstr Elakadt
+
+msgid  Status
+msgstr Állapot
+
+msgid  Status: {name}
+msgstr Állapot: {name}
+
+msgid  Sunday
+msgstr Vasárnap
+
+msgid  Switch between filters, transfers and details
+msgstr Váltás a szűrők, átvitelek és részletek között
+
+msgid  Tag: {name}
+msgstr Címke: {name}
+
+msgid  Tags
+msgstr Címkék
+
+msgid  Terminal's own
+msgstr A terminálé
+
+msgid  The name always shows
+msgstr A név mindig látszik
+
+msgid  Theme
+msgstr Téma
+
+msgid  Theme: {name}
+msgstr Téma: {name}
+
+msgid  This help
+msgstr Ez a súgó
+
+msgid  Thursday
+msgstr Csütörtök
+
+msgid  Tier
+msgstr Szint
+
+msgid  Times are hours and minutes, like 08:00 or 23:30
+msgstr Az idő óra és perc, például 08:00 vagy 23:30
+
+msgid  To
+msgstr Eddig
+
+msgid  Toggle files
+msgstr Fájlok be/ki
+
+msgid  Tracker: {name}
+msgstr Tracker: {name}
+
+msgid  Trackerless
+msgstr Tracker nélkül
+
+msgid  Trackers
+msgstr Trackerek
+
+msgid  Transfers · {filter} ({count})
+msgstr Átvitelek · {filter} ({count})
+
+msgid  Transfused
+msgstr Kapott
+
+msgid  Transfusing
+msgstr Transzfúzió
+
+msgid  Triage
+msgstr Triázs
+
+msgid  Tuesday
+msgstr Kedd
+
+msgid  Uncategorized
+msgstr Kategória nélkül
+
+msgid  unlimited
+msgstr korlátlan
+
+msgid  Untagged
+msgstr Címke nélkül
+
+msgid  Up
+msgstr Fel
+
+msgid  Updating
+msgstr Frissítés
+
+msgid  Upload
+msgstr Feltöltés
+
+msgid  URL
+msgstr URL
+
+msgid  Use the alternative limits now
+msgstr Az alternatív korlátok használata most
+
+msgid  Use them on a schedule
+msgstr Használat ütemezés szerint
+
+msgid  Vitals
+msgstr Életjelek
+
+msgid  Wednesday
+msgstr Szerda
+
+msgid  Weekdays
+msgstr Hétköznap
+
+msgid  Weekends
+msgstr Hétvégén
+
+msgid  Working
+msgstr Működik
+
+msgid  {bytes}   ratio {ratio}
+msgstr {bytes}   arány {ratio}
+
+msgid  {column} hidden
+msgstr {column} rejtett
+
+msgid  {column} shown
+msgstr {column} látható
+
+msgid  {count} torrent
+msgstr[one]   {count} torrent
+msgstr[other] {count} torrent
+
+msgid  {done} of {size}
+msgstr {done} / {size}
+
+msgid  {seeds} donors, {peers} connected
+msgstr {seeds} adó, {peers} kapcsolódva
+
+msgctxt column
+msgid  Seeds
+msgstr Seed
+
+msgctxt column
+msgid  Peers
+msgstr Part.

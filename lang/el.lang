@@ -1,0 +1,787 @@
+# Transfusion στα ελληνικά.
+#
+# Each msgid is the English as the code has it, and the msgstr under it what
+# is shown in its place. A sentence with a count in it has a msgstr for each
+# form the count takes: [one] for 1 and [other] for the rest. {name} is a
+# place the program fills, kept as it is. The keys to press - F1, Esc, Ctrl
+# and the like - stay as they are.
+
+
+msgid  Active
+msgstr Ενεργά
+
+msgid  Active downloads
+msgstr Λήψεις
+
+msgid  Active torrents
+msgstr Ενεργά torrent
+
+msgid  Active uploads
+msgstr Αποστολές
+
+msgid  Add
+msgstr Προσθήκη
+
+msgid  Add a torrent
+msgstr Προσθήκη torrent
+
+msgid  Add a torrent (or just paste a magnet)
+msgstr Προσθήκη torrent (ή απλώς επικόλληση ενός magnet)
+
+msgid  Add on ice (paused)
+msgstr Προσθήκη στον πάγο (σε παύση)
+
+msgid  Add Torrent
+msgstr Προσθήκη torrent
+
+msgid  Added {name}
+msgstr Προστέθηκε: {name}
+
+msgid  Address
+msgstr Διεύθυνση
+
+msgid  All
+msgstr Όλα
+
+msgid  Also delete the files
+msgstr Διαγραφή και των αρχείων
+
+msgid  ALT LIMITS
+msgstr ΕΝΑΛΛ. ΟΡΙΑ
+
+msgid  Alternative download
+msgstr Εναλλακτική λήψη
+
+msgid  Alternative limits off
+msgstr Εναλλακτικά όρια ανενεργά
+
+msgid  Alternative limits on or off
+msgstr Εναλλακτικά όρια ενεργά ή ανενεργά
+
+msgid  Alternative limits on: ↓ {down}  ↑ {up}
+msgstr Εναλλακτικά όρια ενεργά: ↓ {down}  ↑ {up}
+
+msgid  Alternative upload
+msgstr Εναλλακτική αποστολή
+
+msgid  always
+msgstr πάντα
+
+msgid  and {count} more
+msgstr και {count} ακόμη
+
+msgid  Any key closes this
+msgstr Οποιοδήποτε πλήκτρο κλείνει
+
+msgid  Apply
+msgstr Εφαρμογή
+
+msgid  Ask
+msgstr Ερώτηση
+
+msgid  Automatic ({language})
+msgstr Αυτόματα ({language})
+
+msgid  Background
+msgstr Φόντο
+
+msgid  Before removing
+msgstr Πριν την αφαίρεση
+
+msgid  BLOOD DONOR
+msgstr ΑΙΜΟΔΟΤΗΣ
+
+msgid  Blood test
+msgstr Εξέταση αίματος
+
+msgid  Blood test: {torrents}
+msgstr Εξέταση αίματος: {torrents}
+
+msgid  Bronze
+msgstr Χάλκινο
+
+msgid  C  right-click header
+msgstr C  δεξί κλικ στην κεφαλίδα
+
+msgid  Cancel
+msgstr Ακύρωση
+
+msgid  Categories
+msgstr Κατηγορίες
+
+msgid  Category
+msgstr Κατηγορία
+
+msgid  Category: {name}
+msgstr Κατηγορία: {name}
+
+msgid  Change
+msgstr Αλλαγή
+
+msgid  Checking
+msgstr Έλεγχος
+
+msgid  Clear marks or the name filter
+msgstr Καθαρισμός σημαδιών ή του φίλτρου ονόματος
+
+msgid  Click filters, rows, headers and tabs; scroll
+msgstr Κλικ σε φίλτρα, γραμμές, κεφαλίδες και καρτέλες· κύλιση
+
+msgid  Client
+msgstr Πρόγραμμα
+
+msgid  Close
+msgstr Κλείσιμο
+
+msgid  Clotted
+msgstr Θρόμβος
+
+msgid  Colors
+msgstr Χρώματα
+
+msgid  Columns
+msgstr Στήλες
+
+msgid  Columns back to the defaults
+msgstr Οι στήλες επανήλθαν
+
+msgid  Columns: show, hide and order
+msgstr Στήλες: εμφάνιση, απόκρυψη και σειρά
+
+msgid  Commands
+msgstr Εντολές
+
+msgid  Commands: every action, filter, tab and sort
+msgstr Εντολές: κάθε ενέργεια, φίλτρο, καρτέλα και ταξινόμηση
+
+msgid  Content
+msgstr Περιεχόμενο
+
+msgid  Days
+msgstr Ημέρες
+
+msgid  Delete
+msgstr Διαγραφή
+
+msgid  Details: {tab}
+msgstr Λεπτομέρειες: {tab}
+
+msgid  DHT: off
+msgstr DHT: ανενεργό
+
+msgid  DHT: {count} node
+msgstr[one]   DHT: {count} κόμβος
+msgstr[other] DHT: {count} κόμβοι
+
+msgid  Diamond
+msgstr Διαμάντι
+
+msgid  Donated
+msgstr Δόθηκε
+
+msgid  Donating
+msgstr Δίνει
+
+msgid  Donor Card
+msgstr Κάρτα αιμοδότη
+
+msgid  Donor card: lifetime totals, awards, high scores
+msgstr Κάρτα αιμοδότη: σύνολα, διακρίσεις, ρεκόρ
+
+msgid  Donor card: what you have given, and the awards
+msgstr Κάρτα αιμοδότη: όσα έχετε δώσει, και οι διακρίσεις
+
+msgid  Down
+msgstr Λήψη
+
+msgid  Download
+msgstr Λήψη
+
+msgid  Downloading
+msgstr Λήψη
+
+msgid  Error
+msgstr Σφάλμα
+
+msgid  ETA
+msgstr Απομ.
+
+msgid  Every award earned. Legendary.
+msgstr Όλες οι διακρίσεις κερδήθηκαν. Θρυλικό.
+
+msgid  Every day
+msgstr Κάθε μέρα
+
+msgid  F2  a  paste
+msgstr F2  a  επικόλληση
+
+msgid  Fetching metadata
+msgstr Λήψη μεταδεδομένων
+
+msgid  Filters
+msgstr Φίλτρα
+
+msgid  Find
+msgstr Εύρεση
+
+msgid  Find by name
+msgstr Εύρεση με όνομα
+
+msgid  Find by name; Enter keeps it, Esc clears
+msgstr Εύρεση με όνομα· Enter το κρατά, Esc το σβήνει
+
+msgid  First / last
+msgstr Πρώτο / τελευταίο
+
+msgid  First and last pieces first off: {torrents}
+msgstr Πρώτα τα πρώτα και τελευταία κομμάτια, ανενεργό: {torrents}
+
+msgid  First and last pieces first on or off
+msgstr Πρώτα τα πρώτα και τελευταία κομμάτια, ενεργό ή ανενεργό
+
+msgid  First and last pieces first on: {torrents}
+msgstr Πρώτα τα πρώτα και τελευταία κομμάτια, ενεργό: {torrents}
+
+msgid  First drop
+msgstr Πρώτη σταγόνα
+
+msgid  Flags
+msgstr Σημαίες
+
+msgid  FLATLINE: no peers connected
+msgstr ΕΥΘΕΙΑ ΓΡΑΜΜΗ: κανένας ομότιμος συνδεδεμένος
+
+msgid  Focus
+msgstr Εστίαση
+
+msgid  For this session only
+msgstr Μόνο για αυτή τη συνεδρία
+
+msgid  Friday
+msgstr Παρασκευή
+
+msgid  From
+msgstr Από
+
+msgid  Full bag
+msgstr Γεμάτη ασκός
+
+msgid  General
+msgstr Γενικά
+
+msgid  Gold
+msgstr Χρυσό
+
+msgid  Help
+msgstr Βοήθεια
+
+msgid  Hemorrhage
+msgstr Αιμορραγία
+
+msgid  hidden
+msgstr κρυφή
+
+msgid  Hidden
+msgstr Κρυφές
+
+msgid  Hide column: {column}
+msgstr Απόκρυψη στήλης: {column}
+
+msgid  High
+msgstr Υψηλή
+
+msgid  HIGH SCORES
+msgstr ΡΕΚΟΡ
+
+msgid  In Content: file priority up, down, skip
+msgstr Στο Περιεχόμενο: προτεραιότητα αρχείου πάνω, κάτω, παράλειψη
+
+msgid  Inactive
+msgstr Ανενεργά
+
+msgid  Info hash
+msgstr Info hash
+
+msgid  Key hints
+msgstr Υποδείξεις
+
+msgid  Keys
+msgstr Πλήκτρα
+
+msgid  KiB/s; empty is unlimited
+msgstr KiB/s· κενό σημαίνει χωρίς όριο
+
+msgid  Language
+msgstr Γλώσσα
+
+msgid  last {seconds} s
+msgstr τελευταία {seconds} s
+
+msgid  Limits
+msgstr Όρια
+
+msgid  Limits: ↓ {down}  ↑ {up}
+msgstr Όρια: ↓ {down}  ↑ {up}
+
+msgid  Limits: ↓ {down}  ↑ {up}  (alternative on)
+msgstr Όρια: ↓ {down}  ↑ {up}  (εναλλακτικά ενεργά)
+
+msgid  Loading…
+msgstr Φόρτωση…
+
+msgid  Low
+msgstr Χαμηλή
+
+msgid  Magnet link, URL, info hash or .torrent file:
+msgstr Σύνδεσμος magnet, URL, info hash ή αρχείο .torrent:
+
+msgid  Mark
+msgstr Σημάδι
+
+msgid  Mark all shown
+msgstr Σημάδι σε όλα τα εμφανή
+
+msgid  Mark rows for a batch action; Esc clears
+msgstr Σημάδι σε γραμμές για ομαδική ενέργεια· Esc τα σβήνει
+
+msgid  Message
+msgstr Μήνυμα
+
+msgid  Metadata
+msgstr Μεταδεδομένα
+
+msgid  Monday
+msgstr Δευτέρα
+
+msgid  MOST DONATED
+msgstr ΠΕΡΙΣΣΟΤΕΡΗ ΔΩΡΕΑ
+
+msgid  Mouse
+msgstr Ποντίκι
+
+msgid  Move
+msgstr Μετακίνηση
+
+msgid  Move down in the queue
+msgstr Κάτω στην ουρά
+
+msgid  Move to the bottom of the queue
+msgstr Στο τέλος της ουράς
+
+msgid  Move to the top of the queue
+msgstr Στην αρχή της ουράς
+
+msgid  Move up in the queue
+msgstr Πάνω στην ουρά
+
+msgid  Moved down in the queue: {torrents}
+msgstr Κάτω στην ουρά: {torrents}
+
+msgid  Moved to the bottom of the queue: {torrents}
+msgstr Στο τέλος της ουράς: {torrents}
+
+msgid  Moved to the top of the queue: {torrents}
+msgstr Στην αρχή της ουράς: {torrents}
+
+msgid  Moved up in the queue: {torrents}
+msgstr Πάνω στην ουρά: {torrents}
+
+msgid  Name
+msgstr Όνομα
+
+msgid  Next
+msgstr Επόμενο
+
+msgid  Next / previous status filter
+msgstr Επόμενο / προηγούμενο φίλτρο κατάστασης
+
+msgid  Next field
+msgstr Επόμενο πεδίο
+
+msgid  Next: {award} at {bytes} donated
+msgstr Επόμενο: {award} στα {bytes} δωρεάς
+
+msgid  No limit
+msgstr Χωρίς όριο
+
+msgid  No matches
+msgstr Κανένα αποτέλεσμα
+
+msgid  No peers connected
+msgstr Κανένας ομότιμος συνδεδεμένος
+
+msgid  no room
+msgstr χωρίς χώρο
+
+msgid  No torrents here
+msgstr Κανένα torrent εδώ
+
+msgid  none
+msgstr κανένα
+
+msgid  Normal
+msgstr Κανονική
+
+msgid  Not contacted
+msgstr Χωρίς επαφή
+
+msgid  Not saved: fix or remove
+msgstr Δεν αποθηκεύτηκε: διορθώστε ή αφαιρέστε
+
+msgid  Not saved: no folder for settings (is HOME set?)
+msgstr Δεν αποθηκεύτηκε: κανένας φάκελος ρυθμίσεων (έχει οριστεί το HOME;)
+
+msgid  Not working
+msgstr Δεν λειτουργεί
+
+msgid  Nothing selected
+msgstr Τίποτα επιλεγμένο
+
+msgid  Off
+msgstr Όχι
+
+msgid  On
+msgstr Ναι
+
+msgid  On ice
+msgstr Στον πάγο
+
+msgid  On ice: {torrents}
+msgstr Στον πάγο: {torrents}
+
+msgid  Only for files
+msgstr Μόνο με αρχεία
+
+msgid  Options
+msgstr Επιλογές
+
+msgid  Options: theme, background, hints, removing
+msgstr Επιλογές: θέμα, φόντο, υποδείξεις, αφαίρεση
+
+msgid  or paste a magnet link to add one
+msgstr ή επικολλήστε έναν σύνδεσμο magnet για προσθήκη
+
+msgid  Painted
+msgstr Βαμμένο
+
+msgid  Paste a magnet link, URL, info hash or .torrent path
+msgstr Επικολλήστε σύνδεσμο magnet, URL, info hash ή διαδρομή .torrent
+
+msgid  Path
+msgstr Διαδρομή
+
+msgid  Pause
+msgstr Παύση
+
+msgid  Pause (on ice)
+msgstr Παύση (στον πάγο)
+
+msgid  Paused
+msgstr Σε παύση
+
+msgid  PEAK DOWNLOAD
+msgstr ΜΕΓΙΣΤΗ ΛΗΨΗ
+
+msgid  PEAK UPLOAD
+msgstr ΜΕΓΙΣΤΗ ΑΠΟΣΤΟΛΗ
+
+msgid  Peers
+msgstr Ομότιμοι
+
+msgid  Pieces
+msgstr Κομμάτια
+
+msgid  Platinum
+msgstr Πλατίνα
+
+msgid  Port {port}
+msgstr Θύρα {port}
+
+msgid  Port {port} not mapped
+msgstr Θύρα {port} χωρίς προώθηση
+
+msgid  Port {port} open
+msgstr Θύρα {port} ανοιχτή
+
+msgid  Previous / next details tab
+msgstr Προηγούμενη / επόμενη καρτέλα λεπτομερειών
+
+msgid  Priority
+msgstr Προτεραιότητα
+
+msgid  Progress
+msgstr Πρόοδος
+
+msgid  Queued
+msgstr Σε αναμονή
+
+msgid  Queueing
+msgstr Ουρά
+
+msgid  Quit
+msgstr Έξοδος
+
+msgid  Ratio
+msgstr Λόγος
+
+msgid  Received
+msgstr Ελήφθη
+
+msgid  Recheck
+msgstr Έλεγχος
+
+msgid  Recheck (blood test)
+msgstr Επανέλεγχος (εξέταση αίματος)
+
+msgid  Remove
+msgstr Αφαίρεση
+
+msgid  Remove (D or Shift+Del: with files)
+msgstr Αφαίρεση (D ή Shift+Del: με τα αρχεία)
+
+msgid  Remove this torrent from the list?
+msgstr[one]   Αφαίρεση αυτού του torrent από τη λίστα;
+msgstr[other] Αφαίρεση αυτών των {count} torrent από τη λίστα;
+
+msgid  Remove Torrent
+msgstr Αφαίρεση torrent
+
+msgid  Remove with files
+msgstr Αφαίρεση με τα αρχεία
+
+msgid  Removed {torrents}
+msgstr Αφαιρέθηκε: {torrents}
+
+msgid  Removed {torrents} and their files
+msgstr Αφαιρέθηκε με τα αρχεία: {torrents}
+
+msgid  Reset
+msgstr Επαναφορά
+
+msgid  Resume
+msgstr Συνέχεια
+
+msgid  Resumed {torrents}
+msgstr Συνεχίστηκε: {torrents}
+
+msgid  Reverse the sort
+msgstr Αντιστροφή ταξινόμησης
+
+msgid  Run
+msgstr Εκτέλεση
+
+msgid  Saturday
+msgstr Σάββατο
+
+msgid  Save path
+msgstr Φάκελος
+
+msgid  Save to:
+msgstr Αποθήκευση σε:
+
+msgid  Saved on quit to
+msgstr Αποθηκεύεται κατά την έξοδο στο
+
+msgid  Seeding
+msgstr Διαμοιρασμός
+
+msgid  Seeds
+msgstr Πηγές
+
+msgid  Sequential download off: {torrents}
+msgstr Σειριακή λήψη ανενεργή: {torrents}
+
+msgid  Sequential download on or off
+msgstr Σειριακή λήψη ενεργή ή ανενεργή
+
+msgid  Sequential download on: {torrents}
+msgstr Σειριακή λήψη ενεργή: {torrents}
+
+msgid  Show
+msgstr Εμφάνιση
+
+msgid  Show column: {column}
+msgstr Εμφάνιση στήλης: {column}
+
+msgid  Show or hide details
+msgstr Εμφάνιση ή απόκρυψη λεπτομερειών
+
+msgid  shown
+msgstr εμφανής
+
+msgid  Shown
+msgstr Εμφανείς
+
+msgid  Silver
+msgstr Ασημένιο
+
+msgid  since {date}
+msgstr από {date}
+
+msgid  Size
+msgstr Μέγεθος
+
+msgid  Skip
+msgstr Παράλειψη
+
+msgid  Sort by previous / next column
+msgstr Ταξινόμηση με προηγούμενη / επόμενη στήλη
+
+msgid  Sort by {column}
+msgstr Ταξινόμηση: {column}
+
+msgid  Speed
+msgstr Ταχύτητα
+
+msgid  Speed limits
+msgstr Όρια ταχύτητας
+
+msgid  Speed Limits
+msgstr Όρια ταχύτητας
+
+msgid  Speed limits (normal and alternative)
+msgstr Όρια ταχύτητας (κανονικά και εναλλακτικά)
+
+msgid  Stalled
+msgstr Κολλημένο
+
+msgid  Status
+msgstr Κατάσταση
+
+msgid  Status: {name}
+msgstr Κατάσταση: {name}
+
+msgid  Sunday
+msgstr Κυριακή
+
+msgid  Switch between filters, transfers and details
+msgstr Εναλλαγή μεταξύ φίλτρων, μεταφορών και λεπτομερειών
+
+msgid  Tag: {name}
+msgstr Ετικέτα: {name}
+
+msgid  Tags
+msgstr Ετικέτες
+
+msgid  Terminal's own
+msgstr Του τερματικού
+
+msgid  The name always shows
+msgstr Το όνομα φαίνεται πάντα
+
+msgid  Theme
+msgstr Θέμα
+
+msgid  Theme: {name}
+msgstr Θέμα: {name}
+
+msgid  This help
+msgstr Αυτή η βοήθεια
+
+msgid  Thursday
+msgstr Πέμπτη
+
+msgid  Tier
+msgstr Επίπεδο
+
+msgid  Times are hours and minutes, like 08:00 or 23:30
+msgstr Οι ώρες είναι ώρες και λεπτά, όπως 08:00 ή 23:30
+
+msgid  To
+msgstr Έως
+
+msgid  Toggle files
+msgstr Αρχεία ναι/όχι
+
+msgid  Tracker: {name}
+msgstr Tracker: {name}
+
+msgid  Trackerless
+msgstr Χωρίς tracker
+
+msgid  Trackers
+msgstr Trackers
+
+msgid  Transfers · {filter} ({count})
+msgstr Μεταφορές · {filter} ({count})
+
+msgid  Transfused
+msgstr Ελήφθη
+
+msgid  Transfusing
+msgstr Μετάγγιση
+
+msgid  Triage
+msgstr Διαλογή
+
+msgid  Tuesday
+msgstr Τρίτη
+
+msgid  Uncategorized
+msgstr Χωρίς κατηγορία
+
+msgid  unlimited
+msgstr χωρίς όριο
+
+msgid  Untagged
+msgstr Χωρίς ετικέτα
+
+msgid  Up
+msgstr Αποστολή
+
+msgid  Updating
+msgstr Ενημέρωση
+
+msgid  Upload
+msgstr Αποστολή
+
+msgid  URL
+msgstr URL
+
+msgid  Use the alternative limits now
+msgstr Χρήση των εναλλακτικών ορίων τώρα
+
+msgid  Use them on a schedule
+msgstr Χρήση τους με πρόγραμμα
+
+msgid  Vitals
+msgstr Ζωτικά
+
+msgid  Wednesday
+msgstr Τετάρτη
+
+msgid  Weekdays
+msgstr Καθημερινές
+
+msgid  Weekends
+msgstr Σαββατοκύριακα
+
+msgid  Working
+msgstr Λειτουργεί
+
+msgid  {bytes}   ratio {ratio}
+msgstr {bytes}   λόγος {ratio}
+
+msgid  {column} hidden
+msgstr {column}: κρυφή
+
+msgid  {column} shown
+msgstr {column}: εμφανής
+
+msgid  {count} torrent
+msgstr[one]   {count} torrent
+msgstr[other] {count} torrent
+
+msgid  {done} of {size}
+msgstr {done} από {size}
+
+msgid  {seeds} donors, {peers} connected
+msgstr {seeds} δότες, {peers} συνδεδεμένοι
+
+msgctxt column
+msgid  Seeds
+msgstr Πηγές
+
+msgctxt column
+msgid  Peers
+msgstr Ομότ.

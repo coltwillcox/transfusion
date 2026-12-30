@@ -118,7 +118,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 ### 🖱️ Everywhere
 - F-keys, vim keys and the mouse, with the wheel
 - Resizes down to tiny terminals without falling over
-- **Languages**: English, Serbian (Latin and Cyrillic), Turkish, Norwegian Bokmål, German, Italian, French, Slovenian, Croatian, Slovak, Czech, Polish, Swedish, Spanish, Brazilian Portuguese, Dutch and Danish, picked from `LANGUAGE`, `LC_ALL`, `LC_MESSAGES` and `LANG` or chosen in F11; translations live in `lang/*.lang` (fm84's format), and `tools/lang.py` builds them in
+- **Languages**: fm84's 23: English, Serbian (Latin and Cyrillic), Turkish, Norwegian Bokmål, German, Italian, Greek, French, Slovenian, Croatian, Macedonian, Hungarian, Slovak, Czech, Polish, Swedish, Spanish, Brazilian Portuguese, Dutch, Danish, Irish, Romanian and Bulgarian, picked from `LANGUAGE`, `LC_ALL`, `LC_MESSAGES` and `LANG` or chosen in F11; translations live in `lang/*.lang` (fm84's format), and `tools/lang.py` builds them in
 
 ### 🧪 The first of the engine
 - **In the interface**, `a` adds a .torrent file: it is checked against what is already in the save path, then downloaded, with live speeds, peers, pieces, files and trackers in the details; pause, resume, recheck and remove (with or without its files) work on it
@@ -154,7 +154,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 4. ~~**Magnets and the swarm** - magnet links, peer exchange, DHT, protocol encryption~~ done
 5. **qBittorrent parity** - ~~queueing, sequential download, port mapping, scheduler, creating torrents~~ done
 6. **Synthwave theatrics** - ~~an EKG for vitals, a blood bag for progress, a donor card~~ done
-7. **Release** - ~~languages (17 of fm84's 23)~~ started; the other six, binaries for Linux, macOS and Windows
+7. **Release** - ~~languages (fm84's 23)~~, binaries for Linux, macOS and Windows
 
 ---
 

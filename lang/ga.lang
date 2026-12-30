@@ -1,0 +1,796 @@
+# Transfusion as Gaeilge.
+#
+# Each msgid is the English as the code has it, and the msgstr under it what
+# is shown in its place. A sentence with a count in it has a msgstr for each
+# form the count takes: [one] for 1, [two] for 2, [few] for 3-6, [many] for 7-10 and [other] for the rest. {name} is a
+# place the program fills, kept as it is. The keys to press - F1, Esc, Ctrl
+# and the like - stay as they are.
+
+
+msgid  Active
+msgstr Gníomhach
+
+msgid  Active downloads
+msgstr Íoslódálacha
+
+msgid  Active torrents
+msgstr Torrent ghníomhacha
+
+msgid  Active uploads
+msgstr Uaslódálacha
+
+msgid  Add
+msgstr Cuir leis
+
+msgid  Add a torrent
+msgstr Cuir torrent leis
+
+msgid  Add a torrent (or just paste a magnet)
+msgstr Cuir torrent leis (nó greamaigh maighnéad)
+
+msgid  Add on ice (paused)
+msgstr Cuir leis ar oighear (ar sos)
+
+msgid  Add Torrent
+msgstr Cuir torrent leis
+
+msgid  Added {name}
+msgstr Curtha leis: {name}
+
+msgid  Address
+msgstr Seoladh
+
+msgid  All
+msgstr Iad uile
+
+msgid  Also delete the files
+msgstr Scrios na comhaid freisin
+
+msgid  ALT LIMITS
+msgstr TEORAINNEACHA EILE
+
+msgid  Alternative download
+msgstr Íoslódáil mhalartach
+
+msgid  Alternative limits off
+msgstr Teorainneacha malartacha as
+
+msgid  Alternative limits on or off
+msgstr Teorainneacha malartacha ar siúl nó as
+
+msgid  Alternative limits on: ↓ {down}  ↑ {up}
+msgstr Teorainneacha malartacha ar siúl: ↓ {down}  ↑ {up}
+
+msgid  Alternative upload
+msgstr Uaslódáil mhalartach
+
+msgid  always
+msgstr i gcónaí
+
+msgid  and {count} more
+msgstr agus {count} eile
+
+msgid  Any key closes this
+msgstr Dúnann eochair ar bith é
+
+msgid  Apply
+msgstr Cuir i bhfeidhm
+
+msgid  Ask
+msgstr Fiafraigh
+
+msgid  Automatic ({language})
+msgstr Uathoibríoch ({language})
+
+msgid  Background
+msgstr Cúlra
+
+msgid  Before removing
+msgstr Roimh bhaint
+
+msgid  BLOOD DONOR
+msgstr DEONTÓIR FOLA
+
+msgid  Blood test
+msgstr Tástáil fola
+
+msgid  Blood test: {torrents}
+msgstr Tástáil fola: {torrents}
+
+msgid  Bronze
+msgstr Cré-umha
+
+msgid  C  right-click header
+msgstr C  deaschliceáil ar cheannteideal
+
+msgid  Cancel
+msgstr Cealaigh
+
+msgid  Categories
+msgstr Catagóirí
+
+msgid  Category
+msgstr Catagóir
+
+msgid  Category: {name}
+msgstr Catagóir: {name}
+
+msgid  Change
+msgstr Athraigh
+
+msgid  Checking
+msgstr Á sheiceáil
+
+msgid  Clear marks or the name filter
+msgstr Glan na marcanna nó an scagaire ainm
+
+msgid  Click filters, rows, headers and tabs; scroll
+msgstr Cliceáil ar scagairí, rónna, ceannteidil agus cluaisíní; scrollaigh
+
+msgid  Client
+msgstr Cliant
+
+msgid  Close
+msgstr Dún
+
+msgid  Clotted
+msgstr Téachta
+
+msgid  Colors
+msgstr Dathanna
+
+msgid  Columns
+msgstr Colúin
+
+msgid  Columns back to the defaults
+msgstr Colúin ar ais ag an réamhshocrú
+
+msgid  Columns: show, hide and order
+msgstr Colúin: taispeáin, folaigh agus ord
+
+msgid  Commands
+msgstr Orduithe
+
+msgid  Commands: every action, filter, tab and sort
+msgstr Orduithe: gach gníomh, scagaire, cluaisín agus sórtáil
+
+msgid  Content
+msgstr Ábhar
+
+msgid  Days
+msgstr Laethanta
+
+msgid  Delete
+msgstr Scrios
+
+msgid  Details: {tab}
+msgstr Sonraí: {tab}
+
+msgid  DHT: off
+msgstr DHT: as
+
+msgid  DHT: {count} node
+msgstr[one]   DHT: {count} nód
+msgstr[two]   DHT: {count} nód
+msgstr[few]   DHT: {count} nód
+msgstr[many]  DHT: {count} nód
+msgstr[other] DHT: {count} nód
+
+msgid  Diamond
+msgstr Diamant
+
+msgid  Donated
+msgstr Deonaithe
+
+msgid  Donating
+msgstr Ag deonú
+
+msgid  Donor Card
+msgstr Cárta deontóra
+
+msgid  Donor card: lifetime totals, awards, high scores
+msgstr Cárta deontóra: iomláin, gradaim, curaíochtaí
+
+msgid  Donor card: what you have given, and the awards
+msgstr Cárta deontóra: a bhfuil tugtha agat, agus na gradaim
+
+msgid  Down
+msgstr Síos
+
+msgid  Download
+msgstr Íoslódáil
+
+msgid  Downloading
+msgstr Á íoslódáil
+
+msgid  Error
+msgstr Earráid
+
+msgid  ETA
+msgstr Fágtha
+
+msgid  Every award earned. Legendary.
+msgstr Gach gradam bainte. Finscéalach.
+
+msgid  Every day
+msgstr Gach lá
+
+msgid  F2  a  paste
+msgstr F2  a  greamaigh
+
+msgid  Fetching metadata
+msgstr Meiteashonraí á bhfáil
+
+msgid  Filters
+msgstr Scagairí
+
+msgid  Find
+msgstr Aimsigh
+
+msgid  Find by name
+msgstr Aimsigh de réir ainm
+
+msgid  Find by name; Enter keeps it, Esc clears
+msgstr Aimsigh de réir ainm; coinníonn Enter é, glanann Esc é
+
+msgid  First / last
+msgstr Céad / deireanach
+
+msgid  First and last pieces first off: {torrents}
+msgstr Na céad phíosaí agus na píosaí deiridh ar dtús, as: {torrents}
+
+msgid  First and last pieces first on or off
+msgstr Na céad phíosaí agus na píosaí deiridh ar dtús, ar siúl nó as
+
+msgid  First and last pieces first on: {torrents}
+msgstr Na céad phíosaí agus na píosaí deiridh ar dtús, ar siúl: {torrents}
+
+msgid  First drop
+msgstr An chéad bhraon
+
+msgid  Flags
+msgstr Bratacha
+
+msgid  FLATLINE: no peers connected
+msgstr LÍNE CHOTHROM: níl aon phiara ceangailte
+
+msgid  Focus
+msgstr Fócas
+
+msgid  For this session only
+msgstr Don seisiún seo amháin
+
+msgid  Friday
+msgstr Aoine
+
+msgid  From
+msgstr Ó
+
+msgid  Full bag
+msgstr Mála lán
+
+msgid  General
+msgstr Ginearálta
+
+msgid  Gold
+msgstr Ór
+
+msgid  Help
+msgstr Cabhair
+
+msgid  Hemorrhage
+msgstr Fuiliú
+
+msgid  hidden
+msgstr folaithe
+
+msgid  Hidden
+msgstr Folaithe
+
+msgid  Hide column: {column}
+msgstr Folaigh colún: {column}
+
+msgid  High
+msgstr Ard
+
+msgid  HIGH SCORES
+msgstr CURAÍOCHTAÍ
+
+msgid  In Content: file priority up, down, skip
+msgstr In Ábhar: tosaíocht an chomhaid suas, síos, scipeáil
+
+msgid  Inactive
+msgstr Neamhghníomhach
+
+msgid  Info hash
+msgstr Info hash
+
+msgid  Key hints
+msgstr Leideanna eochrach
+
+msgid  Keys
+msgstr Eochracha
+
+msgid  KiB/s; empty is unlimited
+msgstr KiB/s; folamh gan teorainn
+
+msgid  Language
+msgstr Teanga
+
+msgid  last {seconds} s
+msgstr na {seconds} s deiridh
+
+msgid  Limits
+msgstr Teorainneacha
+
+msgid  Limits: ↓ {down}  ↑ {up}
+msgstr Teorainneacha: ↓ {down}  ↑ {up}
+
+msgid  Limits: ↓ {down}  ↑ {up}  (alternative on)
+msgstr Teorainneacha: ↓ {down}  ↑ {up}  (malartacha ar siúl)
+
+msgid  Loading…
+msgstr Á lódáil…
+
+msgid  Low
+msgstr Íseal
+
+msgid  Magnet link, URL, info hash or .torrent file:
+msgstr Nasc maighnéid, URL, info hash nó comhad .torrent:
+
+msgid  Mark
+msgstr Marcáil
+
+msgid  Mark all shown
+msgstr Marcáil gach a thaispeántar
+
+msgid  Mark rows for a batch action; Esc clears
+msgstr Marcáil rónna do ghníomh baisce; glanann Esc
+
+msgid  Message
+msgstr Teachtaireacht
+
+msgid  Metadata
+msgstr Meiteashonraí
+
+msgid  Monday
+msgstr Luan
+
+msgid  MOST DONATED
+msgstr AN TOIRT IS MÓ
+
+msgid  Mouse
+msgstr Luch
+
+msgid  Move
+msgstr Bog
+
+msgid  Move down in the queue
+msgstr Bog síos sa scuaine
+
+msgid  Move to the bottom of the queue
+msgstr Bog go bun na scuaine
+
+msgid  Move to the top of the queue
+msgstr Bog go barr na scuaine
+
+msgid  Move up in the queue
+msgstr Bog suas sa scuaine
+
+msgid  Moved down in the queue: {torrents}
+msgstr Bogtha síos sa scuaine: {torrents}
+
+msgid  Moved to the bottom of the queue: {torrents}
+msgstr Bogtha go bun na scuaine: {torrents}
+
+msgid  Moved to the top of the queue: {torrents}
+msgstr Bogtha go barr na scuaine: {torrents}
+
+msgid  Moved up in the queue: {torrents}
+msgstr Bogtha suas sa scuaine: {torrents}
+
+msgid  Name
+msgstr Ainm
+
+msgid  Next
+msgstr Ar aghaidh
+
+msgid  Next / previous status filter
+msgstr An chéad / an scagaire stádais roimhe
+
+msgid  Next field
+msgstr An chéad réimse eile
+
+msgid  Next: {award} at {bytes} donated
+msgstr Ar aghaidh: {award} ag {bytes} deonaithe
+
+msgid  No limit
+msgstr Gan teorainn
+
+msgid  No matches
+msgstr Gan toradh
+
+msgid  No peers connected
+msgstr Níl aon phiara ceangailte
+
+msgid  no room
+msgstr gan spás
+
+msgid  No torrents here
+msgstr Níl aon torrent anseo
+
+msgid  none
+msgstr gan
+
+msgid  Normal
+msgstr Gnáth
+
+msgid  Not contacted
+msgstr Gan teagmháil
+
+msgid  Not saved: fix or remove
+msgstr Gan sábháil: ceartaigh nó bain
+
+msgid  Not saved: no folder for settings (is HOME set?)
+msgstr Gan sábháil: níl fillteán socruithe ann (an bhfuil HOME socraithe?)
+
+msgid  Not working
+msgstr Ag teip
+
+msgid  Nothing selected
+msgstr Faic roghnaithe
+
+msgid  Off
+msgstr As
+
+msgid  On
+msgstr Ar siúl
+
+msgid  On ice
+msgstr Ar oighear
+
+msgid  On ice: {torrents}
+msgstr Ar oighear: {torrents}
+
+msgid  Only for files
+msgstr Le comhaid amháin
+
+msgid  Options
+msgstr Roghanna
+
+msgid  Options: theme, background, hints, removing
+msgstr Roghanna: téama, cúlra, leideanna, baint
+
+msgid  or paste a magnet link to add one
+msgstr nó greamaigh nasc maighnéid chun ceann a chur leis
+
+msgid  Painted
+msgstr Péinteáilte
+
+msgid  Paste a magnet link, URL, info hash or .torrent path
+msgstr Greamaigh nasc maighnéid, URL, info hash nó conair .torrent
+
+msgid  Path
+msgstr Conair
+
+msgid  Pause
+msgstr Sos
+
+msgid  Pause (on ice)
+msgstr Sos (ar oighear)
+
+msgid  Paused
+msgstr Ar sos
+
+msgid  PEAK DOWNLOAD
+msgstr BUAICÍOSLÓDÁIL
+
+msgid  PEAK UPLOAD
+msgstr BUAICUASLÓDÁIL
+
+msgid  Peers
+msgstr Piaraí
+
+msgid  Pieces
+msgstr Píosaí
+
+msgid  Platinum
+msgstr Platanam
+
+msgid  Port {port}
+msgstr Port {port}
+
+msgid  Port {port} not mapped
+msgstr Port {port} gan athsheoladh
+
+msgid  Port {port} open
+msgstr Port {port} oscailte
+
+msgid  Previous / next details tab
+msgstr An cluaisín sonraí roimhe / ina dhiaidh
+
+msgid  Priority
+msgstr Tosaíocht
+
+msgid  Progress
+msgstr Dul chun cinn
+
+msgid  Queued
+msgstr Sa scuaine
+
+msgid  Queueing
+msgstr Scuaine
+
+msgid  Quit
+msgstr Scoir
+
+msgid  Ratio
+msgstr Cóimh.
+
+msgid  Received
+msgstr Faighte
+
+msgid  Recheck
+msgstr Seiceáil
+
+msgid  Recheck (blood test)
+msgstr Athsheiceáil (tástáil fola)
+
+msgid  Remove
+msgstr Bain
+
+msgid  Remove (D or Shift+Del: with files)
+msgstr Bain (D nó Shift+Del: leis na comhaid)
+
+msgid  Remove this torrent from the list?
+msgstr[one]   An torrent seo a bhaint den liosta?
+msgstr[two]   An {count} thorrent seo a bhaint den liosta?
+msgstr[few]   Na {count} thorrent seo a bhaint den liosta?
+msgstr[many]  Na {count} dtorrent seo a bhaint den liosta?
+msgstr[other] Na {count} torrent seo a bhaint den liosta?
+
+msgid  Remove Torrent
+msgstr Bain torrent
+
+msgid  Remove with files
+msgstr Bain leis na comhaid
+
+msgid  Removed {torrents}
+msgstr Bainte: {torrents}
+
+msgid  Removed {torrents} and their files
+msgstr Bainte leis na comhaid: {torrents}
+
+msgid  Reset
+msgstr Athshocraigh
+
+msgid  Resume
+msgstr Lean ar aghaidh
+
+msgid  Resumed {torrents}
+msgstr Ar aghaidh arís: {torrents}
+
+msgid  Reverse the sort
+msgstr Aisiompaigh an tsórtáil
+
+msgid  Run
+msgstr Rith
+
+msgid  Saturday
+msgstr Satharn
+
+msgid  Save path
+msgstr Fillteán
+
+msgid  Save to:
+msgstr Sábháil i:
+
+msgid  Saved on quit to
+msgstr Sábháiltear ar scor i
+
+msgid  Seeding
+msgstr Ag síolú
+
+msgid  Seeds
+msgstr Síolta
+
+msgid  Sequential download off: {torrents}
+msgstr Íoslódáil seicheamhach as: {torrents}
+
+msgid  Sequential download on or off
+msgstr Íoslódáil seicheamhach ar siúl nó as
+
+msgid  Sequential download on: {torrents}
+msgstr Íoslódáil seicheamhach ar siúl: {torrents}
+
+msgid  Show
+msgstr Taispeáin
+
+msgid  Show column: {column}
+msgstr Taispeáin colún: {column}
+
+msgid  Show or hide details
+msgstr Taispeáin nó folaigh sonraí
+
+msgid  shown
+msgstr le feiceáil
+
+msgid  Shown
+msgstr Le feiceáil
+
+msgid  Silver
+msgstr Airgead
+
+msgid  since {date}
+msgstr ó {date}
+
+msgid  Size
+msgstr Méid
+
+msgid  Skip
+msgstr Scipeáil
+
+msgid  Sort by previous / next column
+msgstr Sórtáil de réir an cholúin roimhe / ina dhiaidh
+
+msgid  Sort by {column}
+msgstr Sórtáil de réir {column}
+
+msgid  Speed
+msgstr Luas
+
+msgid  Speed limits
+msgstr Teorainneacha luais
+
+msgid  Speed Limits
+msgstr Teorainneacha luais
+
+msgid  Speed limits (normal and alternative)
+msgstr Teorainneacha luais (gnáth agus malartach)
+
+msgid  Stalled
+msgstr Stoptha
+
+msgid  Status
+msgstr Stádas
+
+msgid  Status: {name}
+msgstr Stádas: {name}
+
+msgid  Sunday
+msgstr Domhnach
+
+msgid  Switch between filters, transfers and details
+msgstr Athraigh idir scagairí, aistrithe agus sonraí
+
+msgid  Tag: {name}
+msgstr Clib: {name}
+
+msgid  Tags
+msgstr Clibeanna
+
+msgid  Terminal's own
+msgstr Cinn an teirminéil
+
+msgid  The name always shows
+msgstr Bíonn an t-ainm le feiceáil i gcónaí
+
+msgid  Theme
+msgstr Téama
+
+msgid  Theme: {name}
+msgstr Téama: {name}
+
+msgid  This help
+msgstr An chabhair seo
+
+msgid  Thursday
+msgstr Déardaoin
+
+msgid  Tier
+msgstr Leibhéal
+
+msgid  Times are hours and minutes, like 08:00 or 23:30
+msgstr Uaireanta agus nóiméid atá sna hamanna, mar 08:00 nó 23:30
+
+msgid  To
+msgstr Go
+
+msgid  Toggle files
+msgstr Comhaid ar siúl/as
+
+msgid  Tracker: {name}
+msgstr Rianaire: {name}
+
+msgid  Trackerless
+msgstr Gan rianaire
+
+msgid  Trackers
+msgstr Rianairí
+
+msgid  Transfers · {filter} ({count})
+msgstr Aistrithe · {filter} ({count})
+
+msgid  Transfused
+msgstr Faighte
+
+msgid  Transfusing
+msgstr Fuilaistriú
+
+msgid  Triage
+msgstr Tréáiseadh
+
+msgid  Tuesday
+msgstr Máirt
+
+msgid  Uncategorized
+msgstr Gan catagóir
+
+msgid  unlimited
+msgstr gan teorainn
+
+msgid  Untagged
+msgstr Gan clib
+
+msgid  Up
+msgstr Suas
+
+msgid  Updating
+msgstr Á nuashonrú
+
+msgid  Upload
+msgstr Uaslódáil
+
+msgid  URL
+msgstr URL
+
+msgid  Use the alternative limits now
+msgstr Úsáid na teorainneacha malartacha anois
+
+msgid  Use them on a schedule
+msgstr Úsáid iad de réir sceidil
+
+msgid  Vitals
+msgstr Comharthaí beatha
+
+msgid  Wednesday
+msgstr Céadaoin
+
+msgid  Weekdays
+msgstr Laethanta oibre
+
+msgid  Weekends
+msgstr Deirí seachtaine
+
+msgid  Working
+msgstr Ag obair
+
+msgid  {bytes}   ratio {ratio}
+msgstr {bytes}   cóimheas {ratio}
+
+msgid  {column} hidden
+msgstr {column} folaithe
+
+msgid  {column} shown
+msgstr {column} le feiceáil
+
+msgid  {count} torrent
+msgstr[one]   {count} torrent
+msgstr[two]   {count} thorrent
+msgstr[few]   {count} thorrent
+msgstr[many]  {count} dtorrent
+msgstr[other] {count} torrent
+
+msgid  {done} of {size}
+msgstr {done} as {size}
+
+msgid  {seeds} donors, {peers} connected
+msgstr {seeds} deontóir, {peers} ceangailte
+
+msgctxt column
+msgid  Seeds
+msgstr Síol
+
+msgctxt column
+msgid  Peers
+msgstr Piar

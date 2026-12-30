@@ -871,7 +871,10 @@ pub fn App.draw_columns(mut app: App, mut f: batatui.Frame, area: batatui.Rect) 
 /// and the best speeds as an arcade's high scores.
 pub fn App.draw_donor(app: App, mut f: batatui.Frame, area: batatui.Rect) {
     let d = app.snap.totals.donor
-    let inner = app.dialog_box(mut f, "Donor Card", centered(area, 70, 19))
+    // As wide as the awards' row needs: "◆ " and two spaces after each name.
+    let awards: u64 = 0
+    for k in 0..transfusion.model.BADGE_NAMES.len() { awards = awards + batatui.width(app.t(transfusion.model.BADGE_NAMES[k])) + 4 }
+    let inner = app.dialog_box(mut f, "Donor Card", centered(area, std.num.max(70, awards), 19))
     if inner.h < 15 || inner.w < 66 { return }
     let since = if d.since == 0 { "" } else { "  ·  ${app.tf("since {date}", [("date", transfusion.date_of(d.since.to_i64()))])}" }
     f.render_widget(line_at([batatui.span("🩸 ${app.t("BLOOD DONOR")}", bold(app.p.accent)), batatui.span(since, batatui.fg(app.p.muted))], .Center), inner.row(0))

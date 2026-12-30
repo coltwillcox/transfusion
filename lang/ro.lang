@@ -1,0 +1,790 @@
+# Transfusion în română.
+#
+# Each msgid is the English as the code has it, and the msgstr under it what
+# is shown in its place. A sentence with a count in it has a msgstr for each
+# form the count takes: [one] for 1, [few] for 0 and for 1-19 by the last two digits, and [other] for the rest. {name} is a
+# place the program fills, kept as it is. The keys to press - F1, Esc, Ctrl
+# and the like - stay as they are.
+
+
+msgid  Active
+msgstr Active
+
+msgid  Active downloads
+msgstr Descărcări
+
+msgid  Active torrents
+msgstr Torrente active
+
+msgid  Active uploads
+msgstr Încărcări
+
+msgid  Add
+msgstr Adaugă
+
+msgid  Add a torrent
+msgstr Adaugă un torrent
+
+msgid  Add a torrent (or just paste a magnet)
+msgstr Adaugă un torrent (sau lipește doar un magnet)
+
+msgid  Add on ice (paused)
+msgstr Adaugă la gheață (în pauză)
+
+msgid  Add Torrent
+msgstr Adăugare torrent
+
+msgid  Added {name}
+msgstr Adăugat: {name}
+
+msgid  Address
+msgstr Adresă
+
+msgid  All
+msgstr Toate
+
+msgid  Also delete the files
+msgstr Șterge și fișierele
+
+msgid  ALT LIMITS
+msgstr LIMITE ALT.
+
+msgid  Alternative download
+msgstr Descărcare alternativă
+
+msgid  Alternative limits off
+msgstr Limite alternative oprite
+
+msgid  Alternative limits on or off
+msgstr Pornește sau oprește limitele alternative
+
+msgid  Alternative limits on: ↓ {down}  ↑ {up}
+msgstr Limite alternative pornite: ↓ {down}  ↑ {up}
+
+msgid  Alternative upload
+msgstr Încărcare alternativă
+
+msgid  always
+msgstr mereu
+
+msgid  and {count} more
+msgstr și încă {count}
+
+msgid  Any key closes this
+msgstr Orice tastă închide
+
+msgid  Apply
+msgstr Aplică
+
+msgid  Ask
+msgstr Întreabă
+
+msgid  Automatic ({language})
+msgstr Automat ({language})
+
+msgid  Background
+msgstr Fundal
+
+msgid  Before removing
+msgstr Înainte de eliminare
+
+msgid  BLOOD DONOR
+msgstr DONATOR DE SÂNGE
+
+msgid  Blood test
+msgstr Analiză de sânge
+
+msgid  Blood test: {torrents}
+msgstr Analiză de sânge: {torrents}
+
+msgid  Bronze
+msgstr Bronz
+
+msgid  C  right-click header
+msgstr C  clic dreapta pe antet
+
+msgid  Cancel
+msgstr Anulează
+
+msgid  Categories
+msgstr Categorii
+
+msgid  Category
+msgstr Categorie
+
+msgid  Category: {name}
+msgstr Categorie: {name}
+
+msgid  Change
+msgstr Schimbă
+
+msgid  Checking
+msgstr Verificare
+
+msgid  Clear marks or the name filter
+msgstr Șterge marcajele sau filtrul după nume
+
+msgid  Click filters, rows, headers and tabs; scroll
+msgstr Clic pe filtre, rânduri, antete și file; derulare
+
+msgid  Client
+msgstr Client
+
+msgid  Close
+msgstr Închide
+
+msgid  Clotted
+msgstr Coagulat
+
+msgid  Colors
+msgstr Culori
+
+msgid  Columns
+msgstr Coloane
+
+msgid  Columns back to the defaults
+msgstr Coloanele au revenit la implicit
+
+msgid  Columns: show, hide and order
+msgstr Coloane: afișare, ascundere și ordine
+
+msgid  Commands
+msgstr Comenzi
+
+msgid  Commands: every action, filter, tab and sort
+msgstr Comenzi: fiecare acțiune, filtru, filă și sortare
+
+msgid  Content
+msgstr Conținut
+
+msgid  Days
+msgstr Zile
+
+msgid  Delete
+msgstr Șterge
+
+msgid  Details: {tab}
+msgstr Detalii: {tab}
+
+msgid  DHT: off
+msgstr DHT: oprit
+
+msgid  DHT: {count} node
+msgstr[one]   DHT: {count} nod
+msgstr[few]   DHT: {count} noduri
+msgstr[other] DHT: {count} de noduri
+
+msgid  Diamond
+msgstr Diamant
+
+msgid  Donated
+msgstr Donat
+
+msgid  Donating
+msgstr Donează
+
+msgid  Donor Card
+msgstr Card de donator
+
+msgid  Donor card: lifetime totals, awards, high scores
+msgstr Card de donator: totaluri, distincții, recorduri
+
+msgid  Donor card: what you have given, and the awards
+msgstr Card de donator: cât ați dat, și distincțiile
+
+msgid  Down
+msgstr Jos
+
+msgid  Download
+msgstr Descărcare
+
+msgid  Downloading
+msgstr Descarcă
+
+msgid  Error
+msgstr Eroare
+
+msgid  ETA
+msgstr Rămas
+
+msgid  Every award earned. Legendary.
+msgstr Toate distincțiile câștigate. Legendar.
+
+msgid  Every day
+msgstr În fiecare zi
+
+msgid  F2  a  paste
+msgstr F2  a  lipește
+
+msgid  Fetching metadata
+msgstr Obține metadate
+
+msgid  Filters
+msgstr Filtre
+
+msgid  Find
+msgstr Caută
+
+msgid  Find by name
+msgstr Caută după nume
+
+msgid  Find by name; Enter keeps it, Esc clears
+msgstr Caută după nume; Enter îl păstrează, Esc îl șterge
+
+msgid  First / last
+msgstr Primul / ultimul
+
+msgid  First and last pieces first off: {torrents}
+msgstr Întâi primele și ultimele bucăți, oprit: {torrents}
+
+msgid  First and last pieces first on or off
+msgstr Întâi primele și ultimele bucăți, pornit sau oprit
+
+msgid  First and last pieces first on: {torrents}
+msgstr Întâi primele și ultimele bucăți, pornit: {torrents}
+
+msgid  First drop
+msgstr Prima picătură
+
+msgid  Flags
+msgstr Indicatori
+
+msgid  FLATLINE: no peers connected
+msgstr LINIE DREAPTĂ: niciun partener conectat
+
+msgid  Focus
+msgstr Focus
+
+msgid  For this session only
+msgstr Doar pentru această sesiune
+
+msgid  Friday
+msgstr Vineri
+
+msgid  From
+msgstr De la
+
+msgid  Full bag
+msgstr Pungă plină
+
+msgid  General
+msgstr General
+
+msgid  Gold
+msgstr Aur
+
+msgid  Help
+msgstr Ajutor
+
+msgid  Hemorrhage
+msgstr Hemoragie
+
+msgid  hidden
+msgstr ascunsă
+
+msgid  Hidden
+msgstr Ascunse
+
+msgid  Hide column: {column}
+msgstr Ascunde coloana: {column}
+
+msgid  High
+msgstr Mare
+
+msgid  HIGH SCORES
+msgstr RECORDURI
+
+msgid  In Content: file priority up, down, skip
+msgstr În Conținut: prioritatea fișierului sus, jos, omite
+
+msgid  Inactive
+msgstr Inactive
+
+msgid  Info hash
+msgstr Info hash
+
+msgid  Key hints
+msgstr Indicii taste
+
+msgid  Keys
+msgstr Taste
+
+msgid  KiB/s; empty is unlimited
+msgstr KiB/s; gol înseamnă nelimitat
+
+msgid  Language
+msgstr Limbă
+
+msgid  last {seconds} s
+msgstr ultimele {seconds} s
+
+msgid  Limits
+msgstr Limite
+
+msgid  Limits: ↓ {down}  ↑ {up}
+msgstr Limite: ↓ {down}  ↑ {up}
+
+msgid  Limits: ↓ {down}  ↑ {up}  (alternative on)
+msgstr Limite: ↓ {down}  ↑ {up}  (alternative pornite)
+
+msgid  Loading…
+msgstr Se încarcă…
+
+msgid  Low
+msgstr Mică
+
+msgid  Magnet link, URL, info hash or .torrent file:
+msgstr Link magnet, URL, info hash sau fișier .torrent:
+
+msgid  Mark
+msgstr Marchează
+
+msgid  Mark all shown
+msgstr Marchează tot ce se vede
+
+msgid  Mark rows for a batch action; Esc clears
+msgstr Marchează rânduri pentru o acțiune în grup; Esc șterge
+
+msgid  Message
+msgstr Mesaj
+
+msgid  Metadata
+msgstr Metadate
+
+msgid  Monday
+msgstr Luni
+
+msgid  MOST DONATED
+msgstr CEL MAI MULT DONAT
+
+msgid  Mouse
+msgstr Mouse
+
+msgid  Move
+msgstr Mută
+
+msgid  Move down in the queue
+msgstr Mai jos în coadă
+
+msgid  Move to the bottom of the queue
+msgstr La sfârșitul cozii
+
+msgid  Move to the top of the queue
+msgstr La începutul cozii
+
+msgid  Move up in the queue
+msgstr Mai sus în coadă
+
+msgid  Moved down in the queue: {torrents}
+msgstr Mai jos în coadă: {torrents}
+
+msgid  Moved to the bottom of the queue: {torrents}
+msgstr La sfârșitul cozii: {torrents}
+
+msgid  Moved to the top of the queue: {torrents}
+msgstr La începutul cozii: {torrents}
+
+msgid  Moved up in the queue: {torrents}
+msgstr Mai sus în coadă: {torrents}
+
+msgid  Name
+msgstr Nume
+
+msgid  Next
+msgstr Înainte
+
+msgid  Next / previous status filter
+msgstr Filtrul de stare următor / anterior
+
+msgid  Next field
+msgstr Câmpul următor
+
+msgid  Next: {award} at {bytes} donated
+msgstr Următoarea: {award} la {bytes} donați
+
+msgid  No limit
+msgstr Fără limită
+
+msgid  No matches
+msgstr Nicio potrivire
+
+msgid  No peers connected
+msgstr Niciun partener conectat
+
+msgid  no room
+msgstr fără loc
+
+msgid  No torrents here
+msgstr Niciun torrent aici
+
+msgid  none
+msgstr niciuna
+
+msgid  Normal
+msgstr Normală
+
+msgid  Not contacted
+msgstr Necontactat
+
+msgid  Not saved: fix or remove
+msgstr Nesalvat: corectați sau eliminați
+
+msgid  Not saved: no folder for settings (is HOME set?)
+msgstr Nesalvat: niciun dosar pentru setări (este HOME setat?)
+
+msgid  Not working
+msgstr Nu funcționează
+
+msgid  Nothing selected
+msgstr Nimic selectat
+
+msgid  Off
+msgstr Oprit
+
+msgid  On
+msgstr Pornit
+
+msgid  On ice
+msgstr La gheață
+
+msgid  On ice: {torrents}
+msgstr La gheață: {torrents}
+
+msgid  Only for files
+msgstr Doar cu fișiere
+
+msgid  Options
+msgstr Opțiuni
+
+msgid  Options: theme, background, hints, removing
+msgstr Opțiuni: temă, fundal, indicii, eliminare
+
+msgid  or paste a magnet link to add one
+msgstr sau lipiți un link magnet pentru a adăuga unul
+
+msgid  Painted
+msgstr Pictat
+
+msgid  Paste a magnet link, URL, info hash or .torrent path
+msgstr Lipiți un link magnet, URL, info hash sau calea unui .torrent
+
+msgid  Path
+msgstr Cale
+
+msgid  Pause
+msgstr Pauză
+
+msgid  Pause (on ice)
+msgstr Pauză (la gheață)
+
+msgid  Paused
+msgstr În pauză
+
+msgid  PEAK DOWNLOAD
+msgstr DESCĂRCARE MAXIMĂ
+
+msgid  PEAK UPLOAD
+msgstr ÎNCĂRCARE MAXIMĂ
+
+msgid  Peers
+msgstr Parteneri
+
+msgid  Pieces
+msgstr Bucăți
+
+msgid  Platinum
+msgstr Platină
+
+msgid  Port {port}
+msgstr Port {port}
+
+msgid  Port {port} not mapped
+msgstr Port {port} neredirecționat
+
+msgid  Port {port} open
+msgstr Port {port} deschis
+
+msgid  Previous / next details tab
+msgstr Fila de detalii anterioară / următoare
+
+msgid  Priority
+msgstr Prioritate
+
+msgid  Progress
+msgstr Progres
+
+msgid  Queued
+msgstr În coadă
+
+msgid  Queueing
+msgstr Coadă
+
+msgid  Quit
+msgstr Ieșire
+
+msgid  Ratio
+msgstr Raport
+
+msgid  Received
+msgstr Primit
+
+msgid  Recheck
+msgstr Verifică
+
+msgid  Recheck (blood test)
+msgstr Reverifică (analiză de sânge)
+
+msgid  Remove
+msgstr Elimină
+
+msgid  Remove (D or Shift+Del: with files)
+msgstr Elimină (D sau Shift+Del: cu fișierele)
+
+msgid  Remove this torrent from the list?
+msgstr[one]   Eliminați acest torrent din listă?
+msgstr[few]   Eliminați aceste {count} torrente din listă?
+msgstr[other] Eliminați aceste {count} de torrente din listă?
+
+msgid  Remove Torrent
+msgstr Eliminare torrent
+
+msgid  Remove with files
+msgstr Elimină cu fișierele
+
+msgid  Removed {torrents}
+msgstr Eliminat: {torrents}
+
+msgid  Removed {torrents} and their files
+msgstr Eliminat cu fișierele: {torrents}
+
+msgid  Reset
+msgstr Resetează
+
+msgid  Resume
+msgstr Reia
+
+msgid  Resumed {torrents}
+msgstr Reluat: {torrents}
+
+msgid  Reverse the sort
+msgstr Inversează sortarea
+
+msgid  Run
+msgstr Rulează
+
+msgid  Saturday
+msgstr Sâmbătă
+
+msgid  Save path
+msgstr Dosar
+
+msgid  Save to:
+msgstr Salvează în:
+
+msgid  Saved on quit to
+msgstr Se salvează la ieșire în
+
+msgid  Seeding
+msgstr Distribuie
+
+msgid  Seeds
+msgstr Surse
+
+msgid  Sequential download off: {torrents}
+msgstr Descărcare secvențială oprită: {torrents}
+
+msgid  Sequential download on or off
+msgstr Pornește sau oprește descărcarea secvențială
+
+msgid  Sequential download on: {torrents}
+msgstr Descărcare secvențială pornită: {torrents}
+
+msgid  Show
+msgstr Afișează
+
+msgid  Show column: {column}
+msgstr Afișează coloana: {column}
+
+msgid  Show or hide details
+msgstr Afișează sau ascunde detaliile
+
+msgid  shown
+msgstr afișată
+
+msgid  Shown
+msgstr Afișate
+
+msgid  Silver
+msgstr Argint
+
+msgid  since {date}
+msgstr din {date}
+
+msgid  Size
+msgstr Mărime
+
+msgid  Skip
+msgstr Omite
+
+msgid  Sort by previous / next column
+msgstr Sortează după coloana anterioară / următoare
+
+msgid  Sort by {column}
+msgstr Sortează după {column}
+
+msgid  Speed
+msgstr Viteză
+
+msgid  Speed limits
+msgstr Limite de viteză
+
+msgid  Speed Limits
+msgstr Limite de viteză
+
+msgid  Speed limits (normal and alternative)
+msgstr Limite de viteză (normale și alternative)
+
+msgid  Stalled
+msgstr Blocat
+
+msgid  Status
+msgstr Stare
+
+msgid  Status: {name}
+msgstr Stare: {name}
+
+msgid  Sunday
+msgstr Duminică
+
+msgid  Switch between filters, transfers and details
+msgstr Comută între filtre, transferuri și detalii
+
+msgid  Tag: {name}
+msgstr Etichetă: {name}
+
+msgid  Tags
+msgstr Etichete
+
+msgid  Terminal's own
+msgstr Al terminalului
+
+msgid  The name always shows
+msgstr Numele se vede mereu
+
+msgid  Theme
+msgstr Temă
+
+msgid  Theme: {name}
+msgstr Temă: {name}
+
+msgid  This help
+msgstr Acest ajutor
+
+msgid  Thursday
+msgstr Joi
+
+msgid  Tier
+msgstr Nivel
+
+msgid  Times are hours and minutes, like 08:00 or 23:30
+msgstr Orele sunt ore și minute, ca 08:00 sau 23:30
+
+msgid  To
+msgstr Până la
+
+msgid  Toggle files
+msgstr Fișiere da/nu
+
+msgid  Tracker: {name}
+msgstr Tracker: {name}
+
+msgid  Trackerless
+msgstr Fără tracker
+
+msgid  Trackers
+msgstr Trackere
+
+msgid  Transfers · {filter} ({count})
+msgstr Transferuri · {filter} ({count})
+
+msgid  Transfused
+msgstr Primit
+
+msgid  Transfusing
+msgstr Transfuzie
+
+msgid  Triage
+msgstr Triaj
+
+msgid  Tuesday
+msgstr Marți
+
+msgid  Uncategorized
+msgstr Fără categorie
+
+msgid  unlimited
+msgstr nelimitat
+
+msgid  Untagged
+msgstr Fără etichetă
+
+msgid  Up
+msgstr Sus
+
+msgid  Updating
+msgstr Actualizare
+
+msgid  Upload
+msgstr Încărcare
+
+msgid  URL
+msgstr URL
+
+msgid  Use the alternative limits now
+msgstr Folosește acum limitele alternative
+
+msgid  Use them on a schedule
+msgstr Folosește-le după program
+
+msgid  Vitals
+msgstr Semne vitale
+
+msgid  Wednesday
+msgstr Miercuri
+
+msgid  Weekdays
+msgstr Zile lucrătoare
+
+msgid  Weekends
+msgstr Weekenduri
+
+msgid  Working
+msgstr Funcționează
+
+msgid  {bytes}   ratio {ratio}
+msgstr {bytes}   raport {ratio}
+
+msgid  {column} hidden
+msgstr {column} ascunsă
+
+msgid  {column} shown
+msgstr {column} afișată
+
+msgid  {count} torrent
+msgstr[one]   {count} torrent
+msgstr[few]   {count} torrente
+msgstr[other] {count} de torrente
+
+msgid  {done} of {size}
+msgstr {done} din {size}
+
+msgid  {seeds} donors, {peers} connected
+msgstr {seeds} donatori, {peers} conectați
+
+msgctxt column
+msgid  Seeds
+msgstr Surse
+
+msgctxt column
+msgid  Peers
+msgstr Part.

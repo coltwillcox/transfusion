@@ -30,6 +30,7 @@ test "the language from the environment, as fm84 reads it" {
     assert code_of_locale("sr_RS@cyrillic") == "sr-cyrl" && code_of_locale("sr-Cyrl-RS") == "sr-cyrl"
     assert code_of_locale("de_AT.UTF-8") == "de" && code_of_locale("pt_BR.UTF-8") == "pt" && code_of_locale("fr") == "fr"
     // Norwegian "no" is Bokmål; Turkish by its own code.
+    assert code_of_locale("el_GR.UTF-8") == "el" && code_of_locale("ga_IE.UTF-8") == "ga" && code_of_locale("bg_BG") == "bg"
     assert code_of_locale("nb_NO.UTF-8") == "nb" && code_of_locale("no_NO.UTF-8") == "nb" && code_of_locale("tr_TR.UTF-8") == "tr"
     assert code_of_locale("en_US.UTF-8") == "en" && code_of_locale("C") == "en" && code_of_locale("POSIX") == "en"
     // A language with no translation here.
@@ -83,4 +84,16 @@ test "the built-in languages load, and Cyrillic is made from Latin" {
     // Turkish counts never change the noun.
     assert lang("tr").tn("{count} torrent", "{count} torrents", 5, []) == "5 torrent"
     assert lang("sv").tn("{count} torrent", "{count} torrents", 2, []) == "2 torrenter"
+    // Romanian: 0 and 1-19 few, 20 and up "de"; Irish's five forms; Macedonian 21 as 1.
+    let ro = lang("ro")
+    assert ro.tn("{count} torrent", "{count} torrents", 0, []) == "0 torrente"
+    assert ro.tn("{count} torrent", "{count} torrents", 119, []) == "119 torrente"
+    assert ro.tn("{count} torrent", "{count} torrents", 20, []) == "20 de torrente"
+    let ga = lang("ga")
+    assert ga.tn("{count} torrent", "{count} torrents", 2, []) == "2 thorrent"
+    assert ga.tn("{count} torrent", "{count} torrents", 7, []) == "7 dtorrent"
+    assert ga.tn("{count} torrent", "{count} torrents", 11, []) == "11 torrent"
+    assert lang("mk").tn("{count} torrent", "{count} torrents", 21, []) == "21 торент"
+    assert lang("mk").tn("{count} torrent", "{count} torrents", 11, []) == "11 торенти"
+    assert lang("el").name == "Ελληνικά" && lang("bg").t("Pause") == "Пауза"
 }
