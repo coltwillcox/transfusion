@@ -8,7 +8,14 @@ All notable changes to Transfusion will be documented in this file.
 
 ## [Unreleased]
 
+## [0.8.2] - 2026-12-30
+
+### 🐛 Fixed
+- 🧪 **The peer exchange test gives the other peer long enough**: its pretend peers stopped listening after 15 seconds, while the test could take longer than that on a busy runner, so the exchange could arrive after they had gone; they now wait 40 seconds, and a failure says which step it stopped at
+
 ## [0.8.1] - 2026-12-30
+
+Tagged, but its release build stopped at the tests, so it has no binaries: 0.8.2 has the same changes and the fixes.
 
 ### 🐛 Fixed
 - 🍎 **Local peers share their port on macOS**: macOS, like the BSDs, lets two UDP sockets share a port only with `SO_REUSEPORT` as well, so port 6771 could not be shared with another client there; the test of it failed on Apple Silicon, and the release build stopped there
@@ -168,7 +175,8 @@ Released again, with no changes to the program.
 - 📄 **`transfusion info`** describes a .torrent file, and **`transfusion check`** hashes its data on every core and says what is there
 - 📦 **Release binaries** for Linux, macOS and Windows, built when a tag is pushed
 
-[Unreleased]: https://github.com/coltwillcox/transfusion/compare/v0.8.1...HEAD
+[Unreleased]: https://github.com/coltwillcox/transfusion/compare/v0.8.2...HEAD
+[0.8.2]: https://github.com/coltwillcox/transfusion/compare/v0.8.1...v0.8.2
 [0.8.1]: https://github.com/coltwillcox/transfusion/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/coltwillcox/transfusion/compare/v0.7.3...v0.8.0
 [0.7.3]: https://github.com/coltwillcox/transfusion/compare/v0.7.2...v0.7.3
