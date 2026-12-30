@@ -133,6 +133,15 @@ priv fn Dht.fill(mut d: Dht, now: u64) needs { std.sys.Net } {
     for n in d.table.closest(me, K) { d.ask(n.addr, .FindNode, me, 0, [], 0, now) }
 }
 
+/// A node a peer named (its DHT port, from a PORT message): asked to
+/// answer, and kept in the table if it does. Not if it is there already.
+pub fn Dht.ping(mut d: Dht, addr: std.sys.SocketAddr, now: u64) needs { std.sys.Net } {
+    if !addr.is_v4() || addr.port() == 0 { return }
+    for e in d.table.entries { if e.node.addr == addr { return } }
+    for p in d.pending { if p.addr == addr { return } }
+    d.ask(addr, .Ping, d.table.me, 0, [], 0, now)
+}
+
 /// Nodes known, for the status bar and the session file.
 pub fn Dht.nodes(d: Dht) -> u64 { d.table.len() }
 

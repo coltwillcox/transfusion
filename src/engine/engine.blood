@@ -1636,11 +1636,17 @@ pub fn Engine.tick(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync
         if e.filter_on { e.screen(k) }
         e.items[k].session.encrypt = e.encrypt
         e.items[k].session.allow_plain = e.allow_plain
+        e.items[k].session.dht_port = if e.dht_on() && !e.items[k].t.private { e.dht.port } else { 0 }
         let (own_down, own_up) = e.own_shares(k, down_share, up_share)
         e.items[k].session.down_allow = e.items[k].pay_debt(own_down)
         e.items[k].session.up_allow = own_up
         e.items[k].session.limits.turn_ns = wait
         e.items[k].session.turn()
+        // DHT nodes its peers named: asked to join our table.
+        if e.items[k].session.dht_heard.len() > 0 {
+            let heard = std.mem.take(mut e.items[k].session.dht_heard)
+            if e.dht_on() { for a in heard { if !(e.filter_on && e.ip_filter.blocks_addr(a)) { e.dht.ping(a, std.sys.Clock.now()) } } }
+        }
         if e.items[k].magnet != "" && !e.items[k].session.needs_meta {
             e.got_info(k)
             continue

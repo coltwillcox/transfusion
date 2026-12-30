@@ -717,3 +717,55 @@ test "Fast Extension, downloading: choked, only the allowed pieces are asked; a 
         }
     }
 }
+
+/// A peer that runs a DHT: it reads what it is told until our PORT
+/// message comes, sends its own, and waits to be let go. Our DHT port, or 0.
+priv fn dht_peer(listener: std.os.Fd) -> u64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } {
+    let port: u64 = 0
+    let conn = std.sys.Net.accept(listener) catch { std.sys.IoError { .. } => return 0 }
+    defer std.sys.Net.close_quiet(move conn)
+    let _ = try {
+        std.sys.Net.set_nonblocking(conn, true)?
+        let deadline = transfusion.net.deadline_in(5_000 * transfusion.net.MS)
+        let inbox = transfusion.net.Inbox {}
+        let _ = transfusion.net.read_exact(conn, mut inbox, 68, deadline)?
+        transfusion.net.send_all(conn, transfusion.peer.handshake([0x42u8; 20], [0x4cu8; 20]), deadline)?
+        while port == 0 {
+            if transfusion.peer.decode(transfusion.net.read_frame(conn, mut inbox, 1 << 16, deadline)?)? is .Port { port: p } { port = p }
+        }
+        transfusion.net.send_all(conn, transfusion.peer.encode(.Port { port: 7777 }), deadline)?
+        // Until the session hangs up.
+        loop { let _ = transfusion.net.read_frame(conn, mut inbox, 1 << 16, deadline)? }
+        true
+    } catch {
+        std.sys.IoError { .. } => false,
+        transfusion.net.NetError { .. } => false,
+        transfusion.peer.WireError { .. } => false,
+    }
+    port
+}
+
+test "DHT ports: a peer that runs a DHT is told ours, and the one it gives is kept" {
+    provide { std.sys.Host, std.tasks.PoolTasks } {
+        provide { std.sys.MemFs } {
+            let all = data()
+            let t = torrent(all)
+            transfusion.storage.prepare("/dl", t)?
+            let listener = std.sys.Net.listen(std.sys.SocketAddr.localhost(0), std.sys.ListenOptions {})?
+            defer std.sys.Net.close_quiet(move listener)
+            let s = Session.new(t, "/dl", [0x55u8; 20], [false, false, false, false, false])
+            s.encrypt = false
+            s.dht_port = 6999
+            let _ = s.add_addrs([std.sys.SocketAddr.localhost(std.sys.Net.local_port(listener)?)])
+            let told = scope {
+                let task = fork { dht_peer(listener) }
+                let until = transfusion.net.deadline_in(5_000 * transfusion.net.MS)
+                while s.dht_heard.len() == 0 && std.sys.Clock.now() < until { s.turn() }
+                s.close()
+                std.tasks.Task.join_ok(move task)
+            }
+            assert told == 6999
+            assert s.dht_heard == [std.sys.SocketAddr.localhost(7777)]
+        }
+    }
+}

@@ -12,12 +12,15 @@ pub const BLOCK: u64 = 16384
 /// a bitfield for a 2 million piece torrent fits too.
 pub const MAX_MESSAGE: u64 = 262_144 + 13
 
-/// Reserved bits we set: the extension protocol (BEP 10) and the Fast
-/// Extension (BEP 6).
-pub fn reserved() -> [u8; 8] { [0u8, 0, 0, 0, 0, 0x10, 0, 0x04] }
+/// Reserved bits we set: the extension protocol (BEP 10), the Fast
+/// Extension (BEP 6) and the DHT (BEP 5).
+pub fn reserved() -> [u8; 8] { [0u8, 0, 0, 0, 0, 0x10, 0, 0x05] }
 
 /// Whether a peer's reserved bits say it speaks the extension protocol.
 pub fn speaks_extensions(r: [u8; 8]) -> bool { (r[5] & 0x10u8) != 0u8 }
+
+/// Whether they say it runs a DHT node, so it takes our DHT port.
+pub fn speaks_dht(r: [u8; 8]) -> bool { (r[7] & 0x01u8) != 0u8 }
 
 /// Whether they say it speaks the Fast Extension.
 pub fn speaks_fast(r: [u8; 8]) -> bool { (r[7] & 0x04u8) != 0u8 }

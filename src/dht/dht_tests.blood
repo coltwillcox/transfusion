@@ -115,3 +115,28 @@ test "six nodes: one announces, another finds it" {
         assert found == [at(7777)]
     }
 }
+
+test "a node a peer named is pinged, and joins the table once it answers" {
+    provide { std.sys.Host } {
+        let nodes: Vec<Dht> = []
+        for n in 0..2u64 {
+            let d = Dht.new(id(n), [n.to_u8()])
+            assert d.open(0)
+            nodes.push(d)
+        }
+        let other = at(nodes[1].port)
+        nodes[0].ping(other, std.sys.Clock.now())
+        assert nodes[0].pending.len() == 1
+        // Asked once: not again while it is waited on.
+        nodes[0].ping(other, std.sys.Clock.now())
+        assert nodes[0].pending.len() == 1
+        step_all(mut nodes, 300)
+        assert nodes[0].nodes() == 1 && nodes[0].table.entries[0].node.addr == other
+        // In the table now: not asked again. No port, or IPv6: never.
+        nodes[0].ping(other, std.sys.Clock.now())
+        nodes[0].ping(at(0), std.sys.Clock.now())
+        nodes[0].ping(std.sys.SocketAddr.localhost_v6(6881), std.sys.Clock.now())
+        assert nodes[0].pending.len() == 0
+        for k in 0..nodes.len() { nodes[k].close() }
+    }
+}

@@ -85,6 +85,8 @@ pub struct Peer {
     /// It speaks the Fast Extension (BEP 6), as we do: it says Have All or
     /// Have None, refuses requests out loud, and is told of ours.
     pub fast: bool = false,
+    /// It runs a DHT node: it is told our DHT port (BEP 5).
+    pub dht: bool = false,
     /// Pieces it lets us ask for while it chokes us, pieces we let it ask
     /// for while we choke it, and pieces it refused to send.
     pub allowed: Vec<u64> = [],
@@ -173,6 +175,12 @@ pub struct Session {
     /// upload goes out once and spreads among them.
     pub super_seed: bool = false,
     pub allow_plain: bool = true,
+    /// Our DHT node's port, told to peers that run one; 0 when there is no
+    /// DHT, or the torrent is private. Set by the engine.
+    pub dht_port: u64 = 0,
+    /// DHT nodes peers named (their address, at the port they gave), for
+    /// the engine to take to the DHT.
+    pub dht_heard: Vec<std.sys.SocketAddr> = [],
     /// Peers that hung up on an encrypted hello, to be dialled plain.
     pub plain_only: Vec<std.sys.SocketAddr> = [],
 }
@@ -419,6 +427,7 @@ priv fn Session.read_messages(mut s: Session, k: u64) -> str needs { std.sys.Clo
         s.peers[k].client = transfusion.peer.client_of(hello.peer_id)
         s.peers[k].ext = transfusion.peer.speaks_extensions(hello.reserved)
         s.peers[k].fast = transfusion.peer.speaks_fast(hello.reserved)
+        s.peers[k].dht = transfusion.peer.speaks_dht(hello.reserved)
         if s.needs_meta && !s.peers[k].ext { return "it cannot give metadata" }
         s.peers[k].stage = .Ready
         s.peers[k].since = std.sys.Clock.now()
@@ -455,6 +464,11 @@ priv fn Session.on_message(mut s: Session, k: u64, m: transfusion.peer.Message) 
         .Bitfield { bits } => {
             let pieces = transfusion.peer.Pieces.of(bits, s.picker.count()) catch { transfusion.peer.WireError { msg } => return msg }
             s.take_pieces(k, pieces)
+        },
+        .Port { port } => {
+            // Its DHT node: at its address, on the port it gave.
+            let at = s.peers[k].addr.with_port(port.to_u16())
+            if port > 0 && !s.t.private && s.dht_heard.len() < MAX_FAST_LIST && !s.dht_heard.contains(at) { s.dht_heard.push(at) }
         },
         .HaveAll => s.take_pieces(k, transfusion.peer.Pieces.all(s.picker.count())),
         .HaveNone => s.take_pieces(k, transfusion.peer.Pieces.empty(s.picker.count())),
@@ -859,6 +873,7 @@ priv fn Session.greet(mut s: Session, k: u64) {
     }
     if s.peers[k].ext { queue(mut s.peers[k], transfusion.peer.ext_hello(s.info.len(), "Transfusion", !s.t.private)) }
     if fast && !s.peers[k].hidden { s.allow_fast(k) }
+    if s.peers[k].dht && s.dht_port > 0 && !s.t.private { queue(mut s.peers[k], .Port { port: s.dht_port }) }
     if !s.done() {
         queue(mut s.peers[k], .Interested)
         s.peers[k].told_interest = true
@@ -912,7 +927,7 @@ pub fn Session.add_incoming(mut s: Session, raw: i32, addr: std.sys.SocketAddr, 
     let p = Peer {
         id: s.next_id, raw, addr, stage: .Ready, since: now, inbound: true,
         pieces: transfusion.peer.Pieces.empty(s.picker.count()), last_block: now, client: transfusion.peer.client_of(hello.peer_id),
-        ext: transfusion.peer.speaks_extensions(hello.reserved), fast: transfusion.peer.speaks_fast(hello.reserved), cipher: cipher.clone(),
+        ext: transfusion.peer.speaks_extensions(hello.reserved), fast: transfusion.peer.speaks_fast(hello.reserved), dht: transfusion.peer.speaks_dht(hello.reserved), cipher: cipher.clone(),
     }
     s.next_id = s.next_id + 1
     p.inbox.push(rest)

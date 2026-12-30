@@ -225,7 +225,8 @@ test "peer exchange: addresses both ways, IPv4 and IPv6" {
 
 test "the Fast Extension: its bit, its messages, and BEP 6's allowed fast set" {
     let h = parse_handshake(handshake([1u8; 20], [2u8; 20]))?
-    assert speaks_fast(h.reserved) && speaks_extensions(h.reserved)
+    assert speaks_fast(h.reserved) && speaks_extensions(h.reserved) && speaks_dht(h.reserved)
+    assert !speaks_dht([0u8, 0, 0, 0, 0, 0x10, 0, 0x04])
     assert !speaks_fast([0u8, 0, 0, 0, 0, 0x10, 0, 0x01])
     for m in [Message.HaveAll, .HaveNone, .Suggest { piece: 7 }, .AllowedFast { piece: 1313 }, .Reject { piece: 2, begin: 16384, length: 16384 }] {
         let wire = encode(m)
