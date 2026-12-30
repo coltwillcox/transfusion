@@ -548,7 +548,9 @@ pub fn App.draw_vitals(app: App, mut f: batatui.Frame, area: batatui.Rect, d: tr
     }
 }
 
-pub const HINTS: [str; 26] = ["F1", "Help", "^P", "Commands", "F2", "Add", "F4", "Pause", "F5", "Resume", "F6", "Recheck", "F8", "Delete", "F9", "Limits", "^S", "Find", "Space", "Mark", "Tab", "Focus", "F11", "Options", "F10", "Quit"]
+/// The status bar's key hints, cut from the end when there is no room:
+/// the F keys in order, then the others.
+pub const HINTS: [str; 28] = ["F1", "Help", "F2", "Add", "F4", "Pause", "F5", "Resume", "F6", "Recheck", "F7", "Auto", "F8", "Delete", "F9", "Limits", "F10", "Quit", "F11", "Options", "^P", "Commands", "^S", "Find", "Space", "Mark", "Tab", "Focus"]
 
 /// "1.03 MiB/s" with " [500.00 KiB/s]" when a limit is in force.
 pub fn speed_with_limit(rate: u64, limit: u64) -> str {
