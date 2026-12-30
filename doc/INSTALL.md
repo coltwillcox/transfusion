@@ -74,4 +74,5 @@ blood test                                            # if you like
 ```
 
 After changing a translation in `lang/`, run `python3 tools/lang.py` to build
-it in.
+it in. After changing the icon's SVGs in `images/`, run `tools/icon.sh`
+(it needs `rsvg-convert`) to rebuild the `.ico` the Windows build embeds.

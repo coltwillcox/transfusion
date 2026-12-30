@@ -8,6 +8,8 @@ All notable changes to Transfusion will be documented in this file.
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-30
+
 ### ✨ Added
 - 🩸 **An icon, and version info on Windows** - a blood drop with an EKG pulse across it, on the interface's dark purple; `transfusion.exe` carries it, with its product name, description and copyright in the file's properties. A simpler drawing is used at 16 to 32 pixels, so the drop and the pulse still read in Explorer's lists. The sources are `images/icon.svg` and `images/icon-small.svg`; `tools/icon.sh` rebuilds the `.ico` from them
 
@@ -130,7 +132,8 @@ Released again, with no changes to the program.
 - 📄 **`transfusion info`** describes a .torrent file, and **`transfusion check`** hashes its data on every core and says what is there
 - 📦 **Release binaries** for Linux, macOS and Windows, built when a tag is pushed
 
-[Unreleased]: https://github.com/coltwillcox/transfusion/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/coltwillcox/transfusion/compare/v0.7.1...HEAD
+[0.7.1]: https://github.com/coltwillcox/transfusion/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/coltwillcox/transfusion/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/coltwillcox/transfusion/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/coltwillcox/transfusion/compare/v0.4.1...v0.5.0

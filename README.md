@@ -15,7 +15,7 @@
 
 💜 *A qBittorrent-style BitTorrent client for the terminal, drawn in Blood* 💜
 
-**Version 0.7.0** ▀▄▀▄ *First Draw Edition*
+**Version 0.7.1** ▀▄▀▄ *First Draw Edition*
 
 </div>
 
@@ -242,7 +242,8 @@ blood lint                                  # check the style
 | `src/download/` | The swarm: the piece picker, the session that downloads from and seeds to many peers in one loop, and web seeds |
 | `src/cli.blood` | The command line: `info`, `check`, `get`, `announce`, `peers`, `create`, `--help`, `--version` |
 | `spikes/` | Phase 0 experiments: network, disk, hashing, HTTP |
-| `vendor/batatui/` | Batatui, vendored with a Windows console fix ([VENDORED.md](vendor/batatui/VENDORED.md)) |
+| `vendor/batatui/` | Batatui, vendored with a Windows console fix and Alt keys ([VENDORED.md](vendor/batatui/VENDORED.md)) |
+| `images/` | The screenshots, and the icon: `icon.svg` and `icon-small.svg`, made into the Windows `transfusion.ico` by `tools/icon.sh` |
 
 ---
 
