@@ -79,6 +79,9 @@ msgstr Εναλλακτική αποστολή
 msgid  always
 msgstr πάντα
 
+msgid  An eMule .dat or PeerGuardian .p2p file, not compressed
+msgstr Αρχείο eMule .dat ή PeerGuardian .p2p, χωρίς συμπίεση
+
 msgid  and {count} more
 msgstr και {count} ακόμη
 
@@ -124,6 +127,9 @@ msgstr Πριν την αφαίρεση
 msgid  beside the file or folder
 msgstr δίπλα στο αρχείο ή τον φάκελο
 
+msgid  Block list
+msgstr Λίστα αποκλεισμού
+
 msgid  Blood bags
 msgstr Ασκοί αίματος
 
@@ -162,6 +168,9 @@ msgstr Αλλαγή
 
 msgid  Checking
 msgstr Έλεγχος
+
+msgid  Choose a Block List
+msgstr Επιλογή λίστας αποκλεισμού
 
 msgid  Clear marks or the name filter
 msgstr Καθαρισμός σημαδιών ή του φίλτρου ονόματος
@@ -377,6 +386,9 @@ msgstr Info hash
 msgid  IP filter
 msgstr Φίλτρο IP
 
+msgid  IP Filter
+msgstr Φίλτρο IP
+
 msgid  Key hints
 msgstr Υποδείξεις
 
@@ -530,8 +542,8 @@ msgstr Δεν αποθηκεύτηκε: διορθώστε ή αφαιρέστε
 msgid  Not saved: no folder for settings (is HOME set?)
 msgstr Δεν αποθηκεύτηκε: κανένας φάκελος ρυθμίσεων (έχει οριστεί το HOME;)
 
-msgid  Not set (config.toml)
-msgstr Δεν ορίστηκε (config.toml)
+msgid  Not set
+msgstr Δεν ορίστηκε
 
 msgid  Not working
 msgstr Δεν λειτουργεί
@@ -631,6 +643,9 @@ msgstr Θύρα {port} χωρίς προώθηση
 
 msgid  Port {port} open
 msgstr Θύρα {port} ανοιχτή
+
+msgid  Press Enter to choose a list
+msgstr Πατήστε Enter για να επιλέξετε λίστα
 
 msgid  Previous / next details tab
 msgstr Προηγούμενη / επόμενη καρτέλα λεπτομερειών
@@ -746,9 +761,6 @@ msgstr Σειριακή λήψη ενεργή ή ανενεργή
 
 msgid  Sequential download on: {torrents}
 msgstr Σειριακή λήψη ενεργή: {torrents}
-
-msgid  Set the list's path in config.toml, under [ip_filter]
-msgstr Ορίστε τη διαδρομή της λίστας στο config.toml, κάτω από [ip_filter]
 
 msgid  Share this
 msgstr Διαμοιρασμός αυτού
@@ -914,6 +926,9 @@ msgstr Αποστολή
 
 msgid  URL
 msgstr URL
+
+msgid  Use it
+msgstr Χρήση
 
 msgid  Use the alternative limits now
 msgstr Χρήση των εναλλακτικών ορίων τώρα

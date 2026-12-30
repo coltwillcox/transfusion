@@ -11,7 +11,7 @@ pub enum Focus { Sidebar, List, Details }
 pub enum Section { Status, Category, Tag, Tracker }
 
 @derive(Copy, Eq)
-pub enum DialogKind { None, Add, Remove, Help, Limits, Palette, Options, Columns, Donor, Automation, Browse, Quit, TorrentLimits, Create }
+pub enum DialogKind { None, Add, Remove, Help, Limits, Palette, Options, Columns, Donor, Automation, Browse, Quit, TorrentLimits, Create, IpFilter }
 
 /// Status filters. As in qBittorrent they overlap: Full bag counts every
 /// complete torrent, so it includes Donating.
@@ -158,6 +158,12 @@ pub struct App {
     /// The browser is picking what to share for Create Torrent: every
     /// file shows, and Enter or Space takes one.
     pub browse_pick: bool = false,
+    /// Picking a block list for the IP filter, not what to share.
+    pub pick_list: bool = false,
+    /// The IP Filter dialog: the path typed, whether to use it, the field.
+    pub filter_input: str = "",
+    pub filter_use: bool = true,
+    pub filter_field: u64 = 0,
     pub limits_field: u64 = 0,
     /// The Open Torrent browser: the folder shown, the cursor and first row
     /// shown (in the filtered view), what is typed to filter by name,
@@ -638,6 +644,7 @@ pub fn App.key(mut app: App, raw: str) -> batatui.Action {
         .Limits => { app.limits_key(k); return .Redraw }
         .TorrentLimits => { app.own_limits_key(k); return .Redraw }
         .Create => { app.create_key(k); return .Redraw }
+        .IpFilter => { app.filter_key(k); return .Redraw }
         .Automation => { app.automation_key(k); return .Redraw }
         .Browse => { app.browse_key(k); return .Redraw }
         // q or F10 again, y or Enter quits; anything else stays.
@@ -866,20 +873,62 @@ priv fn App.browse_move(mut app: App, delta: i64) {
 /// Into a folder, or with a file (or the marked ones) to the Add dialog.
 /// The browser, to pick a file or folder to share: from the folder of
 /// what is typed, else home.
-pub fn App.open_pick(mut app: App) {
-    let typed = std.text.trim(app.make_inputs[0])
+pub fn App.open_pick(mut app: App) { app.pick_from(app.make_inputs[0].clone(), false) }
+
+/// The browser picking a file (a block list, with `list`) or what to
+/// share, from the folder of `typed`, else home.
+pub fn App.pick_from(mut app: App, typed: str, list: bool) {
+    let t = std.text.trim(typed)
     app.open_browse(false)
     app.browse_pick = true
-    let from = if typed == "" { "~" } else { std.path.parent_in(std.path.host_flavor(), typed) catch { std.NotFound { .. } => "~" } }
+    app.pick_list = list
+    let from = if t == "" { "~" } else { std.path.parent_in(std.path.host_flavor(), t) catch { std.NotFound { .. } => "~" } }
     app.browse_want = .Some(from)
 }
 
 /// Back to Create Torrent with `path` to share.
 pub fn App.pick(mut app: App, path: str) {
+    app.browse_pick = false
+    if app.pick_list {
+        app.pick_list = false
+        app.filter_input = path.clone()
+        app.filter_field = 1
+        app.dialog = .IpFilter
+        return
+    }
     app.make_inputs[0] = path.clone()
     app.make_field = 1
-    app.browse_pick = false
     app.dialog = .Create
+}
+
+/// The IP Filter dialog, from F11, with the list in use.
+pub fn App.open_filter(mut app: App) {
+    app.filter_input = app.ip_filter.clone()
+    app.filter_use = app.ip_filter_on || std.text.trim(app.ip_filter) == ""
+    app.filter_field = 0
+    app.dialog = .IpFilter
+}
+
+pub fn App.filter_key(mut app: App, k: str) {
+    match k {
+        "Esc" => app.dialog = .Options,
+        "Tab" | "BackTab" | "Down" | "Up" => app.filter_field = 1 - app.filter_field,
+        "C-O" => app.pick_from(app.filter_input.clone(), true),
+        "Enter" => {
+            let path = std.text.trim(app.filter_input)
+            app.ip_filter = path.clone()
+            app.ip_filter_on = app.filter_use
+            app.outbox.push(.SetIpFilter { on: app.filter_use && path != "", path })
+            app.dialog = .Options
+        }
+        "Backspace" => if app.filter_field == 0 { app.filter_input = drop_last(app.filter_input) },
+        "C-U" => if app.filter_field == 0 { app.filter_input = "" },
+        _ => {
+            if app.filter_field == 0 {
+                if printable(k) || k == " " { app.filter_input.push(k) }
+            } else if k == " " { app.filter_use = !app.filter_use }
+        }
+    }
 }
 
 pub fn App.browse_open(mut app: App) {
@@ -925,7 +974,7 @@ pub fn App.browse_key(mut app: App, k: str) {
         "Esc" => {
             // A wider filter keeps the cursor where it was.
             if app.browse_filter != "" { app.browse_filter = ""; app.browse_hold(held) }
-            else { app.dialog = if app.browse_from_add { .Add } else if app.browse_pick { .Create } else { .None } }
+            else { app.dialog = if app.browse_from_add { .Add } else if app.pick_list { .IpFilter } else if app.browse_pick { .Create } else { .None } }
         }
         "Up" => app.browse_move(-1),
         "Down" => app.browse_move(1),
@@ -940,8 +989,9 @@ pub fn App.browse_key(mut app: App, k: str) {
         "C-U" => { app.browse_filter = ""; app.browse_hold(held) }
         "A-." => app.browse_hidden = !app.browse_hidden,
         " " => if app.browse_at() is .Some(i) {
-            // Picking: a folder is shared whole.
-            if app.browse_pick { app.pick(app.browse_path(i)); return }
+            // Picking: a folder is shared whole; a block list is a file.
+            if app.browse_pick && !(app.pick_list && app.browse.entries[i].dir) { app.pick(app.browse_path(i)); return }
+            if app.browse_pick { app.browse_open(); return }
             if !app.browse.entries[i].dir {
                 let path = app.browse_path(i)
                 if app.browse_marked.contains(path) {
@@ -1466,6 +1516,8 @@ pub fn App.palette_mouse(mut app: App, button: u64, x: u64, y: u64) -> batatui.A
 pub const OPTION_ROWS: u64 = 12
 /// The language's option row.
 pub const LANGUAGE_ROW: u64 = 7
+/// The IP filter's row: Enter there opens its dialog.
+pub const FILTER_ROW: u64 = 6
 /// The first of the queue's option rows.
 pub const QUEUE_ROW: u64 = 8
 
@@ -1493,8 +1545,8 @@ pub fn App.option_value(app: App, k: u64) -> str {
 }
 
 /// The IP filter row: where it stands.
-priv fn App.filter_text(app: App) -> str {
-    if std.text.trim(app.ip_filter) == "" { return app.t("Not set (config.toml)") }
+pub fn App.filter_text(app: App) -> str {
+    if std.text.trim(app.ip_filter) == "" { return app.t("Not set") }
     if !app.ip_filter_on { return app.t("Off") }
     let t = app.snap.totals
     if !t.filter_on { return app.t("Not loaded") }
@@ -1536,7 +1588,7 @@ pub fn App.change_option(mut app: App, k: u64, step: i64) {
         4 => app.confirm_remove = !app.confirm_remove,
         5 => app.confirm_quit = !app.confirm_quit,
         6 => {
-            if std.text.trim(app.ip_filter) == "" { app.say("Set the list's path in config.toml, under [ip_filter]", true); return }
+            if std.text.trim(app.ip_filter) == "" { app.say("Press Enter to choose a list", true); return }
             app.ip_filter_on = !app.ip_filter_on
             app.outbox.push(.SetIpFilter { on: app.ip_filter_on, path: app.ip_filter.clone() })
         },
@@ -1560,7 +1612,8 @@ pub fn App.options_key(mut app: App, k: str) {
         "Esc" | "F11" | "q" => app.dialog = .None,
         "Down" | "j" | "Tab" => app.options_cursor = (c + 1) % OPTION_ROWS,
         "Up" | "k" | "BackTab" => app.options_cursor = (c + OPTION_ROWS - 1) % OPTION_ROWS,
-        "Right" | "l" | "Enter" | " " => app.change_option(c, 1),
+        "Enter" => if c == FILTER_ROW { app.open_filter() } else { app.change_option(c, 1) },
+        "Right" | "l" | " " => app.change_option(c, 1),
         "Left" | "h" => app.change_option(c, -1),
         _ => {}
     }
@@ -1662,6 +1715,8 @@ pub fn App.paste(mut app: App, text: str) -> batatui.Action {
         app.type_text(t)
     } else if app.dialog == .Automation {
         app.auto_inputs[app.auto_field].push(t)
+    } else if app.dialog == .IpFilter {
+        if app.filter_field == 0 { app.filter_input.push(t) }
     } else if app.dialog == .Create {
         if make_input(app.make_field) is .Some(i) { app.make_inputs[i].push(t) }
     } else if app.dialog == .Palette {

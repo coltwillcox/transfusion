@@ -80,6 +80,9 @@ msgstr Alternativno slanje
 msgid  always
 msgstr uvek
 
+msgid  An eMule .dat or PeerGuardian .p2p file, not compressed
+msgstr eMule .dat ili PeerGuardian .p2p fajl, nekompresovan
+
 msgid  and {count} more
 msgstr i još {count}
 
@@ -125,6 +128,9 @@ msgstr Pre uklanjanja
 msgid  beside the file or folder
 msgstr pored fajla ili fascikle
 
+msgid  Block list
+msgstr Lista blokiranih
+
 msgid  Blood bags
 msgstr Kese krvi
 
@@ -163,6 +169,9 @@ msgstr Promeni
 
 msgid  Checking
 msgstr Provera
+
+msgid  Choose a Block List
+msgstr Izaberite listu blokiranih
 
 msgid  Clear marks or the name filter
 msgstr Poništi oznake ili filter po imenu
@@ -379,6 +388,9 @@ msgstr Info heš
 msgid  IP filter
 msgstr IP filter
 
+msgid  IP Filter
+msgstr IP filter
+
 msgid  Key hints
 msgstr Tasteri
 
@@ -532,8 +544,8 @@ msgstr Ne čuva se: ispravite ili uklonite
 msgid  Not saved: no folder for settings (is HOME set?)
 msgstr Ne čuva se: nema fascikle za podešavanja (da li je HOME postavljen?)
 
-msgid  Not set (config.toml)
-msgstr Nije podešen (config.toml)
+msgid  Not set
+msgstr Nije podešen
 
 msgid  Not working
 msgstr Ne radi
@@ -633,6 +645,9 @@ msgstr Port {port} nije prosleđen
 
 msgid  Port {port} open
 msgstr Port {port} otvoren
+
+msgid  Press Enter to choose a list
+msgstr Pritisnite Enter da izaberete listu
 
 msgid  Previous / next details tab
 msgstr Prethodna / sledeća kartica detalja
@@ -749,9 +764,6 @@ msgstr Preuzimanje redom uključi ili isključi
 
 msgid  Sequential download on: {torrents}
 msgstr Redom preuzimanje uključeno: {torrents}
-
-msgid  Set the list's path in config.toml, under [ip_filter]
-msgstr Putanju liste podesite u config.toml, pod [ip_filter]
 
 msgid  Share this
 msgstr Deli ovo
@@ -917,6 +929,9 @@ msgstr Slanje
 
 msgid  URL
 msgstr URL
+
+msgid  Use it
+msgstr Koristi je
 
 msgid  Use the alternative limits now
 msgstr Koristi alternativna ograničenja sada

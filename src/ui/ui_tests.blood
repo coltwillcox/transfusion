@@ -1330,9 +1330,9 @@ test "Ctrl+O in Create Torrent picks what to share: every file shows, Space take
 test "F11's IP filter row: set in config.toml, turned on and off here, with its counts" {
     assert grouped(0) == "0" && grouped(999) == "999" && grouped(1000) == "1,000" && grouped(248614) == "248,614" && grouped(1234567) == "1,234,567"
     let r = transfusion.Runner.new()
-    assert r.app.option_value(6) == "Not set (config.toml)"
+    assert r.app.option_value(6) == "Not set"
     r.app.change_option(6, 1)
-    assert r.app.notice == "Set the list's path in config.toml, under [ip_filter]" && r.app.notice_error
+    assert r.app.notice == "Press Enter to choose a list" && r.app.notice_error
     // A list in the settings is loaded at start.
     let _ = r.app.apply_settings(transfusion.config.Settings { ip_filter: "~/level1.p2p" })
     for _ in 0..2 { let _ = r.handle(.Tick) }
@@ -1344,4 +1344,38 @@ test "F11's IP filter row: set in config.toml, turned on and off here, with its 
     r.app.change_option(6, 1)
     for _ in 0..2 { let _ = r.handle(.Tick) }
     assert r.app.snap.totals.filter_on && r.app.notice == "IP filter: 248614 ranges from ~/level1.p2p"
+}
+
+test "Enter on F11's IP filter row edits it: typed or browsed for, used or not" {
+    let r = transfusion.Runner.new()
+    press(mut r, ["F11"])
+    for _ in 0..FILTER_ROW { press(mut r, ["Down"]) }
+    // Space still switches; Enter opens the dialog.
+    press(mut r, ["\r"])
+    assert r.app.dialog == .IpFilter && r.app.filter_input == "" && r.app.filter_use
+    let s = screen(mut r, 140, 36)
+    assert s.contains("╭ IP Filter ") && s.contains("[x] Use it") && s.contains("Not set") && s.contains("^O Browse")
+    // Ctrl+O browses every file; Space on a folder opens it, Enter takes a file.
+    press(mut r, ["\x0f"])
+    assert r.app.dialog == .Browse && r.app.pick_list && r.app.browse.dir == "/home/ada"
+    assert screen(mut r, 140, 36).contains("╭ Choose a Block List ")
+    type_in(mut r, "docu")
+    press(mut r, [" "])
+    assert r.app.dialog == .Browse && r.app.browse.dir == "/home/ada/Documents"
+    press(mut r, ["\r"])
+    assert r.app.dialog == .IpFilter && r.app.filter_input == "/home/ada/Documents/level1.p2p" && r.app.filter_field == 1
+    press(mut r, ["\r"])
+    for _ in 0..2 { let _ = r.handle(.Tick) }
+    assert r.app.dialog == .Options && r.app.ip_filter == "/home/ada/Documents/level1.p2p" && r.app.ip_filter_on
+    assert r.app.option_value(FILTER_ROW) == "248,614 ranges, 0 blocked"
+    assert r.app.settings().ip_filter == "/home/ada/Documents/level1.p2p"
+    // Not used: kept, but off.
+    press(mut r, ["\r", "\t", " ", "\r"])
+    for _ in 0..2 { let _ = r.handle(.Tick) }
+    assert !r.app.ip_filter_on && r.app.option_value(FILTER_ROW) == "Off" && r.app.ip_filter == "/home/ada/Documents/level1.p2p"
+    // Typed, and Esc changes nothing.
+    press(mut r, ["\r", "\x15"])
+    type_in(mut r, "~/x.dat")
+    press(mut r, ["\x1b"])
+    assert r.app.dialog == .Options && r.app.ip_filter == "/home/ada/Documents/level1.p2p"
 }

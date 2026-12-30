@@ -336,7 +336,7 @@ pub fn encode(s: Settings) -> str {
     out.push("watch_folder = ${quote(s.watch_folder)}\n\n")
     out.push("[ip_filter]\n")
     out.push("# Peers to keep away: an eMule .dat or PeerGuardian .p2p list, not\n")
-    out.push("# compressed (IPv4 ranges). F11 turns it on and off.\n")
+    out.push("# compressed (IPv4 ranges). Enter on F11's IP filter row sets both.\n")
     out.push("enabled = ${s.ip_filter_on}\n")
     out.push("path = ${quote(s.ip_filter)}\n")
     out

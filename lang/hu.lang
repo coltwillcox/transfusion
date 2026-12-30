@@ -79,6 +79,9 @@ msgstr Alternatív feltöltés
 msgid  always
 msgstr mindig
 
+msgid  An eMule .dat or PeerGuardian .p2p file, not compressed
+msgstr Egy eMule .dat vagy PeerGuardian .p2p fájl, tömörítés nélkül
+
 msgid  and {count} more
 msgstr és még {count}
 
@@ -124,6 +127,9 @@ msgstr Eltávolítás előtt
 msgid  beside the file or folder
 msgstr a fájl vagy mappa mellé
 
+msgid  Block list
+msgstr Tiltólista
+
 msgid  Blood bags
 msgstr Vérzsákok
 
@@ -162,6 +168,9 @@ msgstr Módosítás
 
 msgid  Checking
 msgstr Ellenőrzés
+
+msgid  Choose a Block List
+msgstr Tiltólista választása
 
 msgid  Clear marks or the name filter
 msgstr Jelölések vagy a névszűrő törlése
@@ -377,6 +386,9 @@ msgstr Info hash
 msgid  IP filter
 msgstr IP-szűrő
 
+msgid  IP Filter
+msgstr IP-szűrő
+
 msgid  Key hints
 msgstr Billentyűtippek
 
@@ -530,8 +542,8 @@ msgstr Nincs mentve: javítsa vagy törölje
 msgid  Not saved: no folder for settings (is HOME set?)
 msgstr Nincs mentve: nincs mappa a beállításoknak (be van állítva a HOME?)
 
-msgid  Not set (config.toml)
-msgstr Nincs beállítva (config.toml)
+msgid  Not set
+msgstr Nincs beállítva
 
 msgid  Not working
 msgstr Nem működik
@@ -631,6 +643,9 @@ msgstr Port {port} nincs továbbítva
 
 msgid  Port {port} open
 msgstr Port {port} nyitva
+
+msgid  Press Enter to choose a list
+msgstr Nyomj Entert egy lista választásához
 
 msgid  Previous / next details tab
 msgstr Előző / következő részletlap
@@ -746,9 +761,6 @@ msgstr Sorrendi letöltés be vagy ki
 
 msgid  Sequential download on: {torrents}
 msgstr Sorrendi letöltés be: {torrents}
-
-msgid  Set the list's path in config.toml, under [ip_filter]
-msgstr A lista útvonalát a config.toml [ip_filter] részében add meg
 
 msgid  Share this
 msgstr Ezt osztom meg
@@ -914,6 +926,9 @@ msgstr Feltöltés
 
 msgid  URL
 msgstr URL
+
+msgid  Use it
+msgstr Használat
 
 msgid  Use the alternative limits now
 msgstr Az alternatív korlátok használata most

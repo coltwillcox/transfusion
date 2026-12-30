@@ -79,6 +79,9 @@ msgstr Încărcare alternativă
 msgid  always
 msgstr mereu
 
+msgid  An eMule .dat or PeerGuardian .p2p file, not compressed
+msgstr Un fișier eMule .dat sau PeerGuardian .p2p, necomprimat
+
 msgid  and {count} more
 msgstr și încă {count}
 
@@ -124,6 +127,9 @@ msgstr Înainte de eliminare
 msgid  beside the file or folder
 msgstr lângă fișier sau dosar
 
+msgid  Block list
+msgstr Listă de blocare
+
 msgid  Blood bags
 msgstr Pungi de sânge
 
@@ -162,6 +168,9 @@ msgstr Schimbă
 
 msgid  Checking
 msgstr Verificare
+
+msgid  Choose a Block List
+msgstr Alegeți o listă de blocare
 
 msgid  Clear marks or the name filter
 msgstr Șterge marcajele sau filtrul după nume
@@ -378,6 +387,9 @@ msgstr Info hash
 msgid  IP filter
 msgstr Filtru IP
 
+msgid  IP Filter
+msgstr Filtru IP
+
 msgid  Key hints
 msgstr Indicii taste
 
@@ -531,8 +543,8 @@ msgstr Nesalvat: corectați sau eliminați
 msgid  Not saved: no folder for settings (is HOME set?)
 msgstr Nesalvat: niciun dosar pentru setări (este HOME setat?)
 
-msgid  Not set (config.toml)
-msgstr Nesetat (config.toml)
+msgid  Not set
+msgstr Nesetat
 
 msgid  Not working
 msgstr Nu funcționează
@@ -632,6 +644,9 @@ msgstr Port {port} neredirecționat
 
 msgid  Port {port} open
 msgstr Port {port} deschis
+
+msgid  Press Enter to choose a list
+msgstr Apăsați Enter pentru a alege o listă
 
 msgid  Previous / next details tab
 msgstr Fila de detalii anterioară / următoare
@@ -748,9 +763,6 @@ msgstr Pornește sau oprește descărcarea secvențială
 
 msgid  Sequential download on: {torrents}
 msgstr Descărcare secvențială pornită: {torrents}
-
-msgid  Set the list's path in config.toml, under [ip_filter]
-msgstr Setați calea listei în config.toml, la [ip_filter]
 
 msgid  Share this
 msgstr Partajează asta
@@ -916,6 +928,9 @@ msgstr Încărcare
 
 msgid  URL
 msgstr URL
+
+msgid  Use it
+msgstr Folosește-o
 
 msgid  Use the alternative limits now
 msgstr Folosește acum limitele alternative

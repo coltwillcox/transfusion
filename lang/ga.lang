@@ -79,6 +79,9 @@ msgstr Uaslódáil mhalartach
 msgid  always
 msgstr i gcónaí
 
+msgid  An eMule .dat or PeerGuardian .p2p file, not compressed
+msgstr Comhad eMule .dat nó PeerGuardian .p2p, gan chomhbhrú
+
 msgid  and {count} more
 msgstr agus {count} eile
 
@@ -124,6 +127,9 @@ msgstr Roimh bhaint
 msgid  beside the file or folder
 msgstr in aice leis an gcomhad nó leis an bhfillteán
 
+msgid  Block list
+msgstr Liosta coiscthe
+
 msgid  Blood bags
 msgstr Málaí fola
 
@@ -162,6 +168,9 @@ msgstr Athraigh
 
 msgid  Checking
 msgstr Á sheiceáil
+
+msgid  Choose a Block List
+msgstr Roghnaigh Liosta Coiscthe
 
 msgid  Clear marks or the name filter
 msgstr Glan na marcanna nó an scagaire ainm
@@ -380,6 +389,9 @@ msgstr Info hash
 msgid  IP filter
 msgstr Scagaire IP
 
+msgid  IP Filter
+msgstr Scagaire IP
+
 msgid  Key hints
 msgstr Leideanna eochrach
 
@@ -533,8 +545,8 @@ msgstr Gan sábháil: ceartaigh nó bain
 msgid  Not saved: no folder for settings (is HOME set?)
 msgstr Gan sábháil: níl fillteán socruithe ann (an bhfuil HOME socraithe?)
 
-msgid  Not set (config.toml)
-msgstr Gan socrú (config.toml)
+msgid  Not set
+msgstr Gan socrú
 
 msgid  Not working
 msgstr Ag teip
@@ -634,6 +646,9 @@ msgstr Port {port} gan athsheoladh
 
 msgid  Port {port} open
 msgstr Port {port} oscailte
+
+msgid  Press Enter to choose a list
+msgstr Brúigh Enter chun liosta a roghnú
 
 msgid  Previous / next details tab
 msgstr An cluaisín sonraí roimhe / ina dhiaidh
@@ -752,9 +767,6 @@ msgstr Íoslódáil seicheamhach ar siúl nó as
 
 msgid  Sequential download on: {torrents}
 msgstr Íoslódáil seicheamhach ar siúl: {torrents}
-
-msgid  Set the list's path in config.toml, under [ip_filter]
-msgstr Socraigh conair an liosta in config.toml, faoi [ip_filter]
 
 msgid  Share this
 msgstr Roinn é seo
@@ -920,6 +932,9 @@ msgstr Uaslódáil
 
 msgid  URL
 msgstr URL
+
+msgid  Use it
+msgstr Úsáid é
 
 msgid  Use the alternative limits now
 msgstr Úsáid na teorainneacha malartacha anois

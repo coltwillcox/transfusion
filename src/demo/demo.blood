@@ -560,7 +560,7 @@ priv fn demo_folder(dir: str) -> (Vec<str>, Vec<(str, u64)>) {
         "/" => (["home"], []),
         "/home" => (["ada"], []),
         "/home/ada" => ([".config", "Documents", "Downloads", "Music", "Videos"], [(".bashrc", 3_771)]),
-        "/home/ada/Documents" => ([], [("notes.txt", 2_048), ("thesis.pdf", 4_812_330)]),
+        "/home/ada/Documents" => ([], [("level1.p2p", 8_912_330), ("notes.txt", 2_048), ("thesis.pdf", 4_812_330)]),
         "/home/ada/Music" => (["field-recordings"], []),
         "/home/ada/Music/field-recordings" => ([], [("forest-dawn.flac", 212_400_118), ("harbour-rain.flac", 188_017_552)]),
         "/home/ada/Videos" => (["holiday"], [("concert-2026.mkv", 1_532_119_040)]),

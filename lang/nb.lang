@@ -79,6 +79,9 @@ msgstr Alternativ opplasting
 msgid  always
 msgstr alltid
 
+msgid  An eMule .dat or PeerGuardian .p2p file, not compressed
+msgstr En eMule .dat- eller PeerGuardian .p2p-fil, ikke komprimert
+
 msgid  and {count} more
 msgstr og {count} til
 
@@ -124,6 +127,9 @@ msgstr Før fjerning
 msgid  beside the file or folder
 msgstr ved siden av filen eller mappen
 
+msgid  Block list
+msgstr Blokkeringsliste
+
 msgid  Blood bags
 msgstr Blodposer
 
@@ -162,6 +168,9 @@ msgstr Endre
 
 msgid  Checking
 msgstr Kontrollerer
+
+msgid  Choose a Block List
+msgstr Velg blokkeringsliste
 
 msgid  Clear marks or the name filter
 msgstr Fjern markeringer eller navnefilteret
@@ -377,6 +386,9 @@ msgstr Info-hash
 msgid  IP filter
 msgstr IP-filter
 
+msgid  IP Filter
+msgstr IP-filter
+
 msgid  Key hints
 msgstr Tastetips
 
@@ -530,8 +542,8 @@ msgstr Ikke lagret: rett eller fjern
 msgid  Not saved: no folder for settings (is HOME set?)
 msgstr Ikke lagret: ingen mappe for innstillinger (er HOME satt?)
 
-msgid  Not set (config.toml)
-msgstr Ikke satt (config.toml)
+msgid  Not set
+msgstr Ikke satt
 
 msgid  Not working
 msgstr Virker ikke
@@ -631,6 +643,9 @@ msgstr Port {port} ikke videresendt
 
 msgid  Port {port} open
 msgstr Port {port} åpen
+
+msgid  Press Enter to choose a list
+msgstr Trykk Enter for å velge en liste
 
 msgid  Previous / next details tab
 msgstr Forrige / neste detaljfane
@@ -746,9 +761,6 @@ msgstr Sekvensiell nedlasting på eller av
 
 msgid  Sequential download on: {torrents}
 msgstr Sekvensiell nedlasting på: {torrents}
-
-msgid  Set the list's path in config.toml, under [ip_filter]
-msgstr Sett listens sti i config.toml, under [ip_filter]
 
 msgid  Share this
 msgstr Del dette
@@ -914,6 +926,9 @@ msgstr Opplasting
 
 msgid  URL
 msgstr URL
+
+msgid  Use it
+msgstr Bruk den
 
 msgid  Use the alternative limits now
 msgstr Bruk de alternative grensene nå

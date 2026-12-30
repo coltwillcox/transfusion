@@ -79,6 +79,9 @@ msgstr Envoi alternatif
 msgid  always
 msgstr toujours
 
+msgid  An eMule .dat or PeerGuardian .p2p file, not compressed
+msgstr Un fichier eMule .dat ou PeerGuardian .p2p, non compressé
+
 msgid  and {count} more
 msgstr et {count} de plus
 
@@ -124,6 +127,9 @@ msgstr Avant de retirer
 msgid  beside the file or folder
 msgstr à côté du fichier ou du dossier
 
+msgid  Block list
+msgstr Liste de blocage
+
 msgid  Blood bags
 msgstr Poches de sang
 
@@ -162,6 +168,9 @@ msgstr Changer
 
 msgid  Checking
 msgstr Vérification
+
+msgid  Choose a Block List
+msgstr Choisir une liste de blocage
 
 msgid  Clear marks or the name filter
 msgstr Effacer les marques ou le filtre par nom
@@ -377,6 +386,9 @@ msgstr Info-hash
 msgid  IP filter
 msgstr Filtre IP
 
+msgid  IP Filter
+msgstr Filtre IP
+
 msgid  Key hints
 msgstr Aide des touches
 
@@ -530,8 +542,8 @@ msgstr Non enregistré : corrigez ou supprimez
 msgid  Not saved: no folder for settings (is HOME set?)
 msgstr Non enregistré : pas de dossier pour les réglages (HOME est-il défini ?)
 
-msgid  Not set (config.toml)
-msgstr Non défini (config.toml)
+msgid  Not set
+msgstr Non défini
 
 msgid  Not working
 msgstr Ne fonctionne pas
@@ -631,6 +643,9 @@ msgstr Port {port} non redirigé
 
 msgid  Port {port} open
 msgstr Port {port} ouvert
+
+msgid  Press Enter to choose a list
+msgstr Appuyez sur Entrée pour choisir une liste
 
 msgid  Previous / next details tab
 msgstr Onglet de détails précédent / suivant
@@ -746,9 +761,6 @@ msgstr Téléchargement séquentiel activé ou non
 
 msgid  Sequential download on: {torrents}
 msgstr Téléchargement séquentiel activé : {torrents}
-
-msgid  Set the list's path in config.toml, under [ip_filter]
-msgstr Indiquez le chemin de la liste dans config.toml, sous [ip_filter]
 
 msgid  Share this
 msgstr Partager ceci
@@ -914,6 +926,9 @@ msgstr Envoi
 
 msgid  URL
 msgstr URL
+
+msgid  Use it
+msgstr L'utiliser
 
 msgid  Use the alternative limits now
 msgstr Utiliser les limites alternatives maintenant

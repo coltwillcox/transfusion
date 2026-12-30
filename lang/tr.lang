@@ -79,6 +79,9 @@ msgstr Alternatif yükleme
 msgid  always
 msgstr her zaman
 
+msgid  An eMule .dat or PeerGuardian .p2p file, not compressed
+msgstr Sıkıştırılmamış bir eMule .dat ya da PeerGuardian .p2p dosyası
+
 msgid  and {count} more
 msgstr ve {count} tane daha
 
@@ -124,6 +127,9 @@ msgstr Kaldırmadan önce
 msgid  beside the file or folder
 msgstr dosya ya da klasörün yanına
 
+msgid  Block list
+msgstr Engel listesi
+
 msgid  Blood bags
 msgstr Kan torbaları
 
@@ -162,6 +168,9 @@ msgstr Değiştir
 
 msgid  Checking
 msgstr Denetleniyor
+
+msgid  Choose a Block List
+msgstr Engel Listesi Seçin
 
 msgid  Clear marks or the name filter
 msgstr İşaretleri veya ad süzgecini temizle
@@ -377,6 +386,9 @@ msgstr Bilgi özeti
 msgid  IP filter
 msgstr IP filtresi
 
+msgid  IP Filter
+msgstr IP Filtresi
+
 msgid  Key hints
 msgstr Tuş ipuçları
 
@@ -530,8 +542,8 @@ msgstr Kaydedilmedi: düzeltin veya kaldırın
 msgid  Not saved: no folder for settings (is HOME set?)
 msgstr Kaydedilmedi: ayarlar için klasör yok (HOME ayarlı mı?)
 
-msgid  Not set (config.toml)
-msgstr Ayarlanmadı (config.toml)
+msgid  Not set
+msgstr Ayarlanmadı
 
 msgid  Not working
 msgstr Çalışmıyor
@@ -631,6 +643,9 @@ msgstr Bağlantı noktası {port} yönlendirilmedi
 
 msgid  Port {port} open
 msgstr Bağlantı noktası {port} açık
+
+msgid  Press Enter to choose a list
+msgstr Liste seçmek için Enter'a basın
 
 msgid  Previous / next details tab
 msgstr Önceki / sonraki ayrıntı sekmesi
@@ -746,9 +761,6 @@ msgstr Sıralı indirmeyi aç veya kapat
 
 msgid  Sequential download on: {torrents}
 msgstr Sıralı indirme açık: {torrents}
-
-msgid  Set the list's path in config.toml, under [ip_filter]
-msgstr Listenin yolunu config.toml içinde [ip_filter] altında ayarlayın
 
 msgid  Share this
 msgstr Bunu paylaş
@@ -914,6 +926,9 @@ msgstr Yükleme
 
 msgid  URL
 msgstr URL
+
+msgid  Use it
+msgstr Kullan
 
 msgid  Use the alternative limits now
 msgstr Alternatif sınırları şimdi kullan

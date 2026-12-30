@@ -79,6 +79,9 @@ msgstr Алтернативно праќање
 msgid  always
 msgstr секогаш
 
+msgid  An eMule .dat or PeerGuardian .p2p file, not compressed
+msgstr eMule .dat или PeerGuardian .p2p датотека, некомпресирана
+
 msgid  and {count} more
 msgstr и уште {count}
 
@@ -124,6 +127,9 @@ msgstr Пред отстранување
 msgid  beside the file or folder
 msgstr покрај датотеката или папката
 
+msgid  Block list
+msgstr Листа за блокирање
+
 msgid  Blood bags
 msgstr Кеси крв
 
@@ -162,6 +168,9 @@ msgstr Промени
 
 msgid  Checking
 msgstr Проверка
+
+msgid  Choose a Block List
+msgstr Изберете листа за блокирање
 
 msgid  Clear marks or the name filter
 msgstr Исчисти ги ознаките или филтерот по име
@@ -377,6 +386,9 @@ msgstr Info хаш
 msgid  IP filter
 msgstr IP филтер
 
+msgid  IP Filter
+msgstr IP филтер
+
 msgid  Key hints
 msgstr Копчиња
 
@@ -530,8 +542,8 @@ msgstr Не е зачувано: поправете или отстранете
 msgid  Not saved: no folder for settings (is HOME set?)
 msgstr Не е зачувано: нема папка за поставки (дали е поставен HOME?)
 
-msgid  Not set (config.toml)
-msgstr Не е поставен (config.toml)
+msgid  Not set
+msgstr Не е поставен
 
 msgid  Not working
 msgstr Не работи
@@ -631,6 +643,9 @@ msgstr Порта {port} не е пренасочена
 
 msgid  Port {port} open
 msgstr Порта {port} отворена
+
+msgid  Press Enter to choose a list
+msgstr Притиснете Enter за да изберете листа
 
 msgid  Previous / next details tab
 msgstr Претходно / следно јазиче со детали
@@ -746,9 +761,6 @@ msgstr Вклучи или исклучи преземање по ред
 
 msgid  Sequential download on: {torrents}
 msgstr Преземање по ред вклучено: {torrents}
-
-msgid  Set the list's path in config.toml, under [ip_filter]
-msgstr Поставете ја патеката на листата во config.toml, под [ip_filter]
 
 msgid  Share this
 msgstr Сподели го ова
@@ -914,6 +926,9 @@ msgstr Праќање
 
 msgid  URL
 msgstr URL
+
+msgid  Use it
+msgstr Користи ја
 
 msgid  Use the alternative limits now
 msgstr Користи ги алтернативните ограничувања сега
