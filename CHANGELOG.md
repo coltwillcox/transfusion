@@ -8,7 +8,14 @@ All notable changes to Transfusion will be documented in this file.
 
 ## [Unreleased]
 
+## [0.8.4] - 2026-12-30
+
+### 🐛 Fixed
+- 🍎 **No crash on macOS when a peer goes**: macOS tells a socket ready to read and ready to write as two events, so a peer whose socket failed both ways was let go twice: the second time past the end of the list (a crash), or another peer with it. Each socket's events are now taken as one, and a peer is never let go twice in a turn. The DHT magnet test hit it on Apple Silicon, and the release build stopped there
+
 ## [0.8.3] - 2026-12-30
+
+Tagged, but its release build stopped at the tests, so it has no binaries: 0.8.4 has the same changes and the fixes.
 
 ### 🐛 Fixed
 - 🔁 **Peer exchange works in a machine's first minute**: a peer was told of others only "a minute since it was last told", counted on a clock that starts at boot, with never told as 0; so for the first minute after a boot no peer was told of anyone, the first exchange included. A freshly started release runner reached the test inside that minute, and the release build stopped there (the cause 0.8.2 guessed at was not it). Each peer now keeps when it may next be told: the first exchange 5 seconds after its extension handshake, then one a minute, whenever the machine started
@@ -182,7 +189,8 @@ Released again, with no changes to the program.
 - 📄 **`transfusion info`** describes a .torrent file, and **`transfusion check`** hashes its data on every core and says what is there
 - 📦 **Release binaries** for Linux, macOS and Windows, built when a tag is pushed
 
-[Unreleased]: https://github.com/coltwillcox/transfusion/compare/v0.8.3...HEAD
+[Unreleased]: https://github.com/coltwillcox/transfusion/compare/v0.8.4...HEAD
+[0.8.4]: https://github.com/coltwillcox/transfusion/compare/v0.8.3...v0.8.4
 [0.8.3]: https://github.com/coltwillcox/transfusion/compare/v0.8.2...v0.8.3
 [0.8.2]: https://github.com/coltwillcox/transfusion/compare/v0.8.1...v0.8.2
 [0.8.1]: https://github.com/coltwillcox/transfusion/compare/v0.8.0...v0.8.1
