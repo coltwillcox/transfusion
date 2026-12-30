@@ -109,6 +109,9 @@ msgstr Automazione salvata
 msgid  Automation: move when done, watch folder, command
 msgstr Automazione: sposta a fine download, cartella monitorata, comando
 
+msgid  Back
+msgstr Indietro
+
 msgid  Background
 msgstr Sfondo
 
@@ -527,6 +530,9 @@ msgstr Non funziona
 msgid  Nothing
 msgstr Niente
 
+msgid  Nothing here
+msgstr Qui non c'è niente
+
 msgid  Nothing selected
 msgstr Niente selezionato
 
@@ -592,6 +598,9 @@ msgstr UPLOAD MASSIMO
 
 msgid  Peers
 msgstr Peer
+
+msgid  Pick What to Share
+msgstr Scegli cosa condividere
 
 msgid  Piece size
 msgstr Dimensione dei pezzi
@@ -728,6 +737,9 @@ msgstr Attiva o disattiva il download sequenziale
 
 msgid  Sequential download on: {torrents}
 msgstr Download sequenziale attivo: {torrents}
+
+msgid  Share this
+msgstr Condividi questo
 
 msgid  Show
 msgstr Mostra

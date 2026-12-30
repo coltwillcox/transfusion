@@ -1298,3 +1298,31 @@ test "Ctrl+N makes a torrent: checked first, hashed with progress, then seeded" 
     press(mut r, ["\x0e"])
     assert r.app.make_inputs == ["", "", "", "", ""] && r.app.make_field == 0
 }
+
+test "Ctrl+O in Create Torrent picks what to share: every file shows, Space takes a folder" {
+    let r = transfusion.Runner.new()
+    press(mut r, ["\x0e", "\x0f"])
+    assert r.app.dialog == .Browse && r.app.browse_pick && r.app.browse.dir == "/home/ada"
+    let s = screen(mut r, 140, 36)
+    assert s.contains("╭ Pick What to Share ") && s.contains("Space Share this") && s.contains("Esc Back")
+    // Hidden ones wait for Alt+.; files that are not torrents show.
+    assert !s.contains(".bashrc") && s.contains("Videos/")
+    type_in(mut r, "vid")
+    press(mut r, ["\r"])
+    assert r.app.browse.dir == "/home/ada/Videos"
+    let v = screen(mut r, 140, 36)
+    assert v.contains("holiday/") && v.contains("concert-2026.mkv") && !v.contains("Not a torrent")
+    // Space on a folder shares it whole.
+    press(mut r, [" "])
+    assert r.app.dialog == .Create && r.app.make_inputs[0] == "/home/ada/Videos/holiday" && r.app.make_field == 1
+    // Again: it opens beside what is typed; Enter takes a file.
+    press(mut r, ["\x0f"])
+    assert r.app.browse.dir == "/home/ada/Videos"
+    press(mut r, ["Down", "\r"])
+    assert r.app.dialog == .Create && r.app.make_inputs[0] == "/home/ada/Videos/concert-2026.mkv"
+    // Esc goes back, picking nothing; F3 afterwards is the plain browser.
+    press(mut r, ["\x0f", "\x1b"])
+    assert r.app.dialog == .Create && r.app.make_inputs[0] == "/home/ada/Videos/concert-2026.mkv"
+    press(mut r, ["\x1b", "F3"])
+    assert r.app.dialog == .Browse && !r.app.browse_pick && !screen(mut r, 140, 36).contains("concert-2026.mkv")
+}

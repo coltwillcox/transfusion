@@ -543,7 +543,12 @@ priv fn demo_folder(dir: str) -> (Vec<str>, Vec<(str, u64)>) {
     match dir {
         "/" => (["home"], []),
         "/home" => (["ada"], []),
-        "/home/ada" => ([".config", "Documents", "Downloads", "Music", "Videos"], []),
+        "/home/ada" => ([".config", "Documents", "Downloads", "Music", "Videos"], [(".bashrc", 3_771)]),
+        "/home/ada/Documents" => ([], [("notes.txt", 2_048), ("thesis.pdf", 4_812_330)]),
+        "/home/ada/Music" => (["field-recordings"], []),
+        "/home/ada/Music/field-recordings" => ([], [("forest-dawn.flac", 212_400_118), ("harbour-rain.flac", 188_017_552)]),
+        "/home/ada/Videos" => (["holiday"], [("concert-2026.mkv", 1_532_119_040)]),
+        "/home/ada/Videos/holiday" => ([], [("beach.mp4", 812_330_496), ("sunset.mp4", 401_108_992)]),
         "/home/ada/Downloads" => (["isos", "movies"], [("archlinux-2026.12.01-x86_64.iso.torrent", 48_312), ("blender-4.3-linux-x64.torrent", 17_904), ("broken.torrent", 311), ("gimp-3.0.torrent", 9_871)]),
         "/home/ada/Downloads/isos" => ([], [("debian-13.2-amd64-netinst.iso.torrent", 15_022), ("fedora-workstation-43.iso.torrent", 43_877), ("ubuntu-26.04-desktop-amd64.iso.torrent", 120_318)]),
         "/home/ada/Downloads/movies" => ([], [("big-buck-bunny-1080p.torrent", 11_190), ("sintel-4k.torrent", 32_456), ("tears-of-steel-4k.torrent", 52_870)]),
@@ -551,8 +556,9 @@ priv fn demo_folder(dir: str) -> (Vec<str>, Vec<(str, u64)>) {
     }
 }
 
-/// A made-up folder's listing ("" is Downloads, where the browser starts).
-pub fn listing(dir: str) -> transfusion.model.Listing {
+/// A made-up folder's listing ("" is Downloads, where the browser starts):
+/// folders and .torrent files, or with `all` every file.
+pub fn listing(dir: str, all: bool) -> transfusion.model.Listing {
     let d = if dir == "" { "/home/ada/Downloads" } else if dir == "~" { DEMO_HOME } else if dir.starts_with("~/") { "$DEMO_HOME/${dir[2..dir.len()]}" } else { dir.clone() }
     let (dirs, files) = demo_folder(d)
     let up = if d == "/" { "" } else {
@@ -564,7 +570,8 @@ pub fn listing(dir: str) -> transfusion.model.Listing {
     for n in dirs { out.entries.push(transfusion.model.FsEntry { name: n.clone(), dir: true, hidden: n.starts_with(".") }) }
     let k: u64 = 0
     for (n, size) in files {
-        out.entries.push(transfusion.model.FsEntry { name: n.clone(), dir: false, size, modified: 1_798_000_000 + k * 86_400 })
+        if !all && !n.ends_with(".torrent") { continue }
+        out.entries.push(transfusion.model.FsEntry { name: n.clone(), dir: false, hidden: n.starts_with("."), size, modified: 1_798_000_000 + k * 86_400 })
         k = k + 1
     }
     out

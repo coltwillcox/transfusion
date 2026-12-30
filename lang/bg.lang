@@ -109,6 +109,9 @@ msgstr Автоматизацията е запазена
 msgid  Automation: move when done, watch folder, command
 msgstr Автоматизация: преместване при край, следена папка, команда
 
+msgid  Back
+msgstr Назад
+
 msgid  Background
 msgstr Фон
 
@@ -527,6 +530,9 @@ msgstr Не работи
 msgid  Nothing
 msgstr Нищо
 
+msgid  Nothing here
+msgstr Тук няма нищо
+
 msgid  Nothing selected
 msgstr Нищо не е избрано
 
@@ -592,6 +598,9 @@ msgstr НАЙ-БЪРЗО КАЧВАНЕ
 
 msgid  Peers
 msgstr Пиъри
+
+msgid  Pick What to Share
+msgstr Изберете какво да споделите
 
 msgid  Piece size
 msgstr Размер на частта
@@ -728,6 +737,9 @@ msgstr Включи или изключи последователното из�
 
 msgid  Sequential download on: {torrents}
 msgstr Последователно изтегляне включено: {torrents}
+
+msgid  Share this
+msgstr Сподели това
 
 msgid  Show
 msgstr Покажи

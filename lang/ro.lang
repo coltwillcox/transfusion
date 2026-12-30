@@ -109,6 +109,9 @@ msgstr Automatizare salvată
 msgid  Automation: move when done, watch folder, command
 msgstr Automatizare: mutare la final, dosar urmărit, comandă
 
+msgid  Back
+msgstr Înapoi
+
 msgid  Background
 msgstr Fundal
 
@@ -528,6 +531,9 @@ msgstr Nu funcționează
 msgid  Nothing
 msgstr Nimic
 
+msgid  Nothing here
+msgstr Nu e nimic aici
+
 msgid  Nothing selected
 msgstr Nimic selectat
 
@@ -593,6 +599,9 @@ msgstr ÎNCĂRCARE MAXIMĂ
 
 msgid  Peers
 msgstr Parteneri
+
+msgid  Pick What to Share
+msgstr Alegeți ce partajați
 
 msgid  Piece size
 msgstr Mărimea bucății
@@ -730,6 +739,9 @@ msgstr Pornește sau oprește descărcarea secvențială
 
 msgid  Sequential download on: {torrents}
 msgstr Descărcare secvențială pornită: {torrents}
+
+msgid  Share this
+msgstr Partajează asta
 
 msgid  Show
 msgstr Afișează

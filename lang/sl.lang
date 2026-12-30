@@ -109,6 +109,9 @@ msgstr Avtomatizacija shranjena
 msgid  Automation: move when done, watch folder, command
 msgstr Avtomatizacija: premik po koncu, nadzorovana mapa, ukaz
 
+msgid  Back
+msgstr Nazaj
+
 msgid  Background
 msgstr Ozadje
 
@@ -529,6 +532,9 @@ msgstr Ne deluje
 msgid  Nothing
 msgstr Nič
 
+msgid  Nothing here
+msgstr Tu ni ničesar
+
 msgid  Nothing selected
 msgstr Nič ni izbrano
 
@@ -594,6 +600,9 @@ msgstr NAJHITREJE GOR
 
 msgid  Peers
 msgstr Peeri
+
+msgid  Pick What to Share
+msgstr Izberite, kaj delite
 
 msgid  Piece size
 msgstr Velikost kosa
@@ -732,6 +741,9 @@ msgstr Vklopi ali izklopi zaporedni prenos
 
 msgid  Sequential download on: {torrents}
 msgstr Zaporedni prenos vklopljen: {torrents}
+
+msgid  Share this
+msgstr Deli to
 
 msgid  Show
 msgstr Prikaži

@@ -109,6 +109,9 @@ msgstr Automatisering lagret
 msgid  Automation: move when done, watch folder, command
 msgstr Automatisering: flytt når ferdig, overvåket mappe, kommando
 
+msgid  Back
+msgstr Tilbake
+
 msgid  Background
 msgstr Bakgrunn
 
@@ -527,6 +530,9 @@ msgstr Virker ikke
 msgid  Nothing
 msgstr Ingenting
 
+msgid  Nothing here
+msgstr Ingenting her
+
 msgid  Nothing selected
 msgstr Ingenting valgt
 
@@ -592,6 +598,9 @@ msgstr TOPP OPP
 
 msgid  Peers
 msgstr Peers
+
+msgid  Pick What to Share
+msgstr Velg hva som skal deles
 
 msgid  Piece size
 msgstr Delstørrelse
@@ -728,6 +737,9 @@ msgstr Sekvensiell nedlasting på eller av
 
 msgid  Sequential download on: {torrents}
 msgstr Sekvensiell nedlasting på: {torrents}
+
+msgid  Share this
+msgstr Del dette
 
 msgid  Show
 msgstr Vis

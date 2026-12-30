@@ -109,6 +109,9 @@ msgstr Otomasyon kaydedildi
 msgid  Automation: move when done, watch folder, command
 msgstr Otomasyon: bitince taşı, izlenen klasör, komut
 
+msgid  Back
+msgstr Geri
+
 msgid  Background
 msgstr Arka plan
 
@@ -527,6 +530,9 @@ msgstr Çalışmıyor
 msgid  Nothing
 msgstr Hiçbir şey
 
+msgid  Nothing here
+msgstr Burada bir şey yok
+
 msgid  Nothing selected
 msgstr Hiçbir şey seçilmedi
 
@@ -592,6 +598,9 @@ msgstr EN HIZLI YÜKLEME
 
 msgid  Peers
 msgstr Eşler
+
+msgid  Pick What to Share
+msgstr Paylaşılacak Olanı Seçin
 
 msgid  Piece size
 msgstr Parça boyutu
@@ -728,6 +737,9 @@ msgstr Sıralı indirmeyi aç veya kapat
 
 msgid  Sequential download on: {torrents}
 msgstr Sıralı indirme açık: {torrents}
+
+msgid  Share this
+msgstr Bunu paylaş
 
 msgid  Show
 msgstr Göster

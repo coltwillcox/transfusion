@@ -152,6 +152,9 @@ pub struct App {
     pub make_piece: u64 = 0,
     pub make_private: bool = false,
     pub make_seed: bool = true,
+    /// The browser is picking what to share for Create Torrent: every
+    /// file shows, and Enter or Space takes one.
+    pub browse_pick: bool = false,
     pub limits_field: u64 = 0,
     /// The Open Torrent browser: the folder shown, the cursor and first row
     /// shown (in the filtered view), what is typed to filter by name,
@@ -778,6 +781,7 @@ pub fn App.type_text(mut app: App, s: str) {
 /// dialog it goes back there with what was picked.
 pub fn App.open_browse(mut app: App, from_add: bool) {
     app.browse_from_add = from_add
+    app.browse_pick = false
     app.browse_filter = ""
     app.browse_marked = []
     app.browse_cursor = 0
@@ -840,7 +844,7 @@ pub fn App.browse_settle(mut app: App) {
     let n = app.browse_view().len()
     if app.browse_cursor >= n { app.browse_cursor = if n == 0 { 0 } else { n - 1 } }
     match app.browse_at() {
-        .Some(k) => if !app.browse.entries[k].dir {
+        .Some(k) => if !app.browse.entries[k].dir && !app.browse_pick {
             let path = app.browse_path(k)
             let have = match app.browse_preview { .Some(p) => p.path == path, .None => false }
             if !have { app.browse_preview = .None; app.preview_want = .Some(path) }
@@ -857,6 +861,24 @@ priv fn App.browse_move(mut app: App, delta: i64) {
 }
 
 /// Into a folder, or with a file (or the marked ones) to the Add dialog.
+/// The browser, to pick a file or folder to share: from the folder of
+/// what is typed, else home.
+pub fn App.open_pick(mut app: App) {
+    let typed = std.text.trim(app.make_inputs[0])
+    app.open_browse(false)
+    app.browse_pick = true
+    let from = if typed == "" { "~" } else { std.path.parent_in(std.path.host_flavor(), typed) catch { std.NotFound { .. } => "~" } }
+    app.browse_want = .Some(from)
+}
+
+/// Back to Create Torrent with `path` to share.
+pub fn App.pick(mut app: App, path: str) {
+    app.make_inputs[0] = path.clone()
+    app.make_field = 1
+    app.browse_pick = false
+    app.dialog = .Create
+}
+
 pub fn App.browse_open(mut app: App) {
     let k = match app.browse_at() { .Some(k) => k, .None => return }
     let path = app.browse_path(k)
@@ -865,6 +887,7 @@ pub fn App.browse_open(mut app: App) {
         app.browse_want = .Some(path)
         return
     }
+    if app.browse_pick { app.pick(path); return }
     let picked: Vec<str> = if app.browse_marked.len() > 0 { app.browse_marked.clone() } else { [path] }
     app.open_folder = app.browse.dir.clone()
     if !app.browse_from_add { app.open_add("") }
@@ -899,7 +922,7 @@ pub fn App.browse_key(mut app: App, k: str) {
         "Esc" => {
             // A wider filter keeps the cursor where it was.
             if app.browse_filter != "" { app.browse_filter = ""; app.browse_hold(held) }
-            else { app.dialog = if app.browse_from_add { .Add } else { .None } }
+            else { app.dialog = if app.browse_from_add { .Add } else if app.browse_pick { .Create } else { .None } }
         }
         "Up" => app.browse_move(-1),
         "Down" => app.browse_move(1),
@@ -914,6 +937,8 @@ pub fn App.browse_key(mut app: App, k: str) {
         "C-U" => { app.browse_filter = ""; app.browse_hold(held) }
         "A-." => app.browse_hidden = !app.browse_hidden,
         " " => if app.browse_at() is .Some(i) {
+            // Picking: a folder is shared whole.
+            if app.browse_pick { app.pick(app.browse_path(i)); return }
             if !app.browse.entries[i].dir {
                 let path = app.browse_path(i)
                 if app.browse_marked.contains(path) {
@@ -1123,6 +1148,7 @@ pub fn App.create_key(mut app: App, k: str) {
         "Left" => if f == 4 { app.make_piece = (app.make_piece + MAKE_PIECES) % (MAKE_PIECES + 1) },
         "Right" => if f == 4 { app.make_piece = (app.make_piece + 1) % (MAKE_PIECES + 1) },
         "Enter" => app.create_now(),
+        "C-O" => app.open_pick(),
         "Backspace" => if make_input(f) is .Some(i) { app.make_inputs[i] = drop_last(app.make_inputs[i]) },
         "C-U" => if make_input(f) is .Some(i) { app.make_inputs[i] = "" },
         _ => {

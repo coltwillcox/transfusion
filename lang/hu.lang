@@ -109,6 +109,9 @@ msgstr Automatizálás mentve
 msgid  Automation: move when done, watch folder, command
 msgstr Automatizálás: áthelyezés befejezéskor, figyelt mappa, parancs
 
+msgid  Back
+msgstr Vissza
+
 msgid  Background
 msgstr Háttér
 
@@ -527,6 +530,9 @@ msgstr Nem működik
 msgid  Nothing
 msgstr Semmi
 
+msgid  Nothing here
+msgstr Itt nincs semmi
+
 msgid  Nothing selected
 msgstr Nincs kijelölés
 
@@ -592,6 +598,9 @@ msgstr CSÚCS FELTÖLTÉS
 
 msgid  Peers
 msgstr Partnerek
+
+msgid  Pick What to Share
+msgstr Válaszd ki, mit osztasz meg
 
 msgid  Piece size
 msgstr Darabméret
@@ -728,6 +737,9 @@ msgstr Sorrendi letöltés be vagy ki
 
 msgid  Sequential download on: {torrents}
 msgstr Sorrendi letöltés be: {torrents}
+
+msgid  Share this
+msgstr Ezt osztom meg
 
 msgid  Show
 msgstr Megjelenítés

@@ -9,13 +9,13 @@ test "a folder lists its folders, then its .torrent files, by name; links count 
         std.sys.Fs.write("/home/ada/Downloads/z.torrent", [1u8, 2u8, 3u8])?
         std.sys.Fs.write("/home/ada/Downloads/Y.TORRENT", [1u8])?
         std.sys.Fs.write("/home/ada/Downloads/notes.txt", [1u8])?
-        let l = list("/home/ada/Downloads")
+        let l = list("/home/ada/Downloads", false)
         assert l.error == "" && l.up == "/home/ada"
         let names: Vec<str> = []
         for e in l.entries { names.push(e.name.clone()) }
         assert names == [".hidden", "A-dir", "b-dir", "Y.TORRENT", "z.torrent"]
         assert l.entries[0].hidden && l.entries[1].dir && !l.entries[4].dir && l.entries[4].size == 3
-        assert list("/nowhere").error != ""
+        assert list("/nowhere", false).error != ""
     }
     }
 }
@@ -67,7 +67,7 @@ test "on the real disk too: links to folders are folders, sizes and dates come t
         std.sys.Fs.symlink(std.path.join(dir, "real"), std.path.join(dir, "link")) ?? ()
         std.sys.Fs.write(std.path.join(dir, "x.torrent"), [1u8, 2u8]) ?? ()
         std.sys.Fs.write(std.path.join(dir, ".y.torrent"), [1u8]) ?? ()
-        let l = list(dir)
+        let l = list(dir, false)
         let names: Vec<str> = []
         for e in l.entries { names.push(e.name.clone()) }
         assert l.error == ""
@@ -76,6 +76,11 @@ test "on the real disk too: links to folders are folders, sizes and dates come t
         assert names[1] == "real"
         assert names[2] == ".y.torrent"
         assert l.entries[0].dir && l.entries[2].hidden && l.entries[3].size == 2 && l.entries[3].modified > 1_700_000_000
+        // Every file, for picking what to share: notes.txt joins the list.
+        std.sys.Fs.write(std.path.join(dir, "notes.txt"), [1u8, 2u8, 3u8]) ?? ()
+        assert list(dir, false).entries.len() == 4
+        let all = list(dir, true)
+        assert all.entries.len() == 5 && all.entries[3].name == "notes.txt" && all.entries[3].size == 3
         std.r#test.TempDir.close(move tmp) ?? ()
     }
 }

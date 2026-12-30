@@ -48,8 +48,9 @@ pub fn up_of(dir: str) -> str {
     up
 }
 
-/// `dir`'s folders and .torrent files (`DRIVES`: the drives that answer).
-pub fn list(dir: str) -> transfusion.model.Listing needs { std.sys.Fs } {
+/// `dir`'s folders and .torrent files, or with `all` every file
+/// (`DRIVES`: the drives that answer).
+pub fn list(dir: str, all: bool) -> transfusion.model.Listing needs { std.sys.Fs } {
     if dir == transfusion.model.DRIVES {
         let out = transfusion.model.Listing { dir: dir.clone() }
         // A and B were floppies: asking them can hang.
@@ -75,7 +76,7 @@ pub fn list(dir: str) -> transfusion.model.Listing needs { std.sys.Fs } {
         let kind = if d.kind is .Symlink || d.kind is .Other { stat_kind(path) } else { d.kind }
         if kind is .Dir {
             dirs.push(transfusion.model.FsEntry { name: d.name.clone(), dir: true, hidden })
-        } else if torrent && kind is .File {
+        } else if (all || torrent) && kind is .File {
             let (size, modified) = match stat_follow(path) { .Some(s) => (s.len, if s.modified.ns > 0 { (s.modified.ns / 1_000_000_000).to_u64() } else { 0u64 }), .None => (0u64, 0u64) }
             files.push(transfusion.model.FsEntry { name: d.name.clone(), dir: false, hidden, size, modified })
         }
