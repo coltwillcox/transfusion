@@ -134,7 +134,9 @@ fi
 start() {
     local warmup=${1:-6}
     rm -rf "$scratch/xdg"
-    mkdir -p "$scratch/xdg/config" "$scratch/xdg/data" "$scratch/xdg/state"
+    mkdir -p "$scratch/xdg/config/transfusion" "$scratch/xdg/data" "$scratch/xdg/state"
+    # Plain progress bars rather than blood bags; the rest as it comes.
+    printf '[ui]\nprogress = "bar"\n' > "$scratch/xdg/config/transfusion/config.toml"
     rm -f "$socket"
     local command
     command=$(printf '%q ' kitty \
