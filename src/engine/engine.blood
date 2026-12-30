@@ -331,6 +331,7 @@ pub struct Item {
     pub queued: bool = false,
     pub sequential: bool = false,
     pub first_last: bool = false,
+    pub super_seed: bool = false,
     /// Where a worker is moving it, now that it is done; "" when it is not
     /// moving. It is left alone meanwhile.
     pub moving_to: str = "",
@@ -436,6 +437,7 @@ pub struct Kept {
     pub queue_pos: u64 = 0,
     pub sequential: bool = false,
     pub first_last: bool = false,
+    pub super_seed: bool = false,
     /// Its own speed limits, bytes per second; 0 for none.
     pub down_limit: u64 = 0,
     pub up_limit: u64 = 0,
@@ -863,6 +865,7 @@ pub fn session_text(kept: [Kept]) -> str {
         let opts = "q${k.queue_pos}"
         if k.sequential { opts.push(" seq") }
         if k.first_last { opts.push(" ends") }
+        if k.super_seed { opts.push(" super") }
         if k.down_limit > 0 { opts.push(" dl${k.down_limit}") }
         if k.up_limit > 0 { opts.push(" ul${k.up_limit}") }
         // Names may have spaces: percent-encoded, tags joined by commas.
@@ -901,6 +904,7 @@ pub fn session_of(text: str) -> Vec<Kept> {
                 if word.starts_with("q") { k.queue_pos = std.text.parse_u64(word[1..word.len()].clone()) ?? 0 }
                 if word == "seq" { k.sequential = true }
                 if word == "ends" { k.first_last = true }
+                if word == "super" { k.super_seed = true }
                 if word.starts_with("dl") { k.down_limit = std.text.parse_u64(word[2..word.len()].clone()) ?? 0 }
                 if word.starts_with("ul") { k.up_limit = std.text.parse_u64(word[2..word.len()].clone()) ?? 0 }
                 if word.starts_with("c:") { k.category = transfusion.meta.percent_decoded(word[2..word.len()].clone()) }
@@ -940,6 +944,7 @@ priv fn Engine.apply_prios(mut e: Engine, k: u64) {
     }
     e.items[k].session.picker.set_priorities(per)
     e.items[k].session.picker.sequential = e.items[k].sequential
+    e.items[k].session.set_super(e.items[k].super_seed)
 }
 
 /// Keep the torrents in `store` from now on, and add those kept there by
@@ -971,6 +976,7 @@ pub fn Engine.open_store(mut e: Engine, store: str) needs { std.sys.Fs, std.sys.
             if k.queue_pos > 0 { e.items[n - 1].queue_pos = k.queue_pos }
             e.items[n - 1].sequential = k.sequential
             e.items[n - 1].first_last = k.first_last
+            e.items[n - 1].super_seed = k.super_seed
             e.items[n - 1].down_limit = k.down_limit
             e.items[n - 1].up_limit = k.up_limit
             e.items[n - 1].category = k.category.clone()
@@ -1002,7 +1008,7 @@ pub fn Engine.save(mut e: Engine) needs { std.sys.Fs } {
         }
         kept.push(Kept {
             hash: transfusion.meta.hex(it.t.info_hash), save_path: it.dir.clone(), paused: it.paused, added: it.added, prios: if any { digits } else { "" },
-            queue_pos: it.queue_pos, sequential: it.sequential, first_last: it.first_last,
+            queue_pos: it.queue_pos, sequential: it.sequential, first_last: it.first_last, super_seed: it.super_seed,
             down_limit: it.down_limit, up_limit: it.up_limit, category: it.category.clone(), tags: it.tags.clone(),
         })
     }
@@ -1131,6 +1137,13 @@ pub fn Engine.apply(mut e: Engine, cmd: transfusion.model.Command, jobs: std.syn
             if e.find(id) is .Some(k) {
                 e.items[k].first_last = on
                 e.apply_prios(k)
+                e.unsaved = true
+            }
+        },
+        .SetSuperSeed { ids, on } => for id in ids {
+            if e.find(id) is .Some(k) {
+                e.items[k].super_seed = on
+                e.items[k].session.set_super(on)
                 e.unsaved = true
             }
         },
@@ -1949,7 +1962,7 @@ priv fn Engine.row(e: Engine, it: Item) -> transfusion.model.Row {
         seeds, peers, downloaded: it.received_earlier + it.session.received, tracker,
         uploaded: it.uploaded_earlier + it.session.uploaded,
         save_path: it.dir.clone(), info_hash: if it.t.size == 0 && it.magnet == "" { "" } else { transfusion.meta.hex(it.t.info_hash) },
-        added: it.added, error: it.error.clone(), sequential: it.sequential, first_last: it.first_last,
+        added: it.added, error: it.error.clone(), sequential: it.sequential, first_last: it.first_last, super_seed: it.super_seed,
         down_limit: it.down_limit, up_limit: it.up_limit, category: it.category.clone(), tags: it.tags.clone(),
     }
     if status == .Transfusing && r.down_rate > 0 && r.size > r.done { r.eta = .Some((r.size - r.done) / r.down_rate) }

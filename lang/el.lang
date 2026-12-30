@@ -939,6 +939,15 @@ msgstr Ακόμα δημιουργείται το {name}
 msgid  Sunday
 msgstr Κυριακή
 
+msgid  Super seeding off: {torrents}
+msgstr Υπερδιαμοιρασμός ανενεργός: {torrents}
+
+msgid  Super seeding on or off
+msgstr Υπερδιαμοιρασμός ενεργός ή όχι
+
+msgid  Super seeding on: {torrents}
+msgstr Υπερδιαμοιρασμός ενεργός: {torrents}
+
 msgid  Switch between filters, transfers and details
 msgstr Εναλλαγή μεταξύ φίλτρων, μεταφορών και λεπτομερειών
 

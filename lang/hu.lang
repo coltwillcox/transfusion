@@ -939,6 +939,15 @@ msgstr Még készül: {name}
 msgid  Sunday
 msgstr Vasárnap
 
+msgid  Super seeding off: {torrents}
+msgstr Szuper megosztás ki: {torrents}
+
+msgid  Super seeding on or off
+msgstr Szuper megosztás be vagy ki
+
+msgid  Super seeding on: {torrents}
+msgstr Szuper megosztás be: {torrents}
+
 msgid  Switch between filters, transfers and details
 msgstr Váltás a szűrők, átvitelek és részletek között
 

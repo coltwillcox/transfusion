@@ -89,6 +89,8 @@ pub struct Row {
     pub sequential: bool = false,
     /// Each file's first and last pieces before the rest (for previews).
     pub first_last: bool = false,
+    /// Super-seeding (BEP 16): once whole, peers are shown one piece at a time.
+    pub super_seed: bool = false,
     /// Its own speed limits, in bytes per second; 0 for none (the global
     /// limits still apply).
     pub down_limit: u64 = 0,
@@ -320,6 +322,7 @@ pub enum Command {
     Queue { ids: Vec<u64>, to: QueueMove },
     SetSequential { ids: Vec<u64>, on: bool },
     SetFirstLast { ids: Vec<u64>, on: bool },
+    SetSuperSeed { ids: Vec<u64>, on: bool },
     /// Speed limits of their own, in bytes per second; 0 for none.
     SetTorrentLimits { ids: Vec<u64>, down: u64, up: u64 },
     /// A category ("" for none); with `move_to`, their files go there too

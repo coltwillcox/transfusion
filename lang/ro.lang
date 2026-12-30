@@ -941,6 +941,15 @@ msgstr Încă se creează {name}
 msgid  Sunday
 msgstr Duminică
 
+msgid  Super seeding off: {torrents}
+msgstr Super distribuire oprită: {torrents}
+
+msgid  Super seeding on or off
+msgstr Super distribuire pornită sau oprită
+
+msgid  Super seeding on: {torrents}
+msgstr Super distribuire pornită: {torrents}
+
 msgid  Switch between filters, transfers and details
 msgstr Comută între filtre, transferuri și detalii
 

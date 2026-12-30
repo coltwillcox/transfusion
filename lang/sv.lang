@@ -939,6 +939,15 @@ msgstr Skapar fortfarande {name}
 msgid  Sunday
 msgstr Söndag
 
+msgid  Super seeding off: {torrents}
+msgstr Superdelning av: {torrents}
+
+msgid  Super seeding on or off
+msgstr Superdelning på eller av
+
+msgid  Super seeding on: {torrents}
+msgstr Superdelning på: {torrents}
+
 msgid  Switch between filters, transfers and details
 msgstr Växla mellan filter, överföringar och detaljer
 

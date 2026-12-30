@@ -939,6 +939,15 @@ msgstr Hâlâ oluşturuluyor: {name}
 msgid  Sunday
 msgstr Pazar
 
+msgid  Super seeding off: {torrents}
+msgstr Süper gönderim kapalı: {torrents}
+
+msgid  Super seeding on or off
+msgstr Süper gönderimi aç veya kapat
+
+msgid  Super seeding on: {torrents}
+msgstr Süper gönderim açık: {torrents}
+
 msgid  Switch between filters, transfers and details
 msgstr Süzgeçler, aktarımlar ve ayrıntılar arasında geç
 

@@ -412,3 +412,118 @@ test "a peer that will not encrypt is dialled again in plain text" {
         }
     }
 }
+
+/// What a leecher saw of a super-seed.
+priv struct SuperSeen {
+    pub bitfield: bool = false,
+    /// The pieces it was told of, in order.
+    pub haves: Vec<u64> = [],
+    /// Bytes of the first piece shown, right.
+    pub good: u64 = 0,
+    /// Blocks sent of a piece it was not shown.
+    pub unshown: u64 = 0,
+}
+
+/// A leecher with nothing: it asks for a piece it was not shown and for the
+/// one it was, says it has that one, and reads on until told of every piece.
+priv fn super_leech(listener: std.os.Fd, all: [u8]) -> SuperSeen needs { std.sys.Net, std.sys.Poll, std.sys.Clock } {
+    let seen = SuperSeen {}
+    let conn = std.sys.Net.accept(listener) catch { std.sys.IoError { .. } => return seen }
+    defer std.sys.Net.close_quiet(move conn)
+    let _ = try {
+        std.sys.Net.set_nonblocking(conn, true)?
+        let deadline = transfusion.net.deadline_in(15_000 * transfusion.net.MS)
+        let inbox = transfusion.net.Inbox {}
+        let _ = transfusion.net.read_exact(conn, mut inbox, 68, deadline)?
+        transfusion.net.send_all(conn, transfusion.peer.handshake([0x42u8; 20], [0x4cu8; 20]), deadline)?
+        transfusion.net.send_all(conn, transfusion.peer.encode(.Interested), deadline)?
+        let unchoked = false
+        let asked = false
+        let shown: Option<u64> = .None
+        let got: u64 = 0
+        let told: Vec<u64> = []
+        while told.len() < 5 {
+            let m = transfusion.peer.decode(transfusion.net.read_frame(conn, mut inbox, 1 << 16, deadline)?)?
+            match m {
+                .Bitfield { .. } => seen.bitfield = true,
+                .Have { piece } => {
+                    seen.haves.push(piece)
+                    if !told.contains(piece) { told.push(piece) }
+                    if shown.is_none() { shown = .Some(piece) }
+                },
+                .Unchoke => unchoked = true,
+                .Piece { piece, begin, block } => {
+                    if shown is .Some(p) && piece == p {
+                        let at = piece * 40000 + begin
+                        if block == all[at..at + block.len()].to_vec() { seen.good = seen.good + block.len() }
+                        got = got + block.len()
+                        if got == 40000 { transfusion.net.send_all(conn, transfusion.peer.encode(.Have { piece: p }), deadline)? }
+                    } else {
+                        seen.unshown = seen.unshown + 1
+                    }
+                },
+                _ => {},
+            }
+            if unchoked && !asked && shown is .Some(p) {
+                asked = true
+                // One block of a piece it was not shown, first: never sent.
+                let asks: Vec<u8> = transfusion.peer.encode(.Request { piece: (p + 1) % 5, begin: 0, length: 16384 })
+                let b: u64 = 0
+                while b < 40000 {
+                    let len = if b + 16384 > 40000 { 40000 - b } else { 16384 }
+                    for x in transfusion.peer.encode(.Request { piece: p, begin: b, length: len }) { asks.push(x) }
+                    b = b + 16384
+                }
+                transfusion.net.send_all(conn, asks, deadline)?
+            }
+        }
+        true
+    } catch {
+        std.sys.IoError { .. } => false,
+        transfusion.net.NetError { .. } => false,
+        transfusion.peer.WireError { .. } => false,
+    }
+    seen
+}
+
+test "super-seeding: a peer is shown one piece, then the next once it has it, and the rest when it ends" {
+    provide { std.sys.Host, std.tasks.PoolTasks } {
+        provide { std.sys.MemFs } {
+            let all = data()
+            let t = torrent(all)
+            transfusion.storage.prepare("/dl", t)?
+            std.sys.Fs.write("/dl/pair/a.bin", all[0..70000].to_vec())?
+            std.sys.Fs.write("/dl/pair/b.bin", all[70000..200000].to_vec())?
+            let listener = std.sys.Net.listen(std.sys.SocketAddr.localhost(0), std.sys.ListenOptions {})?
+            defer std.sys.Net.close_quiet(move listener)
+            let s = Session.new(t, "/dl", [0x55u8; 20], [true, true, true, true, true])
+            s.encrypt = false
+            s.set_super(true)
+            assert s.super_on()
+            let _ = s.add_addrs([std.sys.SocketAddr.localhost(std.sys.Net.local_port(listener)?)])
+            let seen = scope {
+                let task = fork { super_leech(listener, all) }
+                // Until the second piece is shown; then super-seeding ends.
+                let until = transfusion.net.deadline_in(15_000 * transfusion.net.MS)
+                while !(s.peers.len() > 0 && s.peers[0].shown.len() >= 2) && std.sys.Clock.now() < until { s.turn() }
+                s.set_super(false)
+                let more = transfusion.net.deadline_in(2_000 * transfusion.net.MS)
+                while std.sys.Clock.now() < more && s.peers.len() > 0 { s.turn() }
+                s.close()
+                std.tasks.Task.join_ok(move task)
+            }
+            assert !seen.bitfield && seen.good == 40000 && seen.unshown == 0 && s.uploaded == 40000
+            // Two shown, one at a time, then the other three at once.
+            assert seen.haves.len() == 5 && seen.haves[0] != seen.haves[1]
+            for i in 0..5u64 { assert seen.haves.contains(i) }
+            assert !s.super_on()
+        }
+    }
+}
+
+test "super-seeding waits for the torrent to be whole" {
+    let all = data()
+    let s = Session.new(torrent(all), "/dl", [0x55u8; 20], [true, true, false, true, true])
+    s.set_super(true)
+    assert s.super_seed && !s.super_on()
+}

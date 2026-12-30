@@ -220,6 +220,7 @@ pub fn Demo.apply(mut d: Demo, cmd: transfusion.model.Command) {
         .Queue { .. } => {},
         .SetSequential { .. } => {},
         .SetFirstLast { .. } => {},
+        .SetSuperSeed { ids, on } => for id in ids { if d.find(id) is .Some(i) { d.torrents[i].row.super_seed = on } },
         .SetCategory { ids, category, move_to } => for id in ids {
             if d.find(id) is .Some(i) {
                 d.torrents[i].row.category = category.clone()

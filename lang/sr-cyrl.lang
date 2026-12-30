@@ -942,6 +942,15 @@ msgstr Још се прави {name}
 msgid  Sunday
 msgstr Недеља
 
+msgid  Super seeding off: {torrents}
+msgstr Супер дељење искључено: {torrents}
+
+msgid  Super seeding on or off
+msgstr Супер дељење укључи или искључи
+
+msgid  Super seeding on: {torrents}
+msgstr Супер дељење укључено: {torrents}
+
 msgid  Switch between filters, transfers and details
 msgstr Пребацивање између филтера, преноса и детаља
 

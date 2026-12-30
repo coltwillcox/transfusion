@@ -573,6 +573,16 @@ pub fn App.toggle_order(mut app: App, ends: bool) {
     }
 }
 
+/// Super-seeding on or off for the selected torrents (on unless the
+/// cursor's torrent has it already).
+pub fn App.toggle_super(mut app: App) {
+    let ids = app.targets()
+    if ids.len() == 0 { app.say("Nothing selected", true); return }
+    let now = match app.current() { .Some(r) => r.super_seed, .None => false }
+    app.outbox.push(.SetSuperSeed { ids: ids.clone(), on: !now })
+    app.say(app.with_count(if now { "Super seeding off: {torrents}" } else { "Super seeding on: {torrents}" }, ids.len()), false)
+}
+
 pub fn App.open_add(mut app: App, source: str) {
     app.dialog = .Add
     app.add_source = source.clone()
@@ -760,6 +770,7 @@ pub fn App.key(mut app: App, raw: str) -> batatui.Action {
         "C-End" => app.queue_move(.Bottom),
         "seq" => app.toggle_order(false),
         "ends" => app.toggle_order(true),
+        "super" => app.toggle_super(),
         "Down" | "j" => if list { app.move_list(1) } else { app.move_side(1) },
         "Up" | "k" => if list { app.move_list(-1) } else { app.move_side(-1) },
         "PgDn" => if list { app.move_list(page) } else { app.move_side(page) },
@@ -1584,7 +1595,7 @@ pub struct PaletteItem {
 }
 
 /// Label, the key shown, and the key replayed.
-pub const PALETTE_COMMANDS: [str; 90] = [
+pub const PALETTE_COMMANDS: [str; 93] = [
     "Add a torrent", "F2", "F2",
     "Open a .torrent file from a folder", "F3", "F3",
     "Create a torrent from a file or folder", "Ctrl+N", "C-N",
@@ -1599,6 +1610,7 @@ pub const PALETTE_COMMANDS: [str; 90] = [
     "Move to the bottom of the queue", "Ctrl+End", "C-End",
     "Sequential download on or off", "", "seq",
     "First and last pieces first on or off", "", "ends",
+    "Super seeding on or off", "", "super",
     "Find by name", "Ctrl+S", "\x13",
     "Speed limits", "F9", "F9",
     "Speed limits for the selected torrents", "L", "L",

@@ -941,6 +941,15 @@ msgstr {name} se ještě vytváří
 msgid  Sunday
 msgstr Neděle
 
+msgid  Super seeding off: {torrents}
+msgstr Super sdílení vypnuto: {torrents}
+
+msgid  Super seeding on or off
+msgstr Super sdílení zapnout nebo vypnout
+
+msgid  Super seeding on: {torrents}
+msgstr Super sdílení zapnuto: {torrents}
+
 msgid  Switch between filters, transfers and details
 msgstr Přepínání mezi filtry, přenosy a podrobnostmi
 

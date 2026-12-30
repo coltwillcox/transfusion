@@ -941,6 +941,15 @@ msgstr Wciąż trwa tworzenie: {name}
 msgid  Sunday
 msgstr Niedziela
 
+msgid  Super seeding off: {torrents}
+msgstr Superseedowanie wyłączone: {torrents}
+
+msgid  Super seeding on or off
+msgstr Superseedowanie włącz lub wyłącz
+
+msgid  Super seeding on: {torrents}
+msgstr Superseedowanie włączone: {torrents}
+
 msgid  Switch between filters, transfers and details
 msgstr Przełączanie między filtrami, transferami i szczegółami
 

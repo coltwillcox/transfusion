@@ -945,6 +945,15 @@ msgstr {name} á chruthú fós
 msgid  Sunday
 msgstr Domhnach
 
+msgid  Super seeding off: {torrents}
+msgstr Sárshíolú as: {torrents}
+
+msgid  Super seeding on or off
+msgstr Sárshíolú ar siúl nó as
+
+msgid  Super seeding on: {torrents}
+msgstr Sárshíolú ar siúl: {torrents}
+
 msgid  Switch between filters, transfers and details
 msgstr Athraigh idir scagairí, aistrithe agus sonraí
 

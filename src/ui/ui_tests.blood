@@ -882,8 +882,10 @@ test "queue keys, the piece-order toggles and the queue options send commands" {
     app.outbox = []
     let _ = app.key("seq")
     let _ = app.key("ends")
+    let _ = app.key("super")
     assert app.outbox[0] is .SetSequential { on: true, .. }
     assert app.outbox[1] is .SetFirstLast { on: true, .. }
+    assert app.outbox[2] is .SetSuperSeed { on: true, .. }
     assert key_name("\x1b[1;5A") == "C-Up" && key_name("\x1b[1;5F") == "C-End"
     // Options: queueing off, and one more download at once.
     app.outbox = []

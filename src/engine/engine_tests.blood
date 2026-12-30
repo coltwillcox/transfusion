@@ -767,7 +767,8 @@ test "queue places and piece order are kept between runs" {
             e.apply(.SetSequential { ids: [ids[0]], on: true }, jobs)
             e.apply(.SetFirstLast { ids: [ids[1]], on: true }, jobs)
             e.apply(.SetTorrentLimits { ids: [ids[1]], down: 1000, up: 0 }, jobs)
-            assert e.items[0].session.picker.sequential
+            e.apply(.SetSuperSeed { ids: [ids[2]], on: true }, jobs)
+            assert e.items[0].session.picker.sequential && e.items[2].session.super_seed && !e.items[0].session.super_seed
             // Its own limit allows 500 bytes in half a second; the global
             // share wins when it is less, and no limit leaves the share.
             e.turn_elapsed = 500_000_000
@@ -789,6 +790,7 @@ test "queue places and piece order are kept between runs" {
             assert rows[1].first_last && !rows[0].first_last
             assert rows[1].down_limit == 1000 && rows[1].up_limit == 0 && rows[0].down_limit == 0
             assert next.items[0].session.picker.sequential
+            assert rows[2].super_seed && !rows[0].super_seed && next.items[2].session.super_seed
             // A line from before queues still reads.
             let old = session_of("${transfusion.meta.hex([0x11u8; 20])}\t0\t5\t\t/dl\n")
             assert old.len() == 1 && old[0].save_path == "/dl" && old[0].queue_pos == 0

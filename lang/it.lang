@@ -939,6 +939,15 @@ msgstr Creazione di {name} ancora in corso
 msgid  Sunday
 msgstr Domenica
 
+msgid  Super seeding off: {torrents}
+msgstr Super seeding disattivato: {torrents}
+
+msgid  Super seeding on or off
+msgstr Super seeding attivato o no
+
+msgid  Super seeding on: {torrents}
+msgstr Super seeding attivato: {torrents}
+
 msgid  Switch between filters, transfers and details
 msgstr Passa tra filtri, trasferimenti e dettagli
 

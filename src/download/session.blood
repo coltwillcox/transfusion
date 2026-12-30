@@ -77,6 +77,11 @@ pub struct Peer {
     /// The encryption handshake under way, and once it is over the
     /// streams that wrap every byte (plain if both chose plain text).
     pub mse: Option<transfusion.peer.Mse> = .None,
+    /// Super-seeding it (BEP 16): it was never told what we have, only the
+    /// pieces in `shown`, one at a time; `offered` is the one it is on.
+    pub hidden: bool = false,
+    pub shown: Vec<u64> = [],
+    pub offered: Option<u64> = .None,
     pub cipher: Option<transfusion.peer.Cipher> = .None,
 }
 
@@ -148,6 +153,10 @@ pub struct Session {
     /// Encryption: try it first when dialling, and whether plain text is
     /// still allowed (to fall back to, and to accept).
     pub encrypt: bool = true,
+    /// Super-seeding (BEP 16), which works once the torrent is whole: new
+    /// peers are shown one piece at a time, each the rarest, so what we
+    /// upload goes out once and spreads among them.
+    pub super_seed: bool = false,
     pub allow_plain: bool = true,
     /// Peers that hung up on an encrypted hello, to be dialled plain.
     pub plain_only: Vec<std.sys.SocketAddr> = [],
@@ -423,6 +432,7 @@ priv fn Session.on_message(mut s: Session, k: u64, m: transfusion.peer.Message) 
             s.picker.add_peer(pieces.clone())
             s.peers[k].pieces = pieces
             s.peers[k].counted = true
+            s.check_offer(k)
         },
         .Have { piece } => {
             s.peers[k].pieces.set(piece) catch { transfusion.peer.WireError { msg } => return "\"have\" for $msg" }
@@ -432,6 +442,7 @@ priv fn Session.on_message(mut s: Session, k: u64, m: transfusion.peer.Message) 
             } else {
                 s.picker.add_have(piece)
             }
+            s.check_offer(k)
         },
         .Interested => {
             s.peers[k].interested = true
@@ -446,6 +457,8 @@ priv fn Session.on_message(mut s: Session, k: u64, m: transfusion.peer.Message) 
             if s.peers[k].choking { return "" }
             if length == 0 || length > s.limits.max_request { return "asked for $length bytes at once" }
             if piece >= s.picker.count() || !s.picker.have[piece] || begin + length > s.picker.piece_size(piece) { return "asked for what we do not have" }
+            // Super-seeding: only what it was shown.
+            if s.peers[k].hidden && !s.peers[k].shown.contains(piece) { return "" }
             if s.peers[k].wants.len() >= s.limits.max_wants { return "" }
             s.peers[k].wants.push(Req { piece, begin, len: length })
         },
@@ -564,6 +577,7 @@ priv fn Session.tend(mut s: Session, k: u64, now: u64) -> str needs { std.sys.Ne
             if s.done() && s.peers[k].counted && s.peers[k].pieces.total() == s.picker.count() { return "both seeding" }
         },
     }
+    if s.peers[k].hidden && s.super_on() && s.peers[k].stage is .Ready && s.peers[k].offered.is_none() { s.offer(k) }
     s.give(k)
     s.ask_meta(k, now)
     s.tell_peers(k, now)
@@ -709,10 +723,65 @@ priv fn Session.tell_peers(mut s: Session, k: u64, now: u64) {
     queue(mut s.peers[k], transfusion.peer.pex_message(s.peers[k].ut_pex, fresh))
 }
 
+/// Super-seeding, and whole: new peers are shown one piece at a time.
+pub fn Session.super_on(s: Session) -> bool { s.super_seed && s.done() }
+
+/// Super-seeding on or off. Off, the peers it hid our pieces from are told
+/// of the rest of them.
+pub fn Session.set_super(mut s: Session, on: bool) {
+    if s.super_seed == on { return }
+    s.super_seed = on
+    if on { return }
+    for k in 0..s.peers.len() {
+        if !s.peers[k].hidden { continue }
+        for i in 0..s.picker.count() {
+            if s.picker.have[i] && !s.peers[k].shown.contains(i) { queue(mut s.peers[k], .Have { piece: i }) }
+        }
+        s.peers[k].hidden = false
+        s.peers[k].shown = []
+        s.peers[k].offered = .None
+    }
+}
+
+/// Show peer `k` the next piece: of those we have and it has not, the one
+/// fewest peers have or are being shown.
+priv fn Session.offer(mut s: Session, k: u64) {
+    let n = s.picker.count()
+    if n == 0 { return }
+    let showing: Vec<u64> = Vec.filled(n, 0u64)
+    for p in s.peers { if p.offered is .Some(o) && o < n { showing[o] = showing[o] + 1 } }
+    let start = s.random() % n
+    let best: Option<u64> = .None
+    let best_score: u64 = 0
+    for j in 0..n {
+        let i = (start + j) % n
+        if !s.picker.have[i] || s.peers[k].pieces.has(i) || s.peers[k].shown.contains(i) { continue }
+        let score = s.picker.avail[i] + showing[i]
+        if best.is_none() || score < best_score {
+            best = .Some(i)
+            best_score = score
+        }
+    }
+    if best is .Some(i) {
+        s.peers[k].offered = .Some(i)
+        s.peers[k].shown.push(i)
+        queue(mut s.peers[k], .Have { piece: i })
+    }
+}
+
+/// Peer `k` has the piece it was shown: it may be shown another.
+priv fn Session.check_offer(mut s: Session, k: u64) {
+    if s.peers[k].offered is .Some(o) && s.peers[k].pieces.has(o) { s.peers[k].offered = .None }
+}
+
 /// Right after the handshakes: say what we have, and that we want more.
 priv fn Session.greet(mut s: Session, k: u64) {
     if s.peers[k].ext { queue(mut s.peers[k], transfusion.peer.ext_hello(s.info.len(), "Transfusion", !s.t.private)) }
-    if s.picker.have_bytes() > 0 { queue(mut s.peers[k], .Bitfield { bits: s.pieces().bits }) }
+    if s.super_on() {
+        s.peers[k].hidden = true
+    } else if s.picker.have_bytes() > 0 {
+        queue(mut s.peers[k], .Bitfield { bits: s.pieces().bits })
+    }
     if !s.done() {
         queue(mut s.peers[k], .Interested)
         s.peers[k].told_interest = true
