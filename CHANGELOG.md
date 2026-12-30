@@ -8,6 +8,8 @@ All notable changes to Transfusion will be documented in this file.
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-30
+
 ### ✨ Added
 - 📱 **Phone link** (Alt+Shift+Q, or the palette) - a QR code of a one-time address on the local network: a phone on the same network opens it and sends a magnet link, an info-hash or a .torrent file (up to 10 MiB), and the Add dialog opens with it, filled in, for Enter at the computer; nothing is added by itself. Nothing listens until asked: then the LAN address, a port the system picks and a random path, every other path a 404, on plain HTTP and never forwarded by the router. It stops after one, after five minutes, or when the dialog closes. The phone's page is one small page in Transfusion's language, with no outside scripts; .torrent files are kept in `phone/` beside `torrents/`. The QR code is Transfusion's own encoder, drawn black on white whatever the theme; the demo shows a made-up address and opens no socket
 - 💾 **Triage POST screen** - off until F11's new Startup screen row turns it on (`post_screen` in `config.toml`): Transfusion starts like an old PC, its BIOS named, the plasma (every torrent's data) counted up in 64 MiB steps and then OK, and the donors typed one by one with their status, eight by name and the rest counted, the logo top right when there is room. Any key or click skips it without acting, and Del opens F11, as SETUP
@@ -125,7 +127,8 @@ Released again, with no changes to the program.
 - 📄 **`transfusion info`** describes a .torrent file, and **`transfusion check`** hashes its data on every core and says what is there
 - 📦 **Release binaries** for Linux, macOS and Windows, built when a tag is pushed
 
-[Unreleased]: https://github.com/coltwillcox/transfusion/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/coltwillcox/transfusion/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/coltwillcox/transfusion/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/coltwillcox/transfusion/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/coltwillcox/transfusion/compare/v0.4.1...v0.5.0
 [0.4.1]: https://github.com/coltwillcox/transfusion/compare/v0.4.0...v0.4.1
