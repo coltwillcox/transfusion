@@ -222,3 +222,25 @@ test "peer exchange: addresses both ways, IPv4 and IPv6" {
     half.push('e')
     assert parse_pex(half)?.len() == 0
 }
+
+test "the Fast Extension: its bit, its messages, and BEP 6's allowed fast set" {
+    let h = parse_handshake(handshake([1u8; 20], [2u8; 20]))?
+    assert speaks_fast(h.reserved) && speaks_extensions(h.reserved)
+    assert !speaks_fast([0u8, 0, 0, 0, 0, 0x10, 0, 0x01])
+    for m in [Message.HaveAll, .HaveNone, .Suggest { piece: 7 }, .AllowedFast { piece: 1313 }, .Reject { piece: 2, begin: 16384, length: 16384 }] {
+        let wire = encode(m)
+        let back = decode(wire[4..wire.len()])?
+        assert encode(back) == wire
+    }
+    assert encode(.HaveAll) == [0u8, 0, 0, 1, 0x0E]
+    assert encode(.Reject { piece: 1, begin: 2, length: 3 }) == [0u8, 0, 0, 13, 0x10, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 3]
+    assert wire_msg(try_decode([0x0Eu8, 0])) == "message 14 should carry 0 bytes, not 1"
+    // BEP 6's own example: 80.4.4.200, an info-hash of 0xaa, 1313 pieces.
+    let ip = std.sys.Ipv4Addr.from_octets([80u8, 4, 4, 200])
+    assert allowed_fast(ip, [0xaau8; 20], 1313, 7) == [1059u64, 431, 808, 1217, 287, 376, 1188]
+    assert allowed_fast(ip, [0xaau8; 20], 1313, 9) == [1059u64, 431, 808, 1217, 287, 376, 1188, 353, 508]
+    // The last octet does not count.
+    assert allowed_fast(std.sys.Ipv4Addr.from_octets([80u8, 4, 4, 1]), [0xaau8; 20], 1313, 7) == allowed_fast(ip, [0xaau8; 20], 1313, 7)
+    // Never more than there are pieces.
+    assert allowed_fast(ip, [0xaau8; 20], 3, 10).len() == 3
+}

@@ -82,8 +82,23 @@ pub struct Peer {
     pub hidden: bool = false,
     pub shown: Vec<u64> = [],
     pub offered: Option<u64> = .None,
+    /// It speaks the Fast Extension (BEP 6), as we do: it says Have All or
+    /// Have None, refuses requests out loud, and is told of ours.
+    pub fast: bool = false,
+    /// Pieces it lets us ask for while it chokes us, pieces we let it ask
+    /// for while we choke it, and pieces it refused to send.
+    pub allowed: Vec<u64> = [],
+    pub allow_out: Vec<u64> = [],
+    pub refused: Vec<u64> = [],
     pub cipher: Option<transfusion.peer.Cipher> = .None,
 }
+
+/// How many pieces a peer may ask for while we choke it (BEP 6), and how
+/// many pieces a torrent needs before any are: 10 of 40 or more.
+pub const ALLOWED_FAST: u64 = 10
+pub const ALLOWED_FAST_FROM: u64 = 40
+/// The most pieces a peer may allow us, or refuse us, that we keep.
+pub const MAX_FAST_LIST: u64 = 64
 
 /// How often a peer is told of the peers we met since: once a minute (BEP 11).
 pub const PEX_NS: u64 = 60_000_000_000
@@ -403,6 +418,7 @@ priv fn Session.read_messages(mut s: Session, k: u64) -> str needs { std.sys.Clo
         if hello.peer_id == s.peer_id { return "that is us" }
         s.peers[k].client = transfusion.peer.client_of(hello.peer_id)
         s.peers[k].ext = transfusion.peer.speaks_extensions(hello.reserved)
+        s.peers[k].fast = transfusion.peer.speaks_fast(hello.reserved)
         if s.needs_meta && !s.peers[k].ext { return "it cannot give metadata" }
         s.peers[k].stage = .Ready
         s.peers[k].since = std.sys.Clock.now()
@@ -421,18 +437,45 @@ priv fn Session.read_messages(mut s: Session, k: u64) -> str needs { std.sys.Clo
     }
 }
 
+/// What peer `k` has, all of it at once: from a bitfield, Have All or
+/// Have None.
+priv fn Session.take_pieces(mut s: Session, k: u64, move pieces: transfusion.peer.Pieces) {
+    if s.peers[k].counted { s.picker.remove_peer(s.peers[k].pieces.clone()) }
+    s.picker.add_peer(pieces.clone())
+    s.peers[k].pieces = pieces
+    s.peers[k].counted = true
+    s.check_offer(k)
+}
+
 priv fn Session.on_message(mut s: Session, k: u64, m: transfusion.peer.Message) -> str needs { std.sys.Clock, std.sys.Fs } {
     // Without the info dictionary there are no pieces to speak of.
-    if s.needs_meta && (m is .Bitfield { .. } || m is .Have { .. }) { return "" }
+    if s.needs_meta && (m is .Bitfield { .. } || m is .Have { .. } || m is .HaveAll || m is .HaveNone || m is .AllowedFast { .. }) { return "" }
     match m {
         .Other { id, body } => if id == transfusion.peer.EXTENDED && body.len() > 0 { return s.on_extended(k, body[0].to_u64(), body[1..body.len()]) },
         .Bitfield { bits } => {
             let pieces = transfusion.peer.Pieces.of(bits, s.picker.count()) catch { transfusion.peer.WireError { msg } => return msg }
-            if s.peers[k].counted { s.picker.remove_peer(s.peers[k].pieces.clone()) }
-            s.picker.add_peer(pieces.clone())
-            s.peers[k].pieces = pieces
-            s.peers[k].counted = true
-            s.check_offer(k)
+            s.take_pieces(k, pieces)
+        },
+        .HaveAll => s.take_pieces(k, transfusion.peer.Pieces.all(s.picker.count())),
+        .HaveNone => s.take_pieces(k, transfusion.peer.Pieces.empty(s.picker.count())),
+        .AllowedFast { piece } => {
+            if piece < s.picker.count() && !s.peers[k].allowed.contains(piece) && s.peers[k].allowed.len() < MAX_FAST_LIST { s.peers[k].allowed.push(piece) }
+        },
+        .Reject { piece, begin, length } => {
+            let left: Vec<Req> = []
+            let found = false
+            for r in s.peers[k].asked {
+                if !found && r.piece == piece && r.begin == begin && r.len == length { found = true; s.picker.release(r) } else { left.push(r) }
+            }
+            s.peers[k].asked = left
+            // Not asked of it again: refused while it lets us ask, it
+            // would only be refused once more.
+            if found && !s.peers[k].choked && !s.peers[k].refused.contains(piece) && s.peers[k].refused.len() < MAX_FAST_LIST { s.peers[k].refused.push(piece) }
+            if found && s.peers[k].choked {
+                let keep: Vec<u64> = []
+                for a in s.peers[k].allowed { if a != piece { keep.push(a) } }
+                s.peers[k].allowed = keep
+            }
         },
         .Have { piece } => {
             s.peers[k].pieces.set(piece) catch { transfusion.peer.WireError { msg } => return "\"have\" for $msg" }
@@ -451,20 +494,31 @@ priv fn Session.on_message(mut s: Session, k: u64, m: transfusion.peer.Message) 
         },
         .NotInterested => {
             s.peers[k].interested = false
-            s.peers[k].wants.clear()
+            s.refuse_wants(k, false)
         },
         .Request { piece, begin, length } => {
-            if s.peers[k].choking { return "" }
+            let req = Req { piece, begin, len: length }
+            // Choked, only the pieces it was allowed (a peer that does
+            // not speak the Fast Extension is not told).
+            if s.peers[k].choking && !(s.peers[k].fast && s.peers[k].allow_out.contains(piece)) { return s.refuse(k, req) }
             if length == 0 || length > s.limits.max_request { return "asked for $length bytes at once" }
             if piece >= s.picker.count() || !s.picker.have[piece] || begin + length > s.picker.piece_size(piece) { return "asked for what we do not have" }
             // Super-seeding: only what it was shown.
-            if s.peers[k].hidden && !s.peers[k].shown.contains(piece) { return "" }
-            if s.peers[k].wants.len() >= s.limits.max_wants { return "" }
-            s.peers[k].wants.push(Req { piece, begin, len: length })
+            if s.peers[k].hidden && !s.peers[k].shown.contains(piece) { return s.refuse(k, req) }
+            if s.peers[k].wants.len() >= s.limits.max_wants { return s.refuse(k, req) }
+            s.peers[k].wants.push(req)
         },
         .Cancel { piece, begin, length } => {
             let keep: Vec<Req> = []
-            for r in s.peers[k].wants { if !(r.piece == piece && r.begin == begin && r.len == length) { keep.push(r) } }
+            let wants = s.peers[k].wants.clone()
+            for r in wants {
+                if r.piece == piece && r.begin == begin && r.len == length {
+                    // A peer that speaks the Fast Extension hears back either way.
+                    let _ = s.refuse(k, r)
+                } else {
+                    keep.push(r)
+                }
+            }
             s.peers[k].wants = keep
         },
         .Unchoke => {
@@ -473,8 +527,13 @@ priv fn Session.on_message(mut s: Session, k: u64, m: transfusion.peer.Message) 
         },
         .Choke => {
             s.peers[k].choked = true
-            for r in s.peers[k].asked { s.picker.release(r) }
-            s.peers[k].asked.clear()
+            // A peer that speaks the Fast Extension refuses what it will
+            // not send; asked of the others is lost. Allowed pieces stay.
+            let keep: Vec<Req> = []
+            for r in s.peers[k].asked {
+                if s.peers[k].fast && s.peers[k].allowed.contains(r.piece) { keep.push(r) } else { s.picker.release(r) }
+            }
+            s.peers[k].asked = keep
         },
         .Piece { piece, begin, block } => {
             let len = block.len()
@@ -551,11 +610,20 @@ priv fn Session.finish_piece(mut s: Session, piece: u64, data: Vec<u8>) needs { 
     }
 }
 
-/// Keep peer `k`'s pipeline full while it is unchoked.
+/// Keep peer `k`'s pipeline full while it is unchoked, or, while it
+/// chokes us, with the pieces it allows.
 priv fn Session.fill(mut s: Session, k: u64) {
-    if !(s.peers[k].stage is .Ready) || s.peers[k].choked { return }
+    if !(s.peers[k].stage is .Ready) { return }
+    if s.peers[k].choked && s.peers[k].allowed.len() == 0 { return }
+    let has = if s.peers[k].choked {
+        let only = transfusion.peer.Pieces.empty(s.picker.count())
+        for a in s.peers[k].allowed { if s.peers[k].pieces.has(a) { only.set(a) ?? () } }
+        only
+    } else {
+        s.peers[k].pieces.clone()
+    }
+    for r in s.peers[k].refused { has.unset(r) }
     while s.peers[k].asked.len() < s.limits.pipeline {
-        let has = s.peers[k].pieces.clone()
         let mine = s.peers[k].asked.clone()
         let r = match s.picker.next(has, mine) { .Some(r) => r, .None => return }
         s.peers[k].asked.push(r)
@@ -776,16 +844,59 @@ priv fn Session.check_offer(mut s: Session, k: u64) {
 
 /// Right after the handshakes: say what we have, and that we want more.
 priv fn Session.greet(mut s: Session, k: u64) {
-    if s.peers[k].ext { queue(mut s.peers[k], transfusion.peer.ext_hello(s.info.len(), "Transfusion", !s.t.private)) }
+    // What we have comes first: a bitfield, or with the Fast Extension
+    // Have All or Have None (a super-seed has none to show).
+    let fast = s.peers[k].fast
     if s.super_on() {
         s.peers[k].hidden = true
+        if fast { queue(mut s.peers[k], .HaveNone) }
+    } else if fast && s.done() && s.picker.count() > 0 {
+        queue(mut s.peers[k], .HaveAll)
     } else if s.picker.have_bytes() > 0 {
         queue(mut s.peers[k], .Bitfield { bits: s.pieces().bits })
+    } else if fast {
+        queue(mut s.peers[k], .HaveNone)
     }
+    if s.peers[k].ext { queue(mut s.peers[k], transfusion.peer.ext_hello(s.info.len(), "Transfusion", !s.t.private)) }
+    if fast && !s.peers[k].hidden { s.allow_fast(k) }
     if !s.done() {
         queue(mut s.peers[k], .Interested)
         s.peers[k].told_interest = true
     }
+}
+
+/// Tell peer `k` which of its allowed fast pieces we have (BEP 6), so it
+/// can start before we unchoke it. Only for an IPv4 peer, as the set is
+/// worked out from that address, and a torrent big enough that ten pieces
+/// are a small part of it.
+priv fn Session.allow_fast(mut s: Session, k: u64) {
+    let count = s.picker.count()
+    if s.needs_meta || count < ALLOWED_FAST_FROM { return }
+    let ip = match s.peers[k].addr.ip() { .V4(v) => v, .V6(_) => return }
+    for p in transfusion.peer.allowed_fast(ip, s.t.info_hash, count, ALLOWED_FAST) {
+        if s.picker.have[p] && !s.peers[k].allow_out.contains(p) {
+            s.peers[k].allow_out.push(p)
+            queue(mut s.peers[k], .AllowedFast { piece: p })
+        }
+    }
+}
+
+/// Turn down peer `k`'s request `r`: out loud if it speaks the Fast
+/// Extension, else by saying nothing. Never a reason to let it go.
+priv fn Session.refuse(mut s: Session, k: u64, r: Req) -> str {
+    if s.peers[k].fast { queue(mut s.peers[k], .Reject { piece: r.piece, begin: r.begin, length: r.len }) }
+    ""
+}
+
+/// Drop peer `k`'s queued requests, refusing each; those for the pieces it
+/// may ask for while choked stay if `keep_allowed`.
+priv fn Session.refuse_wants(mut s: Session, k: u64, keep_allowed: bool) {
+    let keep: Vec<Req> = []
+    let wants = s.peers[k].wants.clone()
+    for r in wants {
+        if keep_allowed && s.peers[k].fast && s.peers[k].allow_out.contains(r.piece) { keep.push(r) } else { let _ = s.refuse(k, r) }
+    }
+    s.peers[k].wants = keep
 }
 
 /// A peer that connected to us, its handshake read already (and naming this
@@ -801,7 +912,7 @@ pub fn Session.add_incoming(mut s: Session, raw: i32, addr: std.sys.SocketAddr, 
     let p = Peer {
         id: s.next_id, raw, addr, stage: .Ready, since: now, inbound: true,
         pieces: transfusion.peer.Pieces.empty(s.picker.count()), last_block: now, client: transfusion.peer.client_of(hello.peer_id),
-        ext: transfusion.peer.speaks_extensions(hello.reserved), cipher: cipher.clone(),
+        ext: transfusion.peer.speaks_extensions(hello.reserved), fast: transfusion.peer.speaks_fast(hello.reserved), cipher: cipher.clone(),
     }
     s.next_id = s.next_id + 1
     p.inbox.push(rest)
@@ -819,8 +930,10 @@ pub fn Session.add_incoming(mut s: Session, raw: i32, addr: std.sys.SocketAddr, 
 /// Send peer `k` the blocks it asked for, while the upload allowance and
 /// its send queue allow.
 priv fn Session.give(mut s: Session, k: u64) needs { std.sys.Fs } {
-    while s.peers[k].wants.len() > 0 && s.peers[k].out.len() < 131_072 && s.up_allow > 0 && !s.peers[k].choking {
+    while s.peers[k].wants.len() > 0 && s.peers[k].out.len() < 131_072 && s.up_allow > 0 {
         let r = s.peers[k].wants[0]
+        // Choked, only its allowed fast pieces are left to send.
+        if s.peers[k].choking && !(s.peers[k].fast && s.peers[k].allow_out.contains(r.piece)) { return }
         s.peers[k].wants = s.peers[k].wants[1..s.peers[k].wants.len()].to_vec()
         let block = transfusion.storage.read_block(s.dir, s.t, r.piece, r.begin, r.len) catch {
             std.sys.IoError { .. } => continue,
@@ -871,8 +984,8 @@ pub fn Session.rechoke(mut s: Session, now: u64) {
             queue(mut s.peers[k], .Unchoke)
         } else if !want && !s.peers[k].choking {
             s.peers[k].choking = true
-            s.peers[k].wants.clear()
             queue(mut s.peers[k], .Choke)
+            s.refuse_wants(k, true)
         }
     }
 }
