@@ -1071,3 +1071,38 @@ test "the selected row's bag is drawn in the selection's colors" {
     // The inside on the theme's background, not the surface the highlight would swallow.
     assert spans[2].style.bg == app.p.bg
 }
+
+test "F7 sets what happens on its own, and it is kept in the settings" {
+    let r = transfusion.Runner.new()
+    press(mut r, ["\x1b[18~"])
+    assert r.app.dialog == .Automation
+    let s = screen(mut r, 140, 36)
+    // The focused field shows its cursor; the others say what empty means.
+    assert s.contains("When a download finishes, move it to:") && s.contains("No watch folder") && !s.contains("Leave it where it is")
+    assert s.contains("%N name")
+    press(mut r, ["~", "/", "D", "o", "n", "e", "\t", "\t"])
+    let _ = r.app.paste("notify-send %N")
+    press(mut r, ["\r"])
+    assert r.app.dialog == .None
+    assert r.app.automation.move_to == "~/Done" && r.app.automation.watch == "" && r.app.automation.run == "notify-send %N"
+    let st = r.app.settings()
+    assert st.move_done_to == "~/Done" && st.run_when_done == "notify-send %N"
+    // Esc keeps what was there.
+    press(mut r, ["\x1b[18~", "x", "\x1b"])
+    assert r.app.automation.move_to == "~/Done"
+    // Back from the file, the engine is told.
+    let app = transfusion.ui.App.new()
+    let _ = app.apply_settings(transfusion.config.Settings { watch_folder: "~/watch" })
+    let told = false
+    for c in app.outbox { if c is .SetAutomation(a) { told = a.watch == "~/watch" } }
+    assert told
+}
+
+test "a notice from the engine is said once" {
+    let app = transfusion.ui.App.new()
+    app.update(transfusion.model.Snapshot { totals: transfusion.model.Totals { notice: "Could not move a: no room", notices: 1 } })
+    assert app.notice == "Could not move a: no room" && app.notice_error
+    app.notice = ""
+    app.update(transfusion.model.Snapshot { totals: transfusion.model.Totals { notice: "Could not move a: no room", notices: 1 } })
+    assert app.notice == ""
+}

@@ -7,6 +7,9 @@
 # and the like - stay as they are.
 
 
+msgid  %N name  %F file or folder  %D its folder  %I info-hash  %Z size
+msgstr %N navn  %F fil eller mappe  %D mappen den ligger i  %I info-hash  %Z størrelse
+
 msgid  Active
 msgstr Aktive
 
@@ -31,8 +34,14 @@ msgstr Legg til en torrent (eller bare lim inn en magnet)
 msgid  Add on ice (paused)
 msgstr Legg til på is (satt på pause)
 
+msgid  Add the .torrent files that land in:
+msgstr Legg til .torrent-filene som havner i:
+
 msgid  Add Torrent
 msgstr Legg til torrent
+
+msgid  Added .torrent files are renamed to .torrent.added
+msgstr Lagte til .torrent-filer får nytt navn: .torrent.added
 
 msgid  Added {name}
 msgstr La til {name}
@@ -81,6 +90,15 @@ msgstr Spør
 
 msgid  Automatic ({language})
 msgstr Automatisk ({language})
+
+msgid  Automation
+msgstr Automatisering
+
+msgid  Automation saved
+msgstr Automatisering lagret
+
+msgid  Automation: move when done, watch folder, command
+msgstr Automatisering: flytt når ferdig, overvåket mappe, kommando
 
 msgid  Background
 msgstr Bakgrunn
@@ -320,6 +338,9 @@ msgstr Språk
 msgid  last {seconds} s
 msgstr siste {seconds} s
 
+msgid  Leave it where it is
+msgstr La den ligge
+
 msgid  Limits
 msgstr Grenser
 
@@ -419,6 +440,9 @@ msgstr ikke plass
 msgid  No torrents here
 msgstr Ingen torrenter her
 
+msgid  No watch folder
+msgstr Ingen overvåket mappe
+
 msgid  none
 msgstr ingen
 
@@ -436,6 +460,9 @@ msgstr Ikke lagret: ingen mappe for innstillinger (er HOME satt?)
 
 msgid  Not working
 msgstr Virker ikke
+
+msgid  Nothing
+msgstr Ingenting
 
 msgid  Nothing selected
 msgstr Ingenting valgt
@@ -578,6 +605,9 @@ msgstr Kjør
 
 msgid  Saturday
 msgstr Lørdag
+
+msgid  Save
+msgstr Lagre
 
 msgid  Save path
 msgstr Lagres i
@@ -761,6 +791,12 @@ msgstr Hverdager
 
 msgid  Weekends
 msgstr Helger
+
+msgid  When a download finishes, move it to:
+msgstr Når en nedlasting er ferdig, flytt den til:
+
+msgid  When a download finishes, run:
+msgstr Når en nedlasting er ferdig, kjør:
 
 msgid  Working
 msgstr Virker

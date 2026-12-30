@@ -126,6 +126,11 @@ pub struct Totals {
     pub alt_speed: bool = false,
     /// Everything given and taken since the first run.
     pub donor: Donor = Donor {},
+    /// What went wrong on its own (a move, a command, the watch folder), in
+    /// words, and how many such notices there have been: a new count is a
+    /// new notice, said once.
+    pub notice: str = "",
+    pub notices: u64 = 0,
 }
 
 /// The donor card: totals since `since` (seconds since 1970; 0 not known)
@@ -284,6 +289,79 @@ pub enum Command {
     SetQueueing(Queueing),
     /// When the alternative limits switch on and off by themselves.
     SetSchedule(Schedule),
+    /// What happens without being asked: see `Automation`.
+    SetAutomation(Automation),
+}
+
+/// What happens without being asked; "" turns each off. A finished
+/// download moves to `move_to`, then `run` runs (a shell command line, with
+/// `%N` and the others of `HOOK_CODES` filled in); `.torrent` files that
+/// land in `watch` are added.
+pub struct Automation {
+    pub move_to: str = "",
+    pub watch: str = "",
+    pub run: str = "",
+}
+
+pub fn Automation.same(a: Automation, b: Automation) -> bool { a.move_to == b.move_to && a.watch == b.watch && a.run == b.run }
+
+/// What a finished torrent's command can name: `%N` its name, `%F` its
+/// file or folder, `%D` the folder it is in, `%I` its info-hash, `%Z` its
+/// size in bytes; `%%` is a plain `%`. With the variables they go through
+/// on Linux and macOS.
+pub const HOOK_CODES: [str; 5] = ["N", "F", "D", "I", "Z"]
+pub const HOOK_VARS: [str; 5] = ["TRANSFUSION_NAME", "TRANSFUSION_PATH", "TRANSFUSION_DIR", "TRANSFUSION_HASH", "TRANSFUSION_SIZE"]
+
+/// The command line to give the shell, and the variables to add to the
+/// environment, for `template` with `values` (one per `HOOK_CODES`). For
+/// `sh -c` each code becomes its variable, quoted, so a name from a
+/// stranger is never read as shell code; `cmd /c` reads `%VAR%` before
+/// quotes, so there the value goes in, quoted, without the `"` and `%`
+/// that could break out.
+/// `s` without what `cmd` acts on inside quotes: `"`, `%` and line breaks.
+pub fn cmd_safe(s: str) -> str {
+    let out = ""
+    let i: u64 = 0
+    while i < s.len() {
+        let j = std.text.next_grapheme(s, i)
+        let g = s[i..j].clone()
+        if g != "\"" && g != "%" && g != "\n" && g != "\r" && g != "\r\n" { out.push(g) }
+        i = j
+    }
+    out
+}
+
+pub fn hook_line(template: str, values: [str], windows: bool) -> (str, Vec<str>) {
+    let out = ""
+    let env: Vec<str> = []
+    for k in 0..HOOK_CODES.len() { env.push("${HOOK_VARS[k]}=${values[k]}") }
+    let i: u64 = 0
+    while i < template.len() {
+        let j = std.text.next_grapheme(template, i)
+        let c = template[i..j].clone()
+        if c == "%" && j < template.len() {
+            let n = std.text.next_grapheme(template, j)
+            let code = template[j..n].clone()
+            if code == "%" { out.push("%"); i = n; continue }
+            let hit = false
+            for k in 0..HOOK_CODES.len() {
+                if HOOK_CODES[k] == code {
+                    if windows {
+                        out.push("\"${cmd_safe(values[k])}\"")
+                    } else {
+                        out.push("\"$$")
+                        out.push(HOOK_VARS[k])
+                        out.push("\"")
+                    }
+                    hit = true
+                }
+            }
+            if hit { i = n; continue }
+        }
+        out.push(c)
+        i = j
+    }
+    (out, env)
 }
 
 /// The alternative limits from `from` to `to` (minutes after midnight,

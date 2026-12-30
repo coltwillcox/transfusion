@@ -7,6 +7,9 @@
 # and the like - stay as they are.
 
 
+msgid  %N name  %F file or folder  %D its folder  %I info-hash  %Z size
+msgstr %N nombre  %F archivo o carpeta  %D su carpeta  %I info-hash  %Z tamaño
+
 msgid  Active
 msgstr Activos
 
@@ -31,8 +34,14 @@ msgstr Añadir un torrent (o pegar un magnet)
 msgid  Add on ice (paused)
 msgstr Añadir en hielo (en pausa)
 
+msgid  Add the .torrent files that land in:
+msgstr Añadir los archivos .torrent que lleguen a:
+
 msgid  Add Torrent
 msgstr Añadir torrent
+
+msgid  Added .torrent files are renamed to .torrent.added
+msgstr Los archivos .torrent añadidos pasan a llamarse .torrent.added
 
 msgid  Added {name}
 msgstr Añadido {name}
@@ -81,6 +90,15 @@ msgstr Preguntar
 
 msgid  Automatic ({language})
 msgstr Automático ({language})
+
+msgid  Automation
+msgstr Automatización
+
+msgid  Automation saved
+msgstr Automatización guardada
+
+msgid  Automation: move when done, watch folder, command
+msgstr Automatización: mover al terminar, carpeta vigilada, comando
 
 msgid  Background
 msgstr Fondo
@@ -320,6 +338,9 @@ msgstr Idioma
 msgid  last {seconds} s
 msgstr últimos {seconds} s
 
+msgid  Leave it where it is
+msgstr Dejarlo donde está
+
 msgid  Limits
 msgstr Límites
 
@@ -419,6 +440,9 @@ msgstr sin sitio
 msgid  No torrents here
 msgstr No hay torrents aquí
 
+msgid  No watch folder
+msgstr Sin carpeta vigilada
+
 msgid  none
 msgstr ninguno
 
@@ -436,6 +460,9 @@ msgstr No se guarda: no hay carpeta para la configuración (¿está definido HOM
 
 msgid  Not working
 msgstr No funciona
+
+msgid  Nothing
+msgstr Nada
 
 msgid  Nothing selected
 msgstr Nada seleccionado
@@ -578,6 +605,9 @@ msgstr Ejecutar
 
 msgid  Saturday
 msgstr Sábado
+
+msgid  Save
+msgstr Guardar
 
 msgid  Save path
 msgstr Carpeta
@@ -761,6 +791,12 @@ msgstr Entre semana
 
 msgid  Weekends
 msgstr Fines de semana
+
+msgid  When a download finishes, move it to:
+msgstr Al terminar una descarga, moverla a:
+
+msgid  When a download finishes, run:
+msgstr Al terminar una descarga, ejecutar:
 
 msgid  Working
 msgstr Funciona

@@ -7,6 +7,9 @@
 # and the like - stay as they are.
 
 
+msgid  %N name  %F file or folder  %D its folder  %I info-hash  %Z size
+msgstr %N ainm  %F comhad nó fillteán  %D a fhillteán  %I haiséis  %Z méid
+
 msgid  Active
 msgstr Gníomhach
 
@@ -31,8 +34,14 @@ msgstr Cuir torrent leis (nó greamaigh maighnéad)
 msgid  Add on ice (paused)
 msgstr Cuir leis ar oighear (ar sos)
 
+msgid  Add the .torrent files that land in:
+msgstr Cuir leis na comhaid .torrent a thagann i:
+
 msgid  Add Torrent
 msgstr Cuir torrent leis
+
+msgid  Added .torrent files are renamed to .torrent.added
+msgstr Athainmnítear comhaid .torrent curtha leis mar .torrent.added
 
 msgid  Added {name}
 msgstr Curtha leis: {name}
@@ -81,6 +90,15 @@ msgstr Fiafraigh
 
 msgid  Automatic ({language})
 msgstr Uathoibríoch ({language})
+
+msgid  Automation
+msgstr Uathoibriú
+
+msgid  Automation saved
+msgstr Uathoibriú sábháilte
+
+msgid  Automation: move when done, watch folder, command
+msgstr Uathoibriú: bog nuair a chríochnaíonn, fillteán faire, ordú
 
 msgid  Background
 msgstr Cúlra
@@ -323,6 +341,9 @@ msgstr Teanga
 msgid  last {seconds} s
 msgstr na {seconds} s deiridh
 
+msgid  Leave it where it is
+msgstr Fág é mar atá sé
+
 msgid  Limits
 msgstr Teorainneacha
 
@@ -422,6 +443,9 @@ msgstr gan spás
 msgid  No torrents here
 msgstr Níl aon torrent anseo
 
+msgid  No watch folder
+msgstr Gan fillteán faire
+
 msgid  none
 msgstr gan
 
@@ -439,6 +463,9 @@ msgstr Gan sábháil: níl fillteán socruithe ann (an bhfuil HOME socraithe?)
 
 msgid  Not working
 msgstr Ag teip
+
+msgid  Nothing
+msgstr Faic
 
 msgid  Nothing selected
 msgstr Faic roghnaithe
@@ -584,6 +611,9 @@ msgstr Rith
 
 msgid  Saturday
 msgstr Satharn
+
+msgid  Save
+msgstr Sábháil
 
 msgid  Save path
 msgstr Fillteán
@@ -767,6 +797,12 @@ msgstr Laethanta oibre
 
 msgid  Weekends
 msgstr Deirí seachtaine
+
+msgid  When a download finishes, move it to:
+msgstr Nuair a chríochnaíonn íoslódáil, bog í go:
+
+msgid  When a download finishes, run:
+msgstr Nuair a chríochnaíonn íoslódáil, rith:
 
 msgid  Working
 msgstr Ag obair

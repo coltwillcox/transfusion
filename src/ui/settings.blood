@@ -44,6 +44,9 @@ pub fn App.settings(app: App) -> transfusion.config.Settings {
         schedule_from: transfusion.model.clock_text(app.schedule.from),
         schedule_to: transfusion.model.clock_text(app.schedule.to),
         schedule_days: transfusion.model.SCHEDULE_DAY_KEYS[app.schedule.days].clone(),
+        move_done_to: app.automation.move_to.clone(),
+        run_when_done: app.automation.run.clone(),
+        watch_folder: app.automation.watch.clone(),
     }
 }
 
@@ -97,6 +100,8 @@ pub fn App.apply_settings(mut app: App, s: transfusion.config.Settings) -> Vec<s
         to: transfusion.model.clock_of(s.schedule_to) ?? 1200,
     }
     app.outbox.push(.SetSchedule(app.schedule))
+    app.automation = transfusion.model.Automation { move_to: s.move_done_to.clone(), run: s.run_when_done.clone(), watch: s.watch_folder.clone() }
+    app.outbox.push(.SetAutomation(app.automation.clone()))
     app.settle()
     problems
 }

@@ -11,7 +11,7 @@ pub enum Focus { Sidebar, List, Details }
 pub enum Section { Status, Category, Tag, Tracker }
 
 @derive(Copy, Eq)
-pub enum DialogKind { None, Add, Remove, Help, Limits, Palette, Options, Columns, Donor }
+pub enum DialogKind { None, Add, Remove, Help, Limits, Palette, Options, Columns, Donor, Automation }
 
 /// Status filters. As in qBittorrent they overlap: Full bag counts every
 /// complete torrent, so it includes Donating.
@@ -136,6 +136,11 @@ pub struct App {
     /// upload (KiB/s as typed), then the "use alternative" box.
     pub limit_inputs: Vec<str> = ["", "", "", ""],
     pub limits_field: u64 = 0,
+    /// What happens on its own, and the Automation dialog's copy while it
+    /// is edited (move to, watch folder, run; as typed) with its focus.
+    pub automation: transfusion.model.Automation = transfusion.model.Automation {},
+    pub auto_inputs: Vec<str> = ["", "", ""],
+    pub auto_field: u64 = 0,
     /// The schedule in force, and the dialog's copy while it is edited:
     /// on, from and to as typed, and the days.
     pub schedule: transfusion.model.Schedule = transfusion.model.Schedule {},
@@ -184,8 +189,11 @@ pub fn App.update(mut app: App, move snap: transfusion.model.Snapshot) {
     let note = snap.totals.port_note.clone()
     let failed = snap.totals.port_mapped == .Some(false)
     let changed = note != "" && note != app.snap.totals.port_note
+    // Something the engine did on its own went wrong.
+    let notice = if snap.totals.notices > app.snap.totals.notices { snap.totals.notice.clone() } else { "" }
     app.snap = snap
     if changed { app.say(note, failed) }
+    if notice != "" { app.say(notice, true) }
     let keep: Vec<u64> = []
     for id in app.marked { if app.row_index(id) is .Some(_) { keep.push(id) } }
     app.marked = keep
@@ -570,6 +578,7 @@ pub fn App.key(mut app: App, raw: str) -> batatui.Action {
         .Add => { app.add_key(k); return .Redraw }
         .Remove => { app.remove_key(k); return .Redraw }
         .Limits => { app.limits_key(k); return .Redraw }
+        .Automation => { app.automation_key(k); return .Redraw }
         .Palette => return app.palette_key(k),
         .Options => { app.options_key(k); return .Redraw }
         .Columns => { app.columns_key(k); return .Redraw }
@@ -614,6 +623,7 @@ pub fn App.key(mut app: App, raw: str) -> batatui.Action {
         "BackTab" => app.focus = match app.focus { .Sidebar => if app.show_details { .Details } else { .List }, .List => .Sidebar, .Details => .List },
         "\x13" | "/" => app.searching = true,
         "F9" => app.open_limits(),
+        "F7" => app.open_automation(),
         "C-P" => app.open_palette(),
         "F11" => { app.options_cursor = 0; app.dialog = .Options },
         "C" => app.open_columns(),
@@ -818,6 +828,36 @@ pub fn App.limits_key(mut app: App, k: str) {
     }
 }
 
+pub fn App.open_automation(mut app: App) {
+    app.auto_inputs = [app.automation.move_to.clone(), app.automation.watch.clone(), app.automation.run.clone()]
+    app.auto_field = 0
+    app.dialog = .Automation
+}
+
+/// The Automation dialog's fields, in its order: move to, watch, run.
+pub const AUTO_FIELDS: u64 = 3
+
+pub fn App.automation_key(mut app: App, k: str) {
+    let f = app.auto_field
+    match k {
+        "Esc" => app.dialog = .None,
+        "Tab" | "Down" => app.auto_field = (f + 1) % AUTO_FIELDS,
+        "BackTab" | "Up" => app.auto_field = (f + AUTO_FIELDS - 1) % AUTO_FIELDS,
+        "Enter" => {
+            let a = transfusion.model.Automation { move_to: std.text.trim(app.auto_inputs[0]), watch: std.text.trim(app.auto_inputs[1]), run: std.text.trim(app.auto_inputs[2]) }
+            if !a.same(app.automation) {
+                app.automation = a.clone()
+                app.outbox.push(.SetAutomation(a))
+            }
+            app.say("Automation saved", false)
+            app.dialog = .None
+        }
+        "Backspace" => app.auto_inputs[f] = drop_last(app.auto_inputs[f]),
+        "C-U" => app.auto_inputs[f] = "",
+        _ => if printable(k) || k == " " { app.auto_inputs[f].push(k) },
+    }
+}
+
 pub fn App.toggle_alt(mut app: App) {
     let on = !app.snap.totals.alt_speed
     app.outbox.push(.SetAltSpeed(on))
@@ -839,7 +879,7 @@ pub struct PaletteItem {
 }
 
 /// Label, the key shown, and the key replayed.
-pub const PALETTE_COMMANDS: [str; 72] = [
+pub const PALETTE_COMMANDS: [str; 75] = [
     "Add a torrent", "F2", "F2",
     "Pause (on ice)", "F4", "F4",
     "Resume", "F5", "F5",
@@ -854,6 +894,7 @@ pub const PALETTE_COMMANDS: [str; 72] = [
     "First and last pieces first on or off", "", "ends",
     "Find by name", "Ctrl+S", "\x13",
     "Speed limits", "F9", "F9",
+    "Automation: move when done, watch folder, command", "F7", "F7",
     "Options", "F11", "F11",
     "Columns", "C", "C",
     "Donor card: lifetime totals, awards, high scores", "b", "b",
@@ -1181,6 +1222,8 @@ pub fn App.paste(mut app: App, text: str) -> batatui.Action {
     let t = std.text.trim(text)
     if app.dialog == .Add {
         app.type_text(t)
+    } else if app.dialog == .Automation {
+        app.auto_inputs[app.auto_field].push(t)
     } else if app.dialog == .Palette {
         app.palette_query.push(t)
         app.palette_cursor = 0

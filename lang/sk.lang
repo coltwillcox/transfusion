@@ -7,6 +7,9 @@
 # and the like - stay as they are.
 
 
+msgid  %N name  %F file or folder  %D its folder  %I info-hash  %Z size
+msgstr %N názov  %F súbor alebo priečinok  %D jeho priečinok  %I info-hash  %Z veľkosť
+
 msgid  Active
 msgstr Aktívne
 
@@ -31,8 +34,14 @@ msgstr Pridať torrent (alebo len vložiť magnet)
 msgid  Add on ice (paused)
 msgstr Pridať k ľadu (pozastavený)
 
+msgid  Add the .torrent files that land in:
+msgstr Pridať súbory .torrent, ktoré prídu do:
+
 msgid  Add Torrent
 msgstr Pridanie torrentu
+
+msgid  Added .torrent files are renamed to .torrent.added
+msgstr Pridané súbory .torrent sa premenujú na .torrent.added
 
 msgid  Added {name}
 msgstr Pridané {name}
@@ -81,6 +90,15 @@ msgstr Pýtať sa
 
 msgid  Automatic ({language})
 msgstr Automaticky ({language})
+
+msgid  Automation
+msgstr Automatizácia
+
+msgid  Automation saved
+msgstr Automatizácia uložená
+
+msgid  Automation: move when done, watch folder, command
+msgstr Automatizácia: presun po dokončení, sledovaný priečinok, príkaz
 
 msgid  Background
 msgstr Pozadie
@@ -321,6 +339,9 @@ msgstr Jazyk
 msgid  last {seconds} s
 msgstr posledných {seconds} s
 
+msgid  Leave it where it is
+msgstr Nechať tam, kde je
+
 msgid  Limits
 msgstr Limity
 
@@ -420,6 +441,9 @@ msgstr bez miesta
 msgid  No torrents here
 msgstr Žiadne torrenty
 
+msgid  No watch folder
+msgstr Žiadny sledovaný priečinok
+
 msgid  none
 msgstr žiadne
 
@@ -437,6 +461,9 @@ msgstr Neuložené: chýba priečinok pre nastavenia (je nastavené HOME?)
 
 msgid  Not working
 msgstr Nefunguje
+
+msgid  Nothing
+msgstr Nič
 
 msgid  Nothing selected
 msgstr Nič nevybraté
@@ -580,6 +607,9 @@ msgstr Spustiť
 
 msgid  Saturday
 msgstr Sobota
+
+msgid  Save
+msgstr Uložiť
 
 msgid  Save path
 msgstr Priečinok
@@ -763,6 +793,12 @@ msgstr Pracovné dni
 
 msgid  Weekends
 msgstr Víkendy
+
+msgid  When a download finishes, move it to:
+msgstr Po dokončení sťahovania ho presunúť do:
+
+msgid  When a download finishes, run:
+msgstr Po dokončení sťahovania spustiť:
 
 msgid  Working
 msgstr Funguje

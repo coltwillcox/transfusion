@@ -7,6 +7,9 @@
 # and the like - stay as they are.
 
 
+msgid  %N name  %F file or folder  %D its folder  %I info-hash  %Z size
+msgstr %N název  %F soubor nebo složka  %D jeho složka  %I info-hash  %Z velikost
+
 msgid  Active
 msgstr Aktivní
 
@@ -31,8 +34,14 @@ msgstr Přidat torrent (nebo jen vložit magnet)
 msgid  Add on ice (paused)
 msgstr Přidat k ledu (pozastavený)
 
+msgid  Add the .torrent files that land in:
+msgstr Přidat soubory .torrent, které přijdou do:
+
 msgid  Add Torrent
 msgstr Přidání torrentu
+
+msgid  Added .torrent files are renamed to .torrent.added
+msgstr Přidané soubory .torrent se přejmenují na .torrent.added
 
 msgid  Added {name}
 msgstr Přidáno {name}
@@ -81,6 +90,15 @@ msgstr Ptát se
 
 msgid  Automatic ({language})
 msgstr Automaticky ({language})
+
+msgid  Automation
+msgstr Automatizace
+
+msgid  Automation saved
+msgstr Automatizace uložena
+
+msgid  Automation: move when done, watch folder, command
+msgstr Automatizace: přesun po dokončení, sledovaná složka, příkaz
 
 msgid  Background
 msgstr Pozadí
@@ -321,6 +339,9 @@ msgstr Jazyk
 msgid  last {seconds} s
 msgstr posledních {seconds} s
 
+msgid  Leave it where it is
+msgstr Nechat, kde je
+
 msgid  Limits
 msgstr Limity
 
@@ -420,6 +441,9 @@ msgstr bez místa
 msgid  No torrents here
 msgstr Žádné torrenty
 
+msgid  No watch folder
+msgstr Žádná sledovaná složka
+
 msgid  none
 msgstr žádné
 
@@ -437,6 +461,9 @@ msgstr Neuloženo: chybí složka pro nastavení (je nastaven HOME?)
 
 msgid  Not working
 msgstr Nefunguje
+
+msgid  Nothing
+msgstr Nic
 
 msgid  Nothing selected
 msgstr Nic nevybráno
@@ -580,6 +607,9 @@ msgstr Spustit
 
 msgid  Saturday
 msgstr Sobota
+
+msgid  Save
+msgstr Uložit
 
 msgid  Save path
 msgstr Složka
@@ -763,6 +793,12 @@ msgstr Pracovní dny
 
 msgid  Weekends
 msgstr Víkendy
+
+msgid  When a download finishes, move it to:
+msgstr Po dokončení stahování ho přesunout do:
+
+msgid  When a download finishes, run:
+msgstr Po dokončení stahování spustit:
 
 msgid  Working
 msgstr Funguje

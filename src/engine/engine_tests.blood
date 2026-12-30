@@ -728,3 +728,196 @@ test "the donor card counts upward, keeps the best speeds, and lasts between run
     }
 }
 }
+
+test "a command line names a torrent through quoted variables, or quoted values on Windows" {
+    let values: Vec<str> = ["it's \"x\" $$HOME", "/dl/a", "/dl", "abcd", "42"]
+    let (line, env) = transfusion.model.hook_line("notify-send %N; ls %F %D %I %Z 100%% %Q", values, false)
+    assert line == "notify-send \"$$TRANSFUSION_NAME\"; ls \"$$TRANSFUSION_PATH\" \"$$TRANSFUSION_DIR\" \"$$TRANSFUSION_HASH\" \"$$TRANSFUSION_SIZE\" 100% %Q"
+    assert env == ["TRANSFUSION_NAME=it's \"x\" $$HOME", "TRANSFUSION_PATH=/dl/a", "TRANSFUSION_DIR=/dl", "TRANSFUSION_HASH=abcd", "TRANSFUSION_SIZE=42"]
+    // In cmd, the value itself, without what would end the quotes or expand.
+    let (win, _) = transfusion.model.hook_line("echo %N", ["50% \"off\" & more", "", "", "", ""], true)
+    assert win == "echo \"50 off & more\""
+    // A % at the very end stays.
+    assert transfusion.model.hook_line("x %", values, false).0 == "x %"
+}
+
+test "moving a torrent's files: a rename, nothing overwritten, nothing missing is fine" {
+    provide { std.sys.Host } {
+    provide { std.sys.MemFs } {
+        std.sys.Fs.make_dir_all("/dl/show/s1")?
+        std.sys.Fs.write("/dl/show/s1/e1.mkv", [1u8, 2u8])?
+        std.sys.Fs.write("/dl/movie.bin", [3u8])?
+        assert move_files("/dl", "/done/tv", "show") == ""
+        assert std.sys.Fs.read("/done/tv/show/s1/e1.mkv")? == [1u8, 2u8]
+        assert !std.sys.Fs.exists("/dl/show")?
+        // Something by that name is there already: it stays, and so does ours.
+        std.sys.Fs.write("/done/movie.bin", [9u8])?
+        assert move_files("/dl", "/done", "movie.bin").starts_with("/done/movie.bin")
+        assert std.sys.Fs.read("/dl/movie.bin")? == [3u8] && std.sys.Fs.read("/done/movie.bin")? == [9u8]
+        // A file never made (all of it skipped) has nothing to move.
+        assert move_files("/dl", "/done", "ghost.bin") == ""
+    }
+    }
+}
+
+test "a finished download moves, then its command goes to a worker" {
+    provide { std.sys.Host } {
+    provide { std.sys.MemFs, std.tasks.Tasks.Deterministic } {
+        let all = content()
+        std.sys.Fs.write("/t.torrent", torrent_bytes(all))?
+        std.sys.Fs.create_dir("/dl")?
+        std.sys.Fs.write("/dl/movie.bin", all)?
+        let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
+        defer std.sync.Channel.release(move jobs)
+        let answers: std.sync.Channel<Answer> = std.sync.Channel.unbounded()
+        defer std.sync.Channel.release(move answers)
+        let e = engine()
+        e.env = ["HOME=/home/ada"]
+        e.apply(.SetAutomation(transfusion.model.Automation { move_to: "~/done", run: "notify-send %N" }), jobs)
+        e.apply(.Add { source: "/t.torrent", save_path: "/dl", paused: false }, jobs)
+        settle(mut e, jobs, answers)
+        // Complete when it was added: not "just finished", so it stays put.
+        let got: Vec<Job> = []
+        let _ = jobs.drain(mut got)
+        for j in got { assert j.url != MOVE && j.url != RUN }
+        // As if the last piece had just come in.
+        e.items[0].completed_sent = false
+        e.tick(jobs, answers)
+        got = []
+        let _ = jobs.drain(mut got)
+        let moves: Vec<Job> = []
+        for j in got { if j.url == MOVE { moves.push(j.clone()) } }
+        assert moves.len() == 1
+        assert moves[0].from == "/dl" && moves[0].to == "/home/ada/done" && moves[0].name == "movie.bin"
+        assert e.items[0].moving_to == "/home/ada/done"
+        // What a worker does with it, and its answer.
+        assert move_files(moves[0].from, moves[0].to, moves[0].name) == ""
+        let _ = answers.send(Answer { torrent: e.items[0].id, url: MOVE, event: .Regular, resp: transfusion.tracker.Response {}, error: "" })
+        e.tick(jobs, answers)
+        assert e.items[0].dir == "/home/ada/done" && e.items[0].session.dir == "/home/ada/done" && e.items[0].moving_to == ""
+        assert std.sys.Fs.read("/home/ada/done/movie.bin")? == all
+        got = []
+        let _ = jobs.drain(mut got)
+        let runs: Vec<Job> = []
+        for j in got { if j.url == RUN { runs.push(j.clone()) } }
+        assert runs.len() == 1
+        assert runs[0].line == "notify-send \"$$TRANSFUSION_NAME\"" && runs[0].from == "/home/ada/done"
+        assert runs[0].env.contains("HOME=/home/ada") && runs[0].env.contains("TRANSFUSION_PATH=/home/ada/done/movie.bin")
+        // A command that would not start is said, once.
+        let _ = answers.send(Answer { torrent: e.items[0].id, url: RUN, event: .Regular, resp: transfusion.tracker.Response {}, error: "No such file or directory" })
+        e.tick(jobs, answers)
+        assert e.snapshot().totals.notices == 1 && e.snapshot().totals.notice == "The command for movie.bin did not start: No such file or directory"
+        // A move that failed leaves it where it was, said, and still runs the command.
+        e.items[0].completed_sent = false
+        e.automation.move_to = "/elsewhere"
+        e.tick(jobs, answers)
+        let _ = answers.send(Answer { torrent: e.items[0].id, url: MOVE, event: .Regular, resp: transfusion.tracker.Response {}, error: "/elsewhere: Permission denied" })
+        got = []
+        let _ = jobs.drain(mut got)
+        e.tick(jobs, answers)
+        assert e.items[0].dir == "/home/ada/done" && e.snapshot().totals.notice == "Could not move movie.bin: /elsewhere: Permission denied"
+        got = []
+        let _ = jobs.drain(mut got)
+        let ran = false
+        for j in got { if j.url == RUN { ran = true } }
+        assert ran
+        jobs.close()
+        answers.close()
+    }
+    }
+}
+
+test "the watch folder adds .torrent files once their size holds, then renames them" {
+    provide { std.sys.Host } {
+    provide { std.sys.MemFs, std.tasks.Tasks.Deterministic } {
+        let all = content()
+        std.sys.Fs.make_dir_all("/watch")?
+        std.sys.Fs.write("/watch/Movie.TORRENT", torrent_bytes(all))?
+        std.sys.Fs.write("/watch/junk.torrent", [110u8, 111u8, 116u8, 32u8, 105u8, 116u8])?
+        std.sys.Fs.write("/watch/notes.txt", [1u8])?
+        let e = engine()
+        e.automation.watch = "/watch"
+        e.look_in_watch()
+        // The first look only sees them: a file may still be coming in.
+        assert e.items.len() == 0
+        e.look_in_watch()
+        assert e.items.len() == 2
+        assert e.items[0].t.name == "movie.bin" && e.items[0].dir == "/home/ada/Downloads"
+        assert e.items[1].error.starts_with("not a torrent")
+        assert std.sys.Fs.exists("/watch/Movie.TORRENT.added")? && std.sys.Fs.exists("/watch/junk.torrent.invalid")?
+        assert std.sys.Fs.exists("/watch/notes.txt")?
+        e.look_in_watch()
+        e.look_in_watch()
+        assert e.items.len() == 2
+        // A folder that is not there is said once.
+        e.automation.watch = "/gone"
+        e.look_in_watch()
+        e.look_in_watch()
+        assert e.notices == 1 && e.notice.starts_with("Watch folder /gone")
+    }
+    }
+}
+
+test "a command really starts, in its folder, with its variables" {
+    if std.os.target() is .Windows { return }
+    provide { std.sys.Host } {
+        let tmp = std.r#test.TempDir.with_prefix("transfusion-run")?
+        let dir = tmp.path()
+        let (line, vars) = transfusion.model.hook_line("printf '%%s|%%s' %N \"$$(pwd)\" > got.txt", ["it's \"x\" $$(touch injected); touch injected2", "", "", "", ""], false)
+        let env: Vec<str> = ["PATH=/usr/bin:/bin"]
+        for v in vars { env.push(v.clone()) }
+        assert run_line(line, dir, env) == ""
+        let file = std.path.join(dir, "got.txt")
+        let until = std.sys.Clock.now() + 5_000_000_000
+        let text = ""
+        while std.sys.Clock.now() < until {
+            text = std.sys.Fs.read_text(file) ?? ""
+            if text.contains("|") { break }
+            let _ = transfusion.net.raw_wait([], 20_000_000) ?? []
+        }
+        let real = std.sys.Fs.resolve(dir) ?? dir.clone()
+        assert text == "it's \"x\" $$(touch injected); touch injected2|$real"
+        // The name was only ever text: nothing in it ran.
+        assert !(std.sys.Fs.exists(std.path.join(dir, "injected")) ?? true)
+        assert !(std.sys.Fs.exists(std.path.join(dir, "injected2")) ?? true)
+        // A folder that is not there: it does not start, and says why.
+        assert run_line("true", std.path.join(dir, "missing"), env) != ""
+        std.r#test.TempDir.close(move tmp)?
+    }
+}
+
+test "a worker moves files and starts commands, answering each" {
+    if std.os.target() is .Windows { return }
+    provide { std.sys.Host, std.tasks.PoolTasks } {
+    provide { transfusion.tracker.Ipv4First, http.ClientFetch(transfusion.tracker.fetch_config()) } {
+        let tmp = std.r#test.TempDir.with_prefix("transfusion-worker")?
+        let dir = tmp.path()
+        let from = std.path.join(dir, "dl")
+        let to = std.path.join(dir, "done")
+        std.sys.Fs.make_dir_all(from) ?? ()
+        std.sys.Fs.write(std.path.join(from, "movie.bin"), [7u8]) ?? ()
+        let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
+        defer std.sync.Channel.release(move jobs)
+        let answers: std.sync.Channel<Answer> = std.sync.Channel.unbounded()
+        defer std.sync.Channel.release(move answers)
+        let req = transfusion.tracker.Request { info_hash: [0u8; 20], peer_id: [0u8; 20], port: 0, left: 0 }
+        let _ = jobs.send(Job { torrent: 1, url: MOVE, req: req.clone(), from: from.clone(), to: to.clone(), name: "movie.bin" })
+        let _ = jobs.send(Job { torrent: 1, url: RUN, req: req.clone(), from: to.clone(), line: "true", env: ["PATH=/usr/bin:/bin"] })
+        let _ = jobs.send(Job { torrent: 2, url: RUN, req: req.clone(), from: std.path.join(dir, "missing"), line: "true", env: [] })
+        jobs.close()
+        scope {
+            let w = fork { worker(jobs, answers) }
+            std.tasks.Task.join_ok(move w)
+        }
+        let got: Vec<Answer> = []
+        let _ = answers.drain(mut got)
+        assert got.len() == 3
+        assert got[0].url == MOVE && got[0].error == ""
+        assert got[1].url == RUN && got[1].error == ""
+        assert got[2].url == RUN && got[2].torrent == 2 && got[2].error != ""
+        assert (std.sys.Fs.read(std.path.join(to, "movie.bin")) ?? []) == [7u8]
+        answers.close()
+        std.r#test.TempDir.close(move tmp) ?? ()
+    }
+    }
+}

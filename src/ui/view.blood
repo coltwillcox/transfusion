@@ -133,6 +133,7 @@ pub fn App.draw(mut app: App, mut f: batatui.Frame) {
         .Remove => app.draw_remove(mut f, area),
         .Help => app.draw_help(mut f, area),
         .Limits => app.draw_limits(mut f, area),
+        .Automation => app.draw_automation(mut f, area),
         .Palette => app.draw_palette(mut f, area),
         .Options => app.draw_options(mut f, area),
         .Columns => app.draw_columns(mut f, area),
@@ -685,7 +686,7 @@ pub fn App.draw_remove(app: App, mut f: batatui.Frame, area: batatui.Rect) {
     f.render_widget(app.keys_line(["Enter", "Remove", "Tab", "Toggle files", "Esc", "Cancel"]), inner.row(inner.h - 1))
 }
 
-pub const HELP_KEYS: [str; 50] = [
+pub const HELP_KEYS: [str; 52] = [
     "Ctrl+P", "Commands: every action, filter, tab and sort",
     "F2  a  paste", "Add a torrent (or just paste a magnet)",
     "F4  p", "Pause (on ice)",
@@ -697,6 +698,7 @@ pub const HELP_KEYS: [str; 50] = [
     "Home End  g G", "First / last",
     "Tab  Shift+Tab", "Switch between filters, transfers and details",
     "Ctrl+S  /", "Find by name; Enter keeps it, Esc clears",
+    "F7", "Automation: move when done, watch folder, command",
     "F9", "Speed limits (normal and alternative)",
     "F11", "Options: theme, background, hints, removing",
     "C  right-click header", "Columns: show, hide and order",
@@ -753,6 +755,29 @@ pub fn App.draw_limits(app: App, mut f: batatui.Frame, area: batatui.Rect) {
         batatui.span(" ▸", batatui.fg(app.p.muted)),
     ]), days_row)
     f.render_widget(app.keys_line(["Enter", "Apply", "Tab", "Next", "Esc", "Cancel"]), inner.row(inner.h - 1))
+}
+
+/// The Automation dialog's labels and what an empty field means, in its order.
+pub const AUTO_LABELS: [str; 3] = ["When a download finishes, move it to:", "Add the .torrent files that land in:", "When a download finishes, run:"]
+pub const AUTO_EMPTY: [str; 3] = ["Leave it where it is", "No watch folder", "Nothing"]
+
+/// The Automation dialog's notes under the fields.
+pub const AUTO_NOTES: [str; 2] = ["%N name  %F file or folder  %D its folder  %I info-hash  %Z size", "Added .torrent files are renamed to .torrent.added"]
+
+pub fn App.draw_automation(app: App, mut f: batatui.Frame, area: batatui.Rect) {
+    // As wide as the language's longest line needs.
+    let w: u64 = 76
+    for x in AUTO_LABELS { w = std.num.max(w, batatui.width(app.t(x)) + 4) }
+    for x in AUTO_NOTES { w = std.num.max(w, batatui.width(app.t(x)) + 4) }
+    let inner = app.dialog_box(mut f, "Automation", centered(area, w, 15))
+    if inner.h < 12 { return }
+    for k in 0..3 {
+        f.render_widget(batatui.span(app.t(AUTO_LABELS[k]), if app.auto_field == k { bold(app.p.highlight) } else { batatui.fg(app.p.info) }), inner.row(k * 3))
+        app.input(mut f, inner.row(k * 3 + 1), app.auto_inputs[k], AUTO_EMPTY[k], app.auto_field == k)
+    }
+    f.render_widget(batatui.span(app.t(AUTO_NOTES[0]), batatui.fg(app.p.muted)), inner.row(8))
+    f.render_widget(batatui.span(app.t(AUTO_NOTES[1]), batatui.fg(app.p.muted)), inner.row(10))
+    f.render_widget(app.keys_line(["Enter", "Save", "Tab", "Next field", "Esc", "Cancel"]), inner.row(inner.h - 1))
 }
 
 /// `text` with the bytes at `at` (match positions) in bold accent.

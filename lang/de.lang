@@ -7,6 +7,9 @@
 # and the like - stay as they are.
 
 
+msgid  %N name  %F file or folder  %D its folder  %I info-hash  %Z size
+msgstr %N Name  %F Datei oder Ordner  %D dessen Ordner  %I Info-Hash  %Z Größe
+
 msgid  Active
 msgstr Aktiv
 
@@ -31,8 +34,14 @@ msgstr Torrent hinzufügen (oder einfach einen Magnet einfügen)
 msgid  Add on ice (paused)
 msgstr Auf Eis hinzufügen (pausiert)
 
+msgid  Add the .torrent files that land in:
+msgstr Die .torrent-Dateien hinzufügen, die hier landen:
+
 msgid  Add Torrent
 msgstr Torrent hinzufügen
+
+msgid  Added .torrent files are renamed to .torrent.added
+msgstr Hinzugefügte .torrent-Dateien werden in .torrent.added umbenannt
 
 msgid  Added {name}
 msgstr {name} hinzugefügt
@@ -81,6 +90,15 @@ msgstr Fragen
 
 msgid  Automatic ({language})
 msgstr Automatisch ({language})
+
+msgid  Automation
+msgstr Automatisierung
+
+msgid  Automation saved
+msgstr Automatisierung gespeichert
+
+msgid  Automation: move when done, watch folder, command
+msgstr Automatisierung: nach dem Download verschieben, überwachter Ordner, Befehl
 
 msgid  Background
 msgstr Hintergrund
@@ -320,6 +338,9 @@ msgstr Sprache
 msgid  last {seconds} s
 msgstr letzte {seconds} s
 
+msgid  Leave it where it is
+msgstr Dort lassen, wo er ist
+
 msgid  Limits
 msgstr Limits
 
@@ -419,6 +440,9 @@ msgstr kein Platz
 msgid  No torrents here
 msgstr Hier sind keine Torrents
 
+msgid  No watch folder
+msgstr Kein überwachter Ordner
+
 msgid  none
 msgstr keins
 
@@ -436,6 +460,9 @@ msgstr Nicht gespeichert: kein Ordner für Einstellungen (ist HOME gesetzt?)
 
 msgid  Not working
 msgstr Funktioniert nicht
+
+msgid  Nothing
+msgstr Nichts
 
 msgid  Nothing selected
 msgstr Nichts ausgewählt
@@ -578,6 +605,9 @@ msgstr Ausführen
 
 msgid  Saturday
 msgstr Samstag
+
+msgid  Save
+msgstr Speichern
 
 msgid  Save path
 msgstr Speicherort
@@ -761,6 +791,12 @@ msgstr Werktags
 
 msgid  Weekends
 msgstr Am Wochenende
+
+msgid  When a download finishes, move it to:
+msgstr Nach einem fertigen Download verschieben nach:
+
+msgid  When a download finishes, run:
+msgstr Nach einem fertigen Download ausführen:
 
 msgid  Working
 msgstr Funktioniert

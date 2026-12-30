@@ -7,6 +7,9 @@
 # and the like - stay as they are.
 
 
+msgid  %N name  %F file or folder  %D its folder  %I info-hash  %Z size
+msgstr %N ad  %F dosya veya klasör  %D bulunduğu klasör  %I bilgi özeti  %Z boyut
+
 msgid  Active
 msgstr Etkin
 
@@ -31,8 +34,14 @@ msgstr Torrent ekle (ya da bir magnet yapıştır)
 msgid  Add on ice (paused)
 msgstr Buzda ekle (duraklatılmış)
 
+msgid  Add the .torrent files that land in:
+msgstr Şuraya gelen .torrent dosyalarını ekle:
+
 msgid  Add Torrent
 msgstr Torrent ekle
+
+msgid  Added .torrent files are renamed to .torrent.added
+msgstr Eklenen .torrent dosyaları .torrent.added olarak yeniden adlandırılır
 
 msgid  Added {name}
 msgstr Eklendi: {name}
@@ -81,6 +90,15 @@ msgstr Sor
 
 msgid  Automatic ({language})
 msgstr Otomatik ({language})
+
+msgid  Automation
+msgstr Otomasyon
+
+msgid  Automation saved
+msgstr Otomasyon kaydedildi
+
+msgid  Automation: move when done, watch folder, command
+msgstr Otomasyon: bitince taşı, izlenen klasör, komut
 
 msgid  Background
 msgstr Arka plan
@@ -320,6 +338,9 @@ msgstr Dil
 msgid  last {seconds} s
 msgstr son {seconds} sn
 
+msgid  Leave it where it is
+msgstr Olduğu yerde bırak
+
 msgid  Limits
 msgstr Sınırlar
 
@@ -419,6 +440,9 @@ msgstr yer yok
 msgid  No torrents here
 msgstr Burada torrent yok
 
+msgid  No watch folder
+msgstr İzlenen klasör yok
+
 msgid  none
 msgstr yok
 
@@ -436,6 +460,9 @@ msgstr Kaydedilmedi: ayarlar için klasör yok (HOME ayarlı mı?)
 
 msgid  Not working
 msgstr Çalışmıyor
+
+msgid  Nothing
+msgstr Hiçbir şey
 
 msgid  Nothing selected
 msgstr Hiçbir şey seçilmedi
@@ -578,6 +605,9 @@ msgstr Çalıştır
 
 msgid  Saturday
 msgstr Cumartesi
+
+msgid  Save
+msgstr Kaydet
 
 msgid  Save path
 msgstr Klasör
@@ -761,6 +791,12 @@ msgstr Hafta içi
 
 msgid  Weekends
 msgstr Hafta sonu
+
+msgid  When a download finishes, move it to:
+msgstr Bir indirme bitince şuraya taşı:
+
+msgid  When a download finishes, run:
+msgstr Bir indirme bitince çalıştır:
 
 msgid  Working
 msgstr Çalışıyor

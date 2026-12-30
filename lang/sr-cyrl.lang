@@ -8,6 +8,9 @@
 # sr-cyrl.lang is made from this file by tools/lang.py: change this one.
 
 
+msgid  %N name  %F file or folder  %D its folder  %I info-hash  %Z size
+msgstr %N име  %F фајл или фасцикла  %D фасцикла у којој је  %I хеш  %Z величина
+
 msgid  Active
 msgstr Активни
 
@@ -32,8 +35,14 @@ msgstr Додај торент (или само налепи магнет)
 msgid  Add on ice (paused)
 msgstr Додај на лед (паузиран)
 
+msgid  Add the .torrent files that land in:
+msgstr Додај .torrent фајлове који стигну у:
+
 msgid  Add Torrent
 msgstr Додавање торента
+
+msgid  Added .torrent files are renamed to .torrent.added
+msgstr Додати .torrent фајлови се преименују у .torrent.added
 
 msgid  Added {name}
 msgstr Додат {name}
@@ -82,6 +91,15 @@ msgstr Питај
 
 msgid  Automatic ({language})
 msgstr Аутоматски ({language})
+
+msgid  Automation
+msgstr Аутоматизација
+
+msgid  Automation saved
+msgstr Аутоматизација сачувана
+
+msgid  Automation: move when done, watch folder, command
+msgstr Аутоматизација: премештање по завршетку, праћена фасцикла, команда
 
 msgid  Background
 msgstr Позадина
@@ -322,6 +340,9 @@ msgstr Језик
 msgid  last {seconds} s
 msgstr последњих {seconds} с
 
+msgid  Leave it where it is
+msgstr Остави где јесте
+
 msgid  Limits
 msgstr Ограничења
 
@@ -421,6 +442,9 @@ msgstr нема места
 msgid  No torrents here
 msgstr Овде нема торената
 
+msgid  No watch folder
+msgstr Без праћене фасцикле
+
 msgid  none
 msgstr без
 
@@ -438,6 +462,9 @@ msgstr Не чува се: нема фасцикле за подешавања (
 
 msgid  Not working
 msgstr Не ради
+
+msgid  Nothing
+msgstr Ништа
 
 msgid  Nothing selected
 msgstr Ништа није изабрано
@@ -581,6 +608,9 @@ msgstr Покрени
 
 msgid  Saturday
 msgstr Субота
+
+msgid  Save
+msgstr Сачувај
 
 msgid  Save path
 msgstr Путања
@@ -764,6 +794,12 @@ msgstr Радним данима
 
 msgid  Weekends
 msgstr Викендом
+
+msgid  When a download finishes, move it to:
+msgstr Кад се преузимање заврши, премести га у:
+
+msgid  When a download finishes, run:
+msgstr Кад се преузимање заврши, покрени:
 
 msgid  Working
 msgstr Ради

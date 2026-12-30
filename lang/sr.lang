@@ -8,6 +8,9 @@
 # sr-cyrl.lang is made from this file by tools/lang.py: change this one.
 
 
+msgid  %N name  %F file or folder  %D its folder  %I info-hash  %Z size
+msgstr %N ime  %F fajl ili fascikla  %D fascikla u kojoj je  %I heš  %Z veličina
+
 msgid  Active
 msgstr Aktivni
 
@@ -32,8 +35,14 @@ msgstr Dodaj torent (ili samo nalepi magnet)
 msgid  Add on ice (paused)
 msgstr Dodaj na led (pauziran)
 
+msgid  Add the .torrent files that land in:
+msgstr Dodaj .torrent fajlove koji stignu u:
+
 msgid  Add Torrent
 msgstr Dodavanje torenta
+
+msgid  Added .torrent files are renamed to .torrent.added
+msgstr Dodati .torrent fajlovi se preimenuju u .torrent.added
 
 msgid  Added {name}
 msgstr Dodat {name}
@@ -82,6 +91,15 @@ msgstr Pitaj
 
 msgid  Automatic ({language})
 msgstr Automatski ({language})
+
+msgid  Automation
+msgstr Automatizacija
+
+msgid  Automation saved
+msgstr Automatizacija sačuvana
+
+msgid  Automation: move when done, watch folder, command
+msgstr Automatizacija: premeštanje po završetku, praćena fascikla, komanda
 
 msgid  Background
 msgstr Pozadina
@@ -322,6 +340,9 @@ msgstr Jezik
 msgid  last {seconds} s
 msgstr poslednjih {seconds} s
 
+msgid  Leave it where it is
+msgstr Ostavi gde jeste
+
 msgid  Limits
 msgstr Ograničenja
 
@@ -421,6 +442,9 @@ msgstr nema mesta
 msgid  No torrents here
 msgstr Ovde nema torenata
 
+msgid  No watch folder
+msgstr Bez praćene fascikle
+
 msgid  none
 msgstr bez
 
@@ -438,6 +462,9 @@ msgstr Ne čuva se: nema fascikle za podešavanja (da li je HOME postavljen?)
 
 msgid  Not working
 msgstr Ne radi
+
+msgid  Nothing
+msgstr Ništa
 
 msgid  Nothing selected
 msgstr Ništa nije izabrano
@@ -581,6 +608,9 @@ msgstr Pokreni
 
 msgid  Saturday
 msgstr Subota
+
+msgid  Save
+msgstr Sačuvaj
 
 msgid  Save path
 msgstr Putanja
@@ -764,6 +794,12 @@ msgstr Radnim danima
 
 msgid  Weekends
 msgstr Vikendom
+
+msgid  When a download finishes, move it to:
+msgstr Kad se preuzimanje završi, premesti ga u:
+
+msgid  When a download finishes, run:
+msgstr Kad se preuzimanje završi, pokreni:
 
 msgid  Working
 msgstr Radi

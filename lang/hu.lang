@@ -7,6 +7,9 @@
 # and the like - stay as they are.
 
 
+msgid  %N name  %F file or folder  %D its folder  %I info-hash  %Z size
+msgstr %N név  %F fájl vagy mappa  %D a mappája  %I info-hash  %Z méret
+
 msgid  Active
 msgstr Aktív
 
@@ -31,8 +34,14 @@ msgstr Torrent hozzáadása (vagy egy magnet beillesztése)
 msgid  Add on ice (paused)
 msgstr Hozzáadás jégre (szüneteltetve)
 
+msgid  Add the .torrent files that land in:
+msgstr Az ide érkező .torrent fájlok hozzáadása:
+
 msgid  Add Torrent
 msgstr Torrent hozzáadása
+
+msgid  Added .torrent files are renamed to .torrent.added
+msgstr A hozzáadott .torrent fájlok új neve .torrent.added
 
 msgid  Added {name}
 msgstr Hozzáadva: {name}
@@ -81,6 +90,15 @@ msgstr Kérdez
 
 msgid  Automatic ({language})
 msgstr Automatikus ({language})
+
+msgid  Automation
+msgstr Automatizálás
+
+msgid  Automation saved
+msgstr Automatizálás mentve
+
+msgid  Automation: move when done, watch folder, command
+msgstr Automatizálás: áthelyezés befejezéskor, figyelt mappa, parancs
 
 msgid  Background
 msgstr Háttér
@@ -320,6 +338,9 @@ msgstr Nyelv
 msgid  last {seconds} s
 msgstr utolsó {seconds} mp
 
+msgid  Leave it where it is
+msgstr Maradjon a helyén
+
 msgid  Limits
 msgstr Korlátok
 
@@ -419,6 +440,9 @@ msgstr nincs hely
 msgid  No torrents here
 msgstr Itt nincs torrent
 
+msgid  No watch folder
+msgstr Nincs figyelt mappa
+
 msgid  none
 msgstr nincs
 
@@ -436,6 +460,9 @@ msgstr Nincs mentve: nincs mappa a beállításoknak (be van állítva a HOME?)
 
 msgid  Not working
 msgstr Nem működik
+
+msgid  Nothing
+msgstr Semmi
 
 msgid  Nothing selected
 msgstr Nincs kijelölés
@@ -578,6 +605,9 @@ msgstr Futtatás
 
 msgid  Saturday
 msgstr Szombat
+
+msgid  Save
+msgstr Mentés
 
 msgid  Save path
 msgstr Mappa
@@ -761,6 +791,12 @@ msgstr Hétköznap
 
 msgid  Weekends
 msgstr Hétvégén
+
+msgid  When a download finishes, move it to:
+msgstr Ha egy letöltés befejeződik, áthelyezés ide:
+
+msgid  When a download finishes, run:
+msgstr Ha egy letöltés befejeződik, futtatás:
 
 msgid  Working
 msgstr Működik

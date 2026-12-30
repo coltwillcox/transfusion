@@ -7,6 +7,9 @@
 # and the like - stay as they are.
 
 
+msgid  %N name  %F file or folder  %D its folder  %I info-hash  %Z size
+msgstr %N име  %F файл или папка  %D папката му  %I хеш  %Z размер
+
 msgid  Active
 msgstr Активни
 
@@ -31,8 +34,14 @@ msgstr Добави торент (или просто постави магни�
 msgid  Add on ice (paused)
 msgstr Добави на лед (на пауза)
 
+msgid  Add the .torrent files that land in:
+msgstr Добавяй .torrent файловете, които попаднат в:
+
 msgid  Add Torrent
 msgstr Добавяне на торент
+
+msgid  Added .torrent files are renamed to .torrent.added
+msgstr Добавените .torrent файлове се преименуват на .torrent.added
 
 msgid  Added {name}
 msgstr Добавен: {name}
@@ -81,6 +90,15 @@ msgstr Питай
 
 msgid  Automatic ({language})
 msgstr Автоматично ({language})
+
+msgid  Automation
+msgstr Автоматизация
+
+msgid  Automation saved
+msgstr Автоматизацията е запазена
+
+msgid  Automation: move when done, watch folder, command
+msgstr Автоматизация: преместване при край, следена папка, команда
 
 msgid  Background
 msgstr Фон
@@ -320,6 +338,9 @@ msgstr Език
 msgid  last {seconds} s
 msgstr последни {seconds} s
 
+msgid  Leave it where it is
+msgstr Остави го, където е
+
 msgid  Limits
 msgstr Ограничения
 
@@ -419,6 +440,9 @@ msgstr няма място
 msgid  No torrents here
 msgstr Тук няма торенти
 
+msgid  No watch folder
+msgstr Без следена папка
+
 msgid  none
 msgstr няма
 
@@ -436,6 +460,9 @@ msgstr Не е запазено: няма папка за настройки (з
 
 msgid  Not working
 msgstr Не работи
+
+msgid  Nothing
+msgstr Нищо
 
 msgid  Nothing selected
 msgstr Нищо не е избрано
@@ -578,6 +605,9 @@ msgstr Изпълни
 
 msgid  Saturday
 msgstr Събота
+
+msgid  Save
+msgstr Запази
 
 msgid  Save path
 msgstr Папка
@@ -761,6 +791,12 @@ msgstr Делнични дни
 
 msgid  Weekends
 msgstr Почивни дни
+
+msgid  When a download finishes, move it to:
+msgstr Когато изтеглянето приключи, премести го в:
+
+msgid  When a download finishes, run:
+msgstr Когато изтеглянето приключи, изпълни:
 
 msgid  Working
 msgstr Работи

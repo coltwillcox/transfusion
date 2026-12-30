@@ -132,3 +132,13 @@ test "the progress style round-trips, and an unknown one is reported" {
     let l = decode("[ui]\nprogress = \"donut\"\n")
     assert l.settings.blood_bags && l.problems == ["ui.progress must be \"bag\" or \"bar\""]
 }
+
+test "the automation settings round-trip, and a wrong one is reported" {
+    let s = decode(encode(Settings { move_done_to: "~/Done", run_when_done: "notify-send \"%N\"", watch_folder: "C:\\Torrents" })).settings
+    assert s.move_done_to == "~/Done" && s.run_when_done == "notify-send \"%N\"" && s.watch_folder == "C:\\Torrents"
+    let d = decode(encode(Settings {})).settings
+    assert d.move_done_to == "" && d.run_when_done == "" && d.watch_folder == ""
+    let l = decode("[automation]\nwatch_folder = 3\n")
+    assert l.problems == ["automation.watch_folder must be text"]
+    assert decode("automation = 1\n").problems == ["automation must be a table"]
+}

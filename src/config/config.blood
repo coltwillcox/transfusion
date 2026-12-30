@@ -35,6 +35,11 @@ pub struct Settings {
     pub schedule_from: str = "08:00",
     pub schedule_to: str = "20:00",
     pub schedule_days: str = "every",
+    /// A finished download's folder and command, and the folder watched for
+    /// .torrent files; "" for none.
+    pub move_done_to: str = "",
+    pub run_when_done: str = "",
+    pub watch_folder: str = "",
 }
 
 /// Settings as read, and what could not be used.
@@ -128,6 +133,23 @@ pub fn decode(text: str) -> Loaded {
             }
         } else {
             out.problems.push("schedule must be a table")
+        }
+    }
+    if doc.get("automation") is .Some(q) {
+        if q is .Table { .. } {
+            for key in ["move_done_to", "run_when_done", "watch_folder"] {
+                match q.get(key) {
+                    .Some(.Str { v }) => {
+                        if key == "move_done_to" { out.settings.move_done_to = v.clone() }
+                        else if key == "run_when_done" { out.settings.run_when_done = v.clone() }
+                        else { out.settings.watch_folder = v.clone() }
+                    },
+                    .Some(_) => out.problems.push("automation.$key must be text"),
+                    .None => {},
+                }
+            }
+        } else {
+            out.problems.push("automation must be a table")
         }
     }
     let ui = match doc.get("ui") {
@@ -273,7 +295,16 @@ pub fn encode(s: Settings) -> str {
     out.push("enabled = ${s.schedule}\n")
     out.push("from = ${quote(s.schedule_from)}\n")
     out.push("to = ${quote(s.schedule_to)}\n")
-    out.push("days = ${quote(s.schedule_days)}\n")
+    out.push("days = ${quote(s.schedule_days)}\n\n")
+    out.push("[automation]\n")
+    out.push("# F7. Where a finished download moves; \"\" leaves it where it is.\n")
+    out.push("move_done_to = ${quote(s.move_done_to)}\n")
+    out.push("# A command for the shell when a download finishes (after the move). %N is\n")
+    out.push("# its name, %F its file or folder, %D the folder that is in, %I the\n")
+    out.push("# info-hash, %Z the size in bytes, already quoted; %% is a plain %.\n")
+    out.push("run_when_done = ${quote(s.run_when_done)}\n")
+    out.push("# A folder whose .torrent files are added, then renamed .torrent.added.\n")
+    out.push("watch_folder = ${quote(s.watch_folder)}\n")
     out
 }
 

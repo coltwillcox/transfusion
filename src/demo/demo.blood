@@ -204,6 +204,7 @@ pub fn Demo.apply(mut d: Demo, cmd: transfusion.model.Command) {
         .SetFirstLast { .. } => {},
         .SetQueueing(_) => {},
         .SetSchedule(_) => {},
+        .SetAutomation(_) => {},
         .Add { source, save_path, paused } => {
             let id = d.next_id
             d.next_id += 1

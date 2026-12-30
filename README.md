@@ -113,7 +113,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 - **Speed limits** (F9), normal and alternative, switched with `t`
 - **Command palette** (Ctrl+P): every action, filter, tab, sort and theme, found by typing
 - **Options** (F11): 19 themes, the terminal's own background, blood bags or plain bars, key hints, confirmation
-- **Settings kept** in `config.toml` - options, columns, sort and the details panel - in `~/.config/transfusion/` on Linux, `~/Library/Application Support/transfusion/` on macOS, `%APPDATA%\transfusion\` on Windows
+- **Settings kept** in `config.toml` - options, automation, columns, sort and the details panel - in `~/.config/transfusion/` on Linux, `~/Library/Application Support/transfusion/` on macOS, `%APPDATA%\transfusion\` on Windows
 
 ### 🖱️ Everywhere
 - F-keys, vim keys and the mouse, with the wheel
@@ -134,6 +134,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 - **Queueing**: only so many torrents download, seed, and run at once (3, 3 and 5, set in F11); the rest wait as Triage, in the order of the `#` column; Ctrl+Up/Down (or K/J) and Ctrl+Home/End move them
 - **Sequential download** and **first and last pieces first**, per torrent, from the command palette (Ctrl+P)
 - **File priorities** in the Content tab: skipped files are never fetched and do not count toward size or progress, high ones come first; kept between runs
+- **Automation** (F7): a finished download moves to another folder (a rename, or a copy to another drive), then a command of yours runs, with `%N` its name, `%F` its file or folder, `%D` that folder, `%I` the info-hash and `%Z` the size, passed safely to `sh -c` (or `cmd /c`); and a watched folder's .torrent files are added, then renamed `.torrent.added`. Moves and commands run on the worker tasks, so a slow copy never freezes the interface
 - **`transfusion info FILE.torrent`** - name, info-hash, size and pieces, privacy, trackers by tier, web seeds and files
 - **`transfusion create PATH`** - a new `.torrent` of a file or folder: trackers (`-t`, one tier each; none makes it DHT only), web seeds (`-w`), a comment (`-c`), private (`-p`), the piece size (`-s` KiB, else about 1500 pieces); it is read back and described when written
 - **`transfusion check FILE.torrent DIR`** - the Blood test: which pieces are already in `DIR`, file by file, hashed on every core; exits 0 if all are there, 3 if some are missing
@@ -152,7 +153,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 2. ~~**First donation** - trackers (HTTP and UDP), the peer wire, downloading and seeding a real torrent~~ done
 3. ~~**The ward on the real engine** - this interface, with resume data~~ done
 4. ~~**Magnets and the swarm** - magnet links, peer exchange, DHT, protocol encryption~~ done
-5. **qBittorrent parity** - ~~queueing, sequential download, port mapping, scheduler, creating torrents~~ done
+5. **qBittorrent parity** - ~~queueing, sequential download, port mapping, scheduler, creating torrents, moving when done, a watch folder, a command when done~~ done
 6. **Synthwave theatrics** - ~~an EKG for vitals, a blood bag for progress, a donor card~~ done
 7. **Release** - ~~languages (fm84's 23)~~, binaries for Linux, macOS and Windows
 
@@ -171,6 +172,7 @@ F1 lists them all inside Transfusion.
 | `F5` / `s` | Resume |
 | `F6` / `c` | Recheck (blood test) |
 | `F8` / `Del` / `d` | Remove (`D` or `Shift+Del`: with files) |
+| `F7` | Automation: move when done, watch folder, command |
 | `F9` / `t` | Speed limits / alternative limits on or off |
 | `F11` | Options |
 | `C` | Columns |

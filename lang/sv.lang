@@ -7,6 +7,9 @@
 # and the like - stay as they are.
 
 
+msgid  %N name  %F file or folder  %D its folder  %I info-hash  %Z size
+msgstr %N namn  %F fil eller mapp  %D dess mapp  %I info-hash  %Z storlek
+
 msgid  Active
 msgstr Aktiva
 
@@ -31,8 +34,14 @@ msgstr Lägg till en torrent (eller klistra in en magnet)
 msgid  Add on ice (paused)
 msgstr Lägg till på is (pausad)
 
+msgid  Add the .torrent files that land in:
+msgstr Lägg till .torrent-filerna som hamnar i:
+
 msgid  Add Torrent
 msgstr Lägg till torrent
+
+msgid  Added .torrent files are renamed to .torrent.added
+msgstr Tillagda .torrent-filer döps om till .torrent.added
 
 msgid  Added {name}
 msgstr La till {name}
@@ -81,6 +90,15 @@ msgstr Fråga
 
 msgid  Automatic ({language})
 msgstr Automatiskt ({language})
+
+msgid  Automation
+msgstr Automatisering
+
+msgid  Automation saved
+msgstr Automatisering sparad
+
+msgid  Automation: move when done, watch folder, command
+msgstr Automatisering: flytta när klar, bevakad mapp, kommando
 
 msgid  Background
 msgstr Bakgrund
@@ -320,6 +338,9 @@ msgstr Språk
 msgid  last {seconds} s
 msgstr senaste {seconds} s
 
+msgid  Leave it where it is
+msgstr Låt den ligga kvar
+
 msgid  Limits
 msgstr Gränser
 
@@ -419,6 +440,9 @@ msgstr inget utrymme
 msgid  No torrents here
 msgstr Inga torrenter här
 
+msgid  No watch folder
+msgstr Ingen bevakad mapp
+
 msgid  none
 msgstr inga
 
@@ -436,6 +460,9 @@ msgstr Inte sparat: ingen mapp för inställningar (är HOME satt?)
 
 msgid  Not working
 msgstr Fungerar inte
+
+msgid  Nothing
+msgstr Ingenting
 
 msgid  Nothing selected
 msgstr Inget valt
@@ -578,6 +605,9 @@ msgstr Kör
 
 msgid  Saturday
 msgstr Lördag
+
+msgid  Save
+msgstr Spara
 
 msgid  Save path
 msgstr Sparas i
@@ -761,6 +791,12 @@ msgstr Vardagar
 
 msgid  Weekends
 msgstr Helger
+
+msgid  When a download finishes, move it to:
+msgstr När en nedladdning är klar, flytta den till:
+
+msgid  When a download finishes, run:
+msgstr När en nedladdning är klar, kör:
 
 msgid  Working
 msgstr Fungerar

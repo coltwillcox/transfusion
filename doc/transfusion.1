@@ -135,6 +135,12 @@ Move in the queue.
 .BR Ctrl+S ", " /
 Find by name.
 .TP
+.B F7
+Automation: where a finished download moves, a command to run when one
+finishes, and a folder whose
+.I .torrent
+files are added.
+.TP
 .B F9
 Speed limits, normal and alternative, and their schedule.
 .TP
@@ -181,7 +187,45 @@ on macOS, and
 on Windows.
 .TP
 .I config.toml
-The settings: theme, language, columns, sort, queueing and the schedule.
+The settings: theme, language, columns, sort, queueing, the schedule and
+automation. Under
+.BR [automation] ,
+.B move_done_to
+is where a finished download moves (a rename, or on another drive a copy
+and then removing the original; nothing there already is overwritten),
+.B run_when_done
+a command for
+.B sh \-c
+(on Windows
+.BR "cmd /c" )
+run after the move, in the download's folder, and
+.B watch_folder
+a folder looked at every three seconds: each
+.I .torrent
+file in it is added once its size holds still, then renamed
+.I .torrent.added
+(or
+.I .torrent.invalid
+if it would not load). In the command,
+.B %N
+is the torrent's name,
+.B %F
+its file or folder,
+.B %D
+the folder that is in,
+.B %I
+the info\-hash and
+.B %Z
+the size in bytes, each already quoted;
+.B %%
+is a plain %. On Linux and macOS they reach the shell as the variables
+.BR TRANSFUSION_NAME ,
+.BR TRANSFUSION_PATH ,
+.BR TRANSFUSION_DIR ,
+.B TRANSFUSION_HASH
+and
+.BR TRANSFUSION_SIZE ,
+so a name never runs as shell code. Empty turns each off.
 Rewritten on quit when they changed, so edits made while it runs are lost.
 A key it does not know is dropped; a value it cannot use is reported and
 the default used.

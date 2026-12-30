@@ -7,6 +7,9 @@
 # and the like - stay as they are.
 
 
+msgid  %N name  %F file or folder  %D its folder  %I info-hash  %Z size
+msgstr %N όνομα  %F αρχείο ή φάκελος  %D ο φάκελός του  %I info-hash  %Z μέγεθος
+
 msgid  Active
 msgstr Ενεργά
 
@@ -31,8 +34,14 @@ msgstr Προσθήκη torrent (ή απλώς επικόλληση ενός mag
 msgid  Add on ice (paused)
 msgstr Προσθήκη στον πάγο (σε παύση)
 
+msgid  Add the .torrent files that land in:
+msgstr Προσθήκη των αρχείων .torrent που φτάνουν στο:
+
 msgid  Add Torrent
 msgstr Προσθήκη torrent
+
+msgid  Added .torrent files are renamed to .torrent.added
+msgstr Τα αρχεία .torrent που προστέθηκαν μετονομάζονται σε .torrent.added
 
 msgid  Added {name}
 msgstr Προστέθηκε: {name}
@@ -81,6 +90,15 @@ msgstr Ερώτηση
 
 msgid  Automatic ({language})
 msgstr Αυτόματα ({language})
+
+msgid  Automation
+msgstr Αυτοματισμοί
+
+msgid  Automation saved
+msgstr Οι αυτοματισμοί αποθηκεύτηκαν
+
+msgid  Automation: move when done, watch folder, command
+msgstr Αυτοματισμοί: μετακίνηση στο τέλος, φάκελος παρακολούθησης, εντολή
 
 msgid  Background
 msgstr Φόντο
@@ -320,6 +338,9 @@ msgstr Γλώσσα
 msgid  last {seconds} s
 msgstr τελευταία {seconds} s
 
+msgid  Leave it where it is
+msgstr Να μείνει εκεί που είναι
+
 msgid  Limits
 msgstr Όρια
 
@@ -419,6 +440,9 @@ msgstr χωρίς χώρο
 msgid  No torrents here
 msgstr Κανένα torrent εδώ
 
+msgid  No watch folder
+msgstr Χωρίς φάκελο παρακολούθησης
+
 msgid  none
 msgstr κανένα
 
@@ -436,6 +460,9 @@ msgstr Δεν αποθηκεύτηκε: κανένας φάκελος ρυθμί
 
 msgid  Not working
 msgstr Δεν λειτουργεί
+
+msgid  Nothing
+msgstr Τίποτα
 
 msgid  Nothing selected
 msgstr Τίποτα επιλεγμένο
@@ -578,6 +605,9 @@ msgstr Εκτέλεση
 
 msgid  Saturday
 msgstr Σάββατο
+
+msgid  Save
+msgstr Αποθήκευση
 
 msgid  Save path
 msgstr Φάκελος
@@ -761,6 +791,12 @@ msgstr Καθημερινές
 
 msgid  Weekends
 msgstr Σαββατοκύριακα
+
+msgid  When a download finishes, move it to:
+msgstr Όταν τελειώνει μια λήψη, μετακίνησέ τη στο:
+
+msgid  When a download finishes, run:
+msgstr Όταν τελειώνει μια λήψη, εκτέλεσε:
 
 msgid  Working
 msgstr Λειτουργεί

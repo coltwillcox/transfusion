@@ -14,6 +14,11 @@ namespace transfusion.engine
 // newcomer routed by the info-hash in its handshake. A finished torrent
 // keeps seeding. The speed limits become byte allowances, shared out to the
 // torrents each turn.
+//
+// A finished download can move to another folder and run a command; both
+// go to the workers too, as a copy to another drive or a slow command must
+// not hold up the interface. A watched folder is looked at every few
+// seconds for .torrent files to add.
 
 /// Bytes a recheck hashes per turn: small, so keys stay quick.
 pub const CHECK_STEP: u64 = 8 * 1024 * 1024
@@ -29,6 +34,14 @@ pub struct Job {
     pub torrent: u64,
     pub url: str,
     pub req: transfusion.tracker.Request,
+    /// For `MOVE`: the folder the torrent's top file or folder `name` is
+    /// in, and the one it goes to. For `RUN`: the command line, run in
+    /// `from`, and the variables it adds to the environment.
+    pub from: str = "",
+    pub to: str = "",
+    pub name: str = "",
+    pub line: str = "",
+    pub env: Vec<str> = [],
 }
 
 /// What came of one.
@@ -43,10 +56,18 @@ pub struct Answer {
 
 /// A worker: announce each job, answer, until the jobs channel closes.
 pub fn worker(jobs: std.sync.Channel<Job>, answers: std.sync.Channel<Answer>)
-    needs { http.Client, std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Random, std.sys.Dns, std.sys.Fs } {
+    needs { http.Client, std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Random, std.sys.Dns, std.sys.Fs, std.sys.Process } {
     loop {
         let job = jobs.recv() catch { std.sync.ChannelClosed { .. } => return }
         let event = job.req.event
+        if job.url == MOVE {
+            let _ = answers.send(Answer { torrent: job.torrent, url: MOVE, event, resp: transfusion.tracker.Response {}, error: move_files(job.from, job.to, job.name) })
+            continue
+        }
+        if job.url == RUN {
+            let _ = answers.send(Answer { torrent: job.torrent, url: RUN, event, resp: transfusion.tracker.Response {}, error: run_line(job.line, job.from, job.env) })
+            continue
+        }
         if job.url == PORTMAP {
             // Linux says where the gateway is; elsewhere (no such file) it
             // is guessed from our own addresses.
@@ -74,6 +95,80 @@ pub fn worker(jobs: std.sync.Channel<Job>, answers: std.sync.Channel<Answer>)
 pub const BOOTSTRAP: str = "dht:bootstrap"
 /// The job that asks the router to forward our port.
 pub const PORTMAP: str = "net:portmap"
+/// The jobs that move a finished torrent and run its command.
+pub const MOVE: str = "fs:move"
+pub const RUN: str = "proc:run"
+/// How often the watched folder is looked at.
+pub const WATCH_NS: u64 = 3_000_000_000
+
+/// Move `name` from folder `from` to folder `to`, making `to` if needed;
+/// a rename, or on another drive a copy and then removing the original.
+/// Nothing already in `to` is overwritten. "" when it worked, else why not.
+pub fn move_files(from: str, to: str, name: str) -> str needs { std.sys.Fs } {
+    try { move_into(from, to, name)?; "" } catch { std.sys.IoError { kind, path } => "$path: ${kind.message()}" }
+}
+
+priv fn move_into(from: str, to: str, name: str) needs { std.sys.Fs } fails { std.sys.IoError } {
+    let src = std.path.join_in(std.path.host_flavor(), from, name)
+    let dst = std.path.join_in(std.path.host_flavor(), to, name)
+    // Files skipped in full may never have been made: nothing to move.
+    if !std.sys.Fs.exists(src)? { return }
+    if std.sys.Fs.exists(dst)? { fail std.sys.IoError { kind: .Exists, path: dst } }
+    transfusion.storage.make_dirs(to)?
+    let renamed = try { std.sys.Fs.rename(src, dst)?; true } catch { std.sys.IoError { .. } => false }
+    if renamed { return }
+    // Another drive: copy it all first, so a failure leaves the original whole.
+    try { copy_tree(src, dst)? } catch {
+        e => {
+            remove_any(dst) ?? ()
+            fail e
+        }
+    }
+    remove_any(src)?
+}
+
+priv fn copy_tree(src: str, dst: str) needs { std.sys.Fs } fails { std.sys.IoError } {
+    let st = std.sys.Fs.stat(src)?
+    if st.kind is .Dir {
+        transfusion.storage.make_dirs(dst)?
+        for d in std.sys.Fs.list(src)? { copy_tree(std.path.join_in(std.path.host_flavor(), src, d.name), std.path.join_in(std.path.host_flavor(), dst, d.name))? }
+    } else {
+        let _ = std.sys.Fs.copy_file_with(src, dst, std.sys.CopyOptions { overwrite: .FailIfExists })?
+    }
+}
+
+priv fn remove_any(path: str) needs { std.sys.Fs } fails { std.sys.IoError } {
+    if !std.sys.Fs.exists(path)? { return }
+    if std.sys.Fs.stat(path)?.kind is .Dir { std.sys.Fs.remove_tree(path)? } else { std.sys.Fs.remove(path)? }
+}
+
+/// Start `line` through the shell (`sh -c`; `cmd /c` on Windows) in folder
+/// `dir`, with the environment `env` ("NAME=value" each), and leave it
+/// running: its output goes nowhere, as the terminal is ours. "" when it
+/// started, else why not.
+pub fn run_line(line: str, dir: str, env: [str]) -> str needs { std.sys.Process } {
+    let comspec = "cmd.exe"
+    for x in env { if std.text.ascii_lower_str(x).starts_with("comspec=") { comspec = x[8..x.len()].clone() } }
+    let cmd = if std.os.target() is .Windows {
+        std.sys.Command.win_shell(comspec, line)
+    } else {
+        std.sys.Command { program: "/bin/sh", args: ["-c", line.clone()], cwd: "", stdout: .Null, stderr: .Null, timeout_ns: 0 }
+    }
+    cmd.cwd = dir.clone()
+    cmd.env = .Some(env.to_vec())
+    cmd.stdout = .Null
+    cmd.stderr = .Null
+    try {
+        let child = std.sys.spawn_io(cmd, std.sys.SpawnOptions { stdin: .Null, stdout: .Null, stderr: .Null, own_group: true, reset_sigpipe: true, detached: true })?
+        match std.sys.IoChild.detach(move child) {
+            .Ok(_) => "",
+            .Err(std.sys.IoDetachError { child, error }) => {
+                std.sys.IoChild.abort(move child)
+                error.kind.message()
+            },
+        }
+    } catch { std.sys.IoError { kind, .. } => kind.message() }
+}
 /// How often: the mappings last an hour.
 pub const PORTMAP_NS: u64 = 1_200_000_000_000
 
@@ -161,6 +256,9 @@ pub struct Item {
     pub queued: bool = false,
     pub sequential: bool = false,
     pub first_last: bool = false,
+    /// Where a worker is moving it, now that it is done; "" when it is not
+    /// moving. It is left alone meanwhile.
+    pub moving_to: str = "",
 }
 
 /// A peer that connected to us, its handshake not read yet.
@@ -258,6 +356,21 @@ pub struct Engine {
     pub port_mapped: Option<bool> = .None,
     pub port_note: str = "",
     pub rng: u64 = 0,
+    pub automation: transfusion.model.Automation = transfusion.model.Automation {},
+    /// When to look in the watched folder next; the .torrent files seen
+    /// there last time, with their sizes (one is added once its size holds
+    /// still for a look); and those taken this run, in case renaming them
+    /// failed.
+    pub watch_next: u64 = 0,
+    pub watch_seen: Vec<(str, u64)> = [],
+    pub watch_taken: Vec<str> = [],
+    /// The watched folder could not be read at the last look.
+    pub watch_failing: bool = false,
+    /// The latest notice and how many there have been (see `Totals`).
+    pub notice: str = "",
+    pub notices: u64 = 0,
+    /// The environment a finished torrent's command starts with.
+    pub env: Vec<str> = [],
 }
 
 pub fn Engine.new(home: str, peer_id: [u8; 20]) -> Engine {
@@ -801,11 +914,93 @@ pub fn Engine.apply(mut e: Engine, cmd: transfusion.model.Command, jobs: std.syn
             e.alt_up = alt_up
         },
         .SetAltSpeed(on) => e.alt = on,
+        .SetAutomation(a) => {
+            if a.watch != e.automation.watch {
+                e.watch_next = 0
+                e.watch_seen = []
+                e.watch_failing = false
+            }
+            e.automation = a.clone()
+        },
     }
 }
 
+/// Say `text` in the interface's status bar, as a problem.
+pub fn Engine.say(mut e: Engine, text: str) {
+    e.notice = text.clone()
+    e.notices = e.notices + 1
+}
+
+/// The request a job that is not an announce carries.
+priv fn Engine.no_request(e: Engine) -> transfusion.tracker.Request {
+    transfusion.tracker.Request { info_hash: [0u8; 20], peer_id: e.peer_id, port: 0, left: 0 }
+}
+
+/// Torrent `k` has just finished: moved, if a folder is set and it is not
+/// in it already; then its command, if there is one.
+priv fn Engine.finished(mut e: Engine, k: u64, jobs: std.sync.Channel<Job>) {
+    let to = if std.text.trim(e.automation.move_to) == "" { "" } else { e.expand(e.automation.move_to) }
+    if to != "" && to != e.items[k].dir && e.items[k].t.files.len() > 0 {
+        e.items[k].moving_to = to.clone()
+        let _ = jobs.send(Job { torrent: e.items[k].id, url: MOVE, req: e.no_request(), from: e.items[k].dir.clone(), to, name: e.items[k].t.files[0].path[0].clone() })
+        return
+    }
+    e.run_hook(k, jobs)
+}
+
+/// Torrent `k`'s command, given to a worker to start.
+priv fn Engine.run_hook(mut e: Engine, k: u64, jobs: std.sync.Channel<Job>) {
+    let template = std.text.trim(e.automation.run)
+    if template == "" { return }
+    let it = e.items[k]
+    let top = if it.t.files.len() > 0 { it.t.files[0].path[0].clone() } else { it.t.name.clone() }
+    let values: Vec<str> = [it.t.name.clone(), std.path.join_in(std.path.host_flavor(), it.dir, top), it.dir.clone(), transfusion.meta.hex(it.t.info_hash), "${it.t.size}"]
+    let (line, vars) = transfusion.model.hook_line(template, values, std.os.target() is .Windows)
+    let env = e.env.clone()
+    for v in vars { env.push(v.clone()) }
+    let _ = jobs.send(Job { torrent: it.id, url: RUN, req: e.no_request(), from: it.dir.clone(), line, env })
+}
+
+/// Add the .torrent files in the watched folder whose size held still since
+/// the last look, then rename each: `.added` after it, or `.invalid` if it
+/// would not load, so it is not taken again.
+pub fn Engine.look_in_watch(mut e: Engine) needs { std.sys.Fs, std.sys.Clock } {
+    let dir = e.expand(e.automation.watch)
+    let entries = std.sys.Fs.list(dir) catch {
+        std.sys.IoError { kind, .. } => {
+            // Said once, until it can be read again.
+            if !e.watch_failing { e.say("Watch folder $dir: ${kind.message()}") }
+            e.watch_failing = true
+            e.watch_seen = []
+            return
+        },
+    }
+    e.watch_failing = false
+    let seen: Vec<(str, u64)> = []
+    for d in entries {
+        if !(d.kind is .File) || !std.text.ascii_lower_str(d.name).ends_with(".torrent") { continue }
+        let path = std.path.join_in(std.path.host_flavor(), dir, d.name)
+        if e.watch_taken.contains(path) { continue }
+        let size: Option<u64> = try { Option.Some(std.sys.Fs.stat(path)?.len) } catch { std.sys.IoError { .. } => Option.None }
+        if size is .None { continue }
+        let size = size ?? 0
+        seen.push((path.clone(), size))
+        let still = false
+        for (p, n) in e.watch_seen { if p == path && n == size { still = true } }
+        if !still { continue }
+        let before = e.items.len()
+        e.add(path, "", false)
+        let bad = e.items.len() > before && e.items[e.items.len() - 1].error != ""
+        e.watch_taken.push(path.clone())
+        std.sys.Fs.rename(path, if bad { "$path.invalid" } else { "$path.added" }) catch {
+            std.sys.IoError { kind, .. } => e.say("Watch folder: could not rename $path: ${kind.message()}"),
+        }
+    }
+    e.watch_seen = seen
+}
+
 /// Take in what the workers found.
-priv fn Engine.take_answers(mut e: Engine, answers: std.sync.Channel<Answer>) needs { std.sys.Clock, std.sys.Net } {
+priv fn Engine.take_answers(mut e: Engine, answers: std.sync.Channel<Answer>, jobs: std.sync.Channel<Job>) needs { std.sys.Clock, std.sys.Net } {
     let got: Vec<Answer> = []
     let _ = answers.drain(mut got)
     let now = std.sys.Clock.now()
@@ -817,6 +1012,27 @@ priv fn Engine.take_answers(mut e: Engine, answers: std.sync.Channel<Answer>) ne
         }
         if a.torrent == 0 && a.url == BOOTSTRAP {
             e.dht.add_bootstrap(a.resp.peers, now)
+            continue
+        }
+        if a.url == MOVE {
+            if e.find(a.torrent) is .Some(k) {
+                let to = std.mem.take(mut e.items[k].moving_to)
+                if a.error == "" {
+                    e.items[k].dir = to.clone()
+                    e.items[k].session.dir = to
+                    e.unsaved = true
+                } else {
+                    e.say("Could not move ${e.items[k].t.name}: ${a.error}")
+                }
+                e.run_hook(k, jobs)
+            }
+            continue
+        }
+        if a.url == RUN {
+            if a.error != "" {
+                let name = if e.find(a.torrent) is .Some(k) { e.items[k].t.name.clone() } else { "" }
+                e.say("The command for $name did not start: ${a.error}")
+            }
             continue
         }
         let k = match e.find(a.torrent) { .Some(k) => k, .None => continue }
@@ -874,7 +1090,7 @@ pub fn Engine.busy(e: Engine) -> bool {
 /// One turn: answers in, rechecks and downloads moved on, announces out.
 pub fn Engine.tick(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync.Channel<Answer>)
     needs { std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Fs, std.tasks.Tasks } {
-    e.take_answers(answers)
+    e.take_answers(answers, jobs)
     e.take_incoming()
     if e.schedule.on && std.sys.Clock.now() >= e.sched_next {
         e.sched_next = std.sys.Clock.now() + 10_000_000_000
@@ -885,6 +1101,10 @@ pub fn Engine.tick(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync
     if e.map_port && e.listener >= 0 && std.sys.Clock.now() >= e.portmap_next {
         e.portmap_next = std.sys.Clock.now() + PORTMAP_NS
         let _ = jobs.send(Job { torrent: 0, url: PORTMAP, req: transfusion.tracker.Request { info_hash: [0u8; 20], peer_id: e.peer_id, port: e.port.to_u16(), left: 0 } })
+    }
+    if std.text.trim(e.automation.watch) != "" && std.sys.Clock.now() >= e.watch_next {
+        e.look_in_watch()
+        e.watch_next = std.sys.Clock.now() + WATCH_NS
     }
     e.count_donor((std.sys.Clock.wall().ns / 1_000_000_000).to_u64())
     if std.sys.Clock.now() - e.donor_saved > DHT_SAVE_NS {
@@ -937,7 +1157,10 @@ pub fn Engine.tick(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync
                     e.items[k].trackers[j].busy = true
                 }
             }
+            e.finished(k, jobs)
         }
+        // Its files are on their way elsewhere: no reading them meanwhile.
+        if e.items[k].moving_to != "" { continue }
         e.announce_due(k, jobs)
         e.ask_dht(k)
         e.items[k].session.encrypt = e.encrypt
@@ -1315,7 +1538,7 @@ pub fn Engine.snapshot(e: Engine) -> transfusion.model.Snapshot {
         down_limit: e.down_limit, up_limit: e.up_limit, alt_down_limit: e.alt_down, alt_up_limit: e.alt_up, alt_speed: e.alt,
         dht_nodes: if e.dht_on() { .Some(e.dht.nodes()) } else { .None },
         port: if e.listener >= 0 { e.port } else { 0 }, port_mapped: e.port_mapped, port_note: e.port_note.clone(),
-        donor: e.donor,
+        donor: e.donor, notice: e.notice.clone(), notices: e.notices,
     }
     let rows: Vec<transfusion.model.Row> = []
     for it in e.items {

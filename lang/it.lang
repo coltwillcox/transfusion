@@ -7,6 +7,9 @@
 # and the like - stay as they are.
 
 
+msgid  %N name  %F file or folder  %D its folder  %I info-hash  %Z size
+msgstr %N nome  %F file o cartella  %D la sua cartella  %I info-hash  %Z dimensione
+
 msgid  Active
 msgstr Attivi
 
@@ -31,8 +34,14 @@ msgstr Aggiungi un torrent (o incolla un magnet)
 msgid  Add on ice (paused)
 msgstr Aggiungi in ghiaccio (in pausa)
 
+msgid  Add the .torrent files that land in:
+msgstr Aggiungi i file .torrent che arrivano in:
+
 msgid  Add Torrent
 msgstr Aggiungi torrent
+
+msgid  Added .torrent files are renamed to .torrent.added
+msgstr I file .torrent aggiunti vengono rinominati in .torrent.added
 
 msgid  Added {name}
 msgstr Aggiunto {name}
@@ -81,6 +90,15 @@ msgstr Chiedi
 
 msgid  Automatic ({language})
 msgstr Automatica ({language})
+
+msgid  Automation
+msgstr Automazione
+
+msgid  Automation saved
+msgstr Automazione salvata
+
+msgid  Automation: move when done, watch folder, command
+msgstr Automazione: sposta a fine download, cartella monitorata, comando
 
 msgid  Background
 msgstr Sfondo
@@ -320,6 +338,9 @@ msgstr Lingua
 msgid  last {seconds} s
 msgstr ultimi {seconds} s
 
+msgid  Leave it where it is
+msgstr Lascialo dov'è
+
 msgid  Limits
 msgstr Limiti
 
@@ -419,6 +440,9 @@ msgstr senza spazio
 msgid  No torrents here
 msgstr Nessun torrent qui
 
+msgid  No watch folder
+msgstr Nessuna cartella monitorata
+
 msgid  none
 msgstr nessuno
 
@@ -436,6 +460,9 @@ msgstr Non salvato: nessuna cartella per le impostazioni (HOME è impostata?)
 
 msgid  Not working
 msgstr Non funziona
+
+msgid  Nothing
+msgstr Niente
 
 msgid  Nothing selected
 msgstr Niente selezionato
@@ -578,6 +605,9 @@ msgstr Esegui
 
 msgid  Saturday
 msgstr Sabato
+
+msgid  Save
+msgstr Salva
 
 msgid  Save path
 msgstr Cartella
@@ -761,6 +791,12 @@ msgstr Feriali
 
 msgid  Weekends
 msgstr Fine settimana
+
+msgid  When a download finishes, move it to:
+msgstr A download finito, spostalo in:
+
+msgid  When a download finishes, run:
+msgstr A download finito, esegui:
 
 msgid  Working
 msgstr Funziona
