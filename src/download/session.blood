@@ -70,9 +70,12 @@ pub struct Peer {
     pub ut_metadata: u64 = 0,
     /// The metadata piece asked of it, if any.
     pub meta_asked: Option<u64> = .None,
-    /// Its id for ut_pex (0 none); when we last told it of peers, and whom.
+    /// Its id for ut_pex (0 none); when it may next be told of peers (a
+    /// time to wait for, not one past: the clock starts at boot, so "a
+    /// minute since 0" would hold everything back for a machine's first
+    /// minute), and whom it was told of.
     pub ut_pex: u64 = 0,
-    pub pex_at: u64 = 0,
+    pub pex_next: u64 = 0,
     pub pex_told: Vec<std.sys.SocketAddr> = [],
     /// The encryption handshake under way, and once it is over the
     /// streams that wrap every byte (plain if both chose plain text).
@@ -700,7 +703,7 @@ priv fn Session.on_extended(mut s: Session, k: u64, which: u64, body: [u8]) -> s
         s.peers[k].ut_pex = if s.t.private { 0 } else { h.ut_pex }
         // The first exchange comes after a short while, not at once.
         let now = std.sys.Clock.now()
-        s.peers[k].pex_at = if now > PEX_NS { now - PEX_NS + 5_000_000_000 } else { 0 }
+        s.peers[k].pex_next = now + 5_000_000_000
         if s.needs_meta && s.meta_size == 0 && h.metadata_size > 0 && h.metadata_size <= transfusion.peer.MAX_METADATA {
             s.meta_size = h.metadata_size
             let n = (h.metadata_size + transfusion.peer.METADATA_PIECE - 1) / transfusion.peer.METADATA_PIECE
@@ -789,9 +792,9 @@ priv fn Session.ask_meta(mut s: Session, k: u64, now: u64) {
 
 /// Once a minute, tell peer `k` of the peers we are talking to that it has
 /// not heard of from us (those that came to us have no address we know).
-priv fn Session.tell_peers(mut s: Session, k: u64, now: u64) {
-    if s.peers[k].ut_pex == 0 || now - s.peers[k].pex_at < PEX_NS { return }
-    s.peers[k].pex_at = now
+pub fn Session.tell_peers(mut s: Session, k: u64, now: u64) {
+    if s.peers[k].ut_pex == 0 || now < s.peers[k].pex_next { return }
+    s.peers[k].pex_next = now + PEX_NS
     let fresh: Vec<std.sys.SocketAddr> = []
     for j in 0..s.peers.len() {
         if j == k || s.peers[j].inbound || !(s.peers[j].stage is .Ready) { continue }

@@ -371,7 +371,7 @@ test "peer exchange: addresses heard are tried, and ours are told" {
                 let until = transfusion.net.deadline_in(15_000 * transfusion.net.MS)
                 while std.sys.Clock.now() < until {
                     s.turn()
-                    for k in 0..s.peers.len() { if s.peers[k].ut_pex > 0 { s.peers[k].pex_at = 1 } }
+                    for k in 0..s.peers.len() { if s.peers[k].ut_pex > 0 { s.peers[k].pex_next = 0 } }
                     if s.known.len() >= 4 && s.ready_count() >= 2 { break }
                 }
                 // Until B was told of A and that went out (its extension
@@ -382,7 +382,7 @@ test "peer exchange: addresses heard are tried, and ours are told" {
                 while !sent && std.sys.Clock.now() < end {
                     s.turn()
                     for k in 0..s.peers.len() {
-                        if s.peers[k].ut_pex > 0 && s.peers[k].pex_told.len() == 0 { s.peers[k].pex_at = 1 }
+                        if s.peers[k].ut_pex > 0 && s.peers[k].pex_told.len() == 0 { s.peers[k].pex_next = 0 }
                         if s.peers[k].addr == std.sys.SocketAddr.localhost(pb) && s.peers[k].pex_told.len() > 0 && s.peers[k].out.len() == 0 { sent = true }
                     }
                 }
@@ -805,4 +805,28 @@ test "DHT ports: a peer that runs a DHT is told ours, and the one it gives is ke
             assert s.dht_heard == [std.sys.SocketAddr.localhost(7777)]
         }
     }
+}
+
+test "peer exchange works in a machine's first minute, then waits a minute" {
+    let s = Session.new(torrent(data()), "/dl", [0x55u8; 20], [false, false, false, false, false])
+    for n in 0..2u64 {
+        s.peers.push(Peer {
+            id: n + 1, raw: -1, addr: std.sys.SocketAddr.localhost((7000 + n).to_u16()), stage: .Ready, since: 0,
+            pieces: transfusion.peer.Pieces.empty(5), last_block: 0, ut_pex: transfusion.peer.UT_PEX,
+        })
+    }
+    // The clock counts from boot: a second in, the second peer is told of
+    // the first at once.
+    let boot = 1_000_000_000
+    s.tell_peers(1, boot)
+    assert s.peers[1].pex_told == [std.sys.SocketAddr.localhost(7000)] && s.peers[1].out.len() > 0
+    // Then not again for a minute, even with someone new to tell of.
+    s.peers.push(Peer {
+        id: 3, raw: -1, addr: std.sys.SocketAddr.localhost(7002), stage: .Ready, since: 0,
+        pieces: transfusion.peer.Pieces.empty(5), last_block: 0,
+    })
+    s.tell_peers(1, boot + 30_000_000_000)
+    assert s.peers[1].pex_told.len() == 1
+    s.tell_peers(1, boot + PEX_NS)
+    assert s.peers[1].pex_told.len() == 2
 }
