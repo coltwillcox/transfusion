@@ -8,7 +8,15 @@ All notable changes to Transfusion will be documented in this file.
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-30
+
+### 🐛 Fixed
+- 🍎 **Local peers share their port on macOS**: macOS, like the BSDs, lets two UDP sockets share a port only with `SO_REUSEPORT` as well, so port 6771 could not be shared with another client there; the test of it failed on Apple Silicon, and the release build stopped there
+- 🧪 **The peer exchange test waits for the exchange**: it gave our message two seconds to reach the second peer, which a busy runner could take longer to get to; it now waits until the message has gone out
+
 ## [0.8.0] - 2026-12-30
+
+Tagged, but its release build stopped at the tests, so it has no binaries: 0.8.1 has the same changes and the fixes.
 
 ### ✨ Added
 - 🛰️ **DHT ports between peers** (BEP 5) - our handshake now says we run a DHT node, and a peer that says the same is told its port (not for private torrents). The port a peer gives back is asked to answer, and its node joins the table if it does, so the DHT grows from the swarm as well as from other nodes; nodes the IP filter blocks are left out
@@ -160,7 +168,8 @@ Released again, with no changes to the program.
 - 📄 **`transfusion info`** describes a .torrent file, and **`transfusion check`** hashes its data on every core and says what is there
 - 📦 **Release binaries** for Linux, macOS and Windows, built when a tag is pushed
 
-[Unreleased]: https://github.com/coltwillcox/transfusion/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/coltwillcox/transfusion/compare/v0.8.1...HEAD
+[0.8.1]: https://github.com/coltwillcox/transfusion/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/coltwillcox/transfusion/compare/v0.7.3...v0.8.0
 [0.7.3]: https://github.com/coltwillcox/transfusion/compare/v0.7.2...v0.7.3
 [0.7.2]: https://github.com/coltwillcox/transfusion/compare/v0.7.1...v0.7.2
