@@ -8,7 +8,14 @@ All notable changes to Transfusion will be documented in this file.
 
 ## [Unreleased]
 
+## [0.8.3] - 2026-12-30
+
+### 🐛 Fixed
+- 🔁 **Peer exchange works in a machine's first minute**: a peer was told of others only "a minute since it was last told", counted on a clock that starts at boot, with never told as 0; so for the first minute after a boot no peer was told of anyone, the first exchange included. A freshly started release runner reached the test inside that minute, and the release build stopped there (the cause 0.8.2 guessed at was not it). Each peer now keeps when it may next be told: the first exchange 5 seconds after its extension handshake, then one a minute, whenever the machine started
+
 ## [0.8.2] - 2026-12-30
+
+Tagged, but its release build stopped at the tests, so it has no binaries: 0.8.3 has the same changes and the fixes.
 
 ### 🐛 Fixed
 - 🧪 **The peer exchange test gives the other peer long enough**: its pretend peers stopped listening after 15 seconds, while the test could take longer than that on a busy runner, so the exchange could arrive after they had gone; they now wait 40 seconds, and a failure says which step it stopped at
@@ -175,7 +182,8 @@ Released again, with no changes to the program.
 - 📄 **`transfusion info`** describes a .torrent file, and **`transfusion check`** hashes its data on every core and says what is there
 - 📦 **Release binaries** for Linux, macOS and Windows, built when a tag is pushed
 
-[Unreleased]: https://github.com/coltwillcox/transfusion/compare/v0.8.2...HEAD
+[Unreleased]: https://github.com/coltwillcox/transfusion/compare/v0.8.3...HEAD
+[0.8.3]: https://github.com/coltwillcox/transfusion/compare/v0.8.2...v0.8.3
 [0.8.2]: https://github.com/coltwillcox/transfusion/compare/v0.8.1...v0.8.2
 [0.8.1]: https://github.com/coltwillcox/transfusion/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/coltwillcox/transfusion/compare/v0.7.3...v0.8.0
