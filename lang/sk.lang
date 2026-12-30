@@ -10,6 +10,9 @@
 msgid  %N name  %F file or folder  %D its folder  %I info-hash  %Z size
 msgstr %N názov  %F súbor alebo priečinok  %D jeho priečinok  %I info-hash  %Z veľkosť
 
+msgid  ... and {count} more
+msgstr ... a ďalších {count}
+
 msgid  A category needs a name
 msgstr Kategória potrebuje názov
 
@@ -549,6 +552,9 @@ msgstr Žiadne torrenty
 msgid  No watch folder
 msgstr Žiadny sledovaný priečinok
 
+msgid  None
+msgstr Žiadny
+
 msgid  none
 msgstr žiadne
 
@@ -663,6 +669,9 @@ msgstr Časti
 msgid  Plain bars
 msgstr Obyčajné pruhy
 
+msgid  Plasma Test:
+msgstr Test plazmy:
+
 msgid  Platinum
 msgstr Platina
 
@@ -674,6 +683,12 @@ msgstr Port {port} nepresmerovaný
 
 msgid  Port {port} open
 msgstr Port {port} otvorený
+
+msgid  POST
+msgstr POST
+
+msgid  Press Del to enter Setup, any other key to skip
+msgstr Del pre Setup, iný kláves na preskočenie
 
 msgid  Press Enter to choose a list
 msgstr Stlačte Enter a vyberte zoznam
@@ -857,6 +872,9 @@ msgstr Limity rýchlosti vybraných torrentov
 msgid  Stalled
 msgstr Viazne
 
+msgid  Startup screen
+msgstr Úvodná obrazovka
+
 msgid  Status
 msgstr Stav
 
@@ -952,6 +970,9 @@ msgstr Utorok
 
 msgid  Type to filter by name
 msgstr Píšte na filtrovanie podľa názvu
+
+msgid  Typing donors...
+msgstr Určovanie krvných skupín darcov...
 
 msgid  Uncategorized
 msgstr Bez kategórie

@@ -100,6 +100,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 - **Transfer list** sorted by any column, by key or header click; columns drop as the window narrows, the name never
 - **Blood bag progress**: each torrent fills an IV bag in eighths of a cell; while it downloads, the blood runs dark to arterial red in Transfusion, magenta to cyan in the neon themes. F11 swaps them for plain bars
 - **Donor card** (`b`): everything given and taken since the first run, kept between runs; awards at 1, 10, 50, 100, 500 and 1024 GiB donated, as for blood donors, with a bag filling toward the next; the best speeds as arcade high scores
+- **Triage POST screen** (off until F11's Startup screen row turns it on): Transfusion starts like an old PC, its BIOS named, the plasma (every torrent's data) counted up in 64 MiB steps, then the donors typed one by one with their status; any key or click skips it, and Del opens F11, as SETUP
 - **Columns** shown, hidden and reordered with `v` or a right-click on the header
 - **Marks** with Space or Insert, so pause, resume, recheck and remove act on many at once; Ctrl+A marks all
 - **Find by name** with Ctrl+S or `/`
@@ -159,7 +160,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 3. ~~**The ward on the real engine** - this interface, with resume data~~ done
 4. ~~**Magnets and the swarm** - magnet links, peer exchange, DHT, protocol encryption~~ done
 5. **qBittorrent parity** - ~~queueing, sequential download, port mapping, scheduler, creating torrents, moving when done, a watch folder, a command when done, an IP filter, web seeds~~ done
-6. **Synthwave theatrics** - ~~an EKG for vitals, a blood bag for progress, a donor card~~ done
+6. **Synthwave theatrics** - ~~an EKG for vitals, a blood bag for progress, a donor card, a POST screen~~ done; the phone intake to come
 7. **Release** - ~~languages (fm84's 23)~~, binaries for Linux, macOS and Windows
 
 ---

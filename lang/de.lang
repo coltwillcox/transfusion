@@ -10,6 +10,9 @@
 msgid  %N name  %F file or folder  %D its folder  %I info-hash  %Z size
 msgstr %N Name  %F Datei oder Ordner  %D dessen Ordner  %I Info-Hash  %Z Größe
 
+msgid  ... and {count} more
+msgstr ... und {count} weitere
+
 msgid  A category needs a name
 msgstr Eine Kategorie braucht einen Namen
 
@@ -548,6 +551,9 @@ msgstr Hier sind keine Torrents
 msgid  No watch folder
 msgstr Kein überwachter Ordner
 
+msgid  None
+msgstr Keine
+
 msgid  none
 msgstr keins
 
@@ -662,6 +668,9 @@ msgstr Teile
 msgid  Plain bars
 msgstr Einfache Balken
 
+msgid  Plasma Test:
+msgstr Plasmatest:
+
 msgid  Platinum
 msgstr Platin
 
@@ -673,6 +682,12 @@ msgstr Port {port} nicht weitergeleitet
 
 msgid  Port {port} open
 msgstr Port {port} offen
+
+msgid  POST
+msgstr POST
+
+msgid  Press Del to enter Setup, any other key to skip
+msgstr Del für Setup, eine andere Taste zum Überspringen
 
 msgid  Press Enter to choose a list
 msgstr Enter drücken, um eine Liste zu wählen
@@ -855,6 +870,9 @@ msgstr Geschwindigkeitslimits der gewählten Torrents
 msgid  Stalled
 msgstr Stockt
 
+msgid  Startup screen
+msgstr Startbildschirm
+
 msgid  Status
 msgstr Status
 
@@ -950,6 +968,9 @@ msgstr Dienstag
 
 msgid  Type to filter by name
 msgstr Tippen, um nach Namen zu filtern
+
+msgid  Typing donors...
+msgstr Blutgruppen der Spender werden bestimmt...
 
 msgid  Uncategorized
 msgstr Ohne Kategorie

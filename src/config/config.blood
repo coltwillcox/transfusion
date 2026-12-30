@@ -23,6 +23,8 @@ pub struct Settings {
     pub confirm_remove: bool = true,
     /// Ask before quitting.
     pub confirm_quit: bool = true,
+    /// The Triage POST screen at the start.
+    pub post_screen: bool = false,
     /// An IP block list (.dat or .p2p), "" for none, and whether it is used.
     pub ip_filter: str = "",
     pub ip_filter_on: bool = true,
@@ -219,6 +221,7 @@ pub fn decode(text: str) -> Loaded {
     }
     if read_bool(ui, "confirm_remove", mut out.problems) is .Some(v) { out.settings.confirm_remove = v }
     if read_bool(ui, "confirm_quit", mut out.problems) is .Some(v) { out.settings.confirm_quit = v }
+    if read_bool(ui, "post_screen", mut out.problems) is .Some(v) { out.settings.post_screen = v }
     if read_bool(ui, "details", mut out.problems) is .Some(v) { out.settings.details = v }
     if read_str(ui, "sort", mut out.problems) is .Some(v) { out.settings.sort = v }
     if read_bool(ui, "sort_descending", mut out.problems) is .Some(v) { out.settings.sort_descending = v }
@@ -322,6 +325,8 @@ pub fn encode(s: Settings) -> str {
     out.push("confirm_remove = ${s.confirm_remove}\n")
     out.push("# Ask before quitting (q, F10); Ctrl+C always quits at once.\n")
     out.push("confirm_quit = ${s.confirm_quit}\n")
+    out.push("# A BIOS-style POST screen at the start; any key skips it.\n")
+    out.push("post_screen = ${s.post_screen}\n")
     out.push("details = ${s.details}\n")
     out.push("sort = ${quote(s.sort)}\n")
     out.push("sort_descending = ${s.sort_descending}\n")

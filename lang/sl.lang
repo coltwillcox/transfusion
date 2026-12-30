@@ -10,6 +10,9 @@
 msgid  %N name  %F file or folder  %D its folder  %I info-hash  %Z size
 msgstr %N ime  %F datoteka ali mapa  %D njena mapa  %I zgoščena vrednost  %Z velikost
 
+msgid  ... and {count} more
+msgstr ... in še {count}
+
 msgid  A category needs a name
 msgstr Kategorija potrebuje ime
 
@@ -550,6 +553,9 @@ msgstr Tu ni torrentov
 msgid  No watch folder
 msgstr Brez nadzorovane mape
 
+msgid  None
+msgstr Brez
+
 msgid  none
 msgstr brez
 
@@ -664,6 +670,9 @@ msgstr Kosi
 msgid  Plain bars
 msgstr Preprosti trakovi
 
+msgid  Plasma Test:
+msgstr Test plazme:
+
 msgid  Platinum
 msgstr Platina
 
@@ -675,6 +684,12 @@ msgstr Vrata {port} niso preusmerjena
 
 msgid  Port {port} open
 msgstr Vrata {port} odprta
+
+msgid  POST
+msgstr POST
+
+msgid  Press Del to enter Setup, any other key to skip
+msgstr Del za nastavitve, katera koli druga tipka za preskok
 
 msgid  Press Enter to choose a list
 msgstr Pritisnite Enter, da izberete seznam
@@ -859,6 +874,9 @@ msgstr Omejitve hitrosti za izbrane torrente
 msgid  Stalled
 msgstr Zastal
 
+msgid  Startup screen
+msgstr Začetni zaslon
+
 msgid  Status
 msgstr Stanje
 
@@ -954,6 +972,9 @@ msgstr Torek
 
 msgid  Type to filter by name
 msgstr Tipkajte za filtriranje po imenu
+
+msgid  Typing donors...
+msgstr Določanje krvnih skupin darovalcev...
 
 msgid  Uncategorized
 msgstr Brez kategorije

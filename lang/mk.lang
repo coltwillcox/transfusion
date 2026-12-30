@@ -10,6 +10,9 @@
 msgid  %N name  %F file or folder  %D its folder  %I info-hash  %Z size
 msgstr %N име  %F датотека или папка  %D нејзината папка  %I хаш  %Z големина
 
+msgid  ... and {count} more
+msgstr ... и уште {count}
+
 msgid  A category needs a name
 msgstr Категоријата треба име
 
@@ -548,6 +551,9 @@ msgstr Тука нема торенти
 msgid  No watch folder
 msgstr Без следена папка
 
+msgid  None
+msgstr Нема
+
 msgid  none
 msgstr без
 
@@ -662,6 +668,9 @@ msgstr Делови
 msgid  Plain bars
 msgstr Обични ленти
 
+msgid  Plasma Test:
+msgstr Тест на плазма:
+
 msgid  Platinum
 msgstr Платина
 
@@ -673,6 +682,12 @@ msgstr Порта {port} не е пренасочена
 
 msgid  Port {port} open
 msgstr Порта {port} отворена
+
+msgid  POST
+msgstr POST
+
+msgid  Press Del to enter Setup, any other key to skip
+msgstr Del за поставки, било кое друго копче за прескок
 
 msgid  Press Enter to choose a list
 msgstr Притиснете Enter за да изберете листа
@@ -855,6 +870,9 @@ msgstr Ограничувања на брзина за избраните тор
 msgid  Stalled
 msgstr Застој
 
+msgid  Startup screen
+msgstr Почетен екран
+
 msgid  Status
 msgstr Статус
 
@@ -950,6 +968,9 @@ msgstr Вторник
 
 msgid  Type to filter by name
 msgstr Пишувај за филтрирање по име
+
+msgid  Typing donors...
+msgstr Одредување крвни групи на дарителите...
 
 msgid  Uncategorized
 msgstr Без категорија

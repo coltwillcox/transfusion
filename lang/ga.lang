@@ -10,6 +10,9 @@
 msgid  %N name  %F file or folder  %D its folder  %I info-hash  %Z size
 msgstr %N ainm  %F comhad nó fillteán  %D a fhillteán  %I haiséis  %Z méid
 
+msgid  ... and {count} more
+msgstr ... agus {count} eile
+
 msgid  A category needs a name
 msgstr Tá ainm de dhíth ar chatagóir
 
@@ -551,6 +554,9 @@ msgstr Níl aon torrent anseo
 msgid  No watch folder
 msgstr Gan fillteán faire
 
+msgid  None
+msgstr Dada
+
 msgid  none
 msgstr gan
 
@@ -665,6 +671,9 @@ msgstr Píosaí
 msgid  Plain bars
 msgstr Barraí simplí
 
+msgid  Plasma Test:
+msgstr Tástáil plasma:
+
 msgid  Platinum
 msgstr Platanam
 
@@ -676,6 +685,12 @@ msgstr Port {port} gan athsheoladh
 
 msgid  Port {port} open
 msgstr Port {port} oscailte
+
+msgid  POST
+msgstr POST
+
+msgid  Press Del to enter Setup, any other key to skip
+msgstr Del le dul isteach i Setup, eochair eile le scipeáil
 
 msgid  Press Enter to choose a list
 msgstr Brúigh Enter chun liosta a roghnú
@@ -861,6 +876,9 @@ msgstr Teorainneacha luais na dtorrent roghnaithe
 msgid  Stalled
 msgstr Stoptha
 
+msgid  Startup screen
+msgstr Scáileán tosaithe
+
 msgid  Status
 msgstr Stádas
 
@@ -956,6 +974,9 @@ msgstr Máirt
 
 msgid  Type to filter by name
 msgstr Clóscríobh chun scagadh de réir ainm
+
+msgid  Typing donors...
+msgstr Ag cineálú deontóirí...
 
 msgid  Uncategorized
 msgstr Gan catagóir

@@ -10,6 +10,9 @@
 msgid  %N name  %F file or folder  %D its folder  %I info-hash  %Z size
 msgstr %N namn  %F fil eller mapp  %D dess mapp  %I info-hash  %Z storlek
 
+msgid  ... and {count} more
+msgstr ... och {count} till
+
 msgid  A category needs a name
 msgstr En kategori behöver ett namn
 
@@ -548,6 +551,9 @@ msgstr Inga torrenter här
 msgid  No watch folder
 msgstr Ingen bevakad mapp
 
+msgid  None
+msgstr Ingen
+
 msgid  none
 msgstr inga
 
@@ -662,6 +668,9 @@ msgstr Delar
 msgid  Plain bars
 msgstr Enkla staplar
 
+msgid  Plasma Test:
+msgstr Plasmatest:
+
 msgid  Platinum
 msgstr Platina
 
@@ -673,6 +682,12 @@ msgstr Port {port} inte vidarebefordrad
 
 msgid  Port {port} open
 msgstr Port {port} öppen
+
+msgid  POST
+msgstr POST
+
+msgid  Press Del to enter Setup, any other key to skip
+msgstr Del för Setup, annan tangent för att hoppa över
 
 msgid  Press Enter to choose a list
 msgstr Tryck Enter för att välja en lista
@@ -855,6 +870,9 @@ msgstr Hastighetsgränser för valda torrenter
 msgid  Stalled
 msgstr Står still
 
+msgid  Startup screen
+msgstr Startskärm
+
 msgid  Status
 msgstr Status
 
@@ -950,6 +968,9 @@ msgstr Tisdag
 
 msgid  Type to filter by name
 msgstr Skriv för att filtrera på namn
+
+msgid  Typing donors...
+msgstr Blodgrupperar givare...
 
 msgid  Uncategorized
 msgstr Utan kategori

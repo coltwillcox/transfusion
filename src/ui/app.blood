@@ -93,6 +93,11 @@ pub struct App {
     pub confirm_remove: bool = true,
     /// Ask before quitting (q, F10): quitting stops every transfer.
     pub confirm_quit: bool = true,
+    /// The Triage POST screen at the start (F11), and while it shows, for
+    /// how long so far.
+    pub post_screen: bool = false,
+    pub post_on: bool = false,
+    pub post_ms: u64 = 0,
     /// The IP block list's path ("" for none) and whether it is used.
     pub ip_filter: str = "",
     pub ip_filter_on: bool = true,
@@ -661,6 +666,7 @@ pub fn drop_last(s: str) -> str {
 
 pub fn App.key(mut app: App, raw: str) -> batatui.Action {
     let k = key_name(raw)
+    if app.post_on { app.post_key(k); return .Redraw }
     match app.dialog {
         .Help => { app.dialog = .None; return .Redraw }
         .Add => { app.add_key(k); return .Redraw }
@@ -1746,13 +1752,14 @@ pub fn App.palette_mouse(mut app: App, button: u64, x: u64, y: u64) -> batatui.A
 
 // ---------------------------------------------------------------- options
 
-pub const OPTION_ROWS: u64 = 12
-/// The language's option row.
-pub const LANGUAGE_ROW: u64 = 7
-/// The IP filter's row: Enter there opens its dialog.
-pub const FILTER_ROW: u64 = 6
+pub const OPTION_ROWS: u64 = 13
+/// The startup screen's, the language's and the IP filter's option rows
+/// (Enter on the IP filter's opens its dialog).
+pub const POST_ROW: u64 = 4
+pub const LANGUAGE_ROW: u64 = 8
+pub const FILTER_ROW: u64 = 7
 /// The first of the queue's option rows.
-pub const QUEUE_ROW: u64 = 8
+pub const QUEUE_ROW: u64 = 9
 
 pub fn App.set_theme(mut app: App, t: u64) {
     app.theme = t % THEMES.len()
@@ -1766,13 +1773,14 @@ pub fn App.option_value(app: App, k: u64) -> str {
         1 => app.t(if app.paint_bg { "Painted" } else { "Terminal's own" }),
         2 => app.t(if app.blood_bags { "Blood bags" } else { "Plain bars" }),
         3 => app.t(if app.show_hints { "Shown" } else { "Hidden" }),
-        4 => app.t(if app.confirm_remove { "Ask" } else { "Only for files" }),
-        5 => app.t(if app.confirm_quit { "Ask" } else { "Quit at once" }),
-        6 => app.filter_text(),
-        7 => if app.language == "auto" { app.tf("Automatic ({language})", [("language", app.l.name.clone())]) } else { app.l.name.clone() },
-        8 => app.t(if app.queueing.on { "On" } else { "Off" }),
-        9 => app.count_or_none(app.queueing.downloads),
-        10 => app.count_or_none(app.queueing.uploads),
+        4 => app.t(if app.post_screen { "POST" } else { "Off" }),
+        5 => app.t(if app.confirm_remove { "Ask" } else { "Only for files" }),
+        6 => app.t(if app.confirm_quit { "Ask" } else { "Quit at once" }),
+        7 => app.filter_text(),
+        8 => if app.language == "auto" { app.tf("Automatic ({language})", [("language", app.l.name.clone())]) } else { app.l.name.clone() },
+        9 => app.t(if app.queueing.on { "On" } else { "Off" }),
+        10 => app.count_or_none(app.queueing.downloads),
+        11 => app.count_or_none(app.queueing.uploads),
         _ => app.count_or_none(app.queueing.active),
     }
 }
@@ -1818,22 +1826,23 @@ pub fn App.change_option(mut app: App, k: u64, step: i64) {
         1 => app.paint_bg = !app.paint_bg,
         2 => app.blood_bags = !app.blood_bags,
         3 => app.show_hints = !app.show_hints,
-        4 => app.confirm_remove = !app.confirm_remove,
-        5 => app.confirm_quit = !app.confirm_quit,
-        6 => {
+        4 => app.post_screen = !app.post_screen,
+        5 => app.confirm_remove = !app.confirm_remove,
+        6 => app.confirm_quit = !app.confirm_quit,
+        7 => {
             if std.text.trim(app.ip_filter) == "" { app.say("Press Enter to choose a list", true); return }
             app.ip_filter_on = !app.ip_filter_on
             app.outbox.push(.SetIpFilter { on: app.ip_filter_on, path: app.ip_filter.clone() })
         },
-        7 => {
+        8 => {
             let all = language_choices()
             let at: u64 = 0
             for i in 0..all.len() { if all[i] == app.language { at = i } }
             app.set_language(all[if step < 0 { (at + all.len() - 1) % all.len() } else { (at + 1) % all.len() }])
         },
-        8 => app.queueing.on = !app.queueing.on,
-        9 => app.queueing.downloads = step_count(app.queueing.downloads, step),
-        10 => app.queueing.uploads = step_count(app.queueing.uploads, step),
+        9 => app.queueing.on = !app.queueing.on,
+        10 => app.queueing.downloads = step_count(app.queueing.downloads, step),
+        11 => app.queueing.uploads = step_count(app.queueing.uploads, step),
         _ => app.queueing.active = step_count(app.queueing.active, step),
     }
     if k >= QUEUE_ROW { app.outbox.push(.SetQueueing(app.queueing)) }
@@ -1966,6 +1975,7 @@ pub fn App.paste(mut app: App, text: str) -> batatui.Action {
 /// Button 0 is a left click, 64 and 65 the wheel.
 pub fn App.mouse(mut app: App, button: u64, x: u64, y: u64, released: bool) -> batatui.Action {
     if released { return .Continue }
+    if app.post_on { app.post_key(""); return .Redraw }
     if app.dialog == .Palette { return app.palette_mouse(button, x, y) }
     if app.dialog == .Options { return app.options_mouse(button, x, y) }
     if app.dialog == .Browse { return app.browse_mouse(button, x, y) }
@@ -2062,6 +2072,7 @@ pub fn App.mouse(mut app: App, button: u64, x: u64, y: u64, released: bool) -> b
 /// Let `ms` milliseconds pass: notices fade.
 pub fn App.tick(mut app: App, ms: u64) {
     app.clock_ms = app.clock_ms + ms
+    app.post_tick(ms)
     app.notice_ms = batatui.sub(app.notice_ms, ms)
     if app.notice_ms == 0 { app.notice = "" }
 }

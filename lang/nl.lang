@@ -10,6 +10,9 @@
 msgid  %N name  %F file or folder  %D its folder  %I info-hash  %Z size
 msgstr %N naam  %F bestand of map  %D de map ervan  %I info-hash  %Z grootte
 
+msgid  ... and {count} more
+msgstr ... en nog {count}
+
 msgid  A category needs a name
 msgstr Een categorie heeft een naam nodig
 
@@ -548,6 +551,9 @@ msgstr Geen torrents hier
 msgid  No watch folder
 msgstr Geen bewaakte map
 
+msgid  None
+msgstr Geen
+
 msgid  none
 msgstr geen
 
@@ -662,6 +668,9 @@ msgstr Stukken
 msgid  Plain bars
 msgstr Gewone balken
 
+msgid  Plasma Test:
+msgstr Plasmatest:
+
 msgid  Platinum
 msgstr Platina
 
@@ -673,6 +682,12 @@ msgstr Poort {port} niet doorgestuurd
 
 msgid  Port {port} open
 msgstr Poort {port} open
+
+msgid  POST
+msgstr POST
+
+msgid  Press Del to enter Setup, any other key to skip
+msgstr Del voor Setup, een andere toets om over te slaan
 
 msgid  Press Enter to choose a list
 msgstr Druk op Enter om een lijst te kiezen
@@ -855,6 +870,9 @@ msgstr Snelheidslimieten van de gekozen torrents
 msgid  Stalled
 msgstr Vastgelopen
 
+msgid  Startup screen
+msgstr Startscherm
+
 msgid  Status
 msgstr Status
 
@@ -950,6 +968,9 @@ msgstr Dinsdag
 
 msgid  Type to filter by name
 msgstr Typ om op naam te filteren
+
+msgid  Typing donors...
+msgstr Bloedgroepen van donors bepalen...
 
 msgid  Uncategorized
 msgstr Zonder categorie

@@ -10,6 +10,9 @@
 msgid  %N name  %F file or folder  %D its folder  %I info-hash  %Z size
 msgstr %N nume  %F fișier sau dosar  %D dosarul lui  %I info-hash  %Z mărime
 
+msgid  ... and {count} more
+msgstr ... și încă {count}
+
 msgid  A category needs a name
 msgstr O categorie are nevoie de un nume
 
@@ -549,6 +552,9 @@ msgstr Niciun torrent aici
 msgid  No watch folder
 msgstr Niciun dosar urmărit
 
+msgid  None
+msgstr Niciunul
+
 msgid  none
 msgstr niciuna
 
@@ -663,6 +669,9 @@ msgstr Bucăți
 msgid  Plain bars
 msgstr Bare simple
 
+msgid  Plasma Test:
+msgstr Test de plasmă:
+
 msgid  Platinum
 msgstr Platină
 
@@ -674,6 +683,12 @@ msgstr Port {port} neredirecționat
 
 msgid  Port {port} open
 msgstr Port {port} deschis
+
+msgid  POST
+msgstr POST
+
+msgid  Press Del to enter Setup, any other key to skip
+msgstr Del pentru Setup, altă tastă pentru a sări
 
 msgid  Press Enter to choose a list
 msgstr Apăsați Enter pentru a alege o listă
@@ -857,6 +872,9 @@ msgstr Limite de viteză pentru torrentele alese
 msgid  Stalled
 msgstr Blocat
 
+msgid  Startup screen
+msgstr Ecran de pornire
+
 msgid  Status
 msgstr Stare
 
@@ -952,6 +970,9 @@ msgstr Marți
 
 msgid  Type to filter by name
 msgstr Scrie ca să filtrezi după nume
+
+msgid  Typing donors...
+msgstr Se determină grupele de sânge ale donatorilor...
 
 msgid  Uncategorized
 msgstr Fără categorie

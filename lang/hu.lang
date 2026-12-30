@@ -10,6 +10,9 @@
 msgid  %N name  %F file or folder  %D its folder  %I info-hash  %Z size
 msgstr %N név  %F fájl vagy mappa  %D a mappája  %I info-hash  %Z méret
 
+msgid  ... and {count} more
+msgstr ... és még {count}
+
 msgid  A category needs a name
 msgstr A kategóriának kell egy név
 
@@ -548,6 +551,9 @@ msgstr Itt nincs torrent
 msgid  No watch folder
 msgstr Nincs figyelt mappa
 
+msgid  None
+msgstr Nincs
+
 msgid  none
 msgstr nincs
 
@@ -662,6 +668,9 @@ msgstr Darabok
 msgid  Plain bars
 msgstr Egyszerű sávok
 
+msgid  Plasma Test:
+msgstr Plazmateszt:
+
 msgid  Platinum
 msgstr Platina
 
@@ -673,6 +682,12 @@ msgstr Port {port} nincs továbbítva
 
 msgid  Port {port} open
 msgstr Port {port} nyitva
+
+msgid  POST
+msgstr POST
+
+msgid  Press Del to enter Setup, any other key to skip
+msgstr Del: Setup, bármely más billentyű: kihagyás
 
 msgid  Press Enter to choose a list
 msgstr Nyomj Entert egy lista választásához
@@ -855,6 +870,9 @@ msgstr A kijelölt torrentek sebességkorlátai
 msgid  Stalled
 msgstr Elakadt
 
+msgid  Startup screen
+msgstr Indítóképernyő
+
 msgid  Status
 msgstr Állapot
 
@@ -950,6 +968,9 @@ msgstr Kedd
 
 msgid  Type to filter by name
 msgstr Gépelj a név szerinti szűréshez
+
+msgid  Typing donors...
+msgstr A donorok vércsoportjának meghatározása...
 
 msgid  Uncategorized
 msgstr Kategória nélkül

@@ -341,6 +341,7 @@ pub fn main() fails { std.sys.IoError } {
             let r = Runner.new()
             r.warm_up(warm)
             let file = r.load_settings()
+            if r.app.post_screen { r.app.start_post() }
             let before = transfusion.config.encode(r.app.settings())
             // On the way out, even when the terminal fails.
             defer { save_settings(file, before, r.app.settings()) }
@@ -362,6 +363,7 @@ pub fn main() fails { std.sys.IoError } {
         engine.start_dht(random)
         let r = Runner.live(move engine)
         let file = r.load_settings()
+        if r.app.post_screen { r.app.start_post() }
         let before = transfusion.config.encode(r.app.settings())
         provide { transfusion.tracker.Ipv4First, http.ClientFetch(transfusion.tracker.fetch_config()), std.tasks.PoolTasks } { run_live(mut r, file, before)? }
     }

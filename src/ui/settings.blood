@@ -32,6 +32,7 @@ pub fn App.settings(app: App) -> transfusion.config.Settings {
         language: app.language.clone(),
         confirm_remove: app.confirm_remove,
         confirm_quit: app.confirm_quit,
+        post_screen: app.post_screen,
         ip_filter: app.ip_filter.clone(),
         categories: app.categories.clone(),
         ip_filter_on: app.ip_filter_on,
@@ -74,6 +75,7 @@ pub fn App.apply_settings(mut app: App, s: transfusion.config.Settings) -> Vec<s
     app.set_language(s.language)
     app.confirm_remove = s.confirm_remove
     app.confirm_quit = s.confirm_quit
+    app.post_screen = s.post_screen
     app.categories = s.categories.clone()
     app.ip_filter = s.ip_filter.clone()
     app.ip_filter_on = s.ip_filter_on

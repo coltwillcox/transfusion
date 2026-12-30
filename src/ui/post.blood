@@ -1,0 +1,128 @@
+namespace transfusion.ui
+
+// The Triage POST screen: Transfusion starts like an old PC, its BIOS
+// named, the plasma (the torrents' data) counted up to what is there, and
+// the donors (torrents) typed one by one with their status; then the list.
+// Any key or click skips it, and Del opens F11, as SETUP. Off unless F11
+// turns it on.
+
+/// How long the plasma count takes, when the donors come up, how long each
+/// takes, and how long the screen stays after the last (milliseconds).
+pub const POST_COUNT_MS: u64 = 900
+pub const POST_DONORS_MS: u64 = 1200
+pub const POST_EACH_MS: u64 = 220
+pub const POST_HOLD_MS: u64 = 900
+/// Donors listed by name; the rest are counted.
+pub const POST_DONORS: u64 = 8
+
+/// A line of the POST screen: the BIOS's name stands out.
+pub struct PostLine { pub head: bool = false, pub text: str = "" }
+
+pub fn App.start_post(mut app: App) {
+    app.post_on = true
+    app.post_ms = 0
+}
+
+/// Donor lines: those named, and one for the rest.
+pub fn App.post_donors(app: App) -> u64 {
+    let n = app.snap.rows.len()
+    if n > POST_DONORS { POST_DONORS + 1 } else { n }
+}
+
+/// The whole screen's time, the hold included.
+pub fn App.post_length(app: App) -> u64 {
+    POST_DONORS_MS + POST_EACH_MS * std.num.max(app.post_donors(), 1) + POST_HOLD_MS
+}
+
+/// Time passes; over once everything has shown and held a moment.
+pub fn App.post_tick(mut app: App, ms: u64) {
+    if !app.post_on { return }
+    app.post_ms = app.post_ms + ms
+    if app.post_ms >= app.post_length() { app.post_on = false }
+}
+
+/// The screen `app.post_ms` after the start.
+pub fn App.post_lines(app: App) -> Vec<PostLine> { app.post_lines_at(app.post_ms) }
+
+/// The screen `t` milliseconds after the start.
+pub fn App.post_lines_at(app: App, t: u64) -> Vec<PostLine> {
+    let out: Vec<PostLine> = [
+        PostLine { head: true, text: "TRANSFUSION BIOS v${transfusion.VERSION}" },
+        PostLine { text: "Copyright (c) 2026 Colt Willcox" },
+        PostLine {},
+    ]
+    // The plasma: every torrent's data, counted in 64 MiB steps.
+    let total: u64 = 0
+    for r in app.snap.rows { total = total + r.size }
+    let mib = total / (1024 * 1024)
+    let counted = t >= POST_COUNT_MS
+    let so_far = if counted { mib } else { mib * t / POST_COUNT_MS / 64 * 64 }
+    let plasma = "${app.t("Plasma Test:")} ${grouped(so_far)} MiB"
+    out.push(PostLine { text: if counted { "$plasma OK" } else { plasma } })
+    if t < POST_DONORS_MS { return out }
+    out.push(PostLine {})
+    out.push(PostLine { text: app.t("Typing donors...") })
+    let found = (t - POST_DONORS_MS) / POST_EACH_MS
+    let rows = app.snap.rows
+    if rows.len() == 0 {
+        if found > 0 { out.push(PostLine { text: "  ${app.t("None")}" }) }
+        return out
+    }
+    let shown = std.num.min(rows.len(), POST_DONORS)
+    let width: u64 = 0
+    for k in 0..shown { width = std.num.max(width, batatui.width(fit(rows[k].name, 40))) }
+    for k in 0..std.num.min(found, shown) {
+        let name = fit(rows[k].name, 40)
+        out.push(PostLine { text: "  [${k + 1}] ${pad_right(name, width)}  ${app.t(rows[k].status.label())}" })
+    }
+    if found > shown && rows.len() > shown { out.push(PostLine { text: "  ${app.tf("... and {count} more", [("count", "${rows.len() - shown}")])}" }) }
+    out
+}
+
+/// The POST screen: its text top left like a BIOS, the logo top right when
+/// there is room, and how to get out at the bottom.
+pub fn App.draw_post(app: App, mut f: batatui.Frame, area: batatui.Rect) {
+    let lines = app.post_lines()
+    for k in 0..lines.len() {
+        if k + 1 >= area.h { break }
+        let style = if lines[k].head { bold(app.p.accent) } else { batatui.fg(app.p.text) }
+        f.render_widget(batatui.span(fit(lines[k].text, batatui.sub(area.w, 2)), style), batatui.rect(area.x + 1, area.y + 1 + k, batatui.sub(area.w, 2), 1))
+    }
+    // The logo: top right beside the text when there is room, else across
+    // the bottom under it, else not at all.
+    let wide: u64 = 0
+    for l in POST_LOGO { wide = std.num.max(wide, batatui.width(l)) }
+    // Measured when all is shown, so the logo does not jump meanwhile.
+    let text_w: u64 = 0
+    for l in app.post_lines_at(app.post_length()) { text_w = std.num.max(text_w, batatui.width(l.text)) }
+    let tall = POST_LOGO.len()
+    let top: Option<u64> = if area.w >= text_w + wide + 6 && area.h >= tall + 4 { .Some(area.y + 1) }
+        else if area.w >= wide + 2 && area.h >= app.post_lines_at(app.post_length()).len() + tall + 4 { .Some(area.y + area.h - 3 - tall) }
+        else { .None }
+    if top is .Some(y) {
+        for k in 0..tall {
+            f.render_widget(batatui.span(POST_LOGO[k], batatui.fg(app.p.accent)), batatui.rect(area.x + area.w - wide - 2, y + k, wide, 1))
+        }
+    }
+    if area.h >= 3 {
+        f.render_widget(batatui.span(fit(app.t("Press Del to enter Setup, any other key to skip"), batatui.sub(area.w, 2)), batatui.fg(app.p.muted)), batatui.rect(area.x + 1, area.y + area.h - 2, batatui.sub(area.w, 2), 1))
+    }
+}
+
+/// A key or click while it shows: it ends; Del opens F11.
+pub fn App.post_key(mut app: App, k: str) {
+    app.post_on = false
+    if k == "Del" {
+        app.options_cursor = 0
+        app.dialog = .Options
+    }
+}
+
+pub const POST_LOGO: [str; 6] = [
+    "████████╗██████╗  █████╗ ███╗   ██╗███████╗███████╗██╗   ██╗███████╗██╗ ██████╗ ███╗   ██╗",
+    "╚══██╔══╝██╔══██╗██╔══██╗████╗  ██║██╔════╝██╔════╝██║   ██║██╔════╝██║██╔═══██╗████╗  ██║",
+    "   ██║   ██████╔╝███████║██╔██╗ ██║███████╗█████╗  ██║   ██║███████╗██║██║   ██║██╔██╗ ██║",
+    "   ██║   ██╔══██╗██╔══██║██║╚██╗██║╚════██║██╔══╝  ██║   ██║╚════██║██║██║   ██║██║╚██╗██║",
+    "   ██║   ██║  ██║██║  ██║██║ ╚████║███████║██║     ╚██████╔╝███████║██║╚██████╔╝██║ ╚████║",
+    "   ╚═╝   ╚═╝  ╚═╝╚═╝  ╚═╝╚═╝  ╚═══╝╚══════╝╚═╝      ╚═════╝ ╚══════╝╚═╝ ╚═════╝ ╚═╝  ╚═══╝",
+]

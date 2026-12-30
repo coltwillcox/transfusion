@@ -10,6 +10,9 @@
 msgid  %N name  %F file or folder  %D its folder  %I info-hash  %Z size
 msgstr %N ad  %F dosya veya klasör  %D bulunduğu klasör  %I bilgi özeti  %Z boyut
 
+msgid  ... and {count} more
+msgstr ... ve {count} tane daha
+
 msgid  A category needs a name
 msgstr Kategorinin bir adı olmalı
 
@@ -548,6 +551,9 @@ msgstr Burada torrent yok
 msgid  No watch folder
 msgstr İzlenen klasör yok
 
+msgid  None
+msgstr Yok
+
 msgid  none
 msgstr yok
 
@@ -662,6 +668,9 @@ msgstr Parçalar
 msgid  Plain bars
 msgstr Düz çubuklar
 
+msgid  Plasma Test:
+msgstr Plazma testi:
+
 msgid  Platinum
 msgstr Platin
 
@@ -673,6 +682,12 @@ msgstr Bağlantı noktası {port} yönlendirilmedi
 
 msgid  Port {port} open
 msgstr Bağlantı noktası {port} açık
+
+msgid  POST
+msgstr POST
+
+msgid  Press Del to enter Setup, any other key to skip
+msgstr Kurulum için Del, geçmek için başka bir tuş
 
 msgid  Press Enter to choose a list
 msgstr Liste seçmek için Enter'a basın
@@ -855,6 +870,9 @@ msgstr Seçili torrentlerin hız sınırları
 msgid  Stalled
 msgstr Takıldı
 
+msgid  Startup screen
+msgstr Açılış ekranı
+
 msgid  Status
 msgstr Durum
 
@@ -950,6 +968,9 @@ msgstr Salı
 
 msgid  Type to filter by name
 msgstr Ada göre süzmek için yaz
+
+msgid  Typing donors...
+msgstr Bağışçıların kan grubu belirleniyor...
 
 msgid  Uncategorized
 msgstr Kategorisiz

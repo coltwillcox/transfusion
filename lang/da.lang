@@ -10,6 +10,9 @@
 msgid  %N name  %F file or folder  %D its folder  %I info-hash  %Z size
 msgstr %N navn  %F fil eller mappe  %D dens mappe  %I info-hash  %Z størrelse
 
+msgid  ... and {count} more
+msgstr ... og {count} mere
+
 msgid  A category needs a name
 msgstr En kategori skal have et navn
 
@@ -548,6 +551,9 @@ msgstr Ingen torrents her
 msgid  No watch folder
 msgstr Ingen overvåget mappe
 
+msgid  None
+msgstr Ingen
+
 msgid  none
 msgstr ingen
 
@@ -662,6 +668,9 @@ msgstr Dele
 msgid  Plain bars
 msgstr Enkle bjælker
 
+msgid  Plasma Test:
+msgstr Plasmatest:
+
 msgid  Platinum
 msgstr Platin
 
@@ -673,6 +682,12 @@ msgstr Port {port} ikke viderestillet
 
 msgid  Port {port} open
 msgstr Port {port} åben
+
+msgid  POST
+msgstr POST
+
+msgid  Press Del to enter Setup, any other key to skip
+msgstr Del for opsætning, en anden tast for at springe over
 
 msgid  Press Enter to choose a list
 msgstr Tryk Enter for at vælge en liste
@@ -855,6 +870,9 @@ msgstr Hastighedsgrænser for valgte torrents
 msgid  Stalled
 msgstr Går i stå
 
+msgid  Startup screen
+msgstr Startskærm
+
 msgid  Status
 msgstr Status
 
@@ -950,6 +968,9 @@ msgstr Tirsdag
 
 msgid  Type to filter by name
 msgstr Skriv for at filtrere på navn
+
+msgid  Typing donors...
+msgstr Blodtyper donorer...
 
 msgid  Uncategorized
 msgstr Uden kategori

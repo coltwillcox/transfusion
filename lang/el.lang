@@ -10,6 +10,9 @@
 msgid  %N name  %F file or folder  %D its folder  %I info-hash  %Z size
 msgstr %N όνομα  %F αρχείο ή φάκελος  %D ο φάκελός του  %I info-hash  %Z μέγεθος
 
+msgid  ... and {count} more
+msgstr ... και {count} ακόμη
+
 msgid  A category needs a name
 msgstr Μια κατηγορία χρειάζεται όνομα
 
@@ -548,6 +551,9 @@ msgstr Κανένα torrent εδώ
 msgid  No watch folder
 msgstr Χωρίς φάκελο παρακολούθησης
 
+msgid  None
+msgstr Κανένα
+
 msgid  none
 msgstr κανένα
 
@@ -662,6 +668,9 @@ msgstr Κομμάτια
 msgid  Plain bars
 msgstr Απλές μπάρες
 
+msgid  Plasma Test:
+msgstr Έλεγχος πλάσματος:
+
 msgid  Platinum
 msgstr Πλατίνα
 
@@ -673,6 +682,12 @@ msgstr Θύρα {port} χωρίς προώθηση
 
 msgid  Port {port} open
 msgstr Θύρα {port} ανοιχτή
+
+msgid  POST
+msgstr POST
+
+msgid  Press Del to enter Setup, any other key to skip
+msgstr Del για Setup, άλλο πλήκτρο για παράλειψη
 
 msgid  Press Enter to choose a list
 msgstr Πατήστε Enter για να επιλέξετε λίστα
@@ -855,6 +870,9 @@ msgstr Όρια ταχύτητας για τα επιλεγμένα torrent
 msgid  Stalled
 msgstr Κολλημένο
 
+msgid  Startup screen
+msgstr Οθόνη εκκίνησης
+
 msgid  Status
 msgstr Κατάσταση
 
@@ -950,6 +968,9 @@ msgstr Τρίτη
 
 msgid  Type to filter by name
 msgstr Πληκτρολογήστε για φιλτράρισμα ονόματος
+
+msgid  Typing donors...
+msgstr Ομαδοποίηση αίματος δοτών...
 
 msgid  Uncategorized
 msgstr Χωρίς κατηγορία

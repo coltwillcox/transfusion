@@ -569,7 +569,7 @@ test "F11 options change in place: the theme repaints at once" {
 
 test "options keep the terminal background, hide hints and skip the remove question" {
     let r = transfusion.Runner.new()
-    press(mut r, ["\x1b[23~", "j", " ", "j", "j", "\r", "j", "l"])
+    press(mut r, ["\x1b[23~", "j", " ", "j", "j", "\r", "j", "j", "l"])
     assert !r.app.paint_bg
     assert !r.app.show_hints
     assert !r.app.confirm_remove
@@ -1215,8 +1215,8 @@ test "quitting asks first, unless Options says not to, and that is kept" {
     assert r.handle(.Key("Q")) == batatui.Action.Quit
     // Off in Options: q quits at once.
     r.app.dialog = .None
-    r.app.change_option(5, 1)
-    assert !r.app.confirm_quit && r.app.option_value(5) == "Quit at once"
+    r.app.change_option(6, 1)
+    assert !r.app.confirm_quit && r.app.option_value(6) == "Quit at once"
     assert r.handle(.Key("q")) == batatui.Action.Quit
     assert !r.app.settings().confirm_quit
     let app = transfusion.ui.App.new()
@@ -1330,18 +1330,18 @@ test "Ctrl+O in Create Torrent picks what to share: every file shows, Space take
 test "F11's IP filter row: set in config.toml, turned on and off here, with its counts" {
     assert grouped(0) == "0" && grouped(999) == "999" && grouped(1000) == "1,000" && grouped(248614) == "248,614" && grouped(1234567) == "1,234,567"
     let r = transfusion.Runner.new()
-    assert r.app.option_value(6) == "Not set"
-    r.app.change_option(6, 1)
+    assert r.app.option_value(FILTER_ROW) == "Not set"
+    r.app.change_option(FILTER_ROW, 1)
     assert r.app.notice == "Press Enter to choose a list" && r.app.notice_error
     // A list in the settings is loaded at start.
     let _ = r.app.apply_settings(transfusion.config.Settings { ip_filter: "~/level1.p2p" })
     for _ in 0..2 { let _ = r.handle(.Tick) }
-    assert r.app.snap.totals.filter_on && r.app.option_value(6) == "248,614 ranges, 0 blocked"
-    r.app.change_option(6, 1)
+    assert r.app.snap.totals.filter_on && r.app.option_value(FILTER_ROW) == "248,614 ranges, 0 blocked"
+    r.app.change_option(FILTER_ROW, 1)
     for _ in 0..2 { let _ = r.handle(.Tick) }
-    assert !r.app.ip_filter_on && r.app.option_value(6) == "Off" && !r.app.snap.totals.filter_on
+    assert !r.app.ip_filter_on && r.app.option_value(FILTER_ROW) == "Off" && !r.app.snap.totals.filter_on
     assert !r.app.settings().ip_filter_on && r.app.settings().ip_filter == "~/level1.p2p"
-    r.app.change_option(6, 1)
+    r.app.change_option(FILTER_ROW, 1)
     for _ in 0..2 { let _ = r.handle(.Tick) }
     assert r.app.snap.totals.filter_on && r.app.notice == "IP filter: 248614 ranges from ~/level1.p2p"
 }
@@ -1509,4 +1509,42 @@ test "a click anywhere in the details panel focuses it, and tab clicks hit trans
     assert at > 0
     let _ = r.handle(.Mouse { button: 0, x: batatui.width(line[0..at].clone()) + 2, y: r.app.tabs_area.y, released: false })
     assert r.app.tab == .Vitals && r.app.focus == .Details
+}
+
+test "the Triage POST screen: off unless F11 says, counts the plasma, types each donor, then goes" {
+    let r = transfusion.Runner.new()
+    assert !r.app.post_screen && !r.app.post_on
+    r.app.change_option(POST_ROW, 1)
+    assert r.app.post_screen && r.app.option_value(POST_ROW) == "POST" && r.app.settings().post_screen
+    r.app.start_post()
+    let s = screen(mut r, 140, 36)
+    assert s.contains("TRANSFUSION BIOS v${transfusion.VERSION}") && s.contains("Plasma Test: 0 MiB") && !s.contains("Transfers")
+    assert s.contains("Press Del to enter Setup")
+    // The whole name: beside the text when wide, under it when not, gone
+    // when too narrow; in the same place all along.
+    let last = POST_LOGO[0]
+    let tail = last[last.len() - 12..last.len()].clone()
+    let wide = screen(mut r, 170, 36)
+    assert wide.contains(tail) && wide.lines()[1].contains("TRANSFUSION BIOS") && wide.lines()[1].contains("████████╗")
+    let narrow = screen(mut r, 100, 36)
+    assert narrow.contains(tail) && !narrow.lines()[1].contains("████████╗")
+    assert !screen(mut r, 80, 36).contains("████████╗")
+    // Counted up, then the donors one at a time with their status.
+    for _ in 0..10 { r.app.tick(100) }
+    assert r.app.post_lines().len() == 4 && r.app.post_lines()[3].text.ends_with(" MiB OK")
+    for _ in 0..3 { r.app.tick(100) }
+    let lines = r.app.post_lines()
+    assert lines.len() == 6 && lines[5].text == "Typing donors..."
+    for _ in 0..2 { r.app.tick(100) }
+    assert r.app.post_lines().len() == 7 && r.app.post_lines()[6].text.starts_with("  [1] ")
+    // Seven torrents, then the hold: gone, back to the list.
+    for _ in 0..40 { r.app.tick(100) }
+    assert !r.app.post_on && screen(mut r, 140, 36).contains("Transfers")
+    // Any key skips it, and is not taken as a command; Del opens F11.
+    r.app.start_post()
+    press(mut r, ["q"])
+    assert !r.app.post_on && r.app.dialog == .None
+    r.app.start_post()
+    press(mut r, ["\x1b[3~"])
+    assert !r.app.post_on && r.app.dialog == .Options
 }

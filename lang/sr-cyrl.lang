@@ -11,6 +11,9 @@
 msgid  %N name  %F file or folder  %D its folder  %I info-hash  %Z size
 msgstr %N име  %F фајл или фасцикла  %D фасцикла у којој је  %I хеш  %Z величина
 
+msgid  ... and {count} more
+msgstr ... и још {count}
+
 msgid  A category needs a name
 msgstr Категорија мора имати име
 
@@ -550,6 +553,9 @@ msgstr Овде нема торената
 msgid  No watch folder
 msgstr Без праћене фасцикле
 
+msgid  None
+msgstr Ниједан
+
 msgid  none
 msgstr без
 
@@ -664,6 +670,9 @@ msgstr Делови
 msgid  Plain bars
 msgstr Обичне траке
 
+msgid  Plasma Test:
+msgstr Тест плазме:
+
 msgid  Platinum
 msgstr Платина
 
@@ -675,6 +684,12 @@ msgstr Порт {port} није прослеђен
 
 msgid  Port {port} open
 msgstr Порт {port} отворен
+
+msgid  POST
+msgstr ПОСТ
+
+msgid  Press Del to enter Setup, any other key to skip
+msgstr Del за Сетуп, било који други тастер за прескок
 
 msgid  Press Enter to choose a list
 msgstr Притисните Enter да изаберете листу
@@ -858,6 +873,9 @@ msgstr Ограничења брзине за изабране торенте
 msgid  Stalled
 msgstr Застао
 
+msgid  Startup screen
+msgstr Почетни екран
+
 msgid  Status
 msgstr Статус
 
@@ -953,6 +971,9 @@ msgstr Уторак
 
 msgid  Type to filter by name
 msgstr Куцај да филтрираш по имену
+
+msgid  Typing donors...
+msgstr Одређивање крвних група давалаца...
 
 msgid  Uncategorized
 msgstr Без категорије
