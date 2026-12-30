@@ -240,3 +240,14 @@ test "silence, a closed peer and an oversized frame end reads cleanly" {
         assert gone == .Closed
     }
 }
+
+test "a socket ready both ways comes once, as macOS splits it in two" {
+    let ev = std.sys.PollEvent { token: std.sys.Token { raw: 3 }, readable: true, writable: false, hangup: false, error: false }
+    let other = std.sys.PollEvent { token: std.sys.Token { raw: 1 }, readable: false, writable: true, hangup: false, error: false }
+    let again = std.sys.PollEvent { token: std.sys.Token { raw: 3 }, readable: false, writable: true, hangup: false, error: true }
+    let out = merge_events([ev, other, again])
+    assert out.len() == 2
+    assert out[0].token.raw == 3 && out[0].readable && out[0].writable && out[0].error && !out[0].hangup
+    assert out[1].token.raw == 1 && !out[1].readable && out[1].writable
+    assert merge_events([]).len() == 0
+}

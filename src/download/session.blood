@@ -360,6 +360,10 @@ pub fn Session.turn(mut s: Session) needs { std.sys.Net, std.sys.Poll, std.sys.C
     for ev in events {
         let k = ev.token.raw
         if k >= s.peers.len() { continue }
+        // Each peer once: one dropped twice would take another with it.
+        let already = false
+        for (d, _) in drops { if d == k { already = true } }
+        if already { continue }
         let why = s.serve(k, ev.readable || ev.hangup || ev.error, ev.writable || ev.error)
         if why != "" { drops.push((k, why)) }
     }

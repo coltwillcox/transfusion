@@ -63,8 +63,8 @@ pub fn raw_close(raw: i32) needs { std.sys.Net } { std.sys.Net.close_quiet(std.o
 
 /// Wait up to `timeout_ns` for any of `socks` (each a raw socket, whether we
 /// want to read, and whether we want to write) to be ready; the ready ones,
-/// as indexes into `socks` with what they are ready for. A socket wanting
-/// neither is left out.
+/// as indexes into `socks` with what they are ready for, one event each. A
+/// socket wanting neither is left out.
 pub fn raw_wait(socks: [(i32, bool, bool)], timeout_ns: u64) -> Vec<std.sys.PollEvent> needs { std.sys.Poll } fails { NetError } {
     let r: Result<Vec<std.sys.PollEvent>, std.sys.IoError> = try {
         let p = std.sys.Poll.open()?
@@ -77,9 +77,30 @@ pub fn raw_wait(socks: [(i32, bool, bool)], timeout_ns: u64) -> Vec<std.sys.Poll
         }
         let events: Vec<std.sys.PollEvent> = Vec.with_capacity(socks.len() + 1)
         let _ = std.sys.Poll.wait(mut p, mut events, .Some(timeout_ns))?
-        .Ok(events)
+        .Ok(merge_events(events))
     } catch { e => .Err(e) }
     match r { .Ok(ev) => ev, .Err(e) => fail net_error(e, "waiting") }
+}
+
+/// One event per socket: macOS (kqueue) tells reading and writing apart,
+/// so a socket ready both ways comes twice; its flags are put together, in
+/// the order the sockets first came.
+pub fn merge_events(events: [std.sys.PollEvent]) -> Vec<std.sys.PollEvent> {
+    let out: Vec<std.sys.PollEvent> = []
+    for ev in events {
+        let at: Option<u64> = .None
+        for i in 0..out.len() { if out[i].token.raw == ev.token.raw { at = .Some(i) } }
+        match at {
+            .Some(i) => {
+                out[i].readable = out[i].readable || ev.readable
+                out[i].writable = out[i].writable || ev.writable
+                out[i].hangup = out[i].hangup || ev.hangup
+                out[i].error = out[i].error || ev.error
+            },
+            .None => out.push(ev),
+        }
+    }
+    out
 }
 
 /// A non-blocking listening socket on the first free port of
