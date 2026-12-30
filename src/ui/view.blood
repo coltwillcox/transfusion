@@ -86,6 +86,11 @@ pub fn App.bag(app: App, permille: u64, width: u64, color: batatui.Color) -> Vec
     out
 }
 
+/// Progress as the options have it: a blood bag, or a plain bar.
+pub fn App.progress(app: App, permille: u64, width: u64, color: batatui.Color) -> Vec<batatui.Span> {
+    if app.blood_bags { app.bag(permille, width, color) } else { app.bar(permille, width, color) }
+}
+
 pub fn cell(move spans: Vec<batatui.Span>, right: bool) -> batatui.TableCell {
     let align: Option<batatui.Alignment> = if right { .Some(.Right) } else { .None }
     batatui.TableCell { content: batatui.Text { lines: [batatui.Line { spans, alignment: align }] } }
@@ -203,7 +208,7 @@ pub fn App.cells(app: App, r: transfusion.model.Row, columns: Vec<u64>) -> Vec<b
                 cell(spans, false)
             }
             1 => app.ink_cell(if r.size == 0 { "" } else { bytes(r.size) }, lit),
-            2 => cell(if lit { app.bar_on(r.permille(), COLUMN_WIDTHS[2], app.p.selected_text, app.p.bg) } else { app.bag(r.permille(), COLUMN_WIDTHS[2], color) }, false),
+            2 => cell(if lit { app.bar_on(r.permille(), COLUMN_WIDTHS[2], app.p.selected_text, app.p.bg) } else { app.progress(r.permille(), COLUMN_WIDTHS[2], color) }, false),
             3 => cell([batatui.span(app.t(r.status.label()), batatui.fg(app.ink(lit, color)))], false),
             4 => app.ink_cell("${r.seeds}", lit),
             5 => app.ink_cell("${r.peers}", lit),
@@ -310,7 +315,7 @@ pub fn App.draw_details(mut app: App, mut f: batatui.Frame, area: batatui.Rect) 
 pub const GENERAL_LEFT: u64 = 45
 
 pub fn App.draw_general(app: App, mut f: batatui.Frame, inner: batatui.Rect, r: transfusion.model.Row) {
-    f.render_widget(batatui.rich(app.bag(r.permille(), inner.w, status_color(app.p, r.status))), inner.row(0))
+    f.render_widget(batatui.rich(app.progress(r.permille(), inner.w, status_color(app.p, r.status))), inner.row(0))
     if inner.h < 3 { return }
     // The left half holds the speed line whole (up to 45 columns) when there
     // is room; the right half's long values end in "…" where they are cut.
@@ -797,7 +802,7 @@ pub fn App.draw_palette(mut app: App, mut f: batatui.Frame, area: batatui.Rect) 
 /// The background to paint: the theme's, or the terminal's own.
 pub fn App.back(app: App) -> batatui.Color { if app.paint_bg { app.p.bg } else { .Reset } }
 
-pub const OPTION_LABELS: [str; 9] = ["Theme", "Background", "Key hints", "Before removing", "Language", "Queueing", "Active downloads", "Active uploads", "Active torrents"]
+pub const OPTION_LABELS: [str; 10] = ["Theme", "Background", "Progress", "Key hints", "Before removing", "Language", "Queueing", "Active downloads", "Active uploads", "Active torrents"]
 
 pub fn App.draw_options(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
     // The labels' column, as wide as the language's longest needs.

@@ -8,6 +8,9 @@ All notable changes to Transfusion will be documented in this file.
 
 ## [Unreleased]
 
+### ✨ Added
+- 🩸 **Blood bags are optional** - F11's new Progress row swaps them for plain bars, in the list and the General tab; kept as `progress = "bar"` (or `"bag"`) in `config.toml`
+
 ## [0.6.0] - 2026-12-30
 
 ### ✨ Added

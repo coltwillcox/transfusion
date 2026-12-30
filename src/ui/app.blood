@@ -87,6 +87,8 @@ pub struct App {
     /// and asking before a removal (removing files always asks).
     pub theme: u64 = DEFAULT_THEME,
     pub paint_bg: bool = true,
+    /// Progress as blood bags (a gradient in a bag with a tube) or plain bars.
+    pub blood_bags: bool = true,
     pub show_hints: bool = true,
     pub confirm_remove: bool = true,
     pub options_cursor: u64 = 0,
@@ -1010,9 +1012,11 @@ pub fn App.palette_mouse(mut app: App, button: u64, x: u64, y: u64) -> batatui.A
 
 // ---------------------------------------------------------------- options
 
-pub const OPTION_ROWS: u64 = 9
+pub const OPTION_ROWS: u64 = 10
+/// The language's option row.
+pub const LANGUAGE_ROW: u64 = 5
 /// The first of the queue's option rows.
-pub const QUEUE_ROW: u64 = 5
+pub const QUEUE_ROW: u64 = 6
 
 pub fn App.set_theme(mut app: App, t: u64) {
     app.theme = t % THEMES.len()
@@ -1024,12 +1028,13 @@ pub fn App.option_value(app: App, k: u64) -> str {
     match k {
         0 => THEMES[app.theme].clone(),
         1 => app.t(if app.paint_bg { "Painted" } else { "Terminal's own" }),
-        2 => app.t(if app.show_hints { "Shown" } else { "Hidden" }),
-        3 => app.t(if app.confirm_remove { "Ask" } else { "Only for files" }),
-        4 => if app.language == "auto" { app.tf("Automatic ({language})", [("language", app.l.name.clone())]) } else { app.l.name.clone() },
-        5 => app.t(if app.queueing.on { "On" } else { "Off" }),
-        6 => app.count_or_none(app.queueing.downloads),
-        7 => app.count_or_none(app.queueing.uploads),
+        2 => app.t(if app.blood_bags { "Blood bags" } else { "Plain bars" }),
+        3 => app.t(if app.show_hints { "Shown" } else { "Hidden" }),
+        4 => app.t(if app.confirm_remove { "Ask" } else { "Only for files" }),
+        5 => if app.language == "auto" { app.tf("Automatic ({language})", [("language", app.l.name.clone())]) } else { app.l.name.clone() },
+        6 => app.t(if app.queueing.on { "On" } else { "Off" }),
+        7 => app.count_or_none(app.queueing.downloads),
+        8 => app.count_or_none(app.queueing.uploads),
         _ => app.count_or_none(app.queueing.active),
     }
 }
@@ -1053,17 +1058,18 @@ pub fn App.change_option(mut app: App, k: u64, step: i64) {
     match k {
         0 => app.set_theme(if step < 0 { app.theme + THEMES.len() - 1 } else { app.theme + 1 }),
         1 => app.paint_bg = !app.paint_bg,
-        2 => app.show_hints = !app.show_hints,
-        3 => app.confirm_remove = !app.confirm_remove,
-        4 => {
+        2 => app.blood_bags = !app.blood_bags,
+        3 => app.show_hints = !app.show_hints,
+        4 => app.confirm_remove = !app.confirm_remove,
+        5 => {
             let all = language_choices()
             let at: u64 = 0
             for i in 0..all.len() { if all[i] == app.language { at = i } }
             app.set_language(all[if step < 0 { (at + all.len() - 1) % all.len() } else { (at + 1) % all.len() }])
         },
-        5 => app.queueing.on = !app.queueing.on,
-        6 => app.queueing.downloads = step_count(app.queueing.downloads, step),
-        7 => app.queueing.uploads = step_count(app.queueing.uploads, step),
+        6 => app.queueing.on = !app.queueing.on,
+        7 => app.queueing.downloads = step_count(app.queueing.downloads, step),
+        8 => app.queueing.uploads = step_count(app.queueing.uploads, step),
         _ => app.queueing.active = step_count(app.queueing.active, step),
     }
     if k >= QUEUE_ROW { app.outbox.push(.SetQueueing(app.queueing)) }

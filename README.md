@@ -42,7 +42,7 @@
 </tr>
 <tr>
 <td align="center" valign="top" width="50%"><img src="images/screen-palette.png" width="380"><br><sub><b>Ctrl+P - Commands</b><br>Every action, filter, tab, sort and theme, found by typing. The matched letters light up.</sub></td>
-<td align="center" valign="top" width="50%"><img src="images/screen-options.png" width="380"><br><sub><b>F11 - Options</b><br>Theme, background, key hints and removal, each changed in place with <code>&larr;</code>/<code>&rarr;</code>.</sub></td>
+<td align="center" valign="top" width="50%"><img src="images/screen-options.png" width="380"><br><sub><b>F11 - Options</b><br>Theme, background, progress, key hints and removal, each changed in place with <code>&larr;</code>/<code>&rarr;</code>.</sub></td>
 </tr>
 <tr>
 <td align="center" valign="top" width="50%"><img src="images/screen-content.png" width="380"><br><sub><b>Content</b><br>Big Buck Bunny's files, the poster skipped with Space, so its size leaves the torrent's.</sub></td>
@@ -97,7 +97,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 ### 🗂️ The ward
 - **Sidebar filters** by status, category, tag and tracker, combined as in qBittorrent, with counts
 - **Transfer list** sorted by any column, by key or header click; columns drop as the window narrows, the name never
-- **Blood bag progress**: each torrent fills an IV bag in eighths of a cell; while it downloads, the blood runs dark to arterial red in Transfusion, magenta to cyan in the neon themes
+- **Blood bag progress**: each torrent fills an IV bag in eighths of a cell; while it downloads, the blood runs dark to arterial red in Transfusion, magenta to cyan in the neon themes. F11 swaps them for plain bars
 - **Donor card** (`b`): everything given and taken since the first run, kept between runs; awards at 1, 10, 50, 100, 500 and 1024 GiB donated, as for blood donors, with a bag filling toward the next; the best speeds as arcade high scores
 - **Columns** shown, hidden and reordered with `C` or a right-click on the header
 - **Marks** with Space or Insert, so pause, resume, recheck and remove act on many at once; Ctrl+A marks all
@@ -112,7 +112,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 - **Remove**, with or without the files
 - **Speed limits** (F9), normal and alternative, switched with `t`
 - **Command palette** (Ctrl+P): every action, filter, tab, sort and theme, found by typing
-- **Options** (F11): 19 themes, the terminal's own background, key hints, confirmation
+- **Options** (F11): 19 themes, the terminal's own background, blood bags or plain bars, key hints, confirmation
 - **Settings kept** in `config.toml` - options, columns, sort and the details panel - in `~/.config/transfusion/` on Linux, `~/Library/Application Support/transfusion/` on macOS, `%APPDATA%\transfusion\` on Windows
 
 ### 🖱️ Everywhere

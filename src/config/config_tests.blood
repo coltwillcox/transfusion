@@ -124,3 +124,11 @@ test "the language setting round-trips, and an unknown one is reported" {
     let l = decode("[ui]\nlanguage = \"klingon\"\n")
     assert l.settings.language == "auto" && l.problems.len() == 1 && l.problems[0].starts_with("ui.language must be")
 }
+
+test "the progress style round-trips, and an unknown one is reported" {
+    assert decode(encode(Settings { blood_bags: false })).settings.blood_bags == false
+    assert decode(encode(Settings {})).settings.blood_bags
+    assert encode(Settings {}).contains("progress = \"bag\"\n")
+    let l = decode("[ui]\nprogress = \"donut\"\n")
+    assert l.settings.blood_bags && l.problems == ["ui.progress must be \"bag\" or \"bar\""]
+}

@@ -10,6 +10,8 @@ pub struct Settings {
     pub theme: str = "synthwave",
     /// Keep the terminal's own background instead of the theme's.
     pub terminal_background: bool = false,
+    /// Progress as blood bags; plain bars when false.
+    pub blood_bags: bool = true,
     pub key_hints: bool = true,
     /// "auto" (the environment's) or a language's code.
     pub language: str = "auto",
@@ -141,6 +143,10 @@ pub fn decode(text: str) -> Loaded {
         if v == "theme" || v == "terminal" { out.settings.terminal_background = v == "terminal" }
         else { out.problems.push("ui.background must be \"theme\" or \"terminal\"") }
     }
+    if read_str(ui, "progress", mut out.problems) is .Some(v) {
+        if v == "bag" || v == "bar" { out.settings.blood_bags = v == "bag" }
+        else { out.problems.push("ui.progress must be \"bag\" or \"bar\"") }
+    }
     if read_bool(ui, "key_hints", mut out.problems) is .Some(v) { out.settings.key_hints = v }
     if read_str(ui, "language", mut out.problems) is .Some(v) {
         let known = v == "auto"
@@ -241,6 +247,8 @@ pub fn encode(s: Settings) -> str {
     out.push("theme = ${quote(s.theme)}\n")
     out.push("# \"theme\" paints the theme's background; \"terminal\" keeps the terminal's.\n")
     out.push("background = ${if s.terminal_background { "\"terminal\"" } else { "\"theme\"" }}\n")
+    out.push("# \"bag\" shows progress as blood bags; \"bar\" as plain bars.\n")
+    out.push("progress = ${if s.blood_bags { "\"bag\"" } else { "\"bar\"" }}\n")
     out.push("key_hints = ${s.key_hints}\n")
     out.push("# \"auto\" follows LANGUAGE, LC_ALL, LC_MESSAGES and LANG; or ${std.text.join(transfusion.i18n.CODES.to_vec(), ", ")}.\n")
     out.push("language = ${quote(s.language)}\n")

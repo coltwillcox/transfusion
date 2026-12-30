@@ -27,6 +27,7 @@ pub fn App.settings(app: App) -> transfusion.config.Settings {
     transfusion.config.Settings {
         theme: THEME_KEYS[app.theme].clone(),
         terminal_background: !app.paint_bg,
+        blood_bags: app.blood_bags,
         key_hints: app.show_hints,
         language: app.language.clone(),
         confirm_remove: app.confirm_remove,
@@ -60,6 +61,7 @@ pub fn App.apply_settings(mut app: App, s: transfusion.config.Settings) -> Vec<s
         .None => problems.push("no theme \"${s.theme}\""),
     }
     app.paint_bg = !s.terminal_background
+    app.blood_bags = s.blood_bags
     app.show_hints = s.key_hints
     app.set_language(s.language)
     app.confirm_remove = s.confirm_remove
