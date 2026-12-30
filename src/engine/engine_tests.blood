@@ -821,7 +821,9 @@ test "a finished download moves, then its command goes to a worker" {
         let runs: Vec<Job> = []
         for j in got { if j.url == RUN { runs.push(j.clone()) } }
         assert runs.len() == 1
-        assert runs[0].line == "notify-send \"$$TRANSFUSION_NAME\"" && runs[0].from == "/home/ada/done"
+        // sh reads the name from its variable; cmd gets it quoted in the line.
+        let want = if std.os.target() is .Windows { "notify-send \"movie.bin\"" } else { "notify-send \"$$TRANSFUSION_NAME\"" }
+        assert runs[0].line == want && runs[0].from == "/home/ada/done"
         assert runs[0].env.contains("HOME=/home/ada") && runs[0].env.contains("TRANSFUSION_PATH=/home/ada/done/movie.bin")
         // A command that would not start is said, once.
         let _ = answers.send(Answer { torrent: e.items[0].id, url: RUN, event: .Regular, resp: transfusion.tracker.Response {}, error: "No such file or directory" })

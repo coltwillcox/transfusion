@@ -8,6 +8,9 @@ All notable changes to Transfusion will be documented in this file.
 
 ## [Unreleased]
 
+### 🐛 Fixed
+- 🧪 **The automation test expects `cmd`'s form on Windows**: there the command gets the name quoted in its line, as it always did, where `sh` reads it from `$TRANSFUSION_NAME`; the test wanted the `sh` form everywhere, and the release build stopped there
+
 ## [0.7.2] - 2026-12-30
 
 ### 🐛 Fixed
