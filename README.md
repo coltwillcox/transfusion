@@ -113,7 +113,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 - **Speed limits** (F9), normal and alternative, switched with `t`, and per torrent (`L`)
 - **Command palette** (Ctrl+P): every action, filter, tab, sort and theme, found by typing
 - **Options** (F11): 19 themes, the terminal's own background, blood bags or plain bars, key hints, confirmation before removing and before quitting, the IP filter on or off
-- **Settings kept** in `config.toml` - options, automation, columns, sort and the details panel - in `~/.config/transfusion/` on Linux, `~/Library/Application Support/transfusion/` on macOS, `%APPDATA%\transfusion\` on Windows
+- **Settings kept** in `config.toml` - options, automation, columns, sort and the details panel - in `~/.config/transfusion/` on Linux, `~/Library/Application Support/transfusion/` on macOS, `%APPDATA%\transfusion\` on Windows; written as soon as a change is done (a dialog closed, a sort or column changed), so a crash keeps them
 
 ### 🖱️ Everywhere
 - F-keys, vim keys and the mouse, with the wheel

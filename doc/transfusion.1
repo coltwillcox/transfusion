@@ -266,7 +266,8 @@ file (not compressed; IPv4 ranges, IPv6 lines are skipped), and
 turns it on or off; Enter on F11's IP filter row sets both, and its
 Ctrl+O browses for the list. Its peers are never dialed, are let go
 when it is turned on, and are hung up on when they dial in.
-Rewritten on quit when they changed, so edits made while it runs are lost.
+Rewritten when they change, once no dialog is open (in the demo, on
+quit), so edits made by hand while it runs are lost at the next change.
 A key it does not know is dropped; a value it cannot use is reported and
 the default used.
 .TP

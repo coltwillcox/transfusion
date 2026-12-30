@@ -17,6 +17,10 @@ pub struct Runner {
     /// The real engine, when it is the one in use; `engine` sits idle then.
     live: Option<transfusion.engine.Engine> = .None,
     last_tick: u64 = 0,
+    /// Where settings are written (none: this session only), and their text
+    /// as last read or written, so they are written only when they change.
+    settings_file: Option<str> = .None,
+    settings_text: str = "",
 }
 
 /// A Runner on the demo engine.
@@ -132,6 +136,24 @@ pub fn save_settings(file: Option<str>, before: str, s: transfusion.config.Setti
     }
 }
 
+/// Write the settings if they changed since last read or written. While
+/// running a failure is said in the status bar, on quit on stderr (the
+/// terminal is back by then).
+pub fn Runner.save_settings(mut r: Runner, quitting: bool) needs { std.sys.Fs, std.sys.Stdio } {
+    let p = match r.settings_file { .Some(p) => p.clone(), .None => return }
+    let s = r.app.settings()
+    let text = transfusion.config.encode(s)
+    if text == r.settings_text { return }
+    // Tried once per change: a failing disk is not asked again each key.
+    r.settings_text = text
+    transfusion.config.save(p, s) catch {
+        std.sys.IoError { kind, .. } => {
+            let why = "Could not save settings to $p: ${kind.message()}"
+            if quitting { std.sys.Stdio.write_err_bytes(std.bytes.of_str("transfusion: $why\n")) ?? () } else { r.app.say(why, true) }
+        }
+    }
+}
+
 /// The real engine's turn: commands the UI queued, a step of every
 /// torrent, and, four times a second, the UI's tick and a fresh snapshot.
 /// Whether the screen needs drawing.
@@ -191,6 +213,9 @@ pub const GOODBYE_NS: u64 = 2_000_000_000
 pub fn run_live(mut r: Runner, file: Option<str>, before: str) needs { std.sys.Tty, std.sys.Stdio, std.os.Libc, batatui.WinConsoleSys, std.sys.Clock, std.sys.Net, std.sys.Poll, std.sys.Fs, std.sys.Random, std.sys.Dns, http.Client, std.tasks.Tasks, std.sys.Process } fails { std.sys.IoError } {
     let jobs: std.sync.Channel<transfusion.engine.Job> = std.sync.Channel.unbounded()
     let answers: std.sync.Channel<transfusion.engine.Answer> = std.sync.Channel.unbounded()
+    r.settings_file = file.clone()
+    r.settings_text = before.clone()
+    if r.app.config_note == "Saved on quit to" { r.app.config_note = "Saved to" }
     let result: Result<bool, std.sys.IoError> = scope {
         let workers: Vec<std.tasks.Task<(), std.tasks.NoError>> = []
         for _ in 0..WORKERS { workers.push(fork { transfusion.engine.worker(jobs, answers) }) }
@@ -200,7 +225,7 @@ pub fn run_live(mut r: Runner, file: Option<str>, before: str) needs { std.sys.T
             e.close(jobs)
             r.live = .Some(move e)
         }
-        save_settings(file, before, r.app.settings())
+        r.save_settings(true)
         // A moment for the "stopped"s to go out, then go: an announce to a
         // dead tracker can hang for half a minute, and nothing is lost by
         // not waiting for it.
@@ -228,14 +253,22 @@ priv fn ui_loop(mut r: Runner, jobs: std.sync.Channel<transfusion.engine.Job>, a
     loop {
         if s.draw(mut r)? == .Quit { return }
         let wait: i32 = if r.busy() { 4 } else { 50 }
+        let acted = false
         for event in s.events(wait)? {
             if event is .Tick { continue }
             if event is .Key("\x03") || event is .Key("\x04") { return }
+            acted = true
             match r.handle(event) {
                 .Quit => return,
                 .Redraw => s.dirty(),
                 .Continue => {},
             }
+        }
+        // Settings are saved once nothing is open: when a dialog closes, or
+        // a change made from the list (a sort, a column) is done.
+        if acted && r.app.dialog == .None {
+            r.save_settings(false)
+            s.dirty()
         }
         if r.pump(jobs, answers) { s.dirty() }
     }

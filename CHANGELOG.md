@@ -18,6 +18,7 @@ All notable changes to Transfusion will be documented in this file.
 - 🤖 **Automation** (F7) - a finished download moves to another folder (a rename, or a copy to another drive, never overwriting), then your command runs through `sh -c` (`cmd /c` on Windows) with `%N`, `%F`, `%D`, `%I` and `%Z` for its name, file or folder, folder, info-hash and size; torrent names reach the shell only as quoted variables, never as code. A watched folder's .torrent files are added once their size holds still, then renamed `.torrent.added` (or `.torrent.invalid`). Moves and commands run on the worker tasks; what goes wrong shows in the status bar. Kept under `[automation]` in `config.toml`
 
 ### 🛠️ Changed
+- 💾 **Settings are saved as they change**, once no dialog is open (a dialog closed, a sort or a column changed), not only on quit, so a crash or a kill keeps them; written only when something differs, and a failure is said in the status bar. F11 says "Saved to". The demo still saves on quit
 - ⌨️ **Columns moved to `v`** (or `V`), and `C` is a second key for Recheck with `c`, so Caps Lock no longer turns a recheck into the column picker; a right-click on the header still opens it
 - ⌨️ **The status bar's key hints** list the F keys in order first (with the new F3 Open and F7 Auto), then Ctrl+P, Ctrl+S, Space and Tab; a narrow terminal drops the hints from the end
 - 🩸 **The selected row keeps its blood bag**, drawn in the selection's text color on the theme's background so it shows on the highlight; it was a plain bar

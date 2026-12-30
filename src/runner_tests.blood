@@ -87,3 +87,28 @@ test "the demo warm-up runs time ahead before the first draw" {
         assert warm_up_seconds() == 0
     }
 }
+
+test "while running, settings are written when they changed since last written, and a failure is said" {
+    provide { std.sys.MemFs, std.sys.Stdio.Capture } {
+        let r = Runner.new()
+        r.settings_file = .Some("/cfg/config.toml")
+        r.settings_text = transfusion.config.encode(r.app.settings())
+        // Nothing changed: nothing written.
+        r.save_settings(false)
+        assert !(std.sys.Fs.exists("/cfg/config.toml") ?? false)
+        r.app.confirm_quit = false
+        r.save_settings(false)
+        let text = std.text.from_utf8_lossy(std.sys.Fs.read("/cfg/config.toml")?)
+        assert !transfusion.config.decode(text).settings.confirm_quit
+        // Unchanged since: not written again.
+        std.sys.Fs.remove("/cfg/config.toml")?
+        r.save_settings(false)
+        assert !(std.sys.Fs.exists("/cfg/config.toml") ?? false)
+        // Somewhere it cannot go: said in the status bar.
+        std.sys.Fs.write("/blocked", [1u8])?
+        r.settings_file = .Some("/blocked/config.toml")
+        r.app.confirm_remove = false
+        r.save_settings(false)
+        assert r.app.notice.starts_with("Could not save settings to /blocked/config.toml: ") && r.app.notice_error
+    }
+}
