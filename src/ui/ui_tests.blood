@@ -1106,3 +1106,11 @@ test "a notice from the engine is said once" {
     app.update(transfusion.model.Snapshot { totals: transfusion.model.Totals { notice: "Could not move a: no room", notices: 1 } })
     assert app.notice == ""
 }
+
+test "F3 is free: only F2 and a open Add" {
+    let r = transfusion.Runner.new()
+    press(mut r, ["\x1b[13~"])
+    assert r.app.dialog == .None
+    press(mut r, ["\x1b[12~"])
+    assert r.app.dialog == .Add
+}

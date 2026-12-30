@@ -613,7 +613,7 @@ pub fn App.key(mut app: App, raw: str) -> batatui.Action {
     match k {
         "q" | "F10" => return .Quit,
         "F1" | "?" => app.dialog = .Help,
-        "F2" | "F3" | "a" => app.open_add(""),
+        "F2" | "a" => app.open_add(""),
         "F4" | "p" => app.act("pause"),
         "F5" | "s" => app.act("resume"),
         "F6" | "c" => app.act("recheck"),
