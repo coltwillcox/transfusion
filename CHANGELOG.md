@@ -8,6 +8,9 @@ All notable changes to Transfusion will be documented in this file.
 
 ## [Unreleased]
 
+### ✨ Added
+- 🩸 **An icon, and version info on Windows** - a blood drop with an EKG pulse across it, on the interface's dark purple; `transfusion.exe` carries it, with its product name, description and copyright in the file's properties. A simpler drawing is used at 16 to 32 pixels, so the drop and the pulse still read in Explorer's lists. The sources are `images/icon.svg` and `images/icon-small.svg`; `tools/icon.sh` rebuilds the `.ico` from them
+
 ## [0.7.0] - 2026-12-30
 
 ### ✨ Added

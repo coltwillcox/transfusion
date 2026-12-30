@@ -3,6 +3,13 @@ Package {
     version: "0.7.0"
     entry: "transfusion.main"
     ffi: Ffi {}
+    windows: Windows {
+        icon: "images/transfusion.ico"
+        product: "Transfusion"
+        description: "Transfusion, a BitTorrent client for the terminal"
+        company: "Colt Willcox"
+        copyright: "Copyright (c) 2026 Colt Willcox"
+    }
     deps: [
         Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
         Dep { name: "batatui", caps: [.Stdio, .Tty, .Clock], allow_ffi: true }
