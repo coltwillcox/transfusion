@@ -4,13 +4,25 @@ namespace transfusion.platform
 // handles: for what the portable std.sys layer does not offer yet. Each
 // call says why, so it can go once std.sys has it.
 
-/// The IPv4 address, in host byte order, of whoever is on the connected
-/// socket `raw`; none for an IPv6 peer, or when the system cannot say.
-/// Why here: std.sys.Net.accept gives no peer address, and has no
-/// getpeername (std.os.peer_addr is IPv4 only, on Windows through Winsock).
-pub fn peer_ipv4(raw: i32) -> Option<u32> needs { std.os.Libc } {
+/// The address of whoever is on the connected socket `raw`; none when the
+/// system cannot say. Why here: std.sys.Net.accept gives no peer address,
+/// and has no getpeername. std.os.peer_addr is IPv4 only, so getpeername is
+/// called through libc, except on Windows, where sockets go through Winsock
+/// and only std.os.peer_addr knows them (an IPv6 peer goes unknown there).
+pub fn peer_ip(raw: i32) -> Option<std.sys.IpAddr> needs { std.os.Libc } {
     let fd = std.os.from_raw(raw)
-    let got: Option<u32> = try { .Some(std.os.peer_addr(fd)?) } catch { std.os.Errno { .. } => .None }
+    let got: Option<std.sys.IpAddr> = if std.os.target() is .Windows {
+        try { .Some(std.sys.IpAddr.V4(std.sys.Ipv4Addr.from_bits(std.os.peer_addr(fd)?))) } catch { std.os.Errno { .. } => .None }
+    } else {
+        let raw_fd = std.os.into_raw(move fd)
+        let sa = std.os.sockaddr_in(0u16, 0u32)
+        let len = std.os.SockLen { len: 128u32 }
+        let r: Option<std.sys.IpAddr> = try {
+            if std.os.Libc.getpeername(raw_fd, mut sa, mut len)? != 0 { .None } else { .Some(std.os.sockaddr_decode(sa, len.len)?.ip()) }
+        } catch { std.os.Errno { .. } => .None }
+        fd = std.os.from_raw(raw_fd)
+        r
+    }
     let _ = std.os.into_raw(move fd)
     got
 }

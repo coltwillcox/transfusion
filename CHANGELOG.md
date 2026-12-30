@@ -8,6 +8,10 @@ All notable changes to Transfusion will be documented in this file.
 
 ## [Unreleased]
 
+### ✨ Added
+- 🌐 **IPv6 peers dial in** - Transfusion listens on the same port over IPv6 too, where the system has it, so peers on IPv6 reach it as well as those it dials (IPv6 peers from trackers and peer exchange were dialed already)
+- 🛡️ **IPv6 in the IP filter** - IPv6 ranges in `.dat` and `.p2p` lists are used, not skipped, and an IPv4 address written as IPv6 (`::ffff:1.2.3.4`) is checked against the IPv4 ranges. Peers that dial in are checked by their real address on both; on Windows, those over IPv6 are not checked yet, as the system tells only an IPv4 peer's address there
+
 ## [0.7.3] - 2026-12-30
 
 ### 🐛 Fixed

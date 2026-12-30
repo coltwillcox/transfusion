@@ -461,8 +461,9 @@ pub struct Engine {
     /// what is kept is behind what is here.
     pub store: str = "",
     pub unsaved: bool = false,
-    /// The listening socket (-1 for none) and its port.
+    /// The listening sockets, IPv4 and IPv6 (-1 for none), and their port.
     pub listener: i32 = -1,
+    pub listener6: i32 = -1,
     pub port: u64 = 6881,
     pub incoming: Vec<Incoming> = [],
     /// When the allowances were last handed out, and what was left over.
@@ -1167,7 +1168,7 @@ priv fn Engine.set_ip_filter(mut e: Engine, on: bool, path: str) needs { std.sys
     if e.filter_on && p == e.filter_path { return }
     match transfusion.net.read_ip_filter(p) {
         .Ok(f) => {
-            e.tell("IP filter: ${f.ranges.len()} ranges from $p")
+            e.tell("IP filter: ${f.count()} ranges from $p")
             e.ip_filter = f
             e.filter_on = true
             e.filter_path = p
@@ -1634,7 +1635,9 @@ pub fn Engine.close(mut e: Engine, jobs: std.sync.Channel<Job>) needs { std.sys.
     for n in e.incoming { transfusion.net.raw_close(n.raw) }
     e.incoming = []
     if e.listener >= 0 { transfusion.net.raw_close(e.listener) }
+    if e.listener6 >= 0 { transfusion.net.raw_close(e.listener6) }
     e.listener = -1
+    e.listener6 = -1
     e.dht.close()
 }
 
@@ -1685,11 +1688,13 @@ priv fn Engine.save_donor(mut e: Engine) needs { std.sys.Fs } {
     std.sys.Fs.write_atomic(transfusion.meta.join_kept(e.store, "donor.txt"), std.bytes.of_str(e.donor.text())) ?? ()
 }
 
-/// Listen for peers on the first free port from `first` (ten tried).
+/// Listen for peers on the first free port from `first` (ten tried), over
+/// IPv4 and, where the system has it, on the same port over IPv6.
 pub fn Engine.listen(mut e: Engine, first: u64) needs { std.sys.Net } {
     if transfusion.net.raw_listen(first, 10) is .Some((raw, port)) {
         e.listener = raw
         e.port = port
+        if transfusion.net.raw_listen6(port) is .Some(raw6) { e.listener6 = raw6 }
     }
 }
 
@@ -1699,20 +1704,23 @@ pub fn Engine.listen(mut e: Engine, first: u64) needs { std.sys.Net } {
 priv fn Engine.take_incoming(mut e: Engine) needs { std.sys.Net, std.sys.Clock, std.os.Libc } {
     if e.listener < 0 { return }
     let now = std.sys.Clock.now()
-    for _ in 0..16 {
-        let raw = match transfusion.net.raw_accept(e.listener) { .Some(r) => r, .None => break }
-        let ip = transfusion.platform.peer_ipv4(raw)
-        if e.filter_on && ip is .Some(v) && e.ip_filter.blocks(v) {
-            transfusion.net.raw_close(raw)
-            e.blocked = e.blocked + 1
-            continue
+    for listener in [e.listener, e.listener6] {
+        if listener < 0 { continue }
+        for _ in 0..16 {
+            let raw = match transfusion.net.raw_accept(listener) { .Some(r) => r, .None => break }
+            let ip = transfusion.platform.peer_ip(raw)
+            if e.filter_on && ip is .Some(v) && e.ip_filter.blocks_ip(v) {
+                transfusion.net.raw_close(raw)
+                e.blocked = e.blocked + 1
+                continue
+            }
+            let addr = match ip { .Some(v) => std.sys.SocketAddr.from_ip(v, 0u16), .None => incoming_addr() }
+            if e.incoming.len() >= 64 {
+                transfusion.net.raw_close(raw)
+                continue
+            }
+            e.incoming.push(Incoming { raw, addr, since: now })
         }
-        let addr = match ip { .Some(v) => std.sys.SocketAddr.v4(std.sys.Ipv4Addr.from_bits(v), 0u16), .None => incoming_addr() }
-        if e.incoming.len() >= 64 {
-            transfusion.net.raw_close(raw)
-            continue
-        }
-        e.incoming.push(Incoming { raw, addr, since: now })
     }
     let hashes: Vec<[u8; 20]> = []
     for it in e.items { if (it.t.size > 0 || it.magnet != "") && !it.paused && !it.queued && it.error == "" { hashes.push(it.t.info_hash) } }
@@ -1987,7 +1995,7 @@ pub fn Engine.snapshot(e: Engine) -> transfusion.model.Snapshot {
         port: if e.listener >= 0 { e.port } else { 0 }, port_mapped: e.port_mapped, port_note: e.port_note.clone(),
         donor: e.donor, notice: e.notice.clone(), notices: e.notices, notice_ok: e.notice_ok,
         making: e.making.clone(), making_done: e.making_done, making_size: e.making_size,
-        filter_on: e.filter_on, filter_ranges: e.ip_filter.ranges.len(), blocked: e.blocked,
+        filter_on: e.filter_on, filter_ranges: e.ip_filter.count(), blocked: e.blocked,
     }
     let rows: Vec<transfusion.model.Row> = []
     for it in e.items {

@@ -2,18 +2,24 @@ namespace transfusion.net
 
 // IP block lists, as qBittorrent reads them: eMule's .dat ("1.2.3.0 -
 // 1.2.3.255 , 000 , who") and PeerGuardian's .p2p ("who:1.2.3.0-1.2.3.255").
-// IPv4 only for now: IPv6 lines are counted and left out.
+// IPv4 and IPv6 ranges, each kept sorted and merged in a list of its own.
 
 /// IPv4 addresses from `from` to `to`, both in, in host byte order.
 pub struct IpRange { pub from: u32, pub to: u32 }
 
+/// IPv6 addresses from `from` to `to`, both in.
+pub struct Ip6Range { pub from: std.sys.Ipv6Addr, pub to: std.sys.Ipv6Addr }
+
 /// A block list: ranges sorted and merged, so no two overlap or touch.
 pub struct IpFilter {
     pub ranges: Vec<IpRange> = [],
-    /// Lines that were not ranges, and IPv6 ranges, which are not used yet.
+    pub ranges6: Vec<Ip6Range> = [],
+    /// Lines that were not ranges.
     pub skipped: u64 = 0,
-    pub ipv6: u64 = 0,
 }
+
+/// What one line of a list holds.
+priv enum Line { Skip, V4(IpRange), V6(Ip6Range), Bad }
 
 /// The biggest list read: about forty megabytes of text.
 pub const MAX_FILTER_BYTES: u64 = 64 * 1024 * 1024
@@ -38,26 +44,30 @@ pub fn parse_ipv4(s: str) -> Option<u32> {
     .Some(out)
 }
 
-/// One line's range, if it is one: `Some` with it, or with `None` for a
-/// line to skip quietly (blank, a comment, or a .dat range that is allowed);
-/// `None` for a line that is not a range (`ipv6` says if it was one).
-priv fn range_of(line: str, mut ipv6: bool) -> Option<Option<IpRange>> {
+/// One line's range: a .p2p line ("who:range", the name may hold colons
+/// and commas) or a .dat line ("range , level , who", levels from 128 on
+/// allowed and so skipped). Blank lines and comments are skipped.
+priv fn line_of(line: str) -> Line {
     let l = std.text.trim(line)
-    if l == "" || l.starts_with("#") || l.starts_with("//") { return .Some(.None) }
-    // .p2p: who, a colon, the range; the name may hold colons and commas.
+    if l == "" || l.starts_with("#") || l.starts_with("//") { return .Skip }
+    // .p2p, IPv4: the range follows the last colon.
     let cut: Option<u64> = .None
     for i in 0..l.len() { if l.byte(i) == 58u8 { cut = .Some(i) } }
     if cut is .Some(c) {
-        if ipv4_range(l[c + 1..l.len()].clone()) is .Some(r) { return .Some(.Some(r)) }
+        if ipv4_range(l[c + 1..l.len()].clone()) is .Some(r) { return .V4(r) }
     }
-    // .dat: range, level, who. Levels from 128 on are allowed.
+    // .dat, either kind: the range is the first field.
     let fields = std.text.split(l, ",")
-    if ipv4_range(fields[0]) is .Some(r) {
-        if fields.len() > 1 && (std.text.parse_u64(std.text.trim(fields[1])) ?? 0) > 127 { return .Some(.None) }
-        return .Some(.Some(r))
+    let allowed = fields.len() > 1 && (std.text.parse_u64(std.text.trim(fields[1])) ?? 0) > 127
+    if ipv4_range(fields[0]) is .Some(r) { return if allowed { .Skip } else { .V4(r) } }
+    if ipv6_range(fields[0]) is .Some(r6) { return if allowed { .Skip } else { .V6(r6) } }
+    // .p2p, IPv6: the range follows one of the colons, the first that works.
+    for i in 0..l.len() {
+        if l.byte(i) == 58u8 {
+            if ipv6_range(l[i + 1..l.len()].clone()) is .Some(r) { return .V6(r) }
+        }
     }
-    if cut is .Some(_) { ipv6 = true }
-    .None
+    .Bad
 }
 
 /// "a - b" or "a-b", either way round.
@@ -70,19 +80,52 @@ priv fn ipv4_range(s: str) -> Option<IpRange> {
     .None
 }
 
+/// An IPv6 range, as `ipv4_range` reads one.
+priv fn ipv6_range(s: str) -> Option<Ip6Range> {
+    let ends = std.text.split(s, "-")
+    if ends.len() != 2 { return .None }
+    let a = std.sys.Ipv6Addr.parse(std.text.trim(ends[0])) catch { std.Malformed { .. } => return .None }
+    let b = std.sys.Ipv6Addr.parse(std.text.trim(ends[1])) catch { std.Malformed { .. } => return .None }
+    .Some(if v6_cmp(a, b) is .Greater { Ip6Range { from: b, to: a } } else { Ip6Range { from: a, to: b } })
+}
+
+/// IPv6 addresses in order.
+pub fn v6_cmp(a: std.sys.Ipv6Addr, b: std.sys.Ipv6Addr) -> std.Ordering {
+    if a.hi != b.hi { a.hi.cmp(b.hi) } else { a.lo.cmp(b.lo) }
+}
+
 /// A block list from its text.
 pub fn ip_filter_of(text: str) -> IpFilter {
     let out = IpFilter {}
     let got: Vec<IpRange> = []
+    let got6: Vec<Ip6Range> = []
     for line in std.text.split(text, "\n") {
-        let v6 = false
-        match range_of(line, mut v6) {
-            .Some(.Some(r)) => got.push(r),
-            .Some(.None) => {},
-            .None => if v6 { out.ipv6 += 1 } else { out.skipped += 1 },
+        match line_of(line) {
+            .V4(r) => got.push(r),
+            .V6(r) => got6.push(r),
+            .Skip => {},
+            .Bad => out.skipped += 1,
         }
     }
     out.ranges = merged(got)
+    out.ranges6 = merged6(got6)
+    out
+}
+
+/// `rs` sorted by start, with overlapping and touching ranges made one.
+pub fn merged6(rs: Vec<Ip6Range>) -> Vec<Ip6Range> {
+    let sorted = rs.clone()
+    sorted.sort_by { a, b => v6_cmp(a.from, b.from) }
+    let out: Vec<Ip6Range> = []
+    for r in sorted {
+        let r = r.clone()
+        let n = out.len()
+        if n > 0 && !(v6_cmp(r.from, v6_next(out[n - 1].to)) is .Greater) {
+            if v6_cmp(r.to, out[n - 1].to) is .Greater { out[n - 1].to = r.to }
+        } else {
+            out.push(r)
+        }
+    }
     out
 }
 
@@ -142,13 +185,38 @@ pub fn IpFilter.blocks(f: IpFilter, ip: u32) -> bool {
     lo < f.ranges.len() && f.ranges[lo].from <= ip
 }
 
-/// `a` is an IPv4 address in the list (IPv6 ones are not checked yet).
-pub fn IpFilter.blocks_addr(f: IpFilter, a: std.sys.SocketAddr) -> bool {
-    match a.ip() {
+/// The address after `a`; the last one stays itself.
+priv fn v6_next(a: std.sys.Ipv6Addr) -> std.sys.Ipv6Addr {
+    if a.lo != 0xffff_ffff_ffff_ffffu64 { return std.sys.Ipv6Addr { hi: a.hi, lo: a.lo + 1 } }
+    if a.hi != 0xffff_ffff_ffff_ffffu64 { return std.sys.Ipv6Addr { hi: a.hi + 1, lo: 0 } }
+    a
+}
+
+/// `ip` is in one of the IPv6 ranges.
+pub fn IpFilter.blocks6(f: IpFilter, ip: std.sys.Ipv6Addr) -> bool {
+    let lo: u64 = 0
+    let hi = f.ranges6.len()
+    while lo < hi {
+        let mid = lo + (hi - lo) / 2
+        if v6_cmp(f.ranges6[mid].to, ip) is .Less { lo = mid + 1 } else { hi = mid }
+    }
+    lo < f.ranges6.len() && !(v6_cmp(f.ranges6[lo].from, ip) is .Greater)
+}
+
+/// `ip` is in the list. An IPv4 address written as IPv6 (::ffff:a.b.c.d)
+/// is looked up among the IPv4 ranges too.
+pub fn IpFilter.blocks_ip(f: IpFilter, ip: std.sys.IpAddr) -> bool {
+    match ip {
         .V4(v) => f.blocks(v.bits()),
-        .V6(_) => false,
+        .V6(v) => f.blocks6(v) || (v.hi == 0 && (v.lo >> 32) == 0xffffu64 && f.blocks((v.lo & 0xffff_ffffu64).to_u32())),
     }
 }
+
+/// `a`'s address is in the list.
+pub fn IpFilter.blocks_addr(f: IpFilter, a: std.sys.SocketAddr) -> bool { f.blocks_ip(a.ip()) }
+
+/// How many ranges, of both kinds.
+pub fn IpFilter.count(f: IpFilter) -> u64 { f.ranges.len() + f.ranges6.len() }
 
 /// The list in the file at `path`; why not, if it cannot be read.
 pub fn read_ip_filter(path: str) -> Result<IpFilter, str> needs { std.sys.Fs } {
@@ -162,6 +230,6 @@ pub fn read_ip_filter(path: str) -> Result<IpFilter, str> needs { std.sys.Fs } {
     if data.len() >= 2 && data[0] == 0x1fu8 && data[1] == 0x8bu8 { return .Err("compressed (gzip): unpack it first") }
     if data.len() >= 2 && data[0] == 0x50u8 && data[1] == 0x4bu8 { return .Err("compressed (zip): unpack it first") }
     let f = ip_filter_of(std.text.from_utf8_lossy(data))
-    if f.ranges.len() == 0 { return .Err("no IPv4 ranges in it") }
+    if f.count() == 0 { return .Err("no ranges in it") }
     .Ok(f)
 }

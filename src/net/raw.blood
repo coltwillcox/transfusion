@@ -98,6 +98,18 @@ pub fn raw_listen(first: u64, tries: u64) -> Option<(i32, u64)> needs { std.sys.
     .None
 }
 
+/// A non-blocking listening socket on `port` of every IPv6 address (IPv6
+/// only, as the IPv4 one is apart); none if the system has no IPv6.
+pub fn raw_listen6(port: u64) -> Option<i32> needs { std.sys.Net } {
+    let fd = std.sys.Net.listen(std.sys.SocketAddr.unspecified_v6(port.to_u16()), std.sys.ListenOptions { v6_only: .Some(true) }) catch { std.sys.IoError { .. } => return .None }
+    let ok = try { std.sys.Net.set_nonblocking(fd, true)?; true } catch { std.sys.IoError { .. } => false }
+    if !ok {
+        std.sys.Net.close_quiet(move fd)
+        return .None
+    }
+    .Some(std.os.into_raw(move fd))
+}
+
 /// A connection waiting on the listening socket `raw`, made non-blocking;
 /// none if no one is waiting.
 pub fn raw_accept(raw: i32) -> Option<i32> needs { std.sys.Net } {

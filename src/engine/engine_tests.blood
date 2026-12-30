@@ -382,8 +382,8 @@ test "a skipped file is not fetched, and the row counts what is wanted" {
 /// A leecher that dials `port`: handshakes for `hash`, says interested,
 /// waits to be unchoked, and asks for the first block. Whether it came
 /// back equal to `want`.
-priv fn dial_and_leech(port: u64, hash: [u8; 20], want: [u8]) -> bool needs { std.sys.Net, std.sys.Poll, std.sys.Clock } {
-    let conn = std.sys.Net.connect(std.sys.SocketAddr.localhost(port.to_u16()), .None) catch { std.sys.IoError { .. } => return false }
+priv fn dial_and_leech(to: std.sys.SocketAddr, hash: [u8; 20], want: [u8]) -> bool needs { std.sys.Net, std.sys.Poll, std.sys.Clock } {
+    let conn = std.sys.Net.connect(to, .None) catch { std.sys.IoError { .. } => return false }
     defer std.sys.Net.close_quiet(move conn)
     let r = try {
         std.sys.Net.set_nonblocking(conn, true)?
@@ -430,7 +430,7 @@ test "a peer that dials our port is routed to its torrent and served" {
             let hash = e.items[0].t.info_hash
             let port = e.port
             let ok = scope {
-                let t = fork { dial_and_leech(port, hash, all[0..16384]) }
+                let t = fork { dial_and_leech(std.sys.SocketAddr.localhost(port.to_u16()), hash, all[0..16384]) }
                 let until = transfusion.net.deadline_in(10_000 * transfusion.net.MS)
                 while e.items[0].session.uploaded < 16384 && std.sys.Clock.now() < until { e.tick(jobs, answers) }
                 // A moment for the block to leave.
@@ -440,6 +440,63 @@ test "a peer that dials our port is routed to its torrent and served" {
             }
             assert ok
             assert e.snapshot().rows[0].uploaded == 16384
+            jobs.close()
+            answers.close()
+        }
+    }
+}
+
+test "a peer that dials our port over IPv6 is served, and the IP filter knows its address" {
+    provide { std.sys.Host, std.os.Libc, std.tasks.PoolTasks } {
+        provide { std.sys.MemFs } {
+            let all = content()
+            std.sys.Fs.write("/t.torrent", torrent_bytes(all))?
+            std.sys.Fs.create_dir("/dl")?
+            std.sys.Fs.write("/dl/movie.bin", all)?
+            std.sys.Fs.write("/lo6.p2p", std.bytes.of_str("Loopback:::1-::1\n"))?
+            let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
+            defer std.sync.Channel.release(move jobs)
+            let answers: std.sync.Channel<Answer> = std.sync.Channel.unbounded()
+            defer std.sync.Channel.release(move answers)
+            let e = engine()
+            e.listen(47615)
+            assert e.listener >= 0
+            // A system without IPv6 listens over IPv4 alone.
+            if e.listener6 < 0 {
+                e.close(jobs)
+                jobs.close()
+                answers.close()
+                return
+            }
+            e.apply(.Add { source: "/t.torrent", save_path: "/dl", paused: false }, jobs)
+            settle(mut e, jobs, answers)
+            let hash = e.items[0].t.info_hash
+            let to = std.sys.SocketAddr.localhost_v6(e.port.to_u16())
+            let ok = scope {
+                let t = fork { dial_and_leech(to, hash, all[0..16384]) }
+                let until = transfusion.net.deadline_in(10_000 * transfusion.net.MS)
+                while e.items[0].session.uploaded < 16384 && std.sys.Clock.now() < until { e.tick(jobs, answers) }
+                for _ in 0..50 { e.tick(jobs, answers) }
+                std.tasks.Task.join_ok(move t)
+            }
+            assert ok && e.snapshot().rows[0].uploaded == 16384
+            // Windows tells the address of IPv4 peers alone.
+            if std.os.target() is .Windows {
+                e.close(jobs)
+                jobs.close()
+                answers.close()
+                return
+            }
+            e.apply(.SetIpFilter { on: true, path: "/lo6.p2p" }, jobs)
+            assert e.blocked == 0 && e.snapshot().totals.filter_ranges == 1
+            let served = scope {
+                let t = fork { dial_and_leech(to, hash, all[0..16384]) }
+                let until = transfusion.net.deadline_in(5_000 * transfusion.net.MS)
+                while e.blocked == 0 && std.sys.Clock.now() < until { e.tick(jobs, answers) }
+                e.close(jobs)
+                std.tasks.Task.join_ok(move t)
+            }
+            assert !served && e.blocked == 1 && e.snapshot().rows[0].uploaded == 16384
             jobs.close()
             answers.close()
         }
@@ -1056,7 +1113,7 @@ test "a blocked peer that dials our port is hung up on before its handshake" {
             let hash = e.items[0].t.info_hash
             let port = e.port
             let served = scope {
-                let t = fork { dial_and_leech(port, hash, all[0..16384]) }
+                let t = fork { dial_and_leech(std.sys.SocketAddr.localhost(port.to_u16()), hash, all[0..16384]) }
                 let until = transfusion.net.deadline_in(5_000 * transfusion.net.MS)
                 while e.blocked == 0 && std.sys.Clock.now() < until { e.tick(jobs, answers) }
                 e.close(jobs)
