@@ -362,12 +362,20 @@ test "peer exchange: addresses heard are tried, and ours are told" {
                     for k in 0..s.peers.len() { if s.peers[k].ut_pex > 0 { s.peers[k].pex_at = 1 } }
                     if s.known.len() >= 4 && s.ready_count() >= 2 { break }
                 }
-                // A few more turns for our exchange to reach B.
-                let end = transfusion.net.deadline_in(2_000 * transfusion.net.MS)
-                while std.sys.Clock.now() < end {
+                // Until B was told of A and that went out (its extension
+                // handshake may come late on a busy machine), then a little
+                // more for it to land.
+                let end = transfusion.net.deadline_in(15_000 * transfusion.net.MS)
+                let sent = false
+                while !sent && std.sys.Clock.now() < end {
                     s.turn()
-                    for k in 0..s.peers.len() { if s.peers[k].ut_pex > 0 && s.peers[k].pex_told.len() == 0 { s.peers[k].pex_at = 1 } }
+                    for k in 0..s.peers.len() {
+                        if s.peers[k].ut_pex > 0 && s.peers[k].pex_told.len() == 0 { s.peers[k].pex_at = 1 }
+                        if s.peers[k].addr == std.sys.SocketAddr.localhost(pb) && s.peers[k].pex_told.len() > 0 && s.peers[k].out.len() == 0 { sent = true }
+                    }
                 }
+                let settle = transfusion.net.deadline_in(300 * transfusion.net.MS)
+                while std.sys.Clock.now() < settle { s.turn() }
                 s.close()
                 let _ = std.tasks.Task.join_ok(move ta)
                 std.tasks.Task.join_ok(move tb)

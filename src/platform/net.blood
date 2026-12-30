@@ -30,9 +30,11 @@ pub fn peer_ip(raw: i32) -> Option<std.sys.IpAddr> needs { std.os.Libc } {
 /// Let other sockets bind the port the socket `fd` is about to bind, as
 /// every BitTorrent client on a machine shares Local Service Discovery's.
 /// Why here: std.sys.Net sets no socket options but on listening sockets.
+/// macOS, as the BSDs, shares a UDP port only with SO_REUSEPORT as well.
 /// Not on Windows, where sockets go through Winsock and libc cannot reach
 /// them: there the port is shared only if no one else holds it.
 pub fn share_port(fd: std.os.Fd) needs { std.os.Libc } {
     if std.os.target() is .Windows { return }
     std.os.set_option(fd, std.os.SOL_SOCKET, std.os.SO_REUSEADDR, 1) ?? ()
+    if std.os.target() is .MacOs { std.os.set_option(fd, std.os.SOL_SOCKET, std.os.SO_REUSEPORT, 1) ?? () }
 }
