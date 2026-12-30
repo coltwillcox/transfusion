@@ -947,6 +947,9 @@ msgstr v  pravé tlačidlo na hlavičke
 msgid  Vitals
 msgstr Životné funkcie
 
+msgid  Web
+msgstr Web
+
 msgid  Web seeds
 msgstr Webové zdroje
 
@@ -1004,6 +1007,9 @@ msgstr Rozsahov: {ranges}, blokovaných: {blocked}
 
 msgid  {seeds} donors, {peers} connected
 msgstr darcov: {seeds}, pripojených: {peers}
+
+msgid  {size} received
+msgstr prijaté {size}
 
 msgctxt column
 msgid  Seeds

@@ -945,6 +945,9 @@ msgstr v  десен клик на заглавие
 msgid  Vitals
 msgstr Жизнени показатели
 
+msgid  Web
+msgstr Уеб
+
 msgid  Web seeds
 msgstr Уеб източници
 
@@ -1000,6 +1003,9 @@ msgstr Диапазони: {ranges}, блокирани: {blocked}
 
 msgid  {seeds} donors, {peers} connected
 msgstr {seeds} дарители, {peers} свързани
+
+msgid  {size} received
+msgstr получени {size}
 
 msgctxt column
 msgid  Seeds

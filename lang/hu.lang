@@ -945,6 +945,9 @@ msgstr v  jobb klikk a fejlécen
 msgid  Vitals
 msgstr Életjelek
 
+msgid  Web
+msgstr Web
+
 msgid  Web seeds
 msgstr Webes források
 
@@ -1000,6 +1003,9 @@ msgstr {ranges} tartomány, {blocked} letiltva
 
 msgid  {seeds} donors, {peers} connected
 msgstr {seeds} adó, {peers} kapcsolódva
+
+msgid  {size} received
+msgstr {size} fogadva
 
 msgctxt column
 msgid  Seeds

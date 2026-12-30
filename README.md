@@ -136,6 +136,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 - **Port mapping**: the router is asked to forward the port, by NAT-PMP or else UPnP, at start and every twenty minutes; the status bar says whether it is open
 - **Queueing**: only so many torrents download, seed, and run at once (3, 3 and 5, set in F11); the rest wait as Triage, in the order of the `#` column; Ctrl+Up/Down (or K/J) and Ctrl+Home/End move them
 - **Sequential download** and **first and last pieces first**, per torrent, from the command palette (Ctrl+P)
+- **Web seeds** (BEP 19): a torrent's `url-list` servers send whole pieces over HTTP or HTTPS alongside peers, by byte ranges of its files (up to four seeds, three pieces at once); checked like any piece, counted in the speed and held to the limits, a seed that fails left longer each time; listed in the Trackers tab as Web, with what each sent or why not
 - **File priorities** in the Content tab: skipped files are never fetched and do not count toward size or progress, high ones come first; kept between runs
 - **Automation** (F7): a finished download moves to another folder (a rename, or a copy to another drive), then a command of yours runs, with `%N` its name, `%F` its file or folder, `%D` that folder, `%I` the info-hash and `%Z` the size, passed safely to `sh -c` (or `cmd /c`); and a watched folder's .torrent files are added, then renamed `.torrent.added`. Moves and commands run on the worker tasks, so a slow copy never freezes the interface
 - **`transfusion info FILE.torrent`** - name, info-hash, size and pieces, privacy, trackers by tier, web seeds and files
@@ -156,7 +157,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 2. ~~**First donation** - trackers (HTTP and UDP), the peer wire, downloading and seeding a real torrent~~ done
 3. ~~**The ward on the real engine** - this interface, with resume data~~ done
 4. ~~**Magnets and the swarm** - magnet links, peer exchange, DHT, protocol encryption~~ done
-5. **qBittorrent parity** - ~~queueing, sequential download, port mapping, scheduler, creating torrents, moving when done, a watch folder, a command when done, an IP filter~~ done; web seeds to come
+5. **qBittorrent parity** - ~~queueing, sequential download, port mapping, scheduler, creating torrents, moving when done, a watch folder, a command when done, an IP filter, web seeds~~ done
 6. **Synthwave theatrics** - ~~an EKG for vitals, a blood bag for progress, a donor card~~ done
 7. **Release** - ~~languages (fm84's 23)~~, binaries for Linux, macOS and Windows
 
@@ -233,7 +234,7 @@ blood lint                                  # check the style
 | `src/tracker/` | Trackers: HTTP and UDP announces, compact peer lists |
 | `src/peer/` | The peer wire: handshake, messages, bitfields, client names, meeting a peer |
 | `src/dht/` | The DHT: its messages, the routing table, and the node that answers queries and looks up peers |
-| `src/download/` | The swarm: the piece picker, and the session that downloads from and seeds to many peers in one loop |
+| `src/download/` | The swarm: the piece picker, the session that downloads from and seeds to many peers in one loop, and web seeds |
 | `src/cli.blood` | The command line: `info`, `check`, `get`, `announce`, `peers`, `create`, `--help`, `--version` |
 | `spikes/` | Phase 0 experiments: network, disk, hashing, HTTP |
 | `vendor/batatui/` | Batatui, vendored with a Windows console fix ([VENDORED.md](vendor/batatui/VENDORED.md)) |

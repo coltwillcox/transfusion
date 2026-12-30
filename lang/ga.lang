@@ -951,6 +951,9 @@ msgstr v  deaschliceáil ar cheannteideal
 msgid  Vitals
 msgstr Comharthaí beatha
 
+msgid  Web
+msgstr Gréasán
+
 msgid  Web seeds
 msgstr Síolta gréasáin
 
@@ -1012,6 +1015,9 @@ msgstr Raonta: {ranges}, coiscthe: {blocked}
 
 msgid  {seeds} donors, {peers} connected
 msgstr {seeds} deontóir, {peers} ceangailte
+
+msgid  {size} received
+msgstr {size} faighte
 
 msgctxt column
 msgid  Seeds

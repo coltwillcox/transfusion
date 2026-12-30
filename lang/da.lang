@@ -945,6 +945,9 @@ msgstr v  højreklik på overskrift
 msgid  Vitals
 msgstr Vitale tegn
 
+msgid  Web
+msgstr Web
+
 msgid  Web seeds
 msgstr Webkilder
 
@@ -1000,6 +1003,9 @@ msgstr {ranges} intervaller, {blocked} blokeret
 
 msgid  {seeds} donors, {peers} connected
 msgstr {seeds} donorer, {peers} forbundet
+
+msgid  {size} received
+msgstr {size} modtaget
 
 msgctxt column
 msgid  Seeds

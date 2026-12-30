@@ -945,6 +945,9 @@ msgstr v  δεξί κλικ στην κεφαλίδα
 msgid  Vitals
 msgstr Ζωτικά
 
+msgid  Web
+msgstr Web
+
 msgid  Web seeds
 msgstr Πηγές web
 
@@ -1000,6 +1003,9 @@ msgstr {ranges} εύρη, αποκλεισμένοι: {blocked}
 
 msgid  {seeds} donors, {peers} connected
 msgstr {seeds} δότες, {peers} συνδεδεμένοι
+
+msgid  {size} received
+msgstr {size} ελήφθησαν
 
 msgctxt column
 msgid  Seeds

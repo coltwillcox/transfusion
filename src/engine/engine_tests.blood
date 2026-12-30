@@ -8,7 +8,10 @@ priv fn content() -> Vec<u8> {
 }
 
 /// The .torrent file's bytes for `content()`, with one tracker.
-priv fn torrent_bytes(all: [u8]) -> Vec<u8> {
+priv fn torrent_bytes(all: [u8]) -> Vec<u8> { torrent_with_seeds(all, []) }
+
+/// The same, with web seeds.
+priv fn torrent_with_seeds(all: [u8], seeds: [str]) -> Vec<u8> {
     let plen: u64 = 32768
     let hashes: Vec<u8> = []
     let at: u64 = 0
@@ -17,7 +20,7 @@ priv fn torrent_bytes(all: [u8]) -> Vec<u8> {
         for b in std.crypto.sha1(all[at..end]) { hashes.push(b) }
         at = end
     }
-    transfusion.bencode.encode(transfusion.bencode.Value.dict([
+    let top: Vec<(str, transfusion.bencode.Value)> = [
         ("announce", transfusion.bencode.Value.str("udp://127.0.0.1:9")),
         ("info", transfusion.bencode.Value.dict([
             ("length", transfusion.bencode.Value.Int { v: all.len().to_i64() }),
@@ -25,7 +28,13 @@ priv fn torrent_bytes(all: [u8]) -> Vec<u8> {
             ("piece length", transfusion.bencode.Value.Int { v: plen.to_i64() }),
             ("pieces", transfusion.bencode.Value.Bytes { v: hashes }),
         ])),
-    ]))
+    ]
+    if seeds.len() > 0 {
+        let list: Vec<transfusion.bencode.Value> = []
+        for u in seeds { list.push(transfusion.bencode.Value.str(u)) }
+        top.push(("url-list", transfusion.bencode.Value.List { items: list }))
+    }
+    transfusion.bencode.encode(transfusion.bencode.Value.dict(top))
 }
 
 /// An engine whose peers in these tests are fakes speaking plain text
@@ -1058,4 +1067,55 @@ test "a blocked peer that dials our port is hung up on before its handshake" {
             answers.close()
         }
     }
+}
+
+test "web seeds: a torrent comes whole over HTTP, a seed that lost the file is left, and both are listed" {
+    provide { std.sys.Host, std.os.Libc, std.tasks.PoolTasks } {
+        provide { std.sys.MemFs } {
+            let all = content()
+            std.sys.Fs.write("/t.torrent", torrent_with_seeds(all, ["http://gone.test/movie.bin", "http://seed.test/files/", "ftp://seed.test/"]))?
+            let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
+            defer std.sync.Channel.release(move jobs)
+            let answers: std.sync.Channel<Answer> = std.sync.Channel.unbounded()
+            defer std.sync.Channel.release(move answers)
+            // The server ignores Range: the whole file, cut to each piece.
+            let routes = http.ClientStubConfig.empty()
+                .with_route(http.StubRoute.ok(http.Method.Get, http.StubMatch.Url { url: "http://seed.test/files/movie.bin" }, 200u16, http.ClientHeaders.new(), all.clone()))
+                .with_route(http.StubRoute.text(http.Method.Get, http.StubMatch.Url { url: "http://gone.test/movie.bin" }, 404u16, ""))
+            provide { http.Client.Stub(move routes) } {
+                let e = engine()
+                e.apply(.Add { source: "/t.torrent", save_path: "/dl", paused: false }, jobs)
+                let id = e.snapshot().rows[0].id
+                assert e.items[0].seeds.len() == 2
+                settle(mut e, jobs, answers)
+                // No peers at all: every piece from the seed, as the workers would.
+                for _ in 0..50 {
+                    e.tick(jobs, answers)
+                    let out: Vec<Job> = []
+                    let _ = jobs.drain(mut out)
+                    for j in out { if j.seed { let _ = answers.send(fetch_seed_piece(j)) } }
+                    if e.snapshot().rows[0].status == .Donating { break }
+                }
+                assert e.snapshot().rows[0].status == .Donating
+                assert std.sys.Fs.read("/dl/movie.bin")? == all
+                assert e.seed_jobs == 0 && e.items[0].seed_debt == 0
+                e.apply(.Watch { id, tab: .Trackers }, jobs)
+                let d = e.snapshot().detail ?? transfusion.model.Detail { id: 0, tab: .Trackers }
+                assert d.trackers.len() == 3 && !d.trackers[0].web
+                assert d.trackers[1].web && d.trackers[1].url == "http://gone.test/movie.bin" && d.trackers[1].status == "Not working" && d.trackers[1].message == "HTTP 404"
+                assert d.trackers[2].web && d.trackers[2].status == "Working" && d.trackers[2].got == all.len()
+                // Gone for a while: five minutes before it is asked again.
+                assert e.items[0].seeds[0].next_ns > std.sys.Clock.now() + 200_000_000_000
+            }
+        }
+    }
+}
+
+test "bytes from a web seed are paid out of a limited allowance before peers read more" {
+    let it = Item { id: 1, t: transfusion.meta.Torrent { name: "x", info_hash: [0u8; 20], piece_length: 1, hashes: [], files: [], size: 0, single: true }, dir: "/", added: 0, session: transfusion.download.Session.for_magnet([0u8; 20], "/", [0u8; 20]) }
+    it.seed_debt = 100
+    assert it.pay_debt(30) == 0 && it.seed_debt == 70
+    assert it.pay_debt(100) == 30 && it.seed_debt == 0
+    it.seed_debt = 5
+    assert it.pay_debt(transfusion.download.UNLIMITED) == transfusion.download.UNLIMITED && it.seed_debt == 0
 }

@@ -386,13 +386,20 @@ pub fn App.draw_trackers(app: App, mut f: batatui.Frame, area: batatui.Rect, d: 
     let rows: Vec<batatui.Row> = []
     for t in d.trackers {
         let color = if t.status == "Working" { app.p.ok } else if t.status == "Not working" { app.p.error } else { app.p.muted }
+        // A web seed: no tier, seeds or peers; what it sent instead.
+        let tier = if t.web { app.t("Web") } else { "${t.tier}" }
+        let seeds = if t.web { "" } else { "${t.seeds}" }
+        let peers = if t.web { "" } else { "${t.peers}" }
+        let message = if t.web && t.message == "" && t.got > 0 { app.tf("{size} received", [("size", bytes(t.got))]) } else { t.message.clone() }
         rows.push(batatui.Row { cells: [
-            text_cell(t.url, false), text_cell("${t.tier}", true), cell([batatui.span(app.t(t.status), batatui.fg(color))], false),
-            text_cell("${t.seeds}", true), text_cell("${t.peers}", true), cell([batatui.span(t.message, batatui.fg(app.p.muted))], false),
+            text_cell(t.url, false), text_cell(tier, true), cell([batatui.span(app.t(t.status), batatui.fg(color))], false),
+            text_cell(seeds, true), text_cell(peers, true), cell([batatui.span(message, batatui.fg(app.p.muted))], false),
         ] })
     }
+    // Wide enough for "Web" too, in every language.
+    let tier_w = batatui.max(4, batatui.max(batatui.width(app.t("Tier")), batatui.width(app.t("Web"))))
     app.small_table(mut f, area, ["URL", "Tier", "Status", "Seeds", "Peers", "Message"],
-        [.Fill(3), .Length(4), .Length(13), .Length(6), .Length(6), .Fill(1)], rows)
+        [.Fill(3), .Length(tier_w), .Length(13), .Length(6), .Length(6), .Fill(1)], rows)
 }
 
 pub fn App.draw_peers(app: App, mut f: batatui.Frame, area: batatui.Rect, d: transfusion.model.Detail) {

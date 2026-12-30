@@ -948,6 +948,9 @@ msgstr v  desni klik na zaglavlje
 msgid  Vitals
 msgstr Vitalni znaci
 
+msgid  Web
+msgstr Veb
+
 msgid  Web seeds
 msgstr Veb izvori
 
@@ -1005,6 +1008,9 @@ msgstr Opsega: {ranges}, blokirano: {blocked}
 
 msgid  {seeds} donors, {peers} connected
 msgstr {seeds} donora, {peers} povezano
+
+msgid  {size} received
+msgstr primljeno {size}
 
 msgctxt column
 msgid  Seeds

@@ -945,6 +945,9 @@ msgstr v  Rechtsklick auf Kopfzeile
 msgid  Vitals
 msgstr Vitalwerte
 
+msgid  Web
+msgstr Web
+
 msgid  Web seeds
 msgstr Webseeds
 
@@ -1000,6 +1003,9 @@ msgstr {ranges} Bereiche, {blocked} blockiert
 
 msgid  {seeds} donors, {peers} connected
 msgstr {seeds} Spender, {peers} verbunden
+
+msgid  {size} received
+msgstr {size} empfangen
 
 msgctxt column
 msgid  Seeds

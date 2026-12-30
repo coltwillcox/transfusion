@@ -1,0 +1,120 @@
+namespace transfusion.download
+
+// Web seeds (BEP 19, "GetRight style"): HTTP servers that hold the
+// torrent's files as plain files, named in its `url-list`. A piece is asked
+// for as byte ranges of the files it covers, one request per file, and
+// checked against its hash like any other. Padding files (BEP 47) are not
+// on the server: they are zeros.
+
+/// Part of a piece: `len` bytes of the file at `url` (`size` bytes in
+/// all), from `from`. A pad span is zeros, not fetched.
+pub struct SeedSpan {
+    pub url: str,
+    pub from: u64,
+    pub len: u64,
+    pub size: u64 = 0,
+    pub pad: bool = false,
+}
+
+/// Why a fetch failed. `lasting` when the server says the file is not
+/// there (404, 410) or not for us (401, 403): no use asking again soon.
+pub struct SeedError { pub msg: str, pub lasting: bool = false }
+
+/// The web seed URLs worth using: http and https, each once.
+pub fn seed_urls(list: [str]) -> Vec<str> {
+    let out: Vec<str> = []
+    for u in list {
+        let t = std.text.trim(u)
+        let lower = std.text.ascii_lower_str(t)
+        if !lower.starts_with("http://") && !lower.starts_with("https://") { continue }
+        if out.contains(t) { continue }
+        out.push(t)
+    }
+    out
+}
+
+/// Where file `f` of `t` is on the web seed `base`, by the names the
+/// torrent gave (not the ones made safe for this disk). A single file is at
+/// `base` itself, or under it when `base` ends in "/"; a folder's files are
+/// under `base`/name/.
+pub fn seed_file_url(t: transfusion.meta.Torrent, base: str, f: transfusion.meta.File) -> str {
+    let parts: Vec<str> = if f.original != "" { std.text.split(f.original, "/") } else { f.path.clone() }
+    if t.single {
+        if !base.ends_with("/") { return base.clone() }
+        return "$base${seg(parts[parts.len() - 1])}"
+    }
+    let out = if base.ends_with("/") { base.clone() } else { "$base/" }
+    for k in 0..parts.len() {
+        if k > 0 { out.push("/") }
+        out.push(seg(parts[k]))
+    }
+    out
+}
+
+priv fn seg(s: str) -> str { transfusion.tracker.percent_encode(std.bytes.of_str(s)) }
+
+/// The spans piece `i` of `t` covers on the web seed `base`, in order.
+pub fn seed_spans(t: transfusion.meta.Torrent, base: str, i: u64) -> Vec<SeedSpan> {
+    let start = i * t.piece_length
+    let end = std.num.min(start + t.piece_length, t.size)
+    let out: Vec<SeedSpan> = []
+    for f in t.files {
+        if f.size == 0 || f.offset + f.size <= start || f.offset >= end { continue }
+        let from = std.num.max(start, f.offset)
+        let to = std.num.min(end, f.offset + f.size)
+        out.push(SeedSpan { url: if f.pad { "" } else { seed_file_url(t, base, f) }, from: from - f.offset, len: to - from, size: f.size, pad: f.pad })
+    }
+    out
+}
+
+/// Fetch `spans` end to end: a piece's bytes.
+pub fn fetch_spans(spans: [SeedSpan]) -> Vec<u8> needs { http.Client } fails { SeedError } {
+    let out: Vec<u8> = []
+    for sp in spans {
+        if sp.pad {
+            for _ in 0..sp.len { out.push(0u8) }
+            continue
+        }
+        let body = fetch_span(sp)?
+        for b in body { out.push(b) }
+    }
+    out
+}
+
+/// A server that ignores Range sends the whole file (200): taken when the
+/// file is at most 32 MiB, else refused (it would be read for each piece).
+pub const WHOLE_FILE_MAX: u64 = 32 * 1024 * 1024
+
+priv fn fetch_span(sp: SeedSpan) -> Vec<u8> needs { http.Client } fails { SeedError } {
+    let end = sp.from + sp.len
+    let most = if sp.size <= WHOLE_FILE_MAX { std.num.max(sp.size, sp.len) } else { sp.len }
+    let req = try {
+        http.ClientRequest.get(sp.url).with_header("Range", "bytes=${sp.from}-${end - 1}")?
+            .with_timeout(http.ClientTimeout { connect_ms: 10_000, total_ms: 120_000 })
+            .with_max_response_bytes(most)
+    } catch {
+        _ => fail SeedError { msg: "a bad request for ${sp.url}" },
+    }
+    let resp = http.execute_with_redirects(req, http.RedirectConfig {}) catch {
+        e => fail SeedError { msg: transfusion.tracker.unreachable_text(e.describe()) },
+    }
+    let st = resp.status
+    if st == 206 {
+        if resp.body.len() != sp.len { fail SeedError { msg: "sent ${resp.body.len()} bytes, not ${sp.len}" } }
+        return resp.body
+    }
+    if st == 200 {
+        if resp.body.len() < end { fail SeedError { msg: "sent a file shorter than the torrent says" } }
+        return resp.body[sp.from..end].to_vec()
+    }
+    fail SeedError { msg: "HTTP $st", lasting: st == 404 || st == 410 || st == 401 || st == 403 }
+}
+
+/// How long to leave a seed after `fails` failures in a row: 30 s, then
+/// twice that each time, up to half an hour; a lasting failure starts at
+/// five minutes.
+pub fn seed_backoff_ns(fails: u64, lasting: bool) -> u64 {
+    let base: u64 = if lasting { 300_000_000_000 } else { 30_000_000_000 }
+    let n = if fails == 0 { 0 } else { std.num.min(fails - 1, 6) }
+    std.num.min(base << n, 1_800_000_000_000)
+}

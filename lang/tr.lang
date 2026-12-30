@@ -945,6 +945,9 @@ msgstr v  başlığa sağ tık
 msgid  Vitals
 msgstr Yaşamsal
 
+msgid  Web
+msgstr Web
+
 msgid  Web seeds
 msgstr Web kaynakları
 
@@ -1000,6 +1003,9 @@ msgstr {ranges} aralık, {blocked} engellendi
 
 msgid  {seeds} donors, {peers} connected
 msgstr {seeds} bağışçı, {peers} bağlı
+
+msgid  {size} received
+msgstr {size} alındı
 
 msgctxt column
 msgid  Seeds

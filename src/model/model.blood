@@ -239,6 +239,10 @@ pub struct TrackerRow {
     pub seeds: u64 = 0,
     pub peers: u64 = 0,
     pub message: str = "",
+    /// A web seed (BEP 19), not a tracker: no tier, seeds or peers; `got`
+    /// is what it sent.
+    pub web: bool = false,
+    pub got: u64 = 0,
 }
 
 pub struct PeerRow {

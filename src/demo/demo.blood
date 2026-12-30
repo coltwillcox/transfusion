@@ -485,10 +485,27 @@ pub fn eta(r: transfusion.model.Row) -> Option<u64> {
 
 pub const CLIENTS: [str; 6] = ["qBittorrent/5.1.2", "Transmission 4.0.6", "Deluge 2.1.1", "libtorrent/2.0.11", "rTorrent 0.15.1", "Transfusion 0.6.0"]
 
+/// The web seeds two of the torrents have: a working mirror that has sent
+/// a share of what is done, and one that lost the file.
+pub fn web_seeds(t: Fake) -> Vec<transfusion.model.TrackerRow> {
+    let done = t.row.done
+    match t.row.id {
+        1 => [
+            transfusion.model.TrackerRow { url: "https://mirror.example.org/debian-cd/13.2/amd64/iso-cd/", web: true, status: "Working", got: done / 3 },
+            transfusion.model.TrackerRow { url: "http://old-mirror.example.net/debian/", web: true, status: "Not working", message: "HTTP 404" },
+        ],
+        2 => [transfusion.model.TrackerRow { url: "https://mirror.example.org/archlinux/iso/2026.12.01/", web: true, status: "Working", got: done / 4 }],
+        _ => [],
+    }
+}
+
 pub fn Demo.detail(d: Demo, t: Fake, tab: transfusion.model.Tab) -> transfusion.model.Detail {
     let out = transfusion.model.Detail { id: t.row.id, tab }
     match tab {
-        .Trackers => out.trackers = t.trackers.clone(),
+        .Trackers => {
+            out.trackers = t.trackers.clone()
+            for w in web_seeds(t) { out.trackers.push(w.clone()) }
+        },
         .Peers => {
             let x: u64 = t.row.id * 7919
             for i in 0..t.row.peers {

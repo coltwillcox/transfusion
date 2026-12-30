@@ -153,6 +153,37 @@ pub fn Picker.next(mut p: Picker, has: transfusion.peer.Pieces, mine: [Req]) -> 
     .None
 }
 
+/// A whole piece for a web seed, which has them all: a new one, the most
+/// wanted and of those the one fewest peers have (or the first, in order),
+/// each of its blocks counted as asked. None when no new piece is left.
+pub fn Picker.take_piece(mut p: Picker) -> Option<u64> {
+    let best: Option<u64> = .None
+    for i in 0..p.have.len() {
+        if p.have[i] || p.prio[i] == SKIP || p.part_of(i) is .Some(_) { continue }
+        best = match best {
+            .None => .Some(i),
+            .Some(j) => if p.prio[i] > p.prio[j] || (p.prio[i] == p.prio[j] && !p.sequential && p.avail[i] < p.avail[j]) { .Some(i) } else { .Some(j) },
+        }
+    }
+    let i = best?
+    let size = p.piece_size(i)
+    let n = blocks_in(size)
+    p.parts.push(Part { piece: i, size, asks: Vec.filled(n, 1u64), got: Vec.filled(n, false), got_count: 0, data: Vec.filled(size, 0u8) })
+    .Some(i)
+}
+
+/// A piece a web seed took will not come: its blocks are free for peers,
+/// and when none came from them either, for another seed.
+pub fn Picker.give_back(mut p: Picker, i: u64) {
+    let k = match p.part_of(i) { .Some(k) => k, .None => return }
+    let asked = false
+    for b in 0..p.parts[k].asks.len() {
+        if p.parts[k].asks[b] > 0 { p.parts[k].asks[b] = p.parts[k].asks[b] - 1 }
+        if p.parts[k].asks[b] > 0 { asked = true }
+    }
+    if p.parts[k].got_count == 0 && !asked { let _ = p.parts.swap_remove(k) ?? return }
+}
+
 /// Every block of every piece under way is asked of someone, and nothing
 /// new is left to start: the endgame.
 pub fn Picker.endgame(p: Picker) -> bool {

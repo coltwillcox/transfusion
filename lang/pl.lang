@@ -947,6 +947,9 @@ msgstr v  prawy klik na nagłówku
 msgid  Vitals
 msgstr Funkcje życiowe
 
+msgid  Web
+msgstr Sieć
+
 msgid  Web seeds
 msgstr Źródła web
 
@@ -1004,6 +1007,9 @@ msgstr Zakresy: {ranges}, zablokowane: {blocked}
 
 msgid  {seeds} donors, {peers} connected
 msgstr dawców: {seeds}, połączonych: {peers}
+
+msgid  {size} received
+msgstr odebrano {size}
 
 msgctxt column
 msgid  Seeds

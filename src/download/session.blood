@@ -485,6 +485,29 @@ priv fn Session.on_message(mut s: Session, k: u64, m: transfusion.peer.Message) 
     ""
 }
 
+/// Piece `i` as a web seed sent it, whole: taken in as its blocks (peers
+/// may have sent some already), then checked and written. "" when it is
+/// kept or was not needed any more, else why not.
+pub fn Session.take_whole(mut s: Session, i: u64, data: [u8]) -> str needs { std.sys.Fs } {
+    if i >= s.picker.count() || data.len() != s.picker.piece_size(i) {
+        s.picker.give_back(i)
+        return "sent the wrong amount of data"
+    }
+    s.received = s.received + data.len()
+    let bad = s.bad
+    let begin: u64 = 0
+    while begin < data.len() {
+        let end = std.num.min(begin + transfusion.peer.BLOCK, data.len())
+        match s.picker.got(i, begin, data[begin..end]) {
+            .Whole { piece, data } => s.finish_piece(piece, data),
+            _ => {},
+        }
+        begin = end
+    }
+    if s.bad > bad { return "sent data that failed its hash" }
+    ""
+}
+
 /// A piece is whole: check it, write it, and cancel copies still asked.
 priv fn Session.finish_piece(mut s: Session, piece: u64, data: Vec<u8>) needs { std.sys.Fs } {
     if std.crypto.sha1(data) != s.t.piece_hash(piece) {

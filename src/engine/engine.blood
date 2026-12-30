@@ -15,6 +15,9 @@ namespace transfusion.engine
 // keeps seeding. The speed limits become byte allowances, shared out to the
 // torrents each turn.
 //
+// Web seeds (BEP 19) are fetched by the workers as well, a piece at a time
+// per seed, a few at once in all, so announces always find a worker free.
+//
 // A finished download can move to another folder and run a command; both
 // go to the workers too, as a copy to another drive or a slow command must
 // not hold up the interface. A watched folder is looked at every few
@@ -44,6 +47,10 @@ pub struct Job {
     pub env: Vec<str> = [],
     /// For `MAKE`: hash `from`, write `to`, the torrent named `name`.
     pub making: transfusion.meta.Making = transfusion.meta.Making {},
+    /// A web seed's piece: `url` is the seed's, `spans` what to fetch.
+    pub seed: bool = false,
+    pub piece: u64 = 0,
+    pub spans: Vec<transfusion.download.SeedSpan> = [],
 }
 
 /// What came of one.
@@ -56,6 +63,12 @@ pub struct Answer {
     pub error: str,
     /// For `MADE_SOME`: bytes hashed, of how many.
     pub done: u64 = 0,
+    /// A web seed's piece, and its bytes; `lasting` when the server said
+    /// the file is not there or not for us.
+    pub seed: bool = false,
+    pub piece: u64 = 0,
+    pub data: Vec<u8> = [],
+    pub lasting: bool = false,
     pub size: u64 = 0,
 }
 
@@ -65,6 +78,10 @@ pub fn worker(jobs: std.sync.Channel<Job>, answers: std.sync.Channel<Answer>)
     loop {
         let job = jobs.recv() catch { std.sync.ChannelClosed { .. } => return }
         let event = job.req.event
+        if job.seed {
+            let _ = answers.send(fetch_seed_piece(job))
+            continue
+        }
         if job.url == MOVE {
             let _ = answers.send(Answer { torrent: job.torrent, url: MOVE, event, resp: transfusion.tracker.Response {}, error: move_files(job.from, job.to, job.name) })
             continue
@@ -97,6 +114,16 @@ pub fn worker(jobs: std.sync.Channel<Job>, answers: std.sync.Channel<Answer>)
             transfusion.tracker.TrackerError { msg, .. } => Answer { torrent: job.torrent, url: job.url.clone(), event, resp: transfusion.tracker.Response {}, error: msg },
         }
         let _ = answers.send(a)
+    }
+}
+
+/// A web seed's piece, as `job` asks for it.
+pub fn fetch_seed_piece(job: Job) -> Answer needs { http.Client } {
+    let event = job.req.event
+    try {
+        Answer { torrent: job.torrent, url: job.url.clone(), event, resp: transfusion.tracker.Response {}, error: "", seed: true, piece: job.piece, data: transfusion.download.fetch_spans(job.spans)? }
+    } catch {
+        transfusion.download.SeedError { msg, lasting } => Answer { torrent: job.torrent, url: job.url.clone(), event, resp: transfusion.tracker.Response {}, error: msg, seed: true, piece: job.piece, lasting },
     }
 }
 
@@ -313,6 +340,51 @@ pub struct Item {
     pub up_limit: u64 = 0,
     pub down_carry: u64 = 0,
     pub up_carry: u64 = 0,
+    pub seeds: Vec<WebSeed> = [],
+    /// Bytes from web seeds not yet paid out of the download allowance.
+    pub seed_debt: u64 = 0,
+}
+
+/// A web seed of a torrent, and how it is doing.
+pub struct WebSeed {
+    pub url: str,
+    /// As trackers say it: "Not contacted", "Updating", "Working", "Not working".
+    pub status: str = "Not contacted",
+    pub message: str = "",
+    /// A piece is being fetched from it.
+    pub busy: bool = false,
+    /// That fetch is for a session since stopped: its piece is not wanted.
+    pub stale: bool = false,
+    /// Not asked again before this; failures in a row.
+    pub next_ns: u64 = 0,
+    pub fails: u64 = 0,
+    /// Bytes it sent that were kept.
+    pub got: u64 = 0,
+}
+
+/// Web seeds used per torrent, and pieces fetched from web seeds at once
+/// (of `WORKERS`, so announces keep a worker).
+pub const MAX_SEEDS: u64 = 4
+pub const MAX_SEED_JOBS: u64 = 3
+
+/// The web seeds of `t` worth asking.
+pub fn seeds_of(t: transfusion.meta.Torrent) -> Vec<WebSeed> {
+    let out: Vec<WebSeed> = []
+    for u in transfusion.download.seed_urls(t.web_seeds) { if out.len() < MAX_SEEDS { out.push(WebSeed { url: u.clone() }) } }
+    out
+}
+
+/// What is left of `allow` (this turn's download allowance) once the bytes
+/// web seeds sent are paid for: they came in whole pieces, over the limit,
+/// so peers wait until they are made up. No limit, no debt.
+pub fn Item.pay_debt(mut it: Item, allow: u64) -> u64 {
+    if allow == transfusion.download.UNLIMITED {
+        it.seed_debt = 0
+        return allow
+    }
+    let pay = std.num.min(it.seed_debt, allow)
+    it.seed_debt = it.seed_debt - pay
+    allow - pay
 }
 
 /// A peer that connected to us, its handshake not read yet.
@@ -365,6 +437,8 @@ pub struct Kept {
 pub struct Engine {
     pub items: Vec<Item> = [],
     pub next_id: u64 = 1,
+    /// Web seed pieces out with the workers.
+    pub seed_jobs: u64 = 0,
     pub watch: Option<(u64, transfusion.model.Tab)> = .None,
     pub peer_id: [u8; 20],
     /// Where "~" in a save path goes, and the default save path.
@@ -543,7 +617,7 @@ priv fn Engine.add(mut e: Engine, source: str, save_path: str, paused: bool) nee
         std.sys.Fs.write_atomic(kept, data) ?? ()
     }
     e.unsaved = true
-    let item = Item { id: e.next_id, t: t.clone(), dir: dir.clone(), added: now, session: s, paused, prios: Vec.filled(t.files.len(), transfusion.model.Priority.Normal), info: info_of(data) }
+    let item = Item { id: e.next_id, t: t.clone(), dir: dir.clone(), added: now, session: s, paused, prios: Vec.filled(t.files.len(), transfusion.model.Priority.Normal), info: info_of(data), seeds: seeds_of(t) }
     let tier: u64 = 0
     for urls in t.trackers {
         for u in urls { if item.trackers.len() < MAX_TRACKERS { item.trackers.push(Tracker { url: u.clone(), tier }) } }
@@ -724,6 +798,7 @@ priv fn Engine.got_info(mut e: Engine, k: u64) needs { std.sys.Fs, std.sys.Net }
     e.items[k].session = transfusion.download.Session.new(t, e.items[k].dir, e.peer_id, Vec.filled(t.piece_count(), false))
     e.items[k].session.known = known
     e.items[k].t = t.clone()
+    e.items[k].seeds = seeds_of(t)
     e.items[k].magnet = ""
     e.items[k].info = info
     e.items[k].prios = Vec.filled(t.files.len(), transfusion.model.Priority.Normal)
@@ -888,6 +963,7 @@ priv fn Engine.halt(mut e: Engine, k: u64, jobs: std.sync.Channel<Job>) needs { 
     e.items[k].sent_before = 0
     e.items[k].up_rate = 0
     e.items[k].session.close()
+    e.forget_seed_work(k)
     e.items[k].down_rate = 0
     for j in 0..e.items[k].trackers.len() {
         if e.items[k].trackers[j].started {
@@ -1178,11 +1254,15 @@ pub fn Engine.look_in_watch(mut e: Engine) needs { std.sys.Fs, std.sys.Clock } {
 }
 
 /// Take in what the workers found.
-priv fn Engine.take_answers(mut e: Engine, answers: std.sync.Channel<Answer>, jobs: std.sync.Channel<Job>) needs { std.sys.Clock, std.sys.Net } {
+priv fn Engine.take_answers(mut e: Engine, answers: std.sync.Channel<Answer>, jobs: std.sync.Channel<Job>) needs { std.sys.Clock, std.sys.Net, std.sys.Fs } {
     let got: Vec<Answer> = []
     let _ = answers.drain(mut got)
     let now = std.sys.Clock.now()
     for a in got {
+        if a.seed {
+            e.seed_answer(a, now)
+            continue
+        }
         if a.torrent == 0 && a.url == PORTMAP {
             e.port_mapped = .Some(a.error == "")
             e.port_note = a.resp.warning.clone()
@@ -1255,6 +1335,61 @@ priv fn Engine.take_answers(mut e: Engine, answers: std.sync.Channel<Answer>, jo
     }
 }
 
+/// A web seed's piece came, or did not.
+priv fn Engine.seed_answer(mut e: Engine, a: Answer, now: u64) needs { std.sys.Fs } {
+    if e.seed_jobs > 0 { e.seed_jobs = e.seed_jobs - 1 }
+    let k = match e.find(a.torrent) { .Some(k) => k, .None => return }
+    for j in 0..e.items[k].seeds.len() {
+        if e.items[k].seeds[j].url != a.url || !e.items[k].seeds[j].busy { continue }
+        e.items[k].seeds[j].busy = false
+        if std.mem.take(mut e.items[k].seeds[j].stale) { return }
+        let why = if a.error != "" {
+            e.items[k].session.picker.give_back(a.piece)
+            a.error.clone()
+        } else {
+            e.items[k].session.take_whole(a.piece, a.data)
+        }
+        if why == "" {
+            e.items[k].seeds[j].status = "Working"
+            e.items[k].seeds[j].message = ""
+            e.items[k].seeds[j].fails = 0
+            e.items[k].seeds[j].got = e.items[k].seeds[j].got + a.data.len()
+            e.items[k].seed_debt = e.items[k].seed_debt + a.data.len()
+        } else {
+            e.items[k].seeds[j].fails = e.items[k].seeds[j].fails + 1
+            e.items[k].seeds[j].status = "Not working"
+            e.items[k].seeds[j].message = why
+            // Bad data is as good as none: left as long as a missing file.
+            let lasting = a.lasting || a.error == ""
+            e.items[k].seeds[j].next_ns = now + transfusion.download.seed_backoff_ns(e.items[k].seeds[j].fails, lasting)
+        }
+        return
+    }
+}
+
+/// Ask the web seeds of `k` for pieces, while it still wants some and has
+/// paid for what they sent.
+priv fn Engine.seed_fetch(mut e: Engine, k: u64, jobs: std.sync.Channel<Job>) needs { std.sys.Clock } {
+    if e.items[k].seeds.len() == 0 || e.items[k].seed_debt > 0 || e.items[k].session.needs_meta || e.items[k].session.done() { return }
+    let now = std.sys.Clock.now()
+    for j in 0..e.items[k].seeds.len() {
+        if e.seed_jobs >= MAX_SEED_JOBS { return }
+        if e.items[k].seeds[j].busy || now < e.items[k].seeds[j].next_ns { continue }
+        let i = match e.items[k].session.picker.take_piece() { .Some(i) => i, .None => return }
+        let url = e.items[k].seeds[j].url.clone()
+        let spans = transfusion.download.seed_spans(e.items[k].t, url, i)
+        let _ = jobs.send(Job { torrent: e.items[k].id, url, req: e.no_request(), seed: true, piece: i, spans })
+        e.seed_jobs = e.seed_jobs + 1
+        e.items[k].seeds[j].busy = true
+        if e.items[k].seeds[j].status == "Not contacted" { e.items[k].seeds[j].status = "Updating" }
+    }
+}
+
+/// The session of `k` stops: what its web seeds are fetching is not wanted.
+priv fn Engine.forget_seed_work(mut e: Engine, k: u64) {
+    for j in 0..e.items[k].seeds.len() { if e.items[k].seeds[j].busy { e.items[k].seeds[j].stale = true } }
+}
+
 /// Announce what is due.
 priv fn Engine.announce_due(mut e: Engine, k: u64, jobs: std.sync.Channel<Job>) needs { std.sys.Clock } {
     let now = std.sys.Clock.now()
@@ -1276,6 +1411,7 @@ priv fn Engine.announce_due(mut e: Engine, k: u64, jobs: std.sync.Channel<Job>) 
 
 /// Is any torrent moving data or checking? The loop waits less then.
 pub fn Engine.busy(e: Engine) -> bool {
+    if e.seed_jobs > 0 { return true }
     for it in e.items {
         if it.check is .Some(_) { return true }
         if !it.paused && !it.queued && it.error == "" && !it.session.done() && it.session.peers.len() > 0 { return true }
@@ -1335,6 +1471,7 @@ pub fn Engine.tick(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync
             c2.step(e.items[k].t, CHECK_STEP)
             if c2.done() {
                 let known = e.items[k].session.known.clone()
+                e.forget_seed_work(k)
                 e.items[k].session = transfusion.download.Session.new(e.items[k].t, e.items[k].dir, e.peer_id, c2.have)
                 e.items[k].session.info = e.items[k].info.clone()
                 // Peers met while fetching a magnet's info are asked back.
@@ -1367,7 +1504,7 @@ pub fn Engine.tick(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync
         e.items[k].session.encrypt = e.encrypt
         e.items[k].session.allow_plain = e.allow_plain
         let (own_down, own_up) = e.own_shares(k, down_share, up_share)
-        e.items[k].session.down_allow = own_down
+        e.items[k].session.down_allow = e.items[k].pay_debt(own_down)
         e.items[k].session.up_allow = own_up
         e.items[k].session.limits.turn_ns = wait
         e.items[k].session.turn()
@@ -1378,7 +1515,9 @@ pub fn Engine.tick(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync
         if e.items[k].session.disk_error != "" {
             e.items[k].error = e.items[k].session.disk_error.clone()
             e.halt(k, jobs)
+            continue
         }
+        e.seed_fetch(k, jobs)
     }
     let now = std.sys.Clock.now()
     if e.last_second == 0 { e.last_second = now }
@@ -1711,8 +1850,13 @@ priv fn Engine.detail(e: Engine, it: Item, tab: transfusion.model.Tab) -> transf
     let out = transfusion.model.Detail { id: it.id, tab }
     let count = it.t.piece_count()
     match tab {
-        .Trackers => for tr in it.trackers {
-            out.trackers.push(transfusion.model.TrackerRow { url: tr.url.clone(), tier: tr.tier, status: tr.status.clone(), seeds: tr.seeds, peers: tr.peers, message: tr.message.clone() })
+        .Trackers => {
+            for tr in it.trackers {
+                out.trackers.push(transfusion.model.TrackerRow { url: tr.url.clone(), tier: tr.tier, status: tr.status.clone(), seeds: tr.seeds, peers: tr.peers, message: tr.message.clone() })
+            }
+            for sd in it.seeds {
+                out.trackers.push(transfusion.model.TrackerRow { url: sd.url.clone(), web: true, status: sd.status.clone(), got: sd.got, message: sd.message.clone() })
+            }
         },
         .Peers => for p in it.session.peers {
             if !(p.stage is .Ready) { continue }

@@ -202,7 +202,7 @@ pub fn Runner.busy(r: Runner) -> bool {
 
 /// The interface's loop on the real engine: draw, wait briefly for keys,
 /// give the engine its turn. Announces run on `WORKERS` tasks meanwhile.
-pub const WORKERS: u64 = 4
+pub const WORKERS: u64 = 6
 
 /// How long quitting waits for the "stopped" announces to go out.
 pub const GOODBYE_NS: u64 = 2_000_000_000

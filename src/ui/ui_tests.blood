@@ -1379,3 +1379,18 @@ test "Enter on F11's IP filter row edits it: typed or browsed for, used or not" 
     press(mut r, ["\x1b"])
     assert r.app.dialog == .Options && r.app.ip_filter == "/home/ada/Documents/level1.p2p"
 }
+
+test "web seeds show in the Trackers tab: Web for the tier, what they sent, or why not" {
+    let r = transfusion.Runner.new()
+    for _ in 0..12 {
+        if r.app.selected is .Some(x) && x == row_named(r, "debian-13.2-amd64-netinst.iso").id { break }
+        press(mut r, ["j"])
+    }
+    press(mut r, ["]"])
+    assert r.app.tab == .Trackers
+    for _ in 0..2 { let _ = r.handle(.Tick) }
+    let s = screen(mut r, 160, 40)
+    assert s.contains("https://mirror.example.org/debian-cd/13.2/amd64/iso-cd/")
+    assert s.contains("http://old-mirror.example.net/debian/") && s.contains("HTTP 404")
+    assert s.contains(" Web ") && s.contains(" received")
+}

@@ -945,6 +945,9 @@ msgstr v  högerklick på rubrik
 msgid  Vitals
 msgstr Vitalvärden
 
+msgid  Web
+msgstr Webb
+
 msgid  Web seeds
 msgstr Webbkällor
 
@@ -1000,6 +1003,9 @@ msgstr {ranges} intervall, {blocked} blockerade
 
 msgid  {seeds} donors, {peers} connected
 msgstr {seeds} givare, {peers} anslutna
+
+msgid  {size} received
+msgstr {size} mottaget
 
 msgctxt column
 msgid  Seeds

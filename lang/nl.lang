@@ -945,6 +945,9 @@ msgstr v  rechtsklik op kop
 msgid  Vitals
 msgstr Vitale functies
 
+msgid  Web
+msgstr Web
+
 msgid  Web seeds
 msgstr Webbronnen
 
@@ -1000,6 +1003,9 @@ msgstr {ranges} bereiken, {blocked} geblokkeerd
 
 msgid  {seeds} donors, {peers} connected
 msgstr {seeds} donors, {peers} verbonden
+
+msgid  {size} received
+msgstr {size} ontvangen
 
 msgctxt column
 msgid  Seeds

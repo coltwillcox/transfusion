@@ -945,6 +945,9 @@ msgstr v  clic destro sull'intestazione
 msgid  Vitals
 msgstr Parametri vitali
 
+msgid  Web
+msgstr Web
+
 msgid  Web seeds
 msgstr Web seed
 
@@ -1000,6 +1003,9 @@ msgstr {ranges} intervalli, bloccati: {blocked}
 
 msgid  {seeds} donors, {peers} connected
 msgstr {seeds} donatori, {peers} connessi
+
+msgid  {size} received
+msgstr {size} ricevuti
 
 msgctxt column
 msgid  Seeds

@@ -947,6 +947,9 @@ msgstr v  clic dreapta pe antet
 msgid  Vitals
 msgstr Semne vitale
 
+msgid  Web
+msgstr Web
+
 msgid  Web seeds
 msgstr Surse web
 
@@ -1004,6 +1007,9 @@ msgstr {ranges} intervale, blocați: {blocked}
 
 msgid  {seeds} donors, {peers} connected
 msgstr {seeds} donatori, {peers} conectați
+
+msgid  {size} received
+msgstr {size} primiți
 
 msgctxt column
 msgid  Seeds

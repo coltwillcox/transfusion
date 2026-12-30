@@ -945,6 +945,9 @@ msgstr v  clic droit sur l'en-tête
 msgid  Vitals
 msgstr Constantes
 
+msgid  Web
+msgstr Web
+
 msgid  Web seeds
 msgstr Sources web
 
@@ -1000,6 +1003,9 @@ msgstr {ranges} plages, bloqués : {blocked}
 
 msgid  {seeds} donors, {peers} connected
 msgstr {seeds} donneurs, {peers} connectés
+
+msgid  {size} received
+msgstr {size} reçus
 
 msgctxt column
 msgid  Seeds

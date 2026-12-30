@@ -1,0 +1,78 @@
+namespace transfusion.download
+
+priv fn file_of(path: [str], size: u64, offset: u64) -> transfusion.meta.File {
+    transfusion.meta.File { path: path.to_vec(), size, offset }
+}
+
+/// A folder "Show" of three files over 8-byte pieces: a.txt (5 bytes), a
+/// pad of 3, and "b c.txt" (10), whose given name was "b/c?.txt"-safe.
+priv fn folder() -> transfusion.meta.Torrent {
+    let pad = file_of(["Show", ".pad", "3"], 3, 5)
+    pad.pad = true
+    let b = file_of(["Show", "Ep 1", "b c.txt"], 10, 8)
+    b.original = "Show/Ep 1/b c?.txt"
+    transfusion.meta.Torrent { name: "Show", info_hash: [0u8; 20], piece_length: 8, hashes: Vec.filled(60, 0u8), files: [file_of(["Show", "a.txt"], 5, 0), pad, b], size: 18, single: false }
+}
+
+test "web seed URLs: http and https only, each once; files by their given names" {
+    assert seed_urls(["https://m.example/x/", " http://m2.example/y ", "ftp://m.example/", "https://m.example/x/", ""]) == ["https://m.example/x/", "http://m2.example/y"]
+    let t = folder()
+    assert seed_file_url(t, "https://m.example/pub", t.files[0]) == "https://m.example/pub/Show/a.txt"
+    assert seed_file_url(t, "https://m.example/pub/", t.files[2]) == "https://m.example/pub/Show/Ep%201/b%20c%3F.txt"
+    // One file: the URL is the file, or names it under a folder.
+    let one = transfusion.meta.Torrent { name: "dé.iso", info_hash: [0u8; 20], piece_length: 8, hashes: Vec.filled(20, 0u8), files: [file_of(["dé.iso"], 8, 0)], size: 8, single: true }
+    assert seed_file_url(one, "https://m.example/os.iso", one.files[0]) == "https://m.example/os.iso"
+    assert seed_file_url(one, "https://m.example/os/", one.files[0]) == "https://m.example/os/d%C3%A9.iso"
+}
+
+test "a piece's spans cross files, padding is zeros, and the last piece is short" {
+    let t = folder()
+    let p0 = seed_spans(t, "https://m.example/", 0)
+    assert p0.len() == 2
+    assert p0[0].url == "https://m.example/Show/a.txt" && p0[0].from == 0 && p0[0].len == 5 && !p0[0].pad
+    assert p0[1].pad && p0[1].len == 3
+    let p2 = seed_spans(t, "https://m.example/", 2)
+    assert p2.len() == 1 && p2[0].from == 8 && p2[0].len == 2
+}
+
+test "fetching: a range, a whole file cut to it, padding; failures say why and if they last" {
+    let t = folder()
+    let routes = http.ClientStubConfig.empty()
+        .with_route(http.StubRoute.ok(http.Method.Get, http.StubMatch.Url { url: "https://m.example/Show/a.txt" }, 206u16, http.ClientHeaders.new(), std.bytes.of_str("hello")))
+        .with_route(http.StubRoute.text(http.Method.Get, http.StubMatch.Url { url: "https://m.example/Show/Ep%201/b%20c%3F.txt" }, 200u16, "0123456789"))
+        .with_route(http.StubRoute.text(http.Method.Get, http.StubMatch.Prefix { prefix: "/gone" }, 404u16, ""))
+    provide { http.Client.Stub(move routes) } {
+        let p0 = fetch_spans(seed_spans(t, "https://m.example/", 0))?
+        assert p0 == [104u8, 101u8, 108u8, 108u8, 111u8, 0u8, 0u8, 0u8]
+        // The server ignored Range and sent all ten bytes: the last two kept.
+        let p2 = fetch_spans(seed_spans(t, "https://m.example/", 2))?
+        assert p2 == std.bytes.of_str("89")
+        let gone = try { let _ = fetch_spans(seed_spans(t, "https://m.example/gone/", 0))?; "" } catch { SeedError { msg, lasting } => if lasting { msg } else { "not lasting: $msg" } }
+        assert gone == "HTTP 404"
+    }
+}
+
+test "a web seed is left longer after each failure, and longer still when the file is gone" {
+    assert seed_backoff_ns(1, false) == 30_000_000_000
+    assert seed_backoff_ns(2, false) == 60_000_000_000
+    assert seed_backoff_ns(1, true) == 300_000_000_000
+    assert seed_backoff_ns(40, false) == 1_800_000_000_000
+}
+
+test "the picker hands a web seed whole pieces, and takes one back for peers" {
+    let p = Picker.new(32768, 32768 * 3, [false, true, false])
+    let a = p.take_piece()
+    let b = p.take_piece()
+    assert a is .Some(0) && b is .Some(2) && p.take_piece() is .None
+    // Every block of both counts as asked: peers go elsewhere, or join in
+    // at the end (endgame).
+    assert p.parts.len() == 2 && p.parts[0].asks == [1u64, 1u64] && p.endgame()
+    // Nothing of it came: it is a new piece again, for anyone.
+    p.give_back(0)
+    assert p.parts.len() == 1 && p.parts[0].piece == 2 && !p.endgame()
+    assert p.take_piece() is .Some(0)
+    p.give_back(0)
+    let has = transfusion.peer.Pieces.empty(3)
+    has.set(0)?
+    assert p.next(has, []) is .Some(r) && r.piece == 0 && r.begin == 0
+}

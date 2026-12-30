@@ -119,7 +119,8 @@ pub fn parse(move data: Vec<u8>, rules: Rules) -> Torrent fails { Error } {
             .Some(n) => length_of(d, n)?,
             .None => fail Error { msg: "neither length nor files: no data" },
         }
-        files.push(File { path: [name.clone()], size, offset: 0 })
+        // The name as given, for web seeds; already warned about.
+        files.push(File { path: [name.clone()], size, offset: 0, original: if raw_name != "" && name != raw_name { raw_name.clone() } else { "" } })
     } else {
         if d.get(info, "length") is .Some(_) { fail Error { msg: "both length and files" } }
         let list = d.get(info, "files") ?? 0
@@ -161,7 +162,7 @@ pub fn parse(move data: Vec<u8>, rules: Rules) -> Torrent fails { Error } {
     }
     unclash(mut files, rules)
     for f in files {
-        if f.original != "" && !f.pad { warnings.push("\"${f.original}\" is saved as \"${join(f.path)}\"") }
+        if f.original != "" && !f.pad && !single { warnings.push("\"${f.original}\" is saved as \"${join(f.path)}\"") }
     }
 
     let size: u64 = 0

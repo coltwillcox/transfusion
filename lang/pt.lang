@@ -945,6 +945,9 @@ msgstr v  clique direito no cabeçalho
 msgid  Vitals
 msgstr Sinais vitais
 
+msgid  Web
+msgstr Web
+
 msgid  Web seeds
 msgstr Fontes web
 
@@ -1000,6 +1003,9 @@ msgstr {ranges} faixas, bloqueados: {blocked}
 
 msgid  {seeds} donors, {peers} connected
 msgstr {seeds} doadores, {peers} conectados
+
+msgid  {size} received
+msgstr {size} recebidos
 
 msgctxt column
 msgid  Seeds
