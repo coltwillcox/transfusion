@@ -314,7 +314,8 @@ priv fn gossip(listener: std.os.Fd, addrs: [std.sys.SocketAddr]) -> u64 needs { 
     let heard: u64 = 0
     let r = try {
         std.sys.Net.set_nonblocking(conn, true)?
-        let deadline = transfusion.net.deadline_in(15_000 * transfusion.net.MS)
+        // Longer than the test may take, so it never gives up first.
+        let deadline = transfusion.net.deadline_in(40_000 * transfusion.net.MS)
         let inbox = transfusion.net.Inbox {}
         let _ = transfusion.net.read_exact(conn, mut inbox, 68, deadline)?
         transfusion.net.send_all(conn, transfusion.peer.handshake([0x42u8; 20], [0x47u8; 20]), deadline)?
@@ -337,6 +338,16 @@ priv fn gossip(listener: std.os.Fd, addrs: [std.sys.SocketAddr]) -> u64 needs { 
     heard + r
 }
 
+/// How the session stood with A and B as the exchange test ended.
+priv struct PexSeen {
+    pub a_ready: bool = false,
+    pub b_there: bool = false,
+    pub b_ready: bool = false,
+    pub b_ext: bool = false,
+    pub b_told_a: bool = false,
+    pub b_flushed: bool = false,
+}
+
 test "peer exchange: addresses heard are tried, and ours are told" {
     provide { std.sys.Host, std.tasks.PoolTasks } {
         provide { std.sys.MemFs } {
@@ -349,6 +360,7 @@ test "peer exchange: addresses heard are tried, and ours are told" {
             let pb = std.sys.Net.local_port(b)?
             let s = Session.new(t, "/dl", [0x55u8; 20], [false, false, false, false, false])
             s.encrypt = false
+            let seen = PexSeen {}
             // Exchanges come at once here, not after a minute.
             let told = scope {
                 // A tells us of B (and of two that are not there); B tells
@@ -376,11 +388,28 @@ test "peer exchange: addresses heard are tried, and ours are told" {
                 }
                 let settle = transfusion.net.deadline_in(300 * transfusion.net.MS)
                 while std.sys.Clock.now() < settle { s.turn() }
+                // Where it stands, step by step, for a failure to say which.
+                for p in s.peers {
+                    if p.addr == std.sys.SocketAddr.localhost(pa) && p.stage is .Ready { seen.a_ready = true }
+                    if p.addr == std.sys.SocketAddr.localhost(pb) {
+                        seen.b_there = true
+                        seen.b_ready = p.stage is .Ready
+                        seen.b_ext = p.ut_pex > 0
+                        seen.b_told_a = p.pex_told.contains(std.sys.SocketAddr.localhost(pa))
+                        seen.b_flushed = p.out.len() == 0
+                    }
+                }
                 s.close()
                 let _ = std.tasks.Task.join_ok(move ta)
                 std.tasks.Task.join_ok(move tb)
             }
             assert s.known.len() == 4
+            assert seen.a_ready
+            assert seen.b_there
+            assert seen.b_ready
+            assert seen.b_ext
+            assert seen.b_told_a
+            assert seen.b_flushed
             assert told == 1
         }
     }
