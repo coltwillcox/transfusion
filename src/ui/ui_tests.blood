@@ -1925,3 +1925,36 @@ test "a menu: the theme's background, and the entry under the pointer lit; motio
     press(mut r, ["\x1b"])
     assert !r.wants_motion()
 }
+
+test "the palette and F11: the line under the pointer lit; outside or past the end, it stays" {
+    let r = transfusion.Runner.new()
+    press(mut r, ["\x10"])
+    assert r.app.dialog == .Palette && r.wants_motion()
+    let _ = frame_of(mut r, 150, 42)
+    let a = r.app.palette_area
+    let _ = r.handle(.Mouse { button: 35, x: a.x + 4, y: a.y + 3, released: false })
+    assert r.app.palette_cursor == 3
+    let f = frame_of(mut r, 150, 42)
+    assert style_at(f, a.x + 4, a.y + 3).bg == r.app.p.selection && style_at(f, a.x + 4, a.y + 2).bg == r.app.p.bg
+    let _ = r.handle(.Mouse { button: 35, x: a.x + a.w + 3, y: a.y, released: false })
+    assert r.app.dialog == .Palette && r.app.palette_cursor == 3
+    // Filtered to fewer lines than shown: past the last, nothing.
+    press(mut r, ["r", "e", "c", "h", "e", "c", "k"])
+    let n = r.app.palette_view().len()
+    let _ = frame_of(mut r, 150, 42)
+    let _ = r.handle(.Mouse { button: 35, x: a.x + 4, y: r.app.palette_area.y + n + 1, released: false })
+    assert r.app.palette_cursor < n
+    press(mut r, ["\x1b", "\x1b[23~"])
+    assert r.app.dialog == .Options && r.wants_motion()
+    let _ = frame_of(mut r, 150, 42)
+    let o = r.app.options_area
+    let _ = r.handle(.Mouse { button: 35, x: o.x + 5, y: o.y + TOOLBAR_ROW, released: false })
+    assert r.app.options_cursor == TOOLBAR_ROW && r.app.toolbar_mode == 0
+    let g = frame_of(mut r, 150, 42)
+    assert style_at(g, o.x + 5, o.y + TOOLBAR_ROW).bg == r.app.p.selection
+    // Under the rows (the swatches): it stays.
+    let _ = r.handle(.Mouse { button: 35, x: o.x + 5, y: o.y + OPTION_ROWS + 1, released: false })
+    assert r.app.dialog == .Options && r.app.options_cursor == TOOLBAR_ROW
+    press(mut r, ["\x1b"])
+    assert !r.wants_motion()
+}

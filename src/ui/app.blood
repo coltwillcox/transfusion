@@ -1850,8 +1850,16 @@ pub fn App.palette_mouse(mut app: App, button: u64, x: u64, y: u64) -> batatui.A
         app.move_palette(if button == 64 { -3 } else { 3 })
         return .Redraw
     }
-    if button != 0 { return .Continue }
     let a = app.palette_area
+    // Motion: the command under the pointer lights up.
+    if button >= 32 && button < 64 {
+        if !a.contains(x, y) { return .Continue }
+        let k = app.palette_offset + y - a.y
+        if k >= app.palette_view().len() || k == app.palette_cursor { return .Continue }
+        app.palette_cursor = k
+        return .Redraw
+    }
+    if button != 0 { return .Continue }
     if a.contains(x, y) { return app.run_palette(app.palette_offset + y - a.y) }
     app.dialog = .None
     .Redraw
@@ -1986,6 +1994,12 @@ pub fn App.options_mouse(mut app: App, button: u64, x: u64, y: u64) -> batatui.A
         app.options_key(if button == 64 { "Up" } else { "Down" })
         return .Redraw
     }
+    // Motion: the row under the pointer lights up.
+    if button >= 32 && button < 64 {
+        if !a.contains(x, y) || y - a.y >= OPTION_ROWS || y - a.y == app.options_cursor { return .Continue }
+        app.options_cursor = y - a.y
+        return .Redraw
+    }
     if button != 0 { return .Continue }
     if a.contains(x, y) {
         let k = y - a.y
@@ -2099,10 +2113,10 @@ pub fn App.mouse(mut app: App, button: u64, x: u64, y: u64, released: bool) -> b
     if released { return .Continue }
     if app.post_on { app.post_key(""); return .Redraw }
     if app.dialog == .Menu { return app.menu_mouse(button, x, y) }
-    // Motion (a menu's hover; a drag) means nothing elsewhere.
-    if button >= 32 && button < 64 { return .Continue }
     if app.dialog == .Palette { return app.palette_mouse(button, x, y) }
     if app.dialog == .Options { return app.options_mouse(button, x, y) }
+    // Motion (a list's hover; a drag) means nothing elsewhere.
+    if button >= 32 && button < 64 { return .Continue }
     if app.dialog == .Browse { return app.browse_mouse(button, x, y) }
     if app.dialog == .Columns { return app.columns_mouse(button, x, y) }
     if app.dialog == .Rss { return app.rss_mouse(button, x, y) }
