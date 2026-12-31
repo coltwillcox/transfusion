@@ -103,6 +103,12 @@ msgstr Comhad eMule .dat nó PeerGuardian .p2p, gan chomhbhrú
 msgid  and {count} more
 msgstr agus {count} eile
 
+msgid  Announcing to {name}
+msgstr Ag fógairt do {name}
+
+msgid  Announcing: {torrents}
+msgstr Ag fógairt: {torrents}
+
 msgid  Any key closes this
 msgstr Dúnann eochair ar bith é
 
@@ -886,6 +892,9 @@ msgstr Ag léamh an fhotha...
 
 msgid  Reading the feeds again
 msgstr Ag léamh na bhfothaí arís
+
+msgid  Reannounce now
+msgstr Fógair arís anois
 
 msgid  Received
 msgstr Faighte

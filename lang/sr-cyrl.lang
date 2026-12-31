@@ -104,6 +104,12 @@ msgstr еМуле .дат или PeerГуардиан .п2п фајл, неко�
 msgid  and {count} more
 msgstr и још {count}
 
+msgid  Announcing to {name}
+msgstr Најављујем се трекеру {name}
+
+msgid  Announcing: {torrents}
+msgstr Најава: {torrents}
+
 msgid  Any key closes this
 msgstr Било који тастер затвара
 
@@ -885,6 +891,9 @@ msgstr Читам фид...
 
 msgid  Reading the feeds again
 msgstr Поново читам фидове
+
+msgid  Reannounce now
+msgstr Најави се сада
 
 msgid  Received
 msgstr Примљено

@@ -103,6 +103,12 @@ msgstr eMule .dat или PeerGuardian .p2p датотека, некомпрес�
 msgid  and {count} more
 msgstr и уште {count}
 
+msgid  Announcing to {name}
+msgstr Се најавувам на {name}
+
+msgid  Announcing: {torrents}
+msgstr Најава: {torrents}
+
 msgid  Any key closes this
 msgstr Кое било копче затвора
 
@@ -883,6 +889,9 @@ msgstr Се чита фидот...
 
 msgid  Reading the feeds again
 msgstr Фидовите се читаат повторно
+
+msgid  Reannounce now
+msgstr Најави се сега
 
 msgid  Received
 msgstr Примено

@@ -103,6 +103,12 @@ msgstr Un fișier eMule .dat sau PeerGuardian .p2p, necomprimat
 msgid  and {count} more
 msgstr și încă {count}
 
+msgid  Announcing to {name}
+msgstr Se anunță la {name}
+
+msgid  Announcing: {torrents}
+msgstr Se anunță: {torrents}
+
 msgid  Any key closes this
 msgstr Orice tastă închide
 
@@ -884,6 +890,9 @@ msgstr Se citește fluxul...
 
 msgid  Reading the feeds again
 msgstr Se recitesc fluxurile
+
+msgid  Reannounce now
+msgstr Reanunță acum
 
 msgid  Received
 msgstr Primit

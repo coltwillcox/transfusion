@@ -9,6 +9,7 @@ All notable changes to Transfusion will be documented in this file.
 ## [Unreleased]
 
 ### ✨ Added
+- 📣 **Reannounce now** - from the row menu or the command palette, every tracker of the selected or marked torrents is asked again at once instead of after its interval; from a tracker's menu in Trackers, only that one (not a web seed)
 - 📑 **Menus in the details** - a right-click on a file in Content (or the Menu key there) sets its priority, the one it has ticked; on a tracker in Trackers it copies the URL, on a peer in Peers its address
 - 🗂️ **Sidebar menus** - a right-click on a filter (or the Menu key in the sidebar) chooses it and offers to pause or resume every torrent it shows. A category's menu also edits or removes it (a right-click used to open Edit Category at once); a tag's takes the tag off every torrent that has it
 - 📋 **Copy to the clipboard** - the row menu and the command palette copy the selected torrent's name, a magnet link (its info hash and name) or its info hash. The terminal is asked by OSC 52, so it works over SSH too; a terminal that does not allow it ignores it, which Transfusion cannot see

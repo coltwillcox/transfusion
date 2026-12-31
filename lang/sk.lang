@@ -103,6 +103,12 @@ msgstr Súbor eMule .dat alebo PeerGuardian .p2p, nekomprimovaný
 msgid  and {count} more
 msgstr a ďalších {count}
 
+msgid  Announcing to {name}
+msgstr Ohlasujem sa na {name}
+
+msgid  Announcing: {torrents}
+msgstr Ohlasovanie: {torrents}
+
 msgid  Any key closes this
 msgstr Ľubovoľný kláves zatvorí
 
@@ -884,6 +890,9 @@ msgstr Číta sa kanál...
 
 msgid  Reading the feeds again
 msgstr Kanály sa čítajú znova
+
+msgid  Reannounce now
+msgstr Znova ohlásiť teraz
 
 msgid  Received
 msgstr Prijaté

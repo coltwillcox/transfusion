@@ -359,6 +359,9 @@ pub enum Command {
     SetFeeds(Vec<str>),
     /// Read every feed again now.
     RefreshFeeds,
+    /// Announce now, without waiting out the interval: to the tracker at
+    /// `url`, or to all of each torrent's when it is "".
+    Reannounce { ids: Vec<u64>, url: str = "" },
     /// The download rules: the whole list, in order.
     SetRules(Vec<transfusion.rss.Rule>),
     /// Give torrents' files their full size before their pieces come.

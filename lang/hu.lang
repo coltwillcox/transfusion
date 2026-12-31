@@ -103,6 +103,12 @@ msgstr Egy eMule .dat vagy PeerGuardian .p2p fájl, tömörítés nélkül
 msgid  and {count} more
 msgstr és még {count}
 
+msgid  Announcing to {name}
+msgstr Bejelentés ide: {name}
+
+msgid  Announcing: {torrents}
+msgstr Bejelentés: {torrents}
+
 msgid  Any key closes this
 msgstr Bármely billentyű bezárja
 
@@ -883,6 +889,9 @@ msgstr Hírcsatorna olvasása...
 
 msgid  Reading the feeds again
 msgstr Hírcsatornák újraolvasása
+
+msgid  Reannounce now
+msgstr Újrabejelentés most
 
 msgid  Received
 msgstr Kapott

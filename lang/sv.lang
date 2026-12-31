@@ -103,6 +103,12 @@ msgstr En eMule .dat- eller PeerGuardian .p2p-fil, inte komprimerad
 msgid  and {count} more
 msgstr och {count} till
 
+msgid  Announcing to {name}
+msgstr Meddelar till {name}
+
+msgid  Announcing: {torrents}
+msgstr Meddelar: {torrents}
+
 msgid  Any key closes this
 msgstr Valfri tangent stänger
 
@@ -883,6 +889,9 @@ msgstr Läser flödet...
 
 msgid  Reading the feeds again
 msgstr Läser flödena igen
+
+msgid  Reannounce now
+msgstr Meddela igen nu
 
 msgid  Received
 msgstr Mottaget

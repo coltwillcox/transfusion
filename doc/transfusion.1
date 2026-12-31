@@ -225,7 +225,7 @@ Columns: show, hide and order; also a right\-click on the header.
 .TP
 .BR Menu ", " Shift+F10 ", or a right\-click on a transfer"
 Its menu: resume, pause, recheck, remove (with files too), category and
-tags, speed limits, sequential download, first and last pieces first and
+tags, speed limits, reannounce now, sequential download, first and last pieces first and
 super seeding (ticked when on), its place in the queue, and copying its
 name, magnet link or info\-hash to the clipboard. Copying asks the
 terminal by OSC 52, which works over SSH; a terminal that does not allow
@@ -235,7 +235,10 @@ On a sidebar filter (or the Menu key there), a right\-click chooses it
 and offers to pause or resume every torrent it shows; a category's menu
 also edits or removes it, and a tag's takes it off its torrents. In the
 details, a right\-click on a file (or the Menu key in Content) sets its
-priority, on a tracker copies its URL, and on a peer its address.
+priority, on a tracker announces to it now or copies its URL, and on a
+peer copies its address. Reannounce now, in the row menu and the
+command palette, asks all of a torrent's trackers again at once rather
+than after their interval.
 In the menu, \(ua\(da and Enter choose, a letter jumps to the entry it
 starts, and Esc or a click outside closes it.
 .TP

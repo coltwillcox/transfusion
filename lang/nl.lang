@@ -103,6 +103,12 @@ msgstr Een eMule-.dat- of PeerGuardian-.p2p-bestand, niet gecomprimeerd
 msgid  and {count} more
 msgstr en nog {count}
 
+msgid  Announcing to {name}
+msgstr Aanmelden bij {name}
+
+msgid  Announcing: {torrents}
+msgstr Aanmelden: {torrents}
+
 msgid  Any key closes this
 msgstr Elke toets sluit dit
 
@@ -883,6 +889,9 @@ msgstr Feed wordt gelezen...
 
 msgid  Reading the feeds again
 msgstr Feeds worden opnieuw gelezen
+
+msgid  Reannounce now
+msgstr Nu opnieuw aanmelden
 
 msgid  Received
 msgstr Ontvangen

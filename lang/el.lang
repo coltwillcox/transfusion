@@ -103,6 +103,12 @@ msgstr Αρχείο eMule .dat ή PeerGuardian .p2p, χωρίς συμπίεση
 msgid  and {count} more
 msgstr και {count} ακόμη
 
+msgid  Announcing to {name}
+msgstr Ανακοίνωση στο {name}
+
+msgid  Announcing: {torrents}
+msgstr Ανακοίνωση: {torrents}
+
 msgid  Any key closes this
 msgstr Οποιοδήποτε πλήκτρο κλείνει
 
@@ -883,6 +889,9 @@ msgstr Ανάγνωση της ροής...
 
 msgid  Reading the feeds again
 msgstr Νέα ανάγνωση των ροών
+
+msgid  Reannounce now
+msgstr Νέα ανακοίνωση τώρα
 
 msgid  Received
 msgstr Ελήφθη

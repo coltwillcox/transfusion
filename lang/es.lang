@@ -103,6 +103,12 @@ msgstr Un archivo eMule .dat o PeerGuardian .p2p, sin comprimir
 msgid  and {count} more
 msgstr y {count} más
 
+msgid  Announcing to {name}
+msgstr Anunciando a {name}
+
+msgid  Announcing: {torrents}
+msgstr Anunciando: {torrents}
+
 msgid  Any key closes this
 msgstr Cualquier tecla lo cierra
 
@@ -883,6 +889,9 @@ msgstr Leyendo el canal...
 
 msgid  Reading the feeds again
 msgstr Leyendo los canales de nuevo
+
+msgid  Reannounce now
+msgstr Volver a anunciar ahora
 
 msgid  Received
 msgstr Recibido

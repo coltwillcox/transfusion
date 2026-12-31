@@ -147,6 +147,7 @@ pub fn App.row_menu(app: App) -> Vec<MenuItem> {
         separator(),
         item("Category and tags", "e", "e"),
         item("Speed limits", "L", "L"),
+        item("Reannounce now", "", "reannounce"),
         separator(),
         MenuItem { label: "Sequential download", act: .Key("seq"), checked: seq },
         MenuItem { label: "First and last pieces first", act: .Key("ends"), checked: ends },
@@ -247,7 +248,8 @@ pub fn App.detail_menu(mut app: App, x: u64, y: u64) -> bool {
     let i = y - ra.y - 1
     app.menu_target = i
     if app.tab == .Trackers && i < d.trackers.len() {
-        app.open_menu(d.trackers[i].url, [item("Copy the URL", "", "copy-tracker")], x, y + 1)
+        let web = d.trackers[i].web
+        app.open_menu(d.trackers[i].url, [MenuItem { label: "Reannounce now", act: .Key("reannounce-tracker"), enabled: !web }, item("Copy the URL", "", "copy-tracker")], x, y + 1)
         return true
     }
     if app.tab == .Peers && i < d.peers.len() {
@@ -255,6 +257,23 @@ pub fn App.detail_menu(mut app: App, x: u64, y: u64) -> bool {
         return true
     }
     false
+}
+
+/// Announce now: to every tracker of the selected or marked torrents, or
+/// (`one`) to the tracker the details menu was opened on.
+pub fn App.reannounce(mut app: App, one: bool) {
+    if one {
+        let d = app.snap.detail ?? return
+        if app.menu_target >= d.trackers.len() { return }
+        let url = d.trackers[app.menu_target].url.clone()
+        app.outbox.push(.Reannounce { ids: [d.id], url: url.clone() })
+        app.say(app.tf("Announcing to {name}", [("name", url)]), false)
+        return
+    }
+    let ids = app.targets()
+    if ids.len() == 0 { app.say("Nothing selected", true); return }
+    app.outbox.push(.Reannounce { ids: ids.clone() })
+    app.say(app.with_count("Announcing: {torrents}", ids.len()), false)
 }
 
 /// Copy the tracker or peer the details menu was opened on.

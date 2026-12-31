@@ -103,6 +103,12 @@ msgstr eMule .dat ili PeerGuardian .p2p datoteka, nesažeta
 msgid  and {count} more
 msgstr i još {count}
 
+msgid  Announcing to {name}
+msgstr Najavljujem se na {name}
+
+msgid  Announcing: {torrents}
+msgstr Najava: {torrents}
+
 msgid  Any key closes this
 msgstr Bilo koja tipka zatvara
 
@@ -884,6 +890,9 @@ msgstr Čitanje izvora...
 
 msgid  Reading the feeds again
 msgstr Ponovno čitanje izvora
+
+msgid  Reannounce now
+msgstr Najavi se sada
 
 msgid  Received
 msgstr Primljeno

@@ -798,6 +798,8 @@ pub fn App.key(mut app: App, raw: str) -> batatui.Action {
         "untag" => app.untag(),
         "cat-remove" => if app.side_category() is .Some(c) { app.edit_cat = c; app.remove_category() },
         "copy-tracker" => app.copy_detail(false),
+        "reannounce" => app.reannounce(false),
+        "reannounce-tracker" => app.reannounce(true),
         "copy-peer" => app.copy_detail(true),
         "prio-skip" => app.set_file_priority(.Skip),
         "prio-low" => app.set_file_priority(.Low),
@@ -1658,7 +1660,7 @@ pub struct PaletteItem {
 }
 
 /// Label, the key shown, and the key replayed.
-pub const PALETTE_COMMANDS: [str; 108] = [
+pub const PALETTE_COMMANDS: [str; 111] = [
     "Add a torrent", "F2", "F2",
     "Open a .torrent file from a folder", "F3", "F3",
     "Create a torrent from a file or folder", "Ctrl+N", "C-N",
@@ -1674,6 +1676,7 @@ pub const PALETTE_COMMANDS: [str; 108] = [
     "Sequential download on or off", "", "seq",
     "First and last pieces first on or off", "", "ends",
     "Super seeding on or off", "", "super",
+    "Reannounce now", "", "reannounce",
     "Copy the name", "", "copy-name",
     "Copy the magnet link", "", "copy-magnet",
     "Copy the info hash", "", "copy-hash",

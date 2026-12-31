@@ -1506,3 +1506,24 @@ test "RSS rules add what they take, once, even after a restart; a new rule looks
     }
     }
 }
+
+test "reannounce: one tracker or all of a torrent's, at once instead of after the interval" {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc } {
+    provide { std.sys.MemFs } {
+        let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
+        defer std.sync.Channel.release(move jobs)
+        let e = engine()
+        let tr = "&tr=udp%3A%2F%2F127.0.0.1%3A9&tr=udp%3A%2F%2F127.0.0.1%3A10"
+        e.apply(.Add { source: "magnet:?xt=urn:btih:${transfusion.meta.hex([0x11u8; 20])}$tr", save_path: "/dl", paused: false }, jobs)
+        let id = e.items[0].id
+        assert e.items[0].trackers.len() == 2
+        for j in 0..2 { e.items[0].trackers[j].next_ns = 9_000_000_000_000 }
+        e.apply(.Reannounce { ids: [id], url: "udp://127.0.0.1:10" }, jobs)
+        assert e.items[0].trackers[0].next_ns == 9_000_000_000_000 && e.items[0].trackers[1].next_ns == 0
+        e.apply(.Reannounce { ids: [id] }, jobs)
+        assert e.items[0].trackers[0].next_ns == 0
+        // An id that is not there changes nothing.
+        e.apply(.Reannounce { ids: [id + 99] }, jobs)
+    }
+    }
+}

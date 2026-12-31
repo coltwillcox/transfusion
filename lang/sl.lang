@@ -103,6 +103,12 @@ msgstr Datoteka eMule .dat ali PeerGuardian .p2p, nestisnjena
 msgid  and {count} more
 msgstr in še {count}
 
+msgid  Announcing to {name}
+msgstr Javljanje na {name}
+
+msgid  Announcing: {torrents}
+msgstr Javljanje: {torrents}
+
 msgid  Any key closes this
 msgstr Katera koli tipka zapre
 
@@ -885,6 +891,9 @@ msgstr Branje vira...
 
 msgid  Reading the feeds again
 msgstr Ponovno branje virov
+
+msgid  Reannounce now
+msgstr Znova javi zdaj
 
 msgid  Received
 msgstr Prejeto

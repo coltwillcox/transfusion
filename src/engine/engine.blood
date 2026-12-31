@@ -1317,6 +1317,13 @@ pub fn Engine.apply(mut e: Engine, cmd: transfusion.model.Command, jobs: std.syn
         .SetPreallocate(on) => e.preallocate = on,
         .SetFeeds(urls) => e.set_feeds(urls),
         .RefreshFeeds => for k in 0..e.feeds.len() { e.feeds[k].next_ns = 0 },
+        .Reannounce { ids, url } => for id in ids {
+            if e.find(id) is .Some(k) {
+                for j in 0..e.items[k].trackers.len() {
+                    if url == "" || e.items[k].trackers[j].url == url { e.items[k].trackers[j].next_ns = 0 }
+                }
+            }
+        },
         .SetRules(rules) => {
             e.rules = rules.clone()
             // What the feeds said last, under the new rules.

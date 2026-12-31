@@ -1676,7 +1676,7 @@ test "right-click on a row: its menu, at the click; an entry runs its key; Menu 
     // A toggle shows its state; separators are skipped by the keys.
     press(mut r, ["\x1b[29~"])
     assert r.app.dialog == .Menu
-    let seq = r.app.menu_items[9].clone()
+    let seq = r.app.menu_items[10].clone()
     assert seq.label == "Sequential download" && seq.checked == .Some(second.sequential)
     press(mut r, ["\x1b[B", "\x1b[B", "\x1b[B", "\x1b[B", "\x1b[B"])
     assert r.app.menu_cursor == 6 && r.app.menu_items[6].label == "Category and tags"
@@ -1784,7 +1784,7 @@ test "right-click in the details: a file's priority, a tracker's URL, a peer's a
     assert d.trackers.len() > 0
     let _ = r.handle(.Mouse { button: 2, x: ra.x + 5, y: ra.y + 1, released: false })
     assert r.app.menu_title == d.trackers[0].url
-    press(mut r, ["\r"])
+    press(mut r, ["c", "\r"])
     assert r.app.clip == d.trackers[0].url && r.app.notice == "Copied the URL"
     // Peers: copy the address; below the last row, no menu.
     press(mut r, ["]"])
@@ -1797,4 +1797,20 @@ test "right-click in the details: a file's priority, a tracker's URL, a peer's a
     }
     let _ = r.handle(.Mouse { button: 2, x: r.app.detail_rows.x + 3, y: r.app.detail_rows.y + p.peers.len() + 1, released: false })
     assert r.app.dialog == .None
+}
+
+test "reannounce from the row menu, the palette, or one tracker's menu" {
+    let r = transfusion.Runner.new()
+    r.app.reannounce(false)
+    assert r.app.notice == "Announcing: 1 torrent"
+    press(mut r, ["\x1b[29~"])
+    assert r.app.menu_items[8].label == "Reannounce now"
+    press(mut r, ["\x1b", "]"])
+    assert r.app.tab == .Trackers
+    let _ = frame_of(mut r, 140, 40)
+    let d = r.app.snap.detail.clone() ?? transfusion.model.Detail { id: 0, tab: .General }
+    let _ = r.handle(.Mouse { button: 2, x: r.app.detail_rows.x + 5, y: r.app.detail_rows.y + 1, released: false })
+    assert r.app.menu_items[0].label == "Reannounce now" && r.app.menu_items[0].enabled == !d.trackers[0].web
+    press(mut r, ["\r"])
+    if !d.trackers[0].web { assert r.app.notice == "Announcing to ${d.trackers[0].url}" }
 }

@@ -103,6 +103,12 @@ msgstr En eMule .dat- eller PeerGuardian .p2p-fil, ikke komprimert
 msgid  and {count} more
 msgstr og {count} til
 
+msgid  Announcing to {name}
+msgstr Melder til {name}
+
+msgid  Announcing: {torrents}
+msgstr Melder: {torrents}
+
 msgid  Any key closes this
 msgstr En hvilken som helst tast lukker
 
@@ -883,6 +889,9 @@ msgstr Leser kanalen...
 
 msgid  Reading the feeds again
 msgstr Leser kanalene på nytt
+
+msgid  Reannounce now
+msgstr Meld på nytt nå
 
 msgid  Received
 msgstr Mottatt

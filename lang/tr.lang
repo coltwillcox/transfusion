@@ -103,6 +103,12 @@ msgstr Sıkıştırılmamış bir eMule .dat ya da PeerGuardian .p2p dosyası
 msgid  and {count} more
 msgstr ve {count} tane daha
 
+msgid  Announcing to {name}
+msgstr {name} adresine duyuruluyor
+
+msgid  Announcing: {torrents}
+msgstr Duyuruluyor: {torrents}
+
 msgid  Any key closes this
 msgstr Herhangi bir tuş kapatır
 
@@ -883,6 +889,9 @@ msgstr Besleme okunuyor...
 
 msgid  Reading the feeds again
 msgstr Beslemeler yeniden okunuyor
+
+msgid  Reannounce now
+msgstr Şimdi yeniden duyur
 
 msgid  Received
 msgstr Alınan
