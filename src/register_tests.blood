@@ -1,0 +1,37 @@
+namespace transfusion
+
+test "a desktop entry runs the program in a terminal with the link" {
+    let e = desktop_entry("/opt/tfx/transfusion")
+    assert e.contains("Exec=\"/opt/tfx/transfusion\" %u\n")
+    assert e.contains("Terminal=true\n")
+    assert e.contains("MimeType=x-scheme-handler/magnet;application/x-bittorrent;\n")
+    for t in LINK_TYPES { assert e.contains(t) }
+    // Quoted as the desktop entry spec asks.
+    assert desktop_quote("/home/a b/t") == "\"/home/a b/t\""
+    assert desktop_quote("/x/\"q\"/$$h/`c`/\\/50%") == "\"/x/\\\"q\\\"/\\$$h/\\`c\\`/\\\\/50%%\""
+}
+
+test "Windows gets the magnet and .torrent keys, with the program quoted" {
+    let calls = win_register_calls("C:\\Program Files\\Transfusion\\transfusion.exe")
+    assert calls.len() == 6
+    let open = "\"C:\\Program Files\\Transfusion\\transfusion.exe\" \"%1\""
+    assert calls[1] == ["add", "HKCU\\Software\\Classes\\magnet", "/v", "URL Protocol", "/d", "", "/f"]
+    assert calls[2][1] == "HKCU\\Software\\Classes\\magnet\\shell\\open\\command" && calls[2][4] == open
+    assert calls[4][1] == "HKCU\\Software\\Classes\\Transfusion.Torrent\\shell\\open\\command" && calls[4][4] == open
+    assert calls[5] == ["add", "HKCU\\Software\\Classes\\.torrent", "/ve", "/d", "Transfusion.Torrent", "/f"]
+    for c in calls { assert c[0] == "add" && c[c.len() - 1] == "/f" }
+}
+
+test "register and unregister are commands alone" {
+    assert command_of(["register"]) is .Register { undo } && !undo
+    assert command_of(["unregister"]) is .Register { undo } && undo
+    assert command_of(["register", "x"]) is .Wrong { .. }
+    assert USAGE.contains("register")
+}
+
+test "unregistering takes our lines out of mimeapps.list and leaves the rest" {
+    let text = "[Default Applications]\nx-scheme-handler/magnet=transfusion.desktop\ntext/html=firefox.desktop\napplication/x-bittorrent=transfusion.desktop\n\n[Added Associations]\nx-scheme-handler/magnet=transfusion.desktop;\nx-scheme-handler/magnet=other.desktop;\n"
+    assert without_ours(text) == "[Default Applications]\ntext/html=firefox.desktop\n\n[Added Associations]\nx-scheme-handler/magnet=other.desktop;\n"
+    assert without_ours("a=b") == "a=b"
+    assert without_ours("") == ""
+}

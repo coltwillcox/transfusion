@@ -8,6 +8,8 @@ pub enum Command {
     /// The interface, with the Add dialog filled in with a magnet link, a
     /// .torrent file or its web address.
     Open { what: str },
+    /// Make Transfusion open magnet links and .torrent files, or stop.
+    Register { undo: bool },
     /// Take the one-instance lock and hold it `seconds`, as the interface
     /// would; for CI to check that a second one is turned away. Not in the
     /// usage text.
@@ -35,6 +37,8 @@ pub const USAGE: str = "usage: transfusion [command]
   (none)              open the interface
   LINK | FILE.torrent open the interface with a magnet link, a .torrent
                       file's address or a .torrent file in the Add dialog
+  register            open magnet links and .torrent files with Transfusion
+                      (Linux and Windows); unregister undoes it
   info FILE.torrent   describe a torrent: name, info-hash, pieces, files, trackers
   check FILE.torrent DIR
                       check which pieces of it are in DIR, the folder it is
@@ -86,6 +90,8 @@ pub fn command_of(args: Vec<str>) -> Command {
     if first == "-V" || first == "--version" { return .Version }
     if first == "-h" || first == "--help" || first == "help" { return .Help }
     if args.len() == 1 && is_link(first) { return .Open { what: first } }
+    if args.len() == 1 && first == "register" { return .Register { undo: false } }
+    if args.len() == 1 && first == "unregister" { return .Register { undo: true } }
     if first == "--hold-lock" {
         if args.len() != 2 { return .Wrong { msg: "--hold-lock takes a number of seconds" } }
         let n = std.num.parse_u64(args[1]) catch {

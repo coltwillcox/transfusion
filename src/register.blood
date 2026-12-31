@@ -1,0 +1,188 @@
+namespace transfusion
+
+// `transfusion register`: make Transfusion what opens magnet links and
+// .torrent files, for this user. On Linux a desktop entry, made the default
+// for both with xdg-mime; on Windows keys under HKEY_CURRENT_USER, written
+// with reg.exe. Either runs Transfusion in a terminal with the link, which
+// hands it to the one running if there is one. macOS hands links only to
+// an app bundle, which Transfusion is not.
+
+/// The desktop entry's file name, as xdg-mime names it.
+pub const DESKTOP_FILE: str = "transfusion.desktop"
+
+/// The MIME types it opens: magnet links and .torrent files.
+pub const LINK_TYPES: [str; 2] = ["x-scheme-handler/magnet", "application/x-bittorrent"]
+
+/// `exe` as one argument of a desktop entry's Exec line: in double quotes,
+/// with `"`, backtick, `$` and `\` escaped, and `%` doubled.
+pub fn desktop_quote(exe: str) -> str {
+    // The backslash first, as the others add backslashes.
+    let q = std.text.replace(exe, "\\", "\\\\")
+    for c in ["\"", "`", "$$"] { q = std.text.replace(q, c, "\\$c") }
+    "\"${std.text.replace(q, "%", "%%")}\""
+}
+
+/// The desktop entry that runs `exe` in a terminal with the link.
+pub fn desktop_entry(exe: str) -> str {
+    "[Desktop Entry]
+Type=Application
+Name=Transfusion
+GenericName=BitTorrent Client
+Comment=Download and share files over BitTorrent
+Exec=${desktop_quote(exe)} %u
+Terminal=true
+Categories=Network;FileTransfer;P2P;
+MimeType=x-scheme-handler/magnet;application/x-bittorrent;
+"
+}
+
+/// A mimeapps.list's `text` without the lines that give our types to
+/// Transfusion; the rest as it was.
+pub fn without_ours(text: str) -> str {
+    let out = ""
+    let lines = text.split("\n")
+    for k in 0..lines.len() {
+        let l = lines[k]
+        let ours = false
+        for t in LINK_TYPES { if l == "$t=$DESKTOP_FILE" || l == "$t=$DESKTOP_FILE;" { ours = true } }
+        if ours { continue }
+        out.push(l)
+        if k + 1 < lines.len() { out.push("\n") }
+    }
+    out
+}
+
+/// The registry key magnet links open with, under HKEY_CURRENT_USER.
+pub const WIN_MAGNET_KEY: str = "HKCU\\Software\\Classes\\magnet"
+/// The file type .torrent files are given, and its key.
+pub const WIN_TORRENT_TYPE: str = "Transfusion.Torrent"
+pub const WIN_TORRENT_KEY: str = "HKCU\\Software\\Classes\\Transfusion.Torrent"
+pub const WIN_EXT_KEY: str = "HKCU\\Software\\Classes\\.torrent"
+
+/// The command a registered link runs: `exe` and the link, each quoted.
+pub fn win_open_command(exe: str) -> str { "\"$exe\" \"%1\"" }
+
+/// The reg.exe arguments that register `exe`, one call each.
+pub fn win_register_calls(exe: str) -> Vec<Vec<str>> {
+    let open = win_open_command(exe)
+    [
+        ["add", WIN_MAGNET_KEY, "/ve", "/d", "URL:Magnet link", "/f"],
+        ["add", WIN_MAGNET_KEY, "/v", "URL Protocol", "/d", "", "/f"],
+        ["add", "$WIN_MAGNET_KEY\\shell\\open\\command", "/ve", "/d", open.clone(), "/f"],
+        ["add", WIN_TORRENT_KEY, "/ve", "/d", "Torrent file", "/f"],
+        ["add", "$WIN_TORRENT_KEY\\shell\\open\\command", "/ve", "/d", open.clone(), "/f"],
+        ["add", WIN_EXT_KEY, "/ve", "/d", WIN_TORRENT_TYPE, "/f"],
+    ]
+}
+
+/// The folder desktop entries of this user go in: $XDG_DATA_HOME, else
+/// ~/.local/share, then "applications"; empty if neither is known.
+pub fn applications_dir() -> str needs { std.sys.Env } {
+    let data = match std.sys.Env.var_non_empty("XDG_DATA_HOME") {
+        .Some(d) => d,
+        .None => match std.sys.home_dir_for(.Posix) {
+            .Some(h) => std.path.join_in(.Posix, h, ".local/share"),
+            .None => return "",
+        },
+    }
+    std.path.join_in(.Posix, data, "applications")
+}
+
+/// This program's own path, whole: /proc/self/exe on Linux, else the
+/// name it was started by, made whole or looked up in PATH.
+pub fn own_path() -> str needs { std.sys.Fs, std.sys.FsSys, std.sys.Env } {
+    if std.os.target() is .Linux {
+        let l = std.sys.Fs.read_link("/proc/self/exe") ?? ""
+        if l != "" { return l }
+    }
+    let args = std.os.args_bytes()
+    let first = if args.len() > 0 { std.text.from_utf8_lossy(args[0].view_of()) } else { "" }
+    if first == "" { return "" }
+    if first.contains("/") || first.contains("\\") { return whole_path(first, std.sys.cwd() ?? "") }
+    let windows = std.os.target() is .Windows
+    let sep = if windows { ";" } else { ":" }
+    for d in (std.sys.Env.var("PATH") ?? "").split(sep) {
+        if d == "" { continue }
+        for name in [first.clone(), "$first.exe"] {
+            let p = std.path.join_in(std.path.host_flavor(), d, name)
+            if std.sys.Fs.exists(p) ?? false { return p }
+        }
+    }
+    ""
+}
+
+/// Take our lines out of the mimeapps.list at `list`, if it has any.
+priv fn drop_ours(list: str) needs { std.sys.Fs } {
+    let text = std.sys.Fs.read_text(list) catch {
+        // None, or not text: nothing of ours to take out.
+        std.sys.IoError { .. } => return,
+        std.Malformed { .. } => return,
+    }
+    let left = without_ours(text)
+    if left != text { std.sys.Fs.write_atomic(list, std.bytes.of_str(left)) ?? () }
+}
+
+/// Run `program` with `args`; its exit code (255 if it could not run) and
+/// what it wrote.
+priv fn run_tool(program: str, args: [str]) -> (u8, str) needs { std.sys.Process } {
+    let cmd = std.sys.Command { program: program.clone(), args: args.to_vec(), cwd: "", stdout: .Capture, stderr: .MergeStdout, timeout_ns: 20_000_000_000 }
+    let out = std.sys.Process.run_status(cmd) catch { std.sys.IoError { kind, .. } => return (255u8, kind.message()) }
+    let code: u8 = match out.status { .Code { code } => code, _ => 255u8 }
+    (code, out.stdout.clone())
+}
+
+/// Register (or with `undo`, unregister) Transfusion for magnet links and
+/// .torrent files; what to say, and the exit code.
+pub fn run_register(undo: bool) -> (str, u8) needs { std.sys.Fs, std.sys.FsSys, std.sys.Env, std.sys.Process } {
+    match std.os.target() {
+        .MacOs => return ("macOS opens links only with an app, which Transfusion is not yet; open them with `transfusion LINK` meanwhile", 1),
+        .Windows => return win_register(undo),
+        _ => {},
+    }
+    let dir = applications_dir()
+    if dir == "" { return ("no home folder to put a desktop entry in", 1) }
+    let file = std.path.join_in(.Posix, dir, DESKTOP_FILE)
+    if undo {
+        std.sys.Fs.remove(file) ?? ()
+        let _ = run_tool("update-desktop-database", [dir.clone()])
+        let cfg = std.sys.config_dir_for(.Posix) ?? ""
+        if cfg != "" { drop_ours(std.path.join_in(.Posix, cfg, "mimeapps.list")) }
+        return ("Removed $file; magnet links and .torrent files open with whatever else is set up for them", 0)
+    }
+    let exe = own_path()
+    if exe == "" { return ("could not tell where this program is", 1) }
+    let wrote = try { std.sys.Fs.make_dir_all(dir)?; std.sys.Fs.write_atomic(file, std.bytes.of_str(desktop_entry(exe)))?; true } catch { std.sys.IoError { .. } => false }
+    if !wrote { return ("could not write $file", 1) }
+    let _ = run_tool("update-desktop-database", [dir.clone()])
+    // xdg-mime writes mimeapps.list there, and fails quietly (status 0)
+    // if the folder is missing.
+    let cfg = std.sys.config_dir_for(.Posix) ?? ""
+    if cfg != "" { std.sys.Fs.make_dir_all(cfg) ?? () }
+    let args: Vec<str> = ["default", DESKTOP_FILE]
+    for t in LINK_TYPES { args.push(t.clone()) }
+    let (code, said) = run_tool("xdg-mime", args)
+    // Asked back, as its status does not say.
+    let (_, now) = run_tool("xdg-mime", ["query", "default", LINK_TYPES[0]])
+    if code != 0 || std.text.trim(now) != DESKTOP_FILE {
+        return ("Wrote $file, but xdg-mime did not make it the default (${std.text.trim(said)}); choose Transfusion for magnet links in your desktop's settings", 1)
+    }
+    ("Magnet links and .torrent files now open with $exe, in a terminal (desktop entry: $file)", 0)
+}
+
+priv fn win_register(undo: bool) -> (str, u8) needs { std.sys.Fs, std.sys.FsSys, std.sys.Env, std.sys.Process } {
+    if undo {
+        let _ = run_tool("reg", ["delete", WIN_MAGNET_KEY, "/f"])
+        let _ = run_tool("reg", ["delete", WIN_TORRENT_KEY, "/f"])
+        // .torrent is left alone unless it is still ours.
+        let (_, ext) = run_tool("reg", ["query", WIN_EXT_KEY, "/ve"])
+        if ext.contains(WIN_TORRENT_TYPE) { let _ = run_tool("reg", ["delete", WIN_EXT_KEY, "/f"]) }
+        return ("Magnet links and .torrent files no longer open with Transfusion", 0)
+    }
+    let exe = own_path()
+    if exe == "" { return ("could not tell where this program is", 1) }
+    for call in win_register_calls(exe) {
+        let (code, said) = run_tool("reg", call)
+        if code != 0 { return ("reg ${call[0]} ${call[1]} failed: ${std.text.trim(said)}", 1) }
+    }
+    ("Magnet links and .torrent files now open with $exe (Windows may still ask which program to use the first time)", 0)
+}

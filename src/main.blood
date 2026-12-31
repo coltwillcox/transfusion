@@ -506,6 +506,16 @@ pub fn main() fails { std.sys.IoError } {
                 }
                 return
             },
+            .Register { undo } => {
+                let (said, code) = transfusion.run_register(undo)
+                if code != 0 {
+                    let _ = complain(said)
+                    std.os.exit(code)
+                    return
+                }
+                std.sys.Stdio.write_out(std.bytes.of_str("$said\n"))?
+                return
+            },
             .Version => {
                 std.sys.Stdio.write_out(banner())?
                 return

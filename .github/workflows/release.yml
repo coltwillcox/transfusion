@@ -162,6 +162,33 @@ jobs:
           grep -qF "took $link" "$scratch/holder.out" || { echo "the first instance did not take the link"; exit 1; }
           "$exe" --hold-lock 0
 
+      # `transfusion register` makes it what opens magnet links and .torrent
+      # files, and `unregister` undoes it: the registry on Windows (the
+      # runner is thrown away after), a desktop entry and xdg-mime in scratch
+      # folders on Linux. macOS needs an app bundle, so it only says so.
+      - name: Check registering for links
+        if: ${{ !matrix.cross && runner.os != 'macOS' }}
+        run: |
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            # Git Bash would turn reg's /ve into a path.
+            export MSYS2_ARG_CONV_EXCL='*'
+            dist/transfusion.exe register
+            reg query 'HKCU\Software\Classes\magnet\shell\open\command' /ve | tee "$RUNNER_TEMP/reg.txt"
+            grep -qi 'transfusion.exe" "%1"' "$RUNNER_TEMP/reg.txt" || { echo "the magnet command is not Transfusion's"; exit 1; }
+            reg query 'HKCU\Software\Classes\.torrent' /ve | grep -q 'Transfusion.Torrent' || { echo ".torrent is not Transfusion's"; exit 1; }
+            dist/transfusion.exe unregister
+            if reg query 'HKCU\Software\Classes\magnet' > /dev/null 2>&1; then echo "unregister left the magnet key"; exit 1; fi
+          else
+            if ! command -v xdg-mime > /dev/null; then echo "no xdg-mime on this runner; skipped"; exit 0; fi
+            export XDG_DATA_HOME="$RUNNER_TEMP/reg/share" XDG_CONFIG_HOME="$RUNNER_TEMP/reg/config"
+            dist/transfusion register
+            cat "$XDG_CONFIG_HOME/mimeapps.list"
+            grep -q 'x-scheme-handler/magnet=transfusion.desktop' "$XDG_CONFIG_HOME/mimeapps.list"
+            dist/transfusion unregister
+            if grep -q transfusion "$XDG_CONFIG_HOME/mimeapps.list"; then echo "unregister left a line"; exit 1; fi
+            test ! -e "$XDG_DATA_HOME/applications/transfusion.desktop"
+          fi
+
       - name: Prepare artifacts (Unix)
         if: runner.os != 'Windows'
         run: |

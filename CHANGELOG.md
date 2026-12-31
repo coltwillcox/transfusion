@@ -9,6 +9,7 @@ All notable changes to Transfusion will be documented in this file.
 ## [Unreleased]
 
 ### ✨ Added
+- 🔗 **`transfusion register`** - makes Transfusion what opens magnet links and .torrent files, so clicking one in a browser starts it (in a terminal) or hands the link to the one running; `unregister` undoes it. On Linux a desktop entry made the default with `xdg-mime`, and its lines taken back out of `mimeapps.list` on undo; on Windows keys under `HKEY_CURRENT_USER`. macOS hands links only to an app, which Transfusion is not yet, so there it says so. The release build checks both on Linux and Windows
 - 📨 **Links go to the Transfusion already running** - `transfusion LINK` while one runs hands the link (or a .torrent file, its path made whole) to it, which opens it in the Add dialog once its main screen is free and rings the terminal's bell; over 127.0.0.1 with a random token in `transfusion.port`, readable by its user alone. The demo runs on the real client's loop now, so it takes them too. The release build checks it on Linux, macOS and Windows
 - 🧲 **Open a link from the command line** - `transfusion magnet:?...`, `transfusion https://.../x.torrent` or `transfusion x.torrent` opens the interface with it in the Add dialog; a relative path is made whole against the folder it was started in
 
