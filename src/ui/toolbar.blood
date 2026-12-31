@@ -48,7 +48,8 @@ pub fn App.toolbar(app: App, x: u64, room: u64) -> Vec<(str, batatui.Style, Tool
             let key = TOOL_BUTTONS[3 * k + 2].clone()
             // Acting on torrents needs some; Alt is lit while on.
             let needs = key == "F5" || key == "F4" || key == "F8" || key == "F6"
-            let style = if key == "t" && alt { batatui.Style { fg: app.p.bg, bg: app.p.emphasis, add: batatui.BOLD } }
+            let style = if app.lit("tool:$key") && !(needs && !have) { batatui.Style { fg: app.p.selected_text, bg: app.p.selection, add: batatui.BOLD } }
+                else if key == "t" && alt { batatui.Style { fg: app.p.bg, bg: app.p.emphasis, add: batatui.BOLD } }
                 else if needs && !have { batatui.Style { fg: app.p.muted, bg: app.p.bg } }
                 else { batatui.Style { fg: app.p.text, bg: app.p.bg } }
             out.push((text, style, ToolSpot { x: at, w, key }))

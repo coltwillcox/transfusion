@@ -147,6 +147,9 @@ pub struct App {
     pub detail_rows: batatui.Rect = batatui.Rect {},
     /// Where the toolbar's buttons were drawn, in the title row.
     pub tool_spots: Vec<ToolSpot> = [],
+    /// What on the main screen is under the pointer: "tool:F4" (a toolbar
+    /// button), "hint:F1" (a status bar hint), "tab:2" (a details tab), or "".
+    pub bar_hover: str = "",
     /// The toolbar: 0 with labels, 1 icons only, 2 hidden.
     pub toolbar_mode: u64 = 0,
     /// Where the status bar's key hints were drawn, and the row.
@@ -2135,9 +2138,41 @@ pub fn App.paste(mut app: App, text: str) -> batatui.Action {
 }
 
 /// Button 0 is a left click, 64 and 65 the wheel.
+/// The details tab drawn at column `x` of the tab strip.
+pub fn App.tab_at(app: App, x: u64) -> Option<u64> {
+    // " name " per tab, "│" between them, as drawn: translated.
+    let at: u64 = app.tabs_area.x
+    for k in 0..transfusion.model.TABS.len() {
+        let end = at + batatui.width(app.t(transfusion.model.TABS[k].label())) + 2
+        if x >= at && x < end { return .Some(k) }
+        at = end + 1
+    }
+    .None
+}
+
+/// What on the main screen is at (x, y), as `bar_hover` keeps it.
+pub fn App.bar_spot(app: App, x: u64, y: u64) -> str {
+    if y == 0 {
+        for s in app.tool_spots { if x >= s.x && x < s.x + s.w { return "tool:${s.key}" } }
+        return ""
+    }
+    if y == app.status_y {
+        for s in app.hint_spots { if x >= s.x && x < s.x + s.w { return "hint:${s.key}" } }
+        return ""
+    }
+    if app.show_details && app.tabs_area.contains(x, y) {
+        if app.tab_at(x) is .Some(k) { return "tab:$k" }
+    }
+    ""
+}
+
+/// Whether `spot` is lit by the pointer: only with nothing open over it.
+pub fn App.lit(app: App, spot: str) -> bool { app.dialog == .None && app.bar_hover == spot }
+
 pub fn App.mouse(mut app: App, button: u64, x: u64, y: u64, released: bool) -> batatui.Action {
     if released { return .Continue }
-    if app.post_on { app.post_key(""); return .Redraw }
+    let motion = button >= 32 && button < 64
+    if app.post_on { if motion { return .Continue }; app.post_key(""); return .Redraw }
     if app.dialog == .Menu { return app.menu_mouse(button, x, y) }
     if app.dialog == .Palette { return app.palette_mouse(button, x, y) }
     if app.dialog == .Options { return app.options_mouse(button, x, y) }
@@ -2145,8 +2180,15 @@ pub fn App.mouse(mut app: App, button: u64, x: u64, y: u64, released: bool) -> b
     if app.dialog == .Columns { return app.columns_mouse(button, x, y) }
     if app.dialog == .Rss { return app.rss_mouse(button, x, y) }
     if app.dialog == .RssRules { return app.rules_mouse(button, x, y) }
-    // Motion (a list's hover; a drag) means nothing elsewhere.
-    if button >= 32 && button < 64 { return .Continue }
+    // Motion: on the main screen it lights a button, a hint or a tab; in
+    // other dialogs it means nothing.
+    if motion {
+        if app.dialog != .None { return .Continue }
+        let spot = app.bar_spot(x, y)
+        if spot == app.bar_hover { return .Continue }
+        app.bar_hover = spot
+        return .Redraw
+    }
     if app.dialog != .None {
         if app.dialog == .Help { app.dialog = .None; return .Redraw }
         return .Continue
@@ -2249,13 +2291,7 @@ pub fn App.mouse(mut app: App, button: u64, x: u64, y: u64, released: bool) -> b
     }
     if app.show_details && app.tabs_area.contains(x, y) {
         app.focus = .Details
-        // " name " per tab, "│" between them, as drawn: translated.
-        let at: u64 = app.tabs_area.x
-        for k in 0..transfusion.model.TABS.len() {
-            let end = at + batatui.width(app.t(transfusion.model.TABS[k].label())) + 2
-            if x >= at && x < end { app.set_tab(k) }
-            at = end + 1
-        }
+        if app.tab_at(x) is .Some(k) { app.set_tab(k) }
         return .Redraw
     }
     // Anywhere else in the panel focuses it, as Tab does.

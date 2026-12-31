@@ -1920,10 +1920,10 @@ test "a menu: the theme's background, and the entry under the pointer lit; motio
         let _ = r.handle(.Mouse { button: 35, x, y, released: false })
         assert r.app.dialog == .Menu && r.app.menu_cursor == 2
     }
-    // Only a menu asks for motion.
+    // A menu asks for motion; a form dialog does not.
     assert r.wants_motion()
-    press(mut r, ["\x1b"])
-    assert !r.wants_motion()
+    press(mut r, ["\x1b", "\x1b[12~"])
+    assert r.app.dialog == .Add && !r.wants_motion()
 }
 
 test "the palette and F11: the line under the pointer lit; outside or past the end, it stays" {
@@ -1955,8 +1955,6 @@ test "the palette and F11: the line under the pointer lit; outside or past the e
     // Under the rows (the swatches): it stays.
     let _ = r.handle(.Mouse { button: 35, x: o.x + 5, y: o.y + OPTION_ROWS + 1, released: false })
     assert r.app.dialog == .Options && r.app.options_cursor == TOOLBAR_ROW
-    press(mut r, ["\x1b"])
-    assert !r.wants_motion()
 }
 
 test "hover in the column picker moves its cursor; in the RSS lists it lights a line apart from the chosen one" {
@@ -2033,4 +2031,46 @@ test "hover in the file browser lights a line and leaves the cursor and preview"
     let _ = r.handle(.Mouse { button: 0, x: a.x + 3, y: a.y, released: false })
     let _ = r.handle(.Mouse { button: 0, x: a.x + 3, y: a.y, released: false })
     assert r.app.browse.dir == "/home/ada/Downloads/isos" && r.app.browse_hover == 0
+}
+
+test "hover on the main screen lights a toolbar button, a key hint or a details tab; only that redraws" {
+    let r = transfusion.Runner.new()
+    assert r.wants_motion()
+    let _ = frame_of(mut r, 200, 40)
+    let sel = r.app.p.selection
+    // A toolbar button.
+    let add = r.app.tool_spots[0].clone()
+    assert r.handle(.Mouse { button: 35, x: add.x + 1, y: 0, released: false }) == .Redraw
+    assert r.app.bar_hover == "tool:F2"
+    // Moving within it asks for no redraw.
+    assert r.handle(.Mouse { button: 35, x: add.x + 2, y: 0, released: false }) == .Continue
+    let f = frame_of(mut r, 200, 40)
+    assert style_at(f, add.x + 1, 0).bg == sel && style_at(f, r.app.tool_spots[1].x + 1, 0).bg != sel
+    // A key hint, key and label both, not the gap after it.
+    let help = r.app.hint_spots[0].clone()
+    let _ = r.handle(.Mouse { button: 35, x: help.x, y: 39, released: false })
+    assert r.app.bar_hover == "hint:F1"
+    let g = frame_of(mut r, 200, 40)
+    assert style_at(g, help.x, 39).bg == sel && style_at(g, help.x + help.w - 1, 39).bg == sel
+    assert style_at(g, help.x + help.w, 39).bg != sel && style_at(g, add.x + 1, 0).bg != sel
+    // A details tab other than the current one.
+    let ta = r.app.tabs_area
+    let at = ta.x + batatui.width(" General ") + 2
+    assert r.app.tab_at(at) == .Some(1)
+    let _ = r.handle(.Mouse { button: 35, x: at, y: ta.y, released: false })
+    assert r.app.bar_hover == "tab:1"
+    let h = frame_of(mut r, 200, 40)
+    assert style_at(h, at, ta.y).bg == sel && style_at(h, ta.x + 2, ta.y).bg != sel
+    // Elsewhere: nothing lit.
+    let tb = r.app.table_area
+    let _ = r.handle(.Mouse { button: 35, x: tb.x + 5, y: tb.y + 3, released: false })
+    assert r.app.bar_hover == ""
+    // Under a dialog nothing lights, and the startup screen ignores motion.
+    let _ = r.handle(.Mouse { button: 35, x: add.x + 1, y: 0, released: false })
+    press(mut r, ["\x1b[12~"])
+    assert r.app.dialog != .None && !r.app.lit("tool:F2")
+    press(mut r, ["\x1b"])
+    r.app.start_post()
+    assert !r.wants_motion()
+    assert r.handle(.Mouse { button: 35, x: 3, y: 3, released: false }) == .Continue && r.app.post_on
 }
