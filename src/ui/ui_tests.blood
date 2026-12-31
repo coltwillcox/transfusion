@@ -2157,13 +2157,32 @@ test "F7's folders can be browsed for: only folders show; Space chooses one; Esc
     assert r.app.automation.move_to == "/home/ada/Downloads/isos"
 }
 
+/// The last spot for field `at` with `toggle` as given: an input field
+/// comes after its label.
+fn spot_of(r: transfusion.Runner, at: u64, toggle: bool) -> transfusion.ui.FieldSpot {
+    let found = transfusion.ui.FieldSpot { area: batatui.Rect {}, at: 999 }
+    for s in r.app.field_spots { if s.at == at && s.toggle == toggle { found = s.clone() } }
+    found
+}
+
+/// The first spot for field `at`: its label, when it has one.
+fn first_of(r: transfusion.Runner, at: u64) -> transfusion.ui.FieldSpot {
+    for s in r.app.field_spots { if s.at == at && !s.toggle { return s.clone() } }
+    transfusion.ui.FieldSpot { area: batatui.Rect {}, at: 999 }
+}
+
+fn click(mut r: transfusion.Runner, s: transfusion.ui.FieldSpot) {
+    let _ = r.handle(.Mouse { button: 0, x: s.area.x + 1, y: s.area.y, released: false })
+}
+
 test "a click on a dialog's input field focuses it, and typing goes there" {
     let r = transfusion.Runner.new()
     // Add: source, category, save path.
     press(mut r, ["\x1b[12~"])
     let _ = frame_of(mut r, 150, 42)
-    assert r.app.dialog == .Add && r.app.add_field == 0 && r.app.field_spots.len() == 3
-    let path = r.app.field_spots[2].clone()
+    // Three labels, three fields, a checkbox.
+    assert r.app.dialog == .Add && r.app.add_field == 0 && r.app.field_spots.len() == 7
+    let path = spot_of(r, 2, false)
     assert path.at == 2
     let _ = r.handle(.Mouse { button: 0, x: path.area.x + 2, y: path.area.y, released: false })
     assert r.app.dialog == .Add && r.app.add_field == 2
@@ -2171,7 +2190,7 @@ test "a click on a dialog's input field focuses it, and typing goes there" {
     press(mut r, ["x"])
     assert r.app.add_path == "${before}x"
     // Outside every field: nothing changes.
-    let _ = r.handle(.Mouse { button: 0, x: path.area.x + 2, y: path.area.y - 1, released: false })
+    let _ = r.handle(.Mouse { button: 0, x: path.area.x + 2, y: path.area.y + 1, released: false })
     assert r.app.add_field == 2
     press(mut r, ["\x1b"])
     // Speed limits: the schedule's "to" field, past the rates.
@@ -2189,7 +2208,7 @@ test "a click on a dialog's input field focuses it, and typing goes there" {
     press(mut r, ["\r", "e", "a", "\r"])
     assert r.app.dialog == .RssRules && r.app.rule_focus == 0
     let _ = frame_of(mut r, 150, 42)
-    let save = r.app.field_spots[4].clone()
+    let save = spot_of(r, 4, false)
     let _ = r.handle(.Mouse { button: 0, x: save.area.x + 1, y: save.area.y, released: false })
     assert r.app.dialog == .RssRules && r.app.rule_focus == 1 && r.app.rule_field == 4
     // The main screen has no fields.
@@ -2333,4 +2352,51 @@ test "the demo listens on a port, forwarded a few seconds in; the status bar's P
     r.app.status_shown[0] = false
     let c = screen(mut r, 180, 40)
     assert !c[std.text.rfind(std.text.trim_end(c), "\n") ?? 0..c.len()].contains("Port")
+}
+
+test "a click ticks a checkbox, steps a choice, and a label focuses its field" {
+    let r = transfusion.Runner.new()
+    // Add: the checkbox ticks and takes focus; the Category label focuses
+    // its field, and typing goes there.
+    press(mut r, ["\x1b[12~"])
+    let _ = frame_of(mut r, 150, 42)
+    assert !r.app.add_paused
+    click(mut r, spot_of(r, 3, true))
+    assert r.app.add_paused && r.app.add_field == 3
+    let _ = frame_of(mut r, 150, 42)
+    click(mut r, spot_of(r, 3, true))
+    assert !r.app.add_paused
+    let _ = frame_of(mut r, 150, 42)
+    click(mut r, first_of(r, 1))
+    assert r.app.add_field == 1
+    press(mut r, ["z"])
+    assert r.app.add_category == "z"
+    press(mut r, ["\x1b"])
+    // Remove: its one checkbox, with no field to focus.
+    press(mut r, ["\x1b[19~"])
+    let _ = frame_of(mut r, 150, 42)
+    assert r.app.dialog == .Remove && !r.app.remove_files
+    click(mut r, spot_of(r, 0, true))
+    assert r.app.remove_files
+    press(mut r, ["\x1b"])
+    // Create: the piece size steps, Private ticks, the Web seeds label
+    // focuses its field.
+    press(mut r, ["\x0e"])
+    let _ = frame_of(mut r, 150, 42)
+    assert r.app.dialog == .Create && r.app.make_piece == 0
+    click(mut r, spot_of(r, 4, true))
+    assert r.app.make_field == 4 && r.app.make_piece == 1
+    let _ = frame_of(mut r, 150, 42)
+    click(mut r, spot_of(r, 5, true))
+    assert r.app.make_private && r.app.make_field == 5
+    let _ = frame_of(mut r, 150, 42)
+    click(mut r, first_of(r, 2))
+    assert r.app.make_field == 2
+    press(mut r, ["\x1b"])
+    // Speed limits: the schedule's days step.
+    press(mut r, ["\x1b[20~"])
+    let _ = frame_of(mut r, 150, 42)
+    let days = r.app.sched_days
+    click(mut r, spot_of(r, 8, true))
+    assert r.app.limits_field == 8 && r.app.sched_days != days
 }

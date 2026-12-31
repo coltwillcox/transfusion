@@ -8,6 +8,9 @@ All notable changes to Transfusion will be documented in this file.
 
 ## [Unreleased]
 
+### ✨ Added
+- ☑️ **Clickable checkboxes, choices and labels** - a click on a dialog's checkbox (Add on ice, Private, Seed it when made, Also delete the files, Use it, the speed limits' two, a rule's Enabled and Add on ice) ticks it and a click on a ◂ choice ▸ (Create's piece size, the schedule's days) steps it, each as Space does; a click on a field's label focuses the field, as one on the field does
+
 ## [0.12.0] - 2026-12-31
 
 ### ✨ Added

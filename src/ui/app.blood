@@ -2307,6 +2307,8 @@ pub fn App.lit(app: App, spot: str) -> bool { app.dialog == .None && app.bar_hov
 pub struct FieldSpot {
     pub area: batatui.Rect,
     pub at: u64,
+    /// A checkbox or a ◂ choice ▸: a click also presses Space on it.
+    pub toggle: bool = false,
 }
 
 /// Focus field `at` of the open dialog, as Tab would get there.
@@ -2351,10 +2353,15 @@ pub fn App.mouse(mut app: App, button: u64, x: u64, y: u64, released: bool) -> b
         app.bar_hover = ""
         return app.run_act(.Key(key))
     }
-    // A click on an input field focuses it.
+    // A click on an input field or its label focuses it; on a checkbox or
+    // a choice it also ticks or steps it, as Space does.
     if button == 0 {
         for s in app.field_spots {
-            if s.area.contains(x, y) { app.focus_field(s.at); return .Redraw }
+            if s.area.contains(x, y) {
+                app.focus_field(s.at)
+                if s.toggle { let _ = app.key(" ") }
+                return .Redraw
+            }
         }
     }
     app.mouse_at(button, x, y, released)
