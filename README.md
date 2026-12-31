@@ -15,7 +15,7 @@
 
 💜 *A qBittorrent-style BitTorrent client for the terminal, drawn in Blood* 💜
 
-**Version 0.11.0** ▀▄▀▄ *First Draw Edition*
+**Version 0.11.1** ▀▄▀▄ *First Draw Edition*
 
 </div>
 

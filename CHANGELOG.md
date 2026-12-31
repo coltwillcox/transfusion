@@ -8,6 +8,11 @@ All notable changes to Transfusion will be documented in this file.
 
 ## [Unreleased]
 
+## [0.11.1] - 2026-12-31
+
+### 🐛 Fixed
+- 🔗 **`transfusion register` on Windows** said it could not tell where the program is: it now asks the system for its own path, and falls back to the name it was started by (it read the first argument instead)
+
 ## [0.11.0] - 2026-12-31
 
 ### ✨ Added
@@ -230,7 +235,8 @@ Released again, with no changes to the program.
 - 📄 **`transfusion info`** describes a .torrent file, and **`transfusion check`** hashes its data on every core and says what is there
 - 📦 **Release binaries** for Linux, macOS and Windows, built when a tag is pushed
 
-[Unreleased]: https://github.com/coltwillcox/transfusion/compare/v0.11.0...HEAD
+[Unreleased]: https://github.com/coltwillcox/transfusion/compare/v0.11.1...HEAD
+[0.11.1]: https://github.com/coltwillcox/transfusion/compare/v0.11.0...v0.11.1
 [0.11.0]: https://github.com/coltwillcox/transfusion/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/coltwillcox/transfusion/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/coltwillcox/transfusion/compare/v0.8.4...v0.9.0
