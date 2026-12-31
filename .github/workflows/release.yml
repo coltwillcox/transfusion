@@ -4,6 +4,10 @@ on:
   push:
     tags:
       - 'v*'
+  # By hand (Actions, Release, Run workflow): every build and check, on any
+  # branch, without a release; for trying what only CI can run, such as
+  # Transfusion.app on macOS.
+  workflow_dispatch:
 
 # Every image is pinned rather than left on a -latest label. Those labels move
 # on their own, and what builds a release decides what the release needs: a
@@ -63,6 +67,7 @@ jobs:
       # A tag that is not the version in package.blood would put one number's
       # binary, printing another with --version, under the tag's release.
       - name: Check the tag matches package.blood
+        if: github.event_name == 'push'
         run: |
           version=$(sed -n 's/^ *version: *"\(.*\)".*/\1/p' package.blood | head -1)
           if [ "${{ github.ref_name }}" != "v$version" ]; then
@@ -189,6 +194,46 @@ jobs:
             test ! -e "$XDG_DATA_HOME/applications/transfusion.desktop"
           fi
 
+      # Transfusion.app: the Swift launcher that takes magnet links and
+      # .torrent files from macOS, around the binary. Packed with it below.
+      - name: Build Transfusion.app
+        if: runner.os == 'macOS'
+        run: |
+          arch=arm64
+          case "${{ matrix.target }}" in x86_64-*) arch=x86_64 ;; esac
+          sh tools/macos_app.sh dist/transfusion dist "$arch"
+
+      # Through macOS itself: Launch Services takes the app, `open` gives it a
+      # magnet link and a .torrent file, and its launcher hands both to the
+      # Transfusion running. The launcher starts without this job's
+      # environment, so both use the runner's own settings folder (the VM is
+      # thrown away after).
+      - name: Check Transfusion.app takes links
+        if: ${{ !matrix.cross && runner.os == 'macOS' }}
+        run: |
+          app="$PWD/dist/Transfusion.app"
+          tfx="$app/Contents/MacOS/transfusion"
+          /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$app"
+          unset XDG_CONFIG_HOME
+          if "$tfx" --hand-off "magnet:?xt=urn:btih:00"; then echo "--hand-off said it was taken with none running"; exit 1; fi
+          link="magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567&dn=app"
+          file="$RUNNER_TEMP/from-finder.torrent"
+          printf 'd4:infod4:name1:xee' > "$file"
+          "$tfx" --hold-lock 60 > "$RUNNER_TEMP/holder.out" &
+          holder=$!
+          sleep 3
+          open "$link"
+          open -a "$app" "$file"
+          for _ in $(seq 40); do
+            if grep -qF "took $link" "$RUNNER_TEMP/holder.out" && grep -q 'from-finder.torrent' "$RUNNER_TEMP/holder.out"; then break; fi
+            sleep 1
+          done
+          kill "$holder" 2>/dev/null || true
+          wait "$holder" 2>/dev/null || true
+          cat "$RUNNER_TEMP/holder.out"
+          grep -qF "took $link" "$RUNNER_TEMP/holder.out" || { echo "the magnet link did not come through the app"; exit 1; }
+          grep -q 'from-finder.torrent' "$RUNNER_TEMP/holder.out" || { echo "the .torrent file did not come through the app"; exit 1; }
+
       - name: Prepare artifacts (Unix)
         if: runner.os != 'Windows'
         run: |
@@ -216,6 +261,7 @@ jobs:
   release:
     name: Create Release
     needs: build
+    if: github.event_name == 'push'
     runs-on: ubuntu-24.04
     permissions:
       contents: write

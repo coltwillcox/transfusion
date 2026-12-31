@@ -260,7 +260,8 @@ blood lint                                  # check the style
 | `src/cli.blood` | The command line: a link or .torrent file to open, `info`, `check`, `get`, `announce`, `peers`, `create`, `--help`, `--version` |
 | `spikes/` | Phase 0 experiments: network, disk, hashing, HTTP |
 | `vendor/batatui/` | Batatui, vendored with a Windows console fix, Alt keys and hover ([VENDORED.md](vendor/batatui/VENDORED.md)) |
-| `images/` | The screenshots, and the icon: `icon.svg` and `icon-small.svg`, made into the Windows `transfusion.ico` by `tools/icon.sh` |
+| `macos/` | Transfusion.app: the Swift launcher that takes magnet links and .torrent files from macOS, and its `Info.plist`; built by `tools/macos_app.sh` |
+| `images/` | The screenshots, and the icon: `icon.svg` and `icon-small.svg`, made into the Windows `transfusion.ico` and the macOS `transfusion.icns` by `tools/icon.sh` |
 
 ---
 

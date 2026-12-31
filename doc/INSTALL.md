@@ -29,13 +29,31 @@ install -m 644 doc/transfusion.1 ~/.local/share/man/man1/
 Then `transfusion` opens the interface, and `man transfusion` reads the
 manual.
 
+### macOS: Transfusion.app, for magnet links and .torrent files
+
+macOS hands a clicked magnet link or an opened .torrent file only to an app,
+so the macOS download has `Transfusion.app` beside the plain `transfusion`.
+It holds the same program, and a small launcher that runs it in a Terminal
+window with the link, or hands the link to the Transfusion already running
+(whose Add dialog opens). Opened by itself, it starts Transfusion in
+Terminal.
+
+```sh
+mv Transfusion.app /Applications/
+xattr -dr com.apple.quarantine /Applications/Transfusion.app
+# The same program on PATH, if wanted:
+ln -s /Applications/Transfusion.app/Contents/MacOS/transfusion ~/.local/bin/transfusion
+```
+
 ### macOS: "cannot be opened because the developer cannot be verified"
 
-The binary is not signed or notarized, so Gatekeeper stops it the first time.
-Take away the quarantine mark the download put on it:
+The binary and the app are not signed with a developer certificate or
+notarized, so Gatekeeper stops them the first time. Take away the quarantine
+mark the download put on them:
 
 ```sh
 xattr -d com.apple.quarantine transfusion
+xattr -dr com.apple.quarantine Transfusion.app
 ```
 
 or open **System Settings → Privacy & Security**, find the line about
