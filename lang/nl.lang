@@ -250,6 +250,24 @@ msgstr Opmerking
 msgid  Content
 msgstr Inhoud
 
+msgid  Copied the info hash
+msgstr Info-hash gekopieerd
+
+msgid  Copied the magnet link
+msgstr Magnetlink gekopieerd
+
+msgid  Copied the name
+msgstr Naam gekopieerd
+
+msgid  Copy the info hash
+msgstr Info-hash kopiëren
+
+msgid  Copy the magnet link
+msgstr Magnetlink kopiëren
+
+msgid  Copy the name
+msgstr Naam kopiëren
+
 msgid  Could not keep the phone's file in {path}
 msgstr Kon het bestand van de telefoon niet bewaren in {path}
 
@@ -469,6 +487,9 @@ msgstr IP-filter
 
 msgid  Items
 msgstr Items
+
+msgid  Its info hash is not known yet
+msgstr De info-hash is nog niet bekend
 
 msgid  Key hints
 msgstr Toetstips

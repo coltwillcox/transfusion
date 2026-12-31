@@ -250,6 +250,24 @@ msgstr Коментар
 msgid  Content
 msgstr Съдържание
 
+msgid  Copied the info hash
+msgstr Копиран е info хеш
+
+msgid  Copied the magnet link
+msgstr Копирана е магнитната връзка
+
+msgid  Copied the name
+msgstr Копирано е името
+
+msgid  Copy the info hash
+msgstr Копирай info хеш
+
+msgid  Copy the magnet link
+msgstr Копирай магнитната връзка
+
+msgid  Copy the name
+msgstr Копирай името
+
 msgid  Could not keep the phone's file in {path}
 msgstr Файлът от телефона не можа да се запази в {path}
 
@@ -469,6 +487,9 @@ msgstr IP филтър
 
 msgid  Items
 msgstr Елементи
+
+msgid  Its info hash is not known yet
+msgstr Неговият info хеш още не е известен
 
 msgid  Key hints
 msgstr Подсказки

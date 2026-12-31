@@ -156,8 +156,37 @@ pub fn App.row_menu(app: App) -> Vec<MenuItem> {
         item("Move up in the queue", "K", "K"),
         item("Move down in the queue", "J", "J"),
         item("Move to the bottom of the queue", "Ctrl+End", "C-End"),
+        separator(),
+        MenuItem { label: "Copy the name", act: .Key("copy-name"), enabled: app.marked.len() <= 1 },
+        MenuItem { label: "Copy the magnet link", act: .Key("copy-magnet"), enabled: app.marked.len() <= 1 },
+        MenuItem { label: "Copy the info hash", act: .Key("copy-hash"), enabled: app.marked.len() <= 1 },
     ]
     out
+}
+
+// ---------------------------------------------------------------- clipboard
+
+/// The OSC 52 sequence that asks the terminal to put `text` on the
+/// clipboard. It works over SSH; a terminal that does not allow it says
+/// nothing, so neither can we.
+pub fn osc52(text: str) -> str { "\x1b]52;c;${std.enc.base64_str(std.bytes.of_str(text), .Standard)}\x07" }
+
+/// A magnet link for row `r`: its info hash and name (peers come from the
+/// DHT, or the trackers of whoever opens it).
+pub fn magnet_of(r: transfusion.model.Row) -> str {
+    "magnet:?xt=urn:btih:${r.info_hash}&dn=${transfusion.tracker.percent_encode(std.bytes.of_str(r.name))}"
+}
+
+/// Copy something of the selected row: "name", "magnet" or "hash". The
+/// runner writes it out (`clip`) after this key.
+pub fn App.copy_out(mut app: App, what: str) {
+    let r = app.current() ?? { app.say("Nothing selected", true); return }
+    if what != "name" && r.info_hash == "" { app.say("Its info hash is not known yet", true); return }
+    match what {
+        "name" => { app.clip = r.name.clone(); app.say(app.t("Copied the name"), false) }
+        "magnet" => { app.clip = magnet_of(r); app.say(app.t("Copied the magnet link"), false) }
+        _ => { app.clip = r.info_hash.clone(); app.say(app.t("Copied the info hash"), false) }
+    }
 }
 
 /// The title of the row menu: the torrent's name, or how many are marked.

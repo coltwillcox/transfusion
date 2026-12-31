@@ -250,6 +250,24 @@ msgstr Comentariu
 msgid  Content
 msgstr Conținut
 
+msgid  Copied the info hash
+msgstr Info hash copiat
+
+msgid  Copied the magnet link
+msgstr Link magnet copiat
+
+msgid  Copied the name
+msgstr Nume copiat
+
+msgid  Copy the info hash
+msgstr Copiază info hash-ul
+
+msgid  Copy the magnet link
+msgstr Copiază linkul magnet
+
+msgid  Copy the name
+msgstr Copiază numele
+
 msgid  Could not keep the phone's file in {path}
 msgstr Fișierul de pe telefon nu a putut fi păstrat în {path}
 
@@ -470,6 +488,9 @@ msgstr Filtru IP
 
 msgid  Items
 msgstr Elemente
+
+msgid  Its info hash is not known yet
+msgstr Info hash-ul nu se știe încă
 
 msgid  Key hints
 msgstr Indicii taste

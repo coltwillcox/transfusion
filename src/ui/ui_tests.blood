@@ -1697,3 +1697,24 @@ test "right-click on a row: its menu, at the click; an entry runs its key; Menu 
     let _ = r.handle(.Mouse { button: 2, x: ta.x + 10, y: ta.y + 5, released: false })
     assert r.app.marked.len() == 0 && r.app.dialog == .Menu
 }
+
+test "the row menu copies the name, a magnet link or the info hash, by OSC 52" {
+    assert transfusion.ui.osc52("hi") == "\x1b]52;c;aGk=\x07"
+    let r = transfusion.Runner.new()
+    let row = r.app.current() ?? transfusion.model.Row { id: 0, name: "" }
+    assert row.info_hash.len() == 40
+    press(mut r, ["\x1b[29~"])
+    let n = r.app.menu_items.len()
+    assert r.app.menu_items[n - 2].label == "Copy the magnet link"
+    // End goes to the last entry, Up to the one before.
+    press(mut r, ["\x1b[F", "\x1b[A", "\r"])
+    assert r.app.clip == "magnet:?xt=urn:btih:${row.info_hash}&dn=${transfusion.tracker.percent_encode(std.bytes.of_str(row.name))}"
+    assert r.app.notice == "Copied the magnet link"
+    r.app.copy_out("hash")
+    assert r.app.clip == row.info_hash && r.app.notice == "Copied the info hash"
+    r.app.copy_out("name")
+    assert r.app.clip == row.name
+    // With several marked, copying is for one at a time.
+    press(mut r, [" ", "\x1b[B", " ", "\x1b[29~"])
+    assert !r.app.menu_items[n - 1].enabled
+}

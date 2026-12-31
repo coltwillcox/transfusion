@@ -226,7 +226,10 @@ Columns: show, hide and order; also a right\-click on the header.
 .BR Menu ", " Shift+F10 ", or a right\-click on a transfer"
 Its menu: resume, pause, recheck, remove (with files too), category and
 tags, speed limits, sequential download, first and last pieces first and
-super seeding (ticked when on), and its place in the queue. Each entry
+super seeding (ticked when on), its place in the queue, and copying its
+name, magnet link or info\-hash to the clipboard. Copying asks the
+terminal by OSC 52, which works over SSH; a terminal that does not allow
+it ignores it. Each entry
 does what its key does; a right\-click on a marked row keeps the marks.
 In the menu, \(ua\(da and Enter choose, a letter jumps to the entry it
 starts, and Esc or a click outside closes it.

@@ -250,6 +250,24 @@ msgstr Commento
 msgid  Content
 msgstr Contenuto
 
+msgid  Copied the info hash
+msgstr Info hash copiato
+
+msgid  Copied the magnet link
+msgstr Link magnet copiato
+
+msgid  Copied the name
+msgstr Nome copiato
+
+msgid  Copy the info hash
+msgstr Copia l'info hash
+
+msgid  Copy the magnet link
+msgstr Copia il link magnet
+
+msgid  Copy the name
+msgstr Copia il nome
+
 msgid  Could not keep the phone's file in {path}
 msgstr Impossibile salvare il file del telefono in {path}
 
@@ -469,6 +487,9 @@ msgstr Filtro IP
 
 msgid  Items
 msgstr Elementi
+
+msgid  Its info hash is not known yet
+msgstr Il suo info hash non è ancora noto
 
 msgid  Key hints
 msgstr Suggerimenti

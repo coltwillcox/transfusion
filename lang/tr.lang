@@ -250,6 +250,24 @@ msgstr Yorum
 msgid  Content
 msgstr İçerik
 
+msgid  Copied the info hash
+msgstr Bilgi özeti kopyalandı
+
+msgid  Copied the magnet link
+msgstr Magnet bağlantısı kopyalandı
+
+msgid  Copied the name
+msgstr Ad kopyalandı
+
+msgid  Copy the info hash
+msgstr Bilgi özetini kopyala
+
+msgid  Copy the magnet link
+msgstr Magnet bağlantısını kopyala
+
+msgid  Copy the name
+msgstr Adı kopyala
+
 msgid  Could not keep the phone's file in {path}
 msgstr Telefondan gelen dosya {path} içinde saklanamadı
 
@@ -469,6 +487,9 @@ msgstr IP Filtresi
 
 msgid  Items
 msgstr Öğeler
+
+msgid  Its info hash is not known yet
+msgstr Bilgi özeti henüz bilinmiyor
 
 msgid  Key hints
 msgstr Tuş ipuçları

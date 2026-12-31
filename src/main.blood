@@ -332,6 +332,10 @@ priv fn ui_loop(mut r: Runner, jobs: std.sync.Channel<transfusion.engine.Job>, a
             r.save_settings(false)
             s.dirty()
         }
+        if r.app.clip != "" {
+            std.sys.Stdio.write_out(std.bytes.of_str(transfusion.ui.osc52(r.app.clip))) ?? ()
+            r.app.clip = ""
+        }
         if r.pump(jobs, answers) { s.dirty() }
     }
 }

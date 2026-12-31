@@ -250,6 +250,24 @@ msgstr Kommentar
 msgid  Content
 msgstr Innhold
 
+msgid  Copied the info hash
+msgstr Kopierte info-hashen
+
+msgid  Copied the magnet link
+msgstr Kopierte magnetlenken
+
+msgid  Copied the name
+msgstr Kopierte navnet
+
+msgid  Copy the info hash
+msgstr Kopier info-hashen
+
+msgid  Copy the magnet link
+msgstr Kopier magnetlenken
+
+msgid  Copy the name
+msgstr Kopier navnet
+
 msgid  Could not keep the phone's file in {path}
 msgstr Kunne ikke lagre filen fra telefonen i {path}
 
@@ -469,6 +487,9 @@ msgstr IP-filter
 
 msgid  Items
 msgstr Elementer
+
+msgid  Its info hash is not known yet
+msgstr Info-hashen er ikke kjent ennå
 
 msgid  Key hints
 msgstr Tastetips

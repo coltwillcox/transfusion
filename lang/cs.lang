@@ -250,6 +250,24 @@ msgstr Komentář
 msgid  Content
 msgstr Obsah
 
+msgid  Copied the info hash
+msgstr Info hash zkopírován
+
+msgid  Copied the magnet link
+msgstr Magnet odkaz zkopírován
+
+msgid  Copied the name
+msgstr Název zkopírován
+
+msgid  Copy the info hash
+msgstr Kopírovat info hash
+
+msgid  Copy the magnet link
+msgstr Kopírovat magnet odkaz
+
+msgid  Copy the name
+msgstr Kopírovat název
+
 msgid  Could not keep the phone's file in {path}
 msgstr Soubor z telefonu se nepodařilo uložit do {path}
 
@@ -470,6 +488,9 @@ msgstr IP filtr
 
 msgid  Items
 msgstr Položky
+
+msgid  Its info hash is not known yet
+msgstr Jeho info hash ještě není znám
 
 msgid  Key hints
 msgstr Nápověda kláves

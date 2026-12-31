@@ -250,6 +250,24 @@ msgstr Σχόλιο
 msgid  Content
 msgstr Περιεχόμενο
 
+msgid  Copied the info hash
+msgstr Αντιγράφηκε το info hash
+
+msgid  Copied the magnet link
+msgstr Αντιγράφηκε ο σύνδεσμος magnet
+
+msgid  Copied the name
+msgstr Αντιγράφηκε το όνομα
+
+msgid  Copy the info hash
+msgstr Αντιγραφή του info hash
+
+msgid  Copy the magnet link
+msgstr Αντιγραφή του συνδέσμου magnet
+
+msgid  Copy the name
+msgstr Αντιγραφή του ονόματος
+
 msgid  Could not keep the phone's file in {path}
 msgstr Το αρχείο του τηλεφώνου δεν αποθηκεύτηκε στο {path}
 
@@ -469,6 +487,9 @@ msgstr Φίλτρο IP
 
 msgid  Items
 msgstr Στοιχεία
+
+msgid  Its info hash is not known yet
+msgstr Το info hash δεν είναι ακόμα γνωστό
 
 msgid  Key hints
 msgstr Υποδείξεις

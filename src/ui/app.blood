@@ -134,6 +134,8 @@ pub struct App {
     pub menu_y: u64 = 0,
     pub menu_cursor: u64 = 0,
     pub menu_area: batatui.Rect = batatui.Rect {},
+    /// Text to put on the clipboard (OSC 52), for the runner to write out.
+    pub clip: str = "",
     pub post_ms: u64 = 0,
     /// The IP block list's path ("" for none) and whether it is used.
     pub ip_filter: str = "",
@@ -780,6 +782,9 @@ pub fn App.key(mut app: App, raw: str) -> batatui.Action {
         "R" => app.open_rss(),
         "rss-rules" => app.open_rules(),
         "Menu" => if list { app.open_row_menu_here() },
+        "copy-name" => app.copy_out("name"),
+        "copy-magnet" => app.copy_out("magnet"),
+        "copy-hash" => app.copy_out("hash"),
         "F3" | "C-O" => app.open_browse(false),
         "C-N" => { app.dialog = .Create }
         "F4" | "p" => app.act("pause"),
@@ -1632,7 +1637,7 @@ pub struct PaletteItem {
 }
 
 /// Label, the key shown, and the key replayed.
-pub const PALETTE_COMMANDS: [str; 99] = [
+pub const PALETTE_COMMANDS: [str; 108] = [
     "Add a torrent", "F2", "F2",
     "Open a .torrent file from a folder", "F3", "F3",
     "Create a torrent from a file or folder", "Ctrl+N", "C-N",
@@ -1648,6 +1653,9 @@ pub const PALETTE_COMMANDS: [str; 99] = [
     "Sequential download on or off", "", "seq",
     "First and last pieces first on or off", "", "ends",
     "Super seeding on or off", "", "super",
+    "Copy the name", "", "copy-name",
+    "Copy the magnet link", "", "copy-magnet",
+    "Copy the info hash", "", "copy-hash",
     "Find by name", "Ctrl+S", "\x13",
     "Speed limits", "F9", "F9",
     "Speed limits for the selected torrents", "L", "L",

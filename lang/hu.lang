@@ -250,6 +250,24 @@ msgstr Megjegyzés
 msgid  Content
 msgstr Tartalom
 
+msgid  Copied the info hash
+msgstr Info hash másolva
+
+msgid  Copied the magnet link
+msgstr Magnet hivatkozás másolva
+
+msgid  Copied the name
+msgstr Név másolva
+
+msgid  Copy the info hash
+msgstr Info hash másolása
+
+msgid  Copy the magnet link
+msgstr Magnet hivatkozás másolása
+
+msgid  Copy the name
+msgstr Név másolása
+
 msgid  Could not keep the phone's file in {path}
 msgstr A telefon fájlját nem sikerült ide menteni: {path}
 
@@ -469,6 +487,9 @@ msgstr IP-szűrő
 
 msgid  Items
 msgstr Elemek
+
+msgid  Its info hash is not known yet
+msgstr Az info hash még nem ismert
 
 msgid  Key hints
 msgstr Billentyűtippek

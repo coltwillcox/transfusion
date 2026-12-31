@@ -251,6 +251,24 @@ msgstr Komentar
 msgid  Content
 msgstr Sadržaj
 
+msgid  Copied the info hash
+msgstr Kopiran info heš
+
+msgid  Copied the magnet link
+msgstr Kopiran magnet link
+
+msgid  Copied the name
+msgstr Kopirano ime
+
+msgid  Copy the info hash
+msgstr Kopiraj info heš
+
+msgid  Copy the magnet link
+msgstr Kopiraj magnet link
+
+msgid  Copy the name
+msgstr Kopiraj ime
+
 msgid  Could not keep the phone's file in {path}
 msgstr Fajl sa telefona ne može da se sačuva u {path}
 
@@ -471,6 +489,9 @@ msgstr IP filter
 
 msgid  Items
 msgstr Stavke
+
+msgid  Its info hash is not known yet
+msgstr Njegov info heš još nije poznat
 
 msgid  Key hints
 msgstr Tasteri

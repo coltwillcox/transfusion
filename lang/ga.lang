@@ -250,6 +250,24 @@ msgstr Nóta tráchta
 msgid  Content
 msgstr Ábhar
 
+msgid  Copied the info hash
+msgstr Cóipeáladh an info hash
+
+msgid  Copied the magnet link
+msgstr Cóipeáladh an nasc maighnéid
+
+msgid  Copied the name
+msgstr Cóipeáladh an t-ainm
+
+msgid  Copy the info hash
+msgstr Cóipeáil an info hash
+
+msgid  Copy the magnet link
+msgstr Cóipeáil an nasc maighnéid
+
+msgid  Copy the name
+msgstr Cóipeáil an t-ainm
+
 msgid  Could not keep the phone's file in {path}
 msgstr Níorbh fhéidir comhad an fhóin a choinneáil i {path}
 
@@ -472,6 +490,9 @@ msgstr Scagaire IP
 
 msgid  Items
 msgstr Míreanna
+
+msgid  Its info hash is not known yet
+msgstr Níl a info hash ar eolas fós
 
 msgid  Key hints
 msgstr Leideanna eochrach
