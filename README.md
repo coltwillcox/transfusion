@@ -102,6 +102,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 - **Donor card** (`b`): everything given and taken since the first run, kept between runs; awards at 1, 10, 50, 100, 500 and 1024 GiB donated, as for blood donors, with a bag filling toward the next; the best speeds as arcade high scores
 - **Triage POST screen** (off until F11's Startup screen row turns it on): Transfusion starts like an old PC, its BIOS named, the plasma (every torrent's data) counted up in 64 MiB steps, then the donors typed one by one with their status; any key or click skips it, and Del opens F11, as SETUP
 - **RSS feeds** (R): RSS 2.0, RSS 1.0 and Atom feeds, each read when added and every half hour after (five minutes after a failure); the dialog lists the feeds on the left and the chosen one's items on the right, with size and date, and Enter on an item opens the Add dialog with its magnet or .torrent link. F5 reads them all again; the addresses are kept as `[rss]` in `config.toml`
+- **RSS download rules** (e in the RSS dialog): a feed item whose title a rule takes is added by itself, once (remembered across runs in `rss-taken.txt`), with the rule's category, folder and start-paused box. Must contain and Must not contain are words in any case: spaces mean all of them, `|` means either side, and an empty Must contain takes everything. The dialog shows what each rule takes from the feeds now; at most ten items a read are added, and rules are kept as `[[rss.rules]]`
 - **Phone link** (Alt+Shift+Q): a QR code of a one-time address on the local network, where a phone's browser sends a magnet link or a .torrent file (up to 10 MiB) to the Add dialog, to be confirmed with Enter at the computer; nothing listens until asked, and it stops after one, after five minutes, or when the dialog closes
 - **Columns** shown, hidden and reordered with `v` or a right-click on the header
 - **Marks** with Space or Insert, so pause, resume, recheck and remove act on many at once; Ctrl+A marks all
@@ -166,7 +167,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 2. ~~**First donation** - trackers (HTTP and UDP), the peer wire, downloading and seeding a real torrent~~ done
 3. ~~**The ward on the real engine** - this interface, with resume data~~ done
 4. ~~**Magnets and the swarm** - magnet links, peer exchange, DHT, protocol encryption~~ done
-5. **qBittorrent parity** - ~~queueing, sequential download, port mapping, scheduler, creating torrents, moving when done, a watch folder, a command when done, an IP filter, web seeds, RSS feeds~~, RSS download rules
+5. ~~**qBittorrent parity** - queueing, sequential download, port mapping, scheduler, creating torrents, moving when done, a watch folder, a command when done, an IP filter, web seeds, RSS feeds and download rules~~ done
 6. ~~**Synthwave theatrics** - an EKG for vitals, a blood bag for progress, a donor card, a POST screen, a phone link~~ done
 7. **Release** - ~~languages (fm84's 23)~~, binaries for Linux, macOS and Windows
 8. **The rest of the swarm** - ~~IPv6, local peers, super seeding, preallocation, the Fast Extension, DHT ports between peers, tracker scrape~~, uTP, BitTorrent v2

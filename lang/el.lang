@@ -49,6 +49,9 @@ msgstr Προσθήκη ροής
 msgid  Add on ice (paused)
 msgstr Προσθήκη στον πάγο (σε παύση)
 
+msgid  Add rule
+msgstr Προσθήκη κανόνα
+
 msgid  Add the .torrent files that land in:
 msgstr Προσθήκη των αρχείων .torrent που φτάνουν στο:
 
@@ -284,6 +287,9 @@ msgstr Δόθηκε
 msgid  Donating
 msgstr Δίνει
 
+msgid  Done
+msgstr Τέλος
+
 msgid  Donor Card
 msgstr Κάρτα αιμοδότη
 
@@ -299,6 +305,9 @@ msgstr Λήψη
 msgid  Download
 msgstr Λήψη
 
+msgid  Download Rules
+msgstr Κανόνες λήψης
+
 msgid  Downloaded
 msgstr Λήψεις
 
@@ -311,8 +320,14 @@ msgstr Οι λήψεις και ο διαμοιρασμός σταματούν �
 msgid  Drives
 msgstr Δίσκοι
 
+msgid  Edit
+msgstr Επεξεργασία
+
 msgid  Edit Category
 msgstr Επεξεργασία κατηγορίας
+
+msgid  Enabled
+msgstr Ενεργός
 
 msgid  Error
 msgstr Σφάλμα
@@ -548,11 +563,20 @@ msgstr Στην αρχή της ουράς: {torrents}
 msgid  Moved up in the queue: {torrents}
 msgstr Πάνω στην ουρά: {torrents}
 
+msgid  Must contain
+msgstr Να περιέχει
+
+msgid  Must not contain
+msgstr Να μην περιέχει
+
 msgid  Name
 msgstr Όνομα
 
 msgid  Name the file or folder to share
 msgstr Δώστε το αρχείο ή τον φάκελο προς διαμοιρασμό
+
+msgid  New rule
+msgstr Νέος κανόνας
 
 msgid  Next
 msgstr Επόμενο
@@ -589,6 +613,9 @@ msgstr Δεν υπάρχουν τυχαίοι αριθμοί για τον σύ�
 
 msgid  no room
 msgstr χωρίς χώρο
+
+msgid  No rules yet
+msgstr Κανένας κανόνας ακόμα
 
 msgid  No torrents here
 msgstr Κανένα torrent εδώ
@@ -638,6 +665,9 @@ msgstr Τίποτα
 msgid  Nothing here
 msgstr Δεν υπάρχει τίποτα εδώ
 
+msgid  Nothing in the feeds now
+msgstr Τίποτα στις ροές τώρα
+
 msgid  Nothing in this feed yet
 msgstr Τίποτα σε αυτή τη ροή ακόμα
 
@@ -655,6 +685,9 @@ msgstr Στον πάγο
 
 msgid  On ice: {torrents}
 msgstr Στον πάγο: {torrents}
+
+msgid  On/off
+msgstr Ναι/όχι
 
 msgid  Only for files
 msgstr Μόνο με αρχεία
@@ -752,6 +785,9 @@ msgstr Προκράτηση χώρου αρχείων
 msgid  Press a to add a feed's address
 msgstr Πατήστε a για να προσθέσετε τη διεύθυνση μιας ροής
 
+msgid  Press a to add a rule
+msgstr Πατήστε a για να προσθέσετε κανόνα
+
 msgid  Press Del to enter Setup, any other key to skip
 msgstr Del για Setup, άλλο πλήκτρο για παράλειψη
 
@@ -834,6 +870,9 @@ msgstr Η κατηγορία {name} αφαιρέθηκε
 msgid  Removed the feed {name}
 msgstr Αφαιρέθηκε η ροή {name}
 
+msgid  Removed the rule {name}
+msgstr Αφαιρέθηκε ο κανόνας {name}
+
 msgid  Removed {torrents}
 msgstr Αφαιρέθηκε: {torrents}
 
@@ -852,11 +891,17 @@ msgstr Συνεχίστηκε: {torrents}
 msgid  Reverse the sort
 msgstr Αντιστροφή ταξινόμησης
 
+msgid  RSS download rules
+msgstr Κανόνες λήψης RSS
+
 msgid  RSS Feeds
 msgstr Ροές RSS
 
 msgid  RSS feeds: read them and download from them
 msgstr Ροές RSS: διαβάστε τες και κατεβάστε από αυτές
+
+msgid  Rules
+msgstr Κανόνες
 
 msgid  Run
 msgstr Εκτέλεση
@@ -1047,6 +1092,9 @@ msgstr Αυτή η βοήθεια
 msgid  Thursday
 msgstr Πέμπτη
 
+msgid  Tick
+msgstr Επιλογή
+
 msgid  Tier
 msgstr Επίπεδο
 
@@ -1161,11 +1209,17 @@ msgstr Σαββατοκύριακα
 msgid  What it is, for whoever gets it
 msgstr Τι είναι, για όποιον το πάρει
 
+msgid  What it takes now
+msgstr Τι παίρνει τώρα
+
 msgid  When a download finishes, move it to:
 msgstr Όταν τελειώνει μια λήψη, μετακίνησέ τη στο:
 
 msgid  When a download finishes, run:
 msgstr Όταν τελειώνει μια λήψη, εκτέλεσε:
+
+msgid  Words in any case; spaces mean all of them, | means either side
+msgstr Λέξεις με κεφαλαία ή πεζά· τα κενά σημαίνουν όλες, το | τη μία ή την άλλη
 
 msgid  Working
 msgstr Λειτουργεί

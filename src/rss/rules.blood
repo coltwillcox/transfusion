@@ -1,0 +1,50 @@
+namespace transfusion.rss
+
+// Download rules: a feed item whose title a rule takes is added by itself,
+// once. Words are matched in any case and anywhere in the title; spaces
+// mean all of them, "|" between groups means any group.
+//   "ubuntu desktop|fedora workstation"  takes "Ubuntu 26.04 Desktop"
+// Must not contain is the same: a title any of its groups takes is left.
+
+/// The most items a feed's read may add, so a new rule on a long feed does
+/// not flood the list.
+pub const MAX_TAKEN_PER_READ: u64 = 10
+
+pub struct Rule {
+    pub name: str,
+    pub must: str = "",
+    pub must_not: str = "",
+    /// What an added torrent gets; "" for none and the default folder.
+    pub category: str = "",
+    pub save_path: str = "",
+    pub enabled: bool = true,
+    pub paused: bool = false,
+}
+
+/// Does `expr` take `title`? An empty one takes nothing.
+pub fn takes(expr: str, title: str) -> bool {
+    let t = std.text.ascii_lower_str(title)
+    for group in std.text.split(expr, "|") {
+        let words: Vec<str> = []
+        for w in std.text.split(group, " ") { if std.text.trim(w) != "" { words.push(std.text.ascii_lower_str(std.text.trim(w))) } }
+        if words.len() == 0 { continue }
+        let all = true
+        for w in words { if !t.contains(w) { all = false } }
+        if all { return true }
+    }
+    false
+}
+
+/// Does rule `r` want an item titled `title`? An empty Must contain takes
+/// every title; a rule turned off, none.
+pub fn Rule.wants(r: Rule, title: str) -> bool {
+    if !r.enabled { return false }
+    let must = std.text.trim(r.must) == "" || takes(r.must, title)
+    must && !takes(r.must_not, title)
+}
+
+/// The first rule of `rules` that wants `title`.
+pub fn rule_for(rules: [Rule], title: str) -> Option<u64> {
+    for k in 0..rules.len() { if rules[k].wants(title) { return .Some(k) } }
+    .None
+}

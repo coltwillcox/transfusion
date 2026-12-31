@@ -589,6 +589,11 @@ pub struct Engine {
     pub feeds: Vec<FeedState> = [],
     /// .torrent files being fetched, to add when they come.
     pub fetching: Vec<Fetching> = [],
+    /// The RSS download rules, and the items they added (by guid), kept in
+    /// rss-taken.txt so an item is added once, even across runs.
+    pub rules: Vec<transfusion.rss.Rule> = [],
+    pub taken: Vec<str> = [],
+    pub taken_loaded: bool = false,
     /// Give a torrent's files their full size once it is checked.
     pub preallocate: bool = false,
     pub schedule: transfusion.model.Schedule = transfusion.model.Schedule {},
@@ -1312,6 +1317,11 @@ pub fn Engine.apply(mut e: Engine, cmd: transfusion.model.Command, jobs: std.syn
         .SetPreallocate(on) => e.preallocate = on,
         .SetFeeds(urls) => e.set_feeds(urls),
         .RefreshFeeds => for k in 0..e.feeds.len() { e.feeds[k].next_ns = 0 },
+        .SetRules(rules) => {
+            e.rules = rules.clone()
+            // What the feeds said last, under the new rules.
+            for k in 0..e.feeds.len() { e.take_items(k, jobs) }
+        }
         .SetSchedule(s) => {
             e.schedule = s
             e.sched_inside = .None
@@ -1538,7 +1548,7 @@ priv fn Engine.take_answers(mut e: Engine, answers: std.sync.Channel<Answer>, jo
             continue
         }
         if a.feed {
-            e.feed_answer(a, now)
+            e.feed_answer(a, now, jobs)
             continue
         }
         if a.fetch {
@@ -1751,8 +1761,9 @@ pub fn Engine.feeds_due(mut e: Engine, jobs: std.sync.Channel<Job>, now: u64) {
     }
 }
 
-/// A feed was read: its items, or why not (the last items stay).
-pub fn Engine.feed_answer(mut e: Engine, a: Answer, now: u64) {
+/// A feed was read: its items, or why not (the last items stay). Items the
+/// rules want are added.
+pub fn Engine.feed_answer(mut e: Engine, a: Answer, now: u64, jobs: std.sync.Channel<Job>) needs { std.sys.Fs, std.sys.Clock } {
     for k in 0..e.feeds.len() {
         if e.feeds[k].url != a.url { continue }
         e.feeds[k].busy = false
@@ -1765,7 +1776,51 @@ pub fn Engine.feed_answer(mut e: Engine, a: Answer, now: u64) {
         e.feeds[k].title = a.got.title.clone()
         e.feeds[k].items = a.got.items.clone()
         e.feeds[k].next_ns = now + FEED_NS
+        e.take_items(k, jobs)
         return
+    }
+}
+
+/// The most guids kept in rss-taken.txt; the oldest go first.
+pub const MAX_TAKEN: u64 = 5000
+
+/// Add feed `k`'s items that a rule wants and that were not added before;
+/// at most `MAX_TAKEN_PER_READ` at once.
+pub fn Engine.take_items(mut e: Engine, k: u64, jobs: std.sync.Channel<Job>) needs { std.sys.Fs, std.sys.Clock } {
+    if e.rules.len() == 0 { return }
+    if !e.taken_loaded {
+        e.taken_loaded = true
+        let text = if e.store == "" { "" } else { std.sys.Fs.read_text(transfusion.meta.join_kept(e.store, "rss-taken.txt")) ?? "" }
+        for line in std.text.split(text, "\n") { if std.text.trim(line) != "" { e.taken.push(std.text.trim(line)) } }
+    }
+    let added: u64 = 0
+    for it in e.feeds[k].items.clone() {
+        if added >= transfusion.rss.MAX_TAKEN_PER_READ { break }
+        if e.taken.contains(it.guid) { continue }
+        let r = transfusion.rss.rule_for(e.rules, it.title) ?? continue
+        let rule = e.rules[r].clone()
+        e.taken.push(it.guid.clone())
+        added = added + 1
+        e.say("RSS rule ${rule.name}: ${it.title}")
+        if is_url(it.url) {
+            e.fetch(it.url, rule.save_path, rule.paused, rule.category, jobs)
+        } else {
+            let n = e.items.len()
+            e.add(it.url, rule.save_path, rule.paused)
+            if e.items.len() > n && rule.category != "" { e.items[n].category = rule.category.clone() }
+        }
+    }
+    if added == 0 { return }
+    e.unsaved = true
+    if e.taken.len() > MAX_TAKEN {
+        let kept: Vec<str> = []
+        for i in e.taken.len() - MAX_TAKEN..e.taken.len() { kept.push(e.taken[i].clone()) }
+        e.taken = kept
+    }
+    if e.store != "" {
+        let text = ""
+        for g in e.taken { text.push(g); text.push("\n") }
+        std.sys.Fs.write_atomic(transfusion.meta.join_kept(e.store, "rss-taken.txt"), std.bytes.of_str(text)) ?? ()
     }
 }
 

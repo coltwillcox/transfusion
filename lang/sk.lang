@@ -49,6 +49,9 @@ msgstr Pridať kanál
 msgid  Add on ice (paused)
 msgstr Pridať k ľadu (pozastavený)
 
+msgid  Add rule
+msgstr Pridať pravidlo
+
 msgid  Add the .torrent files that land in:
 msgstr Pridať súbory .torrent, ktoré prídu do:
 
@@ -285,6 +288,9 @@ msgstr Darované
 msgid  Donating
 msgstr Daruje
 
+msgid  Done
+msgstr Hotovo
+
 msgid  Donor Card
 msgstr Preukaz darcu
 
@@ -300,6 +306,9 @@ msgstr Sťahovanie
 msgid  Download
 msgstr Sťahovanie
 
+msgid  Download Rules
+msgstr Pravidlá sťahovania
+
 msgid  Downloaded
 msgstr Stiahnuté
 
@@ -312,8 +321,14 @@ msgstr Sťahovanie a zdieľanie sa zastaví do ďalšieho spustenia.
 msgid  Drives
 msgstr Jednotky
 
+msgid  Edit
+msgstr Upraviť
+
 msgid  Edit Category
 msgstr Upraviť kategóriu
+
+msgid  Enabled
+msgstr Zapnuté
 
 msgid  Error
 msgstr Chyba
@@ -549,11 +564,20 @@ msgstr Na začiatok frontu: {torrents}
 msgid  Moved up in the queue: {torrents}
 msgstr Hore vo fronte: {torrents}
 
+msgid  Must contain
+msgstr Musí obsahovať
+
+msgid  Must not contain
+msgstr Nesmie obsahovať
+
 msgid  Name
 msgstr Názov
 
 msgid  Name the file or folder to share
 msgstr Zadajte súbor alebo priečinok na zdieľanie
+
+msgid  New rule
+msgstr Nové pravidlo
 
 msgid  Next
 msgstr Ďalej
@@ -590,6 +614,9 @@ msgstr Žiadne náhodné čísla pre odkaz
 
 msgid  no room
 msgstr bez miesta
+
+msgid  No rules yet
+msgstr Zatiaľ žiadne pravidlá
 
 msgid  No torrents here
 msgstr Žiadne torrenty
@@ -639,6 +666,9 @@ msgstr Nič
 msgid  Nothing here
 msgstr Nič tu nie je
 
+msgid  Nothing in the feeds now
+msgstr Teraz nič v kanáloch
+
 msgid  Nothing in this feed yet
 msgstr V tomto kanáli zatiaľ nič nie je
 
@@ -656,6 +686,9 @@ msgstr Pri ľade
 
 msgid  On ice: {torrents}
 msgstr Pri ľade: {torrents}
+
+msgid  On/off
+msgstr Zap./vyp.
 
 msgid  Only for files
 msgstr Len so súbormi
@@ -753,6 +786,9 @@ msgstr Vopred alokovať súbory
 msgid  Press a to add a feed's address
 msgstr Stlačte a na pridanie adresy kanála
 
+msgid  Press a to add a rule
+msgstr Stlačte a na pridanie pravidla
+
 msgid  Press Del to enter Setup, any other key to skip
 msgstr Del pre Setup, iný kláves na preskočenie
 
@@ -836,6 +872,9 @@ msgstr Kategória {name} odstránená
 msgid  Removed the feed {name}
 msgstr Kanál {name} odstránený
 
+msgid  Removed the rule {name}
+msgstr Pravidlo {name} odstránené
+
 msgid  Removed {torrents}
 msgstr Odobraté: {torrents}
 
@@ -854,11 +893,17 @@ msgstr Pokračuje: {torrents}
 msgid  Reverse the sort
 msgstr Obrátiť triedenie
 
+msgid  RSS download rules
+msgstr Pravidlá sťahovania RSS
+
 msgid  RSS Feeds
 msgstr Kanály RSS
 
 msgid  RSS feeds: read them and download from them
 msgstr Kanály RSS: čítajte ich a sťahujte z nich
+
+msgid  Rules
+msgstr Pravidlá
 
 msgid  Run
 msgstr Spustiť
@@ -1049,6 +1094,9 @@ msgstr Tento pomocník
 msgid  Thursday
 msgstr Štvrtok
 
+msgid  Tick
+msgstr Označiť
+
 msgid  Tier
 msgstr Úroveň
 
@@ -1163,11 +1211,17 @@ msgstr Víkendy
 msgid  What it is, for whoever gets it
 msgstr Čo to je, pre toho, kto to dostane
 
+msgid  What it takes now
+msgstr Čo teraz berie
+
 msgid  When a download finishes, move it to:
 msgstr Po dokončení sťahovania ho presunúť do:
 
 msgid  When a download finishes, run:
 msgstr Po dokončení sťahovania spustiť:
+
+msgid  Words in any case; spaces mean all of them, | means either side
+msgstr Slová s veľkými aj malými písmenami; medzery znamenajú všetky, | jedno alebo druhé
 
 msgid  Working
 msgstr Funguje

@@ -188,7 +188,13 @@ feed, F5 reads them all again, Tab switches between the lists, and Enter
 on an item opens the Add dialog with its magnet or
 .I .torrent
 link. A feed is read when added and every half hour after; one that
-fails says why and is tried again after five minutes.
+fails says why and is tried again after five minutes. e opens the
+download rules: a feed item whose title a rule takes is added by
+itself, once, with the rule's category, folder and start\-paused box.
+Must contain and Must not contain are words in any case; spaces mean
+all of them and | either side, and an empty Must contain takes every
+title. The dialog shows what the chosen rule takes from the feeds now.
+At most ten items are added from one read of a feed.
 .TP
 .B F9
 Speed limits, normal and alternative, and their schedule.
@@ -312,7 +318,17 @@ files left out; on Linux the space is reserved, so a full disk shows at
 once as the torrent's error rather than partway through. Under
 .BR [rss] ,
 .B feeds
-lists the RSS and Atom feeds' addresses that R reads.
+lists the RSS and Atom feeds' addresses that R reads, and each
+.B [[rss.rules]]
+table is a download rule:
+.BR name ,
+.BR must_contain ,
+.BR must_not_contain ,
+.BR category ,
+.BR save_path ,
+.B enabled
+and
+.BR paused .
 Rewritten when they change, once no dialog is open (in the demo, on
 quit), so edits made by hand while it runs are lost at the next change.
 A key it does not know is dropped; a value it cannot use is reported and
@@ -328,9 +344,11 @@ files named by info\-hash, with
 (each one's save path, whether it is paused, its file priorities, queue
 place, piece order, super seeding, limits, category and tags),
 .I dht.txt
-(the DHT's id and nodes) and
+(the DHT's id and nodes),
 .I donor.txt
-(the donor card's totals).
+(the donor card's totals) and
+.I rss\-taken.txt
+(the feed items the download rules added, so each is added once).
 .TP
 .I phone/
 .I .torrent

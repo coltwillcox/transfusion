@@ -50,6 +50,9 @@ msgstr Додај фид
 msgid  Add on ice (paused)
 msgstr Додај на лед (паузиран)
 
+msgid  Add rule
+msgstr Додај правило
+
 msgid  Add the .torrent files that land in:
 msgstr Додај .torrent фајлове који стигну у:
 
@@ -286,6 +289,9 @@ msgstr Донирано
 msgid  Donating
 msgstr Донира
 
+msgid  Done
+msgstr Готово
+
 msgid  Donor Card
 msgstr Донорска картица
 
@@ -301,6 +307,9 @@ msgstr Преузимање
 msgid  Download
 msgstr Преузимање
 
+msgid  Download Rules
+msgstr Правила преузимања
+
 msgid  Downloaded
 msgstr Преузето
 
@@ -313,8 +322,14 @@ msgstr Преузимање и дељење стају до следећег п�
 msgid  Drives
 msgstr Дискови
 
+msgid  Edit
+msgstr Уреди
+
 msgid  Edit Category
 msgstr Уреди категорију
+
+msgid  Enabled
+msgstr Укључено
 
 msgid  Error
 msgstr Грешка
@@ -550,11 +565,20 @@ msgstr Померено на врх реда: {torrents}
 msgid  Moved up in the queue: {torrents}
 msgstr Померено горе у реду: {torrents}
 
+msgid  Must contain
+msgstr Мора садржати
+
+msgid  Must not contain
+msgstr Не сме садржати
+
 msgid  Name
 msgstr Име
 
 msgid  Name the file or folder to share
 msgstr Наведите фајл или фасциклу за дељење
+
+msgid  New rule
+msgstr Ново правило
 
 msgid  Next
 msgstr Следеће
@@ -591,6 +615,9 @@ msgstr Нема случајних бројева за линк
 
 msgid  no room
 msgstr нема места
+
+msgid  No rules yet
+msgstr Још нема правила
 
 msgid  No torrents here
 msgstr Овде нема торената
@@ -640,6 +667,9 @@ msgstr Ништа
 msgid  Nothing here
 msgstr Овде нема ничега
 
+msgid  Nothing in the feeds now
+msgstr Тренутно ништа у фидовима
+
 msgid  Nothing in this feed yet
 msgstr U овом фиду још нема ничега
 
@@ -657,6 +687,9 @@ msgstr На леду
 
 msgid  On ice: {torrents}
 msgstr На леду: {torrents}
+
+msgid  On/off
+msgstr Укљ./искљ.
 
 msgid  Only for files
 msgstr Само за датотеке
@@ -754,6 +787,9 @@ msgstr Унапред заузми простор
 msgid  Press a to add a feed's address
 msgstr Притисните а да додате адресу фида
 
+msgid  Press a to add a rule
+msgstr Притисните а да додате правило
+
 msgid  Press Del to enter Setup, any other key to skip
 msgstr Del за Сетуп, било који други тастер за прескок
 
@@ -837,6 +873,9 @@ msgstr Категорија {name} је уклоњена
 msgid  Removed the feed {name}
 msgstr Уклоњен фид {name}
 
+msgid  Removed the rule {name}
+msgstr Уклоњено правило {name}
+
 msgid  Removed {torrents}
 msgstr Уклоњено: {torrents}
 
@@ -855,11 +894,17 @@ msgstr Настављено: {torrents}
 msgid  Reverse the sort
 msgstr Обрни сортирање
 
+msgid  RSS download rules
+msgstr РСС правила преузимања
+
 msgid  RSS Feeds
 msgstr РСС фидови
 
 msgid  RSS feeds: read them and download from them
 msgstr РСС фидови: читајте их и преузимајте из њих
+
+msgid  Rules
+msgstr Правила
 
 msgid  Run
 msgstr Покрени
@@ -1050,6 +1095,9 @@ msgstr Ова помоћ
 msgid  Thursday
 msgstr Четвртак
 
+msgid  Tick
+msgstr Означи
+
 msgid  Tier
 msgstr Ниво
 
@@ -1164,11 +1212,17 @@ msgstr Викендом
 msgid  What it is, for whoever gets it
 msgstr Шта је то, за онога ко га добије
 
+msgid  What it takes now
+msgstr Шта сада узима
+
 msgid  When a download finishes, move it to:
 msgstr Кад се преузимање заврши, премести га у:
 
 msgid  When a download finishes, run:
 msgstr Кад се преузимање заврши, покрени:
+
+msgid  Words in any case; spaces mean all of them, | means either side
+msgstr Речи у било којој величини слова; размаци значе све, | значи једно или друго
 
 msgid  Working
 msgstr Ради

@@ -49,6 +49,9 @@ msgstr Hírcsatorna hozzáadása
 msgid  Add on ice (paused)
 msgstr Hozzáadás jégre (szüneteltetve)
 
+msgid  Add rule
+msgstr Szabály hozzáadása
+
 msgid  Add the .torrent files that land in:
 msgstr Az ide érkező .torrent fájlok hozzáadása:
 
@@ -284,6 +287,9 @@ msgstr Adott
 msgid  Donating
 msgstr Ad
 
+msgid  Done
+msgstr Kész
+
 msgid  Donor Card
 msgstr Véradó kártya
 
@@ -299,6 +305,9 @@ msgstr Le
 msgid  Download
 msgstr Letöltés
 
+msgid  Download Rules
+msgstr Letöltési szabályok
+
 msgid  Downloaded
 msgstr Letöltve
 
@@ -311,8 +320,14 @@ msgstr A letöltés és a megosztás a következő indításig leáll.
 msgid  Drives
 msgstr Meghajtók
 
+msgid  Edit
+msgstr Szerkesztés
+
 msgid  Edit Category
 msgstr Kategória szerkesztése
+
+msgid  Enabled
+msgstr Bekapcsolva
 
 msgid  Error
 msgstr Hiba
@@ -548,11 +563,20 @@ msgstr A sor elejére: {torrents}
 msgid  Moved up in the queue: {torrents}
 msgstr Feljebb a sorban: {torrents}
 
+msgid  Must contain
+msgstr Tartalmazza
+
+msgid  Must not contain
+msgstr Ne tartalmazza
+
 msgid  Name
 msgstr Név
 
 msgid  Name the file or folder to share
 msgstr Add meg a megosztandó fájlt vagy mappát
+
+msgid  New rule
+msgstr Új szabály
 
 msgid  Next
 msgstr Tovább
@@ -589,6 +613,9 @@ msgstr Nincsenek véletlen számok a linkhez
 
 msgid  no room
 msgstr nincs hely
+
+msgid  No rules yet
+msgstr Még nincs szabály
 
 msgid  No torrents here
 msgstr Itt nincs torrent
@@ -638,6 +665,9 @@ msgstr Semmi
 msgid  Nothing here
 msgstr Itt nincs semmi
 
+msgid  Nothing in the feeds now
+msgstr Most semmi a hírcsatornákban
+
 msgid  Nothing in this feed yet
 msgstr Ebben a hírcsatornában még nincs semmi
 
@@ -655,6 +685,9 @@ msgstr Jégen
 
 msgid  On ice: {torrents}
 msgstr Jégen: {torrents}
+
+msgid  On/off
+msgstr Be/ki
 
 msgid  Only for files
 msgstr Csak fájlokkal
@@ -752,6 +785,9 @@ msgstr Hely előre lefoglalása
 msgid  Press a to add a feed's address
 msgstr Nyomja meg az a gombot egy hírcsatorna címének hozzáadásához
 
+msgid  Press a to add a rule
+msgstr Nyomja meg az a gombot egy szabály hozzáadásához
+
 msgid  Press Del to enter Setup, any other key to skip
 msgstr Del: Setup, bármely más billentyű: kihagyás
 
@@ -834,6 +870,9 @@ msgstr A(z) {name} kategória eltávolítva
 msgid  Removed the feed {name}
 msgstr {name} hírcsatorna eltávolítva
 
+msgid  Removed the rule {name}
+msgstr {name} szabály eltávolítva
+
 msgid  Removed {torrents}
 msgstr Eltávolítva: {torrents}
 
@@ -852,11 +891,17 @@ msgstr Folytatva: {torrents}
 msgid  Reverse the sort
 msgstr Rendezés megfordítása
 
+msgid  RSS download rules
+msgstr RSS letöltési szabályok
+
 msgid  RSS Feeds
 msgstr RSS-hírcsatornák
 
 msgid  RSS feeds: read them and download from them
 msgstr RSS-hírcsatornák: olvasás és letöltés belőlük
+
+msgid  Rules
+msgstr Szabályok
 
 msgid  Run
 msgstr Futtatás
@@ -1047,6 +1092,9 @@ msgstr Ez a súgó
 msgid  Thursday
 msgstr Csütörtök
 
+msgid  Tick
+msgstr Bejelölés
+
 msgid  Tier
 msgstr Szint
 
@@ -1161,11 +1209,17 @@ msgstr Hétvégén
 msgid  What it is, for whoever gets it
 msgstr Mi ez, annak, aki megkapja
 
+msgid  What it takes now
+msgstr Amit most elvesz
+
 msgid  When a download finishes, move it to:
 msgstr Ha egy letöltés befejeződik, áthelyezés ide:
 
 msgid  When a download finishes, run:
 msgstr Ha egy letöltés befejeződik, futtatás:
+
+msgid  Words in any case; spaces mean all of them, | means either side
+msgstr Szavak kis- és nagybetűtől függetlenül; a szóköz mindet, a | valamelyiket jelenti
 
 msgid  Working
 msgstr Működik

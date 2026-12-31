@@ -49,6 +49,9 @@ msgstr Adaugă flux
 msgid  Add on ice (paused)
 msgstr Adaugă la gheață (în pauză)
 
+msgid  Add rule
+msgstr Adaugă regulă
+
 msgid  Add the .torrent files that land in:
 msgstr Adaugă fișierele .torrent care ajung în:
 
@@ -285,6 +288,9 @@ msgstr Donat
 msgid  Donating
 msgstr Donează
 
+msgid  Done
+msgstr Gata
+
 msgid  Donor Card
 msgstr Card de donator
 
@@ -300,6 +306,9 @@ msgstr Jos
 msgid  Download
 msgstr Descărcare
 
+msgid  Download Rules
+msgstr Reguli de descărcare
+
 msgid  Downloaded
 msgstr Descărcat
 
@@ -312,8 +321,14 @@ msgstr Descărcările și partajarea se opresc până la următoarea pornire.
 msgid  Drives
 msgstr Unități
 
+msgid  Edit
+msgstr Editează
+
 msgid  Edit Category
 msgstr Editează categoria
+
+msgid  Enabled
+msgstr Activă
 
 msgid  Error
 msgstr Eroare
@@ -549,11 +564,20 @@ msgstr La începutul cozii: {torrents}
 msgid  Moved up in the queue: {torrents}
 msgstr Mai sus în coadă: {torrents}
 
+msgid  Must contain
+msgstr Trebuie să conțină
+
+msgid  Must not contain
+msgstr Nu trebuie să conțină
+
 msgid  Name
 msgstr Nume
 
 msgid  Name the file or folder to share
 msgstr Indicați fișierul sau dosarul de partajat
+
+msgid  New rule
+msgstr Regulă nouă
 
 msgid  Next
 msgstr Înainte
@@ -590,6 +614,9 @@ msgstr Nu există numere aleatoare pentru link
 
 msgid  no room
 msgstr fără loc
+
+msgid  No rules yet
+msgstr Încă nu sunt reguli
 
 msgid  No torrents here
 msgstr Niciun torrent aici
@@ -639,6 +666,9 @@ msgstr Nimic
 msgid  Nothing here
 msgstr Nu e nimic aici
 
+msgid  Nothing in the feeds now
+msgstr Nimic în fluxuri acum
+
 msgid  Nothing in this feed yet
 msgstr Încă nimic în acest flux
 
@@ -656,6 +686,9 @@ msgstr La gheață
 
 msgid  On ice: {torrents}
 msgstr La gheață: {torrents}
+
+msgid  On/off
+msgstr Da/nu
 
 msgid  Only for files
 msgstr Doar cu fișiere
@@ -753,6 +786,9 @@ msgstr Prealocă fișierele
 msgid  Press a to add a feed's address
 msgstr Apăsați a pentru a adăuga adresa unui flux
 
+msgid  Press a to add a rule
+msgstr Apăsați a pentru a adăuga o regulă
+
 msgid  Press Del to enter Setup, any other key to skip
 msgstr Del pentru Setup, altă tastă pentru a sări
 
@@ -836,6 +872,9 @@ msgstr Categoria {name} a fost eliminată
 msgid  Removed the feed {name}
 msgstr Fluxul {name} a fost eliminat
 
+msgid  Removed the rule {name}
+msgstr Regula {name} a fost eliminată
+
 msgid  Removed {torrents}
 msgstr Eliminat: {torrents}
 
@@ -854,11 +893,17 @@ msgstr Reluat: {torrents}
 msgid  Reverse the sort
 msgstr Inversează sortarea
 
+msgid  RSS download rules
+msgstr Reguli de descărcare RSS
+
 msgid  RSS Feeds
 msgstr Fluxuri RSS
 
 msgid  RSS feeds: read them and download from them
 msgstr Fluxuri RSS: citiți-le și descărcați din ele
+
+msgid  Rules
+msgstr Reguli
 
 msgid  Run
 msgstr Rulează
@@ -1049,6 +1094,9 @@ msgstr Acest ajutor
 msgid  Thursday
 msgstr Joi
 
+msgid  Tick
+msgstr Bifează
+
 msgid  Tier
 msgstr Nivel
 
@@ -1163,11 +1211,17 @@ msgstr Weekenduri
 msgid  What it is, for whoever gets it
 msgstr Ce este, pentru cine îl primește
 
+msgid  What it takes now
+msgstr Ce ia acum
+
 msgid  When a download finishes, move it to:
 msgstr Când o descărcare se termină, mut-o în:
 
 msgid  When a download finishes, run:
 msgstr Când o descărcare se termină, rulează:
+
+msgid  Words in any case; spaces mean all of them, | means either side
+msgstr Cuvinte cu majuscule sau minuscule; spațiile cer toate, | unul sau altul
 
 msgid  Working
 msgstr Funcționează

@@ -49,6 +49,9 @@ msgstr Ajouter un flux
 msgid  Add on ice (paused)
 msgstr Ajouter sur glace (en pause)
 
+msgid  Add rule
+msgstr Ajouter une règle
+
 msgid  Add the .torrent files that land in:
 msgstr Ajouter les fichiers .torrent qui arrivent dans :
 
@@ -284,6 +287,9 @@ msgstr Donné
 msgid  Donating
 msgstr Donne
 
+msgid  Done
+msgstr Terminé
+
 msgid  Donor Card
 msgstr Carte de donneur
 
@@ -299,6 +305,9 @@ msgstr Réception
 msgid  Download
 msgstr Réception
 
+msgid  Download Rules
+msgstr Règles de téléchargement
+
 msgid  Downloaded
 msgstr Téléchargé
 
@@ -311,8 +320,14 @@ msgstr Téléchargements et partage s'arrêtent jusqu'au prochain lancement.
 msgid  Drives
 msgstr Lecteurs
 
+msgid  Edit
+msgstr Modifier
+
 msgid  Edit Category
 msgstr Modifier la catégorie
+
+msgid  Enabled
+msgstr Activée
 
 msgid  Error
 msgstr Erreur
@@ -548,11 +563,20 @@ msgstr Mis en haut de la file : {torrents}
 msgid  Moved up in the queue: {torrents}
 msgstr Monté dans la file : {torrents}
 
+msgid  Must contain
+msgstr Doit contenir
+
+msgid  Must not contain
+msgstr Ne doit pas contenir
+
 msgid  Name
 msgstr Nom
 
 msgid  Name the file or folder to share
 msgstr Indiquez le fichier ou le dossier à partager
+
+msgid  New rule
+msgstr Nouvelle règle
 
 msgid  Next
 msgstr Suivant
@@ -589,6 +613,9 @@ msgstr Pas de nombres aléatoires pour le lien
 
 msgid  no room
 msgstr pas de place
+
+msgid  No rules yet
+msgstr Aucune règle pour l'instant
 
 msgid  No torrents here
 msgstr Aucun torrent ici
@@ -638,6 +665,9 @@ msgstr Rien
 msgid  Nothing here
 msgstr Rien ici
 
+msgid  Nothing in the feeds now
+msgstr Rien dans les flux pour l'instant
+
 msgid  Nothing in this feed yet
 msgstr Rien dans ce flux pour l'instant
 
@@ -655,6 +685,9 @@ msgstr Sur glace
 
 msgid  On ice: {torrents}
 msgstr Sur glace : {torrents}
+
+msgid  On/off
+msgstr Oui/non
 
 msgid  Only for files
 msgstr Seulement pour les fichiers
@@ -752,6 +785,9 @@ msgstr Préallouer les fichiers
 msgid  Press a to add a feed's address
 msgstr Appuyez sur a pour ajouter l'adresse d'un flux
 
+msgid  Press a to add a rule
+msgstr Appuyez sur a pour ajouter une règle
+
 msgid  Press Del to enter Setup, any other key to skip
 msgstr Del pour le Setup, une autre touche pour passer
 
@@ -834,6 +870,9 @@ msgstr Catégorie {name} supprimée
 msgid  Removed the feed {name}
 msgstr Flux {name} retiré
 
+msgid  Removed the rule {name}
+msgstr Règle {name} retirée
+
 msgid  Removed {torrents}
 msgstr Retiré : {torrents}
 
@@ -852,11 +891,17 @@ msgstr Repris : {torrents}
 msgid  Reverse the sort
 msgstr Inverser le tri
 
+msgid  RSS download rules
+msgstr Règles de téléchargement RSS
+
 msgid  RSS Feeds
 msgstr Flux RSS
 
 msgid  RSS feeds: read them and download from them
 msgstr Flux RSS : les lire et en télécharger
+
+msgid  Rules
+msgstr Règles
 
 msgid  Run
 msgstr Lancer
@@ -1047,6 +1092,9 @@ msgstr Cette aide
 msgid  Thursday
 msgstr Jeudi
 
+msgid  Tick
+msgstr Cocher
+
 msgid  Tier
 msgstr Niveau
 
@@ -1161,11 +1209,17 @@ msgstr Le week-end
 msgid  What it is, for whoever gets it
 msgstr Ce que c'est, pour qui le reçoit
 
+msgid  What it takes now
+msgstr Ce qu'elle prend maintenant
+
 msgid  When a download finishes, move it to:
 msgstr Quand un téléchargement est fini, le déplacer vers :
 
 msgid  When a download finishes, run:
 msgstr Quand un téléchargement est fini, lancer :
+
+msgid  Words in any case; spaces mean all of them, | means either side
+msgstr Mots en majuscules ou minuscules ; les espaces veulent tous, | l'un ou l'autre
 
 msgid  Working
 msgstr Fonctionne

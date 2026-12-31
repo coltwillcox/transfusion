@@ -49,6 +49,9 @@ msgstr Besleme ekle
 msgid  Add on ice (paused)
 msgstr Buzda ekle (duraklatılmış)
 
+msgid  Add rule
+msgstr Kural ekle
+
 msgid  Add the .torrent files that land in:
 msgstr Şuraya gelen .torrent dosyalarını ekle:
 
@@ -284,6 +287,9 @@ msgstr Bağışlanan
 msgid  Donating
 msgstr Bağışlıyor
 
+msgid  Done
+msgstr Tamam
+
 msgid  Donor Card
 msgstr Bağışçı kartı
 
@@ -299,6 +305,9 @@ msgstr İndirme
 msgid  Download
 msgstr İndirme
 
+msgid  Download Rules
+msgstr İndirme Kuralları
+
 msgid  Downloaded
 msgstr İndirilen
 
@@ -311,8 +320,14 @@ msgstr İndirme ve paylaşım bir sonraki açılışa kadar durur.
 msgid  Drives
 msgstr Sürücüler
 
+msgid  Edit
+msgstr Düzenle
+
 msgid  Edit Category
 msgstr Kategoriyi Düzenle
+
+msgid  Enabled
+msgstr Etkin
 
 msgid  Error
 msgstr Hata
@@ -548,11 +563,20 @@ msgstr Kuyruğun başına taşındı: {torrents}
 msgid  Moved up in the queue: {torrents}
 msgstr Kuyrukta yukarı taşındı: {torrents}
 
+msgid  Must contain
+msgstr İçermeli
+
+msgid  Must not contain
+msgstr İçermemeli
+
 msgid  Name
 msgstr Ad
 
 msgid  Name the file or folder to share
 msgstr Paylaşılacak dosya ya da klasörü yazın
+
+msgid  New rule
+msgstr Yeni kural
 
 msgid  Next
 msgstr İleri
@@ -589,6 +613,9 @@ msgstr Bağlantı için rastgele sayı yok
 
 msgid  no room
 msgstr yer yok
+
+msgid  No rules yet
+msgstr Henüz kural yok
 
 msgid  No torrents here
 msgstr Burada torrent yok
@@ -638,6 +665,9 @@ msgstr Hiçbir şey
 msgid  Nothing here
 msgstr Burada bir şey yok
 
+msgid  Nothing in the feeds now
+msgstr Şu an beslemelerde bir şey yok
+
 msgid  Nothing in this feed yet
 msgstr Bu beslemede henüz bir şey yok
 
@@ -655,6 +685,9 @@ msgstr Buzda
 
 msgid  On ice: {torrents}
 msgstr Buzda: {torrents}
+
+msgid  On/off
+msgstr Aç/kapat
 
 msgid  Only for files
 msgstr Yalnızca dosyalarla
@@ -752,6 +785,9 @@ msgstr Dosyalara önceden yer ayır
 msgid  Press a to add a feed's address
 msgstr Besleme adresi eklemek için a tuşuna basın
 
+msgid  Press a to add a rule
+msgstr Kural eklemek için a tuşuna basın
+
 msgid  Press Del to enter Setup, any other key to skip
 msgstr Kurulum için Del, geçmek için başka bir tuş
 
@@ -834,6 +870,9 @@ msgstr {name} kategorisi kaldırıldı
 msgid  Removed the feed {name}
 msgstr {name} beslemesi kaldırıldı
 
+msgid  Removed the rule {name}
+msgstr {name} kuralı kaldırıldı
+
 msgid  Removed {torrents}
 msgstr Kaldırıldı: {torrents}
 
@@ -852,11 +891,17 @@ msgstr Sürdürüldü: {torrents}
 msgid  Reverse the sort
 msgstr Sıralamayı ters çevir
 
+msgid  RSS download rules
+msgstr RSS indirme kuralları
+
 msgid  RSS Feeds
 msgstr RSS Beslemeleri
 
 msgid  RSS feeds: read them and download from them
 msgstr RSS beslemeleri: okuyun ve onlardan indirin
+
+msgid  Rules
+msgstr Kurallar
 
 msgid  Run
 msgstr Çalıştır
@@ -1047,6 +1092,9 @@ msgstr Bu yardım
 msgid  Thursday
 msgstr Perşembe
 
+msgid  Tick
+msgstr İşaretle
+
 msgid  Tier
 msgstr Kademe
 
@@ -1161,11 +1209,17 @@ msgstr Hafta sonu
 msgid  What it is, for whoever gets it
 msgstr Ne olduğu, alan kişi için
 
+msgid  What it takes now
+msgstr Şu an aldıkları
+
 msgid  When a download finishes, move it to:
 msgstr Bir indirme bitince şuraya taşı:
 
 msgid  When a download finishes, run:
 msgstr Bir indirme bitince çalıştır:
+
+msgid  Words in any case; spaces mean all of them, | means either side
+msgstr Büyük küçük harf fark etmez; boşluk hepsi, | ikisinden biri demektir
 
 msgid  Working
 msgstr Çalışıyor

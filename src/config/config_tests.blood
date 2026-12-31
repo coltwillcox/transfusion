@@ -189,3 +189,23 @@ test "the RSS feeds round-trip, and a bad list is reported" {
     assert decode("[rss]\nfeeds = [1]\n").problems == ["rss.feeds must be a list of addresses"]
     assert decode("rss = 3\n").problems == ["rss must be a table"]
 }
+
+test "RSS rules round-trip as [[rss.rules]], and a bad one is reported" {
+    let rules: Vec<transfusion.rss.Rule> = [
+        transfusion.rss.Rule { name: "Linux \"ISOs\"", must: "ubuntu|fedora", must_not: "beta", category: "linux", save_path: "~/iso", paused: true },
+        transfusion.rss.Rule { name: "Films", must: "1080p", enabled: false },
+    ]
+    let text = encode(Settings { feeds: ["https://a.example/rss"], rules })
+    assert text.contains("[[rss.rules]]\nname = \"Linux \\\"ISOs\\\"\"\n")
+    let back = decode(text)
+    assert back.problems.len() == 0 && back.settings.feeds == ["https://a.example/rss"] && back.settings.rules.len() == 2
+    let a = back.settings.rules[0]
+    assert a.name == "Linux \"ISOs\"" && a.must == "ubuntu|fedora" && a.must_not == "beta" && a.category == "linux" && a.save_path == "~/iso" && a.paused && a.enabled
+    assert !back.settings.rules[1].enabled && back.settings.rules[1].must == "1080p"
+    // Only a name is needed.
+    let short = decode("[[rss.rules]]\nname = \"x\"\n")
+    assert short.problems.len() == 0 && short.settings.rules[0].enabled && short.settings.rules[0].must == ""
+    assert decode("[[rss.rules]]\nmust_contain = \"x\"\n").problems == ["each rss.rules needs a name, and text or true/false values"]
+    assert decode("[[rss.rules]]\nname = \"x\"\nenabled = \"yes\"\n").problems == ["each rss.rules needs a name, and text or true/false values"]
+    assert decode("[rss]\nrules = 3\n").problems == ["rss.rules must be tables: [[rss.rules]]"]
+}

@@ -1389,8 +1389,8 @@ test "RSS feeds: read when given, again each half hour, sooner after a failure" 
         e.feeds_due(jobs, boot + 1)
         assert jobs.len() == 0
         let item = transfusion.rss.Item { title: "Sintel", url: "magnet:?xt=urn:btih:1", guid: "1" }
-        e.feed_answer(Answer { torrent: 0, url: "https://a.example/rss", event: .Regular, resp: transfusion.tracker.Response {}, error: "", feed: true, got: transfusion.rss.Feed { title: "A", items: [item] } }, boot + 2)
-        e.feed_answer(Answer { torrent: 0, url: "https://b.example/rss", event: .Regular, resp: transfusion.tracker.Response {}, error: "HTTP 404", feed: true }, boot + 2)
+        e.feed_answer(Answer { torrent: 0, url: "https://a.example/rss", event: .Regular, resp: transfusion.tracker.Response {}, error: "", feed: true, got: transfusion.rss.Feed { title: "A", items: [item] } }, boot + 2, jobs)
+        e.feed_answer(Answer { torrent: 0, url: "https://b.example/rss", event: .Regular, resp: transfusion.tracker.Response {}, error: "HTTP 404", feed: true }, boot + 2, jobs)
         let s = e.snapshot()
         assert s.feeds.len() == 2 && s.feeds[0].title == "A" && s.feeds[0].items.len() == 1 && !s.feeds[0].updating
         assert s.feeds[1].error == "HTTP 404" && s.feeds[1].items.len() == 0
@@ -1404,13 +1404,13 @@ test "RSS feeds: read when given, again each half hour, sooner after a failure" 
         let _ = jobs.drain(mut out)
         assert out.len() == 1 && out[0].url == "https://a.example/rss"
         // A failure keeps what the feed said before.
-        e.feed_answer(Answer { torrent: 0, url: "https://a.example/rss", event: .Regular, resp: transfusion.tracker.Response {}, error: "timed out", feed: true }, boot + 3 + FEED_NS)
+        e.feed_answer(Answer { torrent: 0, url: "https://a.example/rss", event: .Regular, resp: transfusion.tracker.Response {}, error: "timed out", feed: true }, boot + 3 + FEED_NS, jobs)
         assert e.feeds[0].items.len() == 1 && e.feeds[0].error == "timed out"
         // A list without b drops it; a kept feed keeps its items; refresh asks again.
         e.set_feeds(["https://a.example/rss"])
         assert e.feeds.len() == 1 && e.feeds[0].items.len() == 1
         e.apply(.RefreshFeeds, jobs)
-        e.feed_answer(Answer { torrent: 0, url: "https://a.example/rss", event: .Regular, resp: transfusion.tracker.Response {}, error: "", feed: true, got: transfusion.rss.Feed { title: "A" } }, boot + 4 + FEED_NS)
+        e.feed_answer(Answer { torrent: 0, url: "https://a.example/rss", event: .Regular, resp: transfusion.tracker.Response {}, error: "", feed: true, got: transfusion.rss.Feed { title: "A" } }, boot + 4 + FEED_NS, jobs)
         e.apply(.RefreshFeeds, jobs)
         e.feeds_due(jobs, boot + 5 + FEED_NS)
         assert jobs.len() == 1
@@ -1460,6 +1460,49 @@ test "a torrent's URL: fetched once on a worker, then added, or an error row say
         // An answer nobody waits for changes nothing.
         e.fetched(Answer { torrent: 0, url: page.clone(), event: .Regular, resp: transfusion.tracker.Response {}, error: "", fetch: true })
         assert e.items.len() == 3
+    }
+    }
+}
+
+priv fn feed_item(title: str, url: str) -> transfusion.rss.Item { transfusion.rss.Item { title: title.clone(), url: url.clone(), guid: "g-$title" } }
+
+test "RSS rules add what they take, once, even after a restart; a new rule looks at what feeds said" {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc } {
+    provide { std.sys.MemFs } {
+        let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
+        defer std.sync.Channel.release(move jobs)
+        let e = engine()
+        e.store = "/state"
+        std.sys.Fs.make_dir_all("/state")?
+        e.set_feeds(["https://a.example/rss"])
+        e.apply(.SetRules([transfusion.rss.Rule { name: "Linux", must: "ubuntu|fedora", must_not: "beta", category: "linux", save_path: "/iso", paused: true }]), jobs)
+        let tr = "&tr=udp%3A%2F%2F127.0.0.1%3A9"
+        let items: Vec<transfusion.rss.Item> = [
+            feed_item("Ubuntu 26.04 Desktop", "magnet:?xt=urn:btih:${transfusion.meta.hex([0x11u8; 20])}&dn=Ubuntu$tr"),
+            feed_item("Fedora 44 Beta", "magnet:?xt=urn:btih:${transfusion.meta.hex([0x22u8; 20])}$tr"),
+            feed_item("Sintel", "magnet:?xt=urn:btih:${transfusion.meta.hex([0x33u8; 20])}$tr"),
+            feed_item("Fedora 43", "https://a.example/fedora-43.torrent"),
+        ]
+        let read = Answer { torrent: 0, url: "https://a.example/rss", event: .Regular, resp: transfusion.tracker.Response {}, error: "", feed: true, got: transfusion.rss.Feed { title: "A", items: items.clone() } }
+        e.feed_answer(read.clone(), 1, jobs)
+        // The magnet now, with the rule's folder, category and pause; the URL fetched.
+        assert e.items.len() == 1 && e.items[0].t.name == "Ubuntu" && e.items[0].dir == "/iso" && e.items[0].category == "linux" && e.items[0].paused
+        assert e.fetching.len() == 1 && e.fetching[0].url == "https://a.example/fedora-43.torrent" && e.fetching[0].category == "linux"
+        assert e.taken == ["g-Ubuntu 26.04 Desktop", "g-Fedora 43"]
+        assert std.sys.Fs.read_text("/state/rss-taken.txt")? == "g-Ubuntu 26.04 Desktop\ng-Fedora 43\n"
+        // The same read again adds nothing.
+        e.feed_answer(read.clone(), 2, jobs)
+        assert e.items.len() == 1 && e.fetching.len() == 1
+        // A new run remembers what was taken.
+        let again = engine()
+        again.store = "/state"
+        again.set_feeds(["https://a.example/rss"])
+        again.apply(.SetRules([transfusion.rss.Rule { name: "Linux", must: "ubuntu|fedora", must_not: "beta" }]), jobs)
+        again.feed_answer(read.clone(), 1, jobs)
+        assert again.items.len() == 0 && again.fetching.len() == 0
+        // A rule given later looks at the last read at once.
+        again.apply(.SetRules([transfusion.rss.Rule { name: "Films", must: "sintel" }]), jobs)
+        assert again.items.len() == 1 && again.items[0].t.name != "" && again.taken.len() == 3
     }
     }
 }

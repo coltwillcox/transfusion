@@ -140,6 +140,7 @@ pub fn App.draw(mut app: App, mut f: batatui.Frame) {
         .EditCategory => app.draw_edit_category(mut f, area),
         .Intake => app.draw_intake(mut f, area),
         .Rss => app.draw_rss(mut f, area),
+        .RssRules => app.draw_rules(mut f, area),
         .Quit => app.draw_quit(mut f, area),
         .Help => app.draw_help(mut f, area),
         .Limits => app.draw_limits(mut f, area),
@@ -633,7 +634,7 @@ pub fn App.dialog_box(app: App, mut f: batatui.Frame, title: str, area: batatui.
     inner
 }
 
-priv fn App.checkbox(app: App, on: bool, label: str, focused: bool) -> batatui.Line {
+pub fn App.checkbox(app: App, on: bool, label: str, focused: bool) -> batatui.Line {
     batatui.rich([
         batatui.span(if on { "[x] " } else { "[ ] " }, bold(app.p.accent)),
         batatui.span(app.t(label), if focused { bold(app.p.highlight) } else { batatui.fg(app.p.text) }),

@@ -49,6 +49,9 @@ msgstr Tilføj feed
 msgid  Add on ice (paused)
 msgstr Tilføj på is (sat på pause)
 
+msgid  Add rule
+msgstr Tilføj regel
+
 msgid  Add the .torrent files that land in:
 msgstr Tilføj de .torrent-filer, der lander i:
 
@@ -284,6 +287,9 @@ msgstr Givet
 msgid  Donating
 msgstr Giver
 
+msgid  Done
+msgstr Færdig
+
 msgid  Donor Card
 msgstr Donorkort
 
@@ -299,6 +305,9 @@ msgstr Ned
 msgid  Download
 msgstr Download
 
+msgid  Download Rules
+msgstr Downloadregler
+
 msgid  Downloaded
 msgstr Downloadet
 
@@ -311,8 +320,14 @@ msgstr Download og deling stopper til næste start.
 msgid  Drives
 msgstr Drev
 
+msgid  Edit
+msgstr Rediger
+
 msgid  Edit Category
 msgstr Rediger kategori
+
+msgid  Enabled
+msgstr Slået til
 
 msgid  Error
 msgstr Fejl
@@ -548,11 +563,20 @@ msgstr Flyttet øverst i køen: {torrents}
 msgid  Moved up in the queue: {torrents}
 msgstr Flyttet op i køen: {torrents}
 
+msgid  Must contain
+msgstr Skal indeholde
+
+msgid  Must not contain
+msgstr Må ikke indeholde
+
 msgid  Name
 msgstr Navn
 
 msgid  Name the file or folder to share
 msgstr Angiv filen eller mappen, der skal deles
+
+msgid  New rule
+msgstr Ny regel
 
 msgid  Next
 msgstr Næste
@@ -589,6 +613,9 @@ msgstr Ingen tilfældige tal til linket
 
 msgid  no room
 msgstr ingen plads
+
+msgid  No rules yet
+msgstr Ingen regler endnu
 
 msgid  No torrents here
 msgstr Ingen torrents her
@@ -638,6 +665,9 @@ msgstr Intet
 msgid  Nothing here
 msgstr Intet her
 
+msgid  Nothing in the feeds now
+msgstr Intet i feeds nu
+
 msgid  Nothing in this feed yet
 msgstr Intet i dette feed endnu
 
@@ -655,6 +685,9 @@ msgstr På is
 
 msgid  On ice: {torrents}
 msgstr På is: {torrents}
+
+msgid  On/off
+msgstr Til/fra
 
 msgid  Only for files
 msgstr Kun med filer
@@ -752,6 +785,9 @@ msgstr Forhåndsallokér filer
 msgid  Press a to add a feed's address
 msgstr Tryk a for at tilføje et feeds adresse
 
+msgid  Press a to add a rule
+msgstr Tryk a for at tilføje en regel
+
 msgid  Press Del to enter Setup, any other key to skip
 msgstr Del for opsætning, en anden tast for at springe over
 
@@ -834,6 +870,9 @@ msgstr Fjernede kategorien {name}
 msgid  Removed the feed {name}
 msgstr Fjernede feedet {name}
 
+msgid  Removed the rule {name}
+msgstr Fjernede reglen {name}
+
 msgid  Removed {torrents}
 msgstr Fjernede {torrents}
 
@@ -852,11 +891,17 @@ msgstr Genoptog {torrents}
 msgid  Reverse the sort
 msgstr Vend sorteringen
 
+msgid  RSS download rules
+msgstr RSS-downloadregler
+
 msgid  RSS Feeds
 msgstr RSS-feeds
 
 msgid  RSS feeds: read them and download from them
 msgstr RSS-feeds: læs dem og download fra dem
+
+msgid  Rules
+msgstr Regler
 
 msgid  Run
 msgstr Kør
@@ -1047,6 +1092,9 @@ msgstr Denne hjælp
 msgid  Thursday
 msgstr Torsdag
 
+msgid  Tick
+msgstr Sæt kryds
+
 msgid  Tier
 msgstr Niveau
 
@@ -1161,11 +1209,17 @@ msgstr Weekender
 msgid  What it is, for whoever gets it
 msgstr Hvad det er, for den der får det
 
+msgid  What it takes now
+msgstr Hvad den tager nu
+
 msgid  When a download finishes, move it to:
 msgstr Når en download er færdig, flyt den til:
 
 msgid  When a download finishes, run:
 msgstr Når en download er færdig, kør:
+
+msgid  Words in any case; spaces mean all of them, | means either side
+msgstr Ord med store eller små bogstaver; mellemrum betyder alle, | det ene eller det andet
 
 msgid  Working
 msgstr Virker

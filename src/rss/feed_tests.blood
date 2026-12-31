@@ -65,3 +65,20 @@ test "published dates, shorter" {
     assert short_date("yesterday") == "yesterday"
     assert short_date("Mon, 28 Dec 2026") == "28 Dec 2026"
 }
+
+test "rules: words in any case, all of a group, any group; must not wins" {
+    assert takes("ubuntu desktop", "Ubuntu 26.04.1 DESKTOP (amd64)")
+    assert !takes("ubuntu desktop", "Ubuntu 26.04 Server")
+    assert takes("ubuntu desktop|fedora", "Fedora 43 Workstation")
+    assert !takes("", "anything") && !takes(" | ", "anything")
+    let r = Rule { name: "Linux", must: "ubuntu|fedora", must_not: "beta|rc" }
+    assert r.wants("Fedora 43") && !r.wants("Fedora 44 Beta") && !r.wants("Debian 13")
+    // An empty Must contain takes all but what Must not contain names.
+    let all = Rule { name: "All", must_not: "cam" }
+    assert all.wants("Sintel (2010)") && !all.wants("Sintel CAM")
+    let off = Rule { name: "Off", enabled: false }
+    assert !off.wants("Sintel")
+    assert rule_for([off.clone(), r.clone(), all.clone()], "Ubuntu 26.04") == .Some(1)
+    assert rule_for([off.clone(), r.clone(), all.clone()], "Sintel") == .Some(2)
+    assert rule_for([off.clone(), r.clone()], "Sintel") == .None
+}

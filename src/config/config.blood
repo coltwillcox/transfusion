@@ -55,8 +55,9 @@ pub struct Settings {
     pub watch_folder: str = "",
     /// Give a torrent's files their full size before their pieces come.
     pub preallocate: bool = false,
-    /// RSS feeds to read, by URL.
+    /// RSS feeds to read, by URL, and the rules that add their items.
     pub feeds: Vec<str> = [],
+    pub rules: Vec<transfusion.rss.Rule> = [],
     /// In the order made; names are unique.
     pub categories: Vec<Category> = [],
 }
@@ -188,6 +189,16 @@ pub fn decode(text: str) -> Loaded {
                     if ok { out.settings.feeds = urls } else { out.problems.push("rss.feeds must be a list of addresses") }
                 },
                 .Some(_) => out.problems.push("rss.feeds must be a list of addresses"),
+                .None => {},
+            }
+            match q.get("rules") {
+                .Some(.Array { items }) => for x in items {
+                    match rule_of(x) {
+                        .Some(r) => out.settings.rules.push(r),
+                        .None => out.problems.push("each rss.rules needs a name, and text or true/false values"),
+                    }
+                },
+                .Some(_) => out.problems.push("rss.rules must be tables: [[rss.rules]]"),
                 .None => {},
             }
         } else {
@@ -382,7 +393,22 @@ pub fn encode(s: Settings) -> str {
     out.push("preallocate = ${s.preallocate}\n\n")
     out.push("[rss]\n")
     out.push("# The RSS feeds R lists, by address; each is read every half hour.\n")
-    out.push("feeds = ${quote_list(s.feeds)}\n\n")
+    out.push("feeds = ${quote_list(s.feeds)}\n")
+    if s.rules.len() > 0 {
+        out.push("# Download rules: a feed item whose title one takes is added, once.\n")
+        out.push("# Words in any case; spaces mean all of them, \"|\" means either side.\n")
+    }
+    for r in s.rules {
+        out.push("\n[[rss.rules]]\n")
+        out.push("name = ${quote(r.name)}\n")
+        out.push("must_contain = ${quote(r.must)}\n")
+        out.push("must_not_contain = ${quote(r.must_not)}\n")
+        out.push("category = ${quote(r.category)}\n")
+        out.push("save_path = ${quote(r.save_path)}\n")
+        out.push("enabled = ${r.enabled}\n")
+        out.push("paused = ${r.paused}\n")
+    }
+    out.push("\n")
     out.push("[automation]\n")
     out.push("# F7. Where a finished download moves; \"\" leaves it where it is.\n")
     out.push("move_done_to = ${quote(s.move_done_to)}\n")
@@ -403,6 +429,30 @@ pub fn encode(s: Settings) -> str {
         for c in s.categories { out.push("${quote(c.name)} = ${quote(c.path)}\n") }
     }
     out
+}
+
+/// A `[[rss.rules]]` table, if it is one: a name, and the rest text or
+/// true/false (each may be left out).
+priv fn rule_of(v: toml.Value) -> Option<transfusion.rss.Rule> {
+    if !(v is .Table { .. }) { return .None }
+    let r = transfusion.rss.Rule { name: "" }
+    match v.get("name") { .Some(.Str { v: n }) => r.name = n.clone(), _ => return .None }
+    if std.text.trim(r.name) == "" { return .None }
+    for key in ["must_contain", "must_not_contain", "category", "save_path"] {
+        match v.get(key) {
+            .Some(.Str { v: t }) => match key {
+                "must_contain" => r.must = t.clone(),
+                "must_not_contain" => r.must_not = t.clone(),
+                "category" => r.category = t.clone(),
+                _ => r.save_path = t.clone(),
+            },
+            .Some(_) => return .None,
+            .None => {},
+        }
+    }
+    match v.get("enabled") { .Some(.Bool { v: b }) => r.enabled = b, .Some(_) => return .None, .None => {} }
+    match v.get("paused") { .Some(.Bool { v: b }) => r.paused = b, .Some(_) => return .None, .None => {} }
+    .Some(r)
 }
 
 pub fn has_category(list: [Category], name: str) -> bool {

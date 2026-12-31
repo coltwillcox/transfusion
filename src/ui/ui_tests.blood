@@ -1626,3 +1626,32 @@ test "R: add a feed, see its items, download one, remove it; kept in the setting
     press(mut r, ["\x1b"])
     assert r.app.dialog == .None
 }
+
+test "e in the RSS dialog: download rules, what each takes now, kept in the settings" {
+    let r = transfusion.Runner.new()
+    press(mut r, ["R"])
+    let _ = r.handle(.Paste("https://releases.example.org/rss"))
+    press(mut r, ["\r", "e"])
+    assert r.app.dialog == .RssRules && screen(mut r, 150, 42).contains("No rules yet")
+    // a adds one and goes to Must contain; spaces and | are typed as they are.
+    press(mut r, ["a"])
+    assert r.app.rules.len() == 1 && r.app.rule_focus == 1 && r.app.rule_field == 1 && r.app.rules[0].name == "New rule 1"
+    for k in ["s", "i", "n", "t", "e", "l", "|", "d", "e", "b", "i", "a", "n", " ", "n", "e", "t"] { press(mut r, [k.clone()]) }
+    assert r.app.rules[0].must == "sintel|debian net"
+    // The preview lists what the feed has that it takes.
+    let takes = r.app.rule_takes(r.app.rules[0])
+    let s = screen(mut r, 150, 42)
+    assert s.contains("What it takes now ${takes.len()}")
+    for (_, title) in takes { assert title.contains("Sintel") || title.contains("Debian 13.3 netinst") }
+    // Down to Add on ice, Space ticks it; Enter goes back and sends the rules.
+    press(mut r, ["\x1b[B", "\x1b[B", "\x1b[B", "\x1b[B", "\x1b[B", " ", "\r"])
+    assert r.app.rules[0].paused && r.app.rule_focus == 0
+    assert r.app.settings().rules.len() == 1 && r.app.settings().rules[0].paused
+    // Space in the list turns it off; Del removes it; Esc goes back to the feeds.
+    press(mut r, [" "])
+    assert !r.app.rules[0].enabled
+    press(mut r, ["\x1b[3~"])
+    assert r.app.rules.len() == 0 && r.app.notice == "Removed the rule New rule 1"
+    press(mut r, ["\x1b"])
+    assert r.app.dialog == .Rss
+}

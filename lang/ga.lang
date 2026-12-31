@@ -49,6 +49,9 @@ msgstr Cuir fotha leis
 msgid  Add on ice (paused)
 msgstr Cuir leis ar oighear (ar sos)
 
+msgid  Add rule
+msgstr Cuir riail leis
+
 msgid  Add the .torrent files that land in:
 msgstr Cuir leis na comhaid .torrent a thagann i:
 
@@ -287,6 +290,9 @@ msgstr Deonaithe
 msgid  Donating
 msgstr Ag deonú
 
+msgid  Done
+msgstr Déanta
+
 msgid  Donor Card
 msgstr Cárta deontóra
 
@@ -302,6 +308,9 @@ msgstr Síos
 msgid  Download
 msgstr Íoslódáil
 
+msgid  Download Rules
+msgstr Rialacha íoslódála
+
 msgid  Downloaded
 msgstr Íoslódáilte
 
@@ -314,8 +323,14 @@ msgstr Stopann íoslódáil agus síolú go dtí an chéad tosú eile.
 msgid  Drives
 msgstr Tiomántáin
 
+msgid  Edit
+msgstr Cuir in eagar
+
 msgid  Edit Category
 msgstr Cuir Catagóir in Eagar
+
+msgid  Enabled
+msgstr Ar siúl
 
 msgid  Error
 msgstr Earráid
@@ -551,11 +566,20 @@ msgstr Bogtha go barr na scuaine: {torrents}
 msgid  Moved up in the queue: {torrents}
 msgstr Bogtha suas sa scuaine: {torrents}
 
+msgid  Must contain
+msgstr Ní mór go mbeadh
+
+msgid  Must not contain
+msgstr Ní ceadmhach go mbeadh
+
 msgid  Name
 msgstr Ainm
 
 msgid  Name the file or folder to share
 msgstr Ainmnigh an comhad nó an fillteán le roinnt
+
+msgid  New rule
+msgstr Riail nua
 
 msgid  Next
 msgstr Ar aghaidh
@@ -592,6 +616,9 @@ msgstr Níl uimhreacha randamacha ann don nasc
 
 msgid  no room
 msgstr gan spás
+
+msgid  No rules yet
+msgstr Gan rialacha fós
 
 msgid  No torrents here
 msgstr Níl aon torrent anseo
@@ -641,6 +668,9 @@ msgstr Faic
 msgid  Nothing here
 msgstr Níl aon rud anseo
 
+msgid  Nothing in the feeds now
+msgstr Faic sna fothaí anois
+
 msgid  Nothing in this feed yet
 msgstr Níl aon rud san fhotha seo fós
 
@@ -658,6 +688,9 @@ msgstr Ar oighear
 
 msgid  On ice: {torrents}
 msgstr Ar oighear: {torrents}
+
+msgid  On/off
+msgstr Ar siúl/as
 
 msgid  Only for files
 msgstr Le comhaid amháin
@@ -755,6 +788,9 @@ msgstr Réamhleithdháil comhaid
 msgid  Press a to add a feed's address
 msgstr Brúigh a chun seoladh fotha a chur leis
 
+msgid  Press a to add a rule
+msgstr Brúigh a chun riail a chur leis
+
 msgid  Press Del to enter Setup, any other key to skip
 msgstr Del le dul isteach i Setup, eochair eile le scipeáil
 
@@ -840,6 +876,9 @@ msgstr Baineadh an chatagóir {name}
 msgid  Removed the feed {name}
 msgstr Baineadh an fotha {name}
 
+msgid  Removed the rule {name}
+msgstr Baineadh an riail {name}
+
 msgid  Removed {torrents}
 msgstr Bainte: {torrents}
 
@@ -858,11 +897,17 @@ msgstr Ar aghaidh arís: {torrents}
 msgid  Reverse the sort
 msgstr Aisiompaigh an tsórtáil
 
+msgid  RSS download rules
+msgstr Rialacha íoslódála RSS
+
 msgid  RSS Feeds
 msgstr Fothaí RSS
 
 msgid  RSS feeds: read them and download from them
 msgstr Fothaí RSS: léigh iad agus íoslódáil uathu
+
+msgid  Rules
+msgstr Rialacha
 
 msgid  Run
 msgstr Rith
@@ -1053,6 +1098,9 @@ msgstr An chabhair seo
 msgid  Thursday
 msgstr Déardaoin
 
+msgid  Tick
+msgstr Ticeáil
+
 msgid  Tier
 msgstr Leibhéal
 
@@ -1167,11 +1215,17 @@ msgstr Deirí seachtaine
 msgid  What it is, for whoever gets it
 msgstr Cad é, don té a gheobhaidh é
 
+msgid  What it takes now
+msgstr A dtógann sí anois
+
 msgid  When a download finishes, move it to:
 msgstr Nuair a chríochnaíonn íoslódáil, bog í go:
 
 msgid  When a download finishes, run:
 msgstr Nuair a chríochnaíonn íoslódáil, rith:
+
+msgid  Words in any case; spaces mean all of them, | means either side
+msgstr Focail i gcás ar bith; ciallaíonn spásanna iad go léir, | ceann amháin acu
 
 msgid  Working
 msgstr Ag obair

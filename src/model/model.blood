@@ -359,6 +359,8 @@ pub enum Command {
     SetFeeds(Vec<str>),
     /// Read every feed again now.
     RefreshFeeds,
+    /// The download rules: the whole list, in order.
+    SetRules(Vec<transfusion.rss.Rule>),
     /// Give torrents' files their full size before their pieces come.
     SetPreallocate(bool),
     /// When the alternative limits switch on and off by themselves.

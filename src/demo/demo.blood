@@ -247,6 +247,7 @@ pub fn Demo.apply(mut d: Demo, cmd: transfusion.model.Command) {
         .SetPreallocate(_) => {},
         .SetFeeds(urls) => d.feeds = urls.clone(),
         .RefreshFeeds => {},
+        .SetRules(_) => {},
         .SetSchedule(_) => {},
         .SetAutomation(_) => {},
         .SetIpFilter { on, path } => {

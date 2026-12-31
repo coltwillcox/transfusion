@@ -49,6 +49,9 @@ msgstr Feed toevoegen
 msgid  Add on ice (paused)
 msgstr Op ijs toevoegen (gepauzeerd)
 
+msgid  Add rule
+msgstr Regel toevoegen
+
 msgid  Add the .torrent files that land in:
 msgstr .torrent-bestanden toevoegen die terechtkomen in:
 
@@ -284,6 +287,9 @@ msgstr Gedoneerd
 msgid  Donating
 msgstr Doneert
 
+msgid  Done
+msgstr Klaar
+
 msgid  Donor Card
 msgstr Donorkaart
 
@@ -299,6 +305,9 @@ msgstr Down
 msgid  Download
 msgstr Download
 
+msgid  Download Rules
+msgstr Downloadregels
+
 msgid  Downloaded
 msgstr Gedownload
 
@@ -311,8 +320,14 @@ msgstr Downloaden en seeden stoppen tot de volgende start.
 msgid  Drives
 msgstr Stations
 
+msgid  Edit
+msgstr Bewerken
+
 msgid  Edit Category
 msgstr Categorie bewerken
+
+msgid  Enabled
+msgstr Aan
 
 msgid  Error
 msgstr Fout
@@ -548,11 +563,20 @@ msgstr Bovenaan de wachtrij: {torrents}
 msgid  Moved up in the queue: {torrents}
 msgstr Omhoog in de wachtrij: {torrents}
 
+msgid  Must contain
+msgstr Moet bevatten
+
+msgid  Must not contain
+msgstr Mag niet bevatten
+
 msgid  Name
 msgstr Naam
 
 msgid  Name the file or folder to share
 msgstr Geef het bestand of de map om te delen
+
+msgid  New rule
+msgstr Nieuwe regel
 
 msgid  Next
 msgstr Volgende
@@ -589,6 +613,9 @@ msgstr Geen willekeurige getallen voor de link
 
 msgid  no room
 msgstr geen ruimte
+
+msgid  No rules yet
+msgstr Nog geen regels
 
 msgid  No torrents here
 msgstr Geen torrents hier
@@ -638,6 +665,9 @@ msgstr Niets
 msgid  Nothing here
 msgstr Hier is niets
 
+msgid  Nothing in the feeds now
+msgstr Nu niets in de feeds
+
 msgid  Nothing in this feed yet
 msgstr Nog niets in deze feed
 
@@ -655,6 +685,9 @@ msgstr Op ijs
 
 msgid  On ice: {torrents}
 msgstr Op ijs: {torrents}
+
+msgid  On/off
+msgstr Aan/uit
 
 msgid  Only for files
 msgstr Alleen met bestanden
@@ -752,6 +785,9 @@ msgstr Bestanden vooraf toewijzen
 msgid  Press a to add a feed's address
 msgstr Druk op a om het adres van een feed toe te voegen
 
+msgid  Press a to add a rule
+msgstr Druk op a om een regel toe te voegen
+
 msgid  Press Del to enter Setup, any other key to skip
 msgstr Del voor Setup, een andere toets om over te slaan
 
@@ -834,6 +870,9 @@ msgstr Categorie {name} verwijderd
 msgid  Removed the feed {name}
 msgstr Feed {name} verwijderd
 
+msgid  Removed the rule {name}
+msgstr Regel {name} verwijderd
+
 msgid  Removed {torrents}
 msgstr Verwijderd: {torrents}
 
@@ -852,11 +891,17 @@ msgstr Hervat: {torrents}
 msgid  Reverse the sort
 msgstr Sortering omkeren
 
+msgid  RSS download rules
+msgstr RSS-downloadregels
+
 msgid  RSS Feeds
 msgstr RSS-feeds
 
 msgid  RSS feeds: read them and download from them
 msgstr RSS-feeds: lees ze en download eruit
+
+msgid  Rules
+msgstr Regels
 
 msgid  Run
 msgstr Uitvoeren
@@ -1047,6 +1092,9 @@ msgstr Deze hulp
 msgid  Thursday
 msgstr Donderdag
 
+msgid  Tick
+msgstr Aanvinken
+
 msgid  Tier
 msgstr Niveau
 
@@ -1161,11 +1209,17 @@ msgstr Weekenden
 msgid  What it is, for whoever gets it
 msgstr Wat het is, voor wie het krijgt
 
+msgid  What it takes now
+msgstr Wat ze nu neemt
+
 msgid  When a download finishes, move it to:
 msgstr Als een download klaar is, verplaatsen naar:
 
 msgid  When a download finishes, run:
 msgstr Als een download klaar is, uitvoeren:
+
+msgid  Words in any case; spaces mean all of them, | means either side
+msgstr Woorden in hoofd- of kleine letters; spaties betekenen alle, | het een of het ander
 
 msgid  Working
 msgstr Werkt

@@ -49,6 +49,9 @@ msgstr Adicionar feed
 msgid  Add on ice (paused)
 msgstr Adicionar no gelo (pausado)
 
+msgid  Add rule
+msgstr Adicionar regra
+
 msgid  Add the .torrent files that land in:
 msgstr Adicionar os arquivos .torrent que chegarem em:
 
@@ -284,6 +287,9 @@ msgstr Doado
 msgid  Donating
 msgstr Doando
 
+msgid  Done
+msgstr Pronto
+
 msgid  Donor Card
 msgstr Carteira de doador
 
@@ -299,6 +305,9 @@ msgstr Download
 msgid  Download
 msgstr Download
 
+msgid  Download Rules
+msgstr Regras de download
+
 msgid  Downloaded
 msgstr Baixado
 
@@ -311,8 +320,14 @@ msgstr Downloads e semeadura param até a próxima abertura.
 msgid  Drives
 msgstr Unidades
 
+msgid  Edit
+msgstr Editar
+
 msgid  Edit Category
 msgstr Editar categoria
+
+msgid  Enabled
+msgstr Ativada
 
 msgid  Error
 msgstr Erro
@@ -548,11 +563,20 @@ msgstr Movido para o início da fila: {torrents}
 msgid  Moved up in the queue: {torrents}
 msgstr Subido na fila: {torrents}
 
+msgid  Must contain
+msgstr Deve conter
+
+msgid  Must not contain
+msgstr Não deve conter
+
 msgid  Name
 msgstr Nome
 
 msgid  Name the file or folder to share
 msgstr Indique o arquivo ou a pasta a compartilhar
+
+msgid  New rule
+msgstr Nova regra
 
 msgid  Next
 msgstr Próximo
@@ -589,6 +613,9 @@ msgstr Sem números aleatórios para o link
 
 msgid  no room
 msgstr sem espaço
+
+msgid  No rules yet
+msgstr Nenhuma regra ainda
 
 msgid  No torrents here
 msgstr Nenhum torrent aqui
@@ -638,6 +665,9 @@ msgstr Nada
 msgid  Nothing here
 msgstr Nada aqui
 
+msgid  Nothing in the feeds now
+msgstr Nada nos feeds agora
+
 msgid  Nothing in this feed yet
 msgstr Nada neste feed ainda
 
@@ -655,6 +685,9 @@ msgstr No gelo
 
 msgid  On ice: {torrents}
 msgstr No gelo: {torrents}
+
+msgid  On/off
+msgstr Sim/não
 
 msgid  Only for files
 msgstr Só com arquivos
@@ -752,6 +785,9 @@ msgstr Pré-alocar arquivos
 msgid  Press a to add a feed's address
 msgstr Pressione a para adicionar o endereço de um feed
 
+msgid  Press a to add a rule
+msgstr Pressione a para adicionar uma regra
+
 msgid  Press Del to enter Setup, any other key to skip
 msgstr Del para o Setup, outra tecla para pular
 
@@ -834,6 +870,9 @@ msgstr Categoria {name} removida
 msgid  Removed the feed {name}
 msgstr Feed {name} removido
 
+msgid  Removed the rule {name}
+msgstr Regra {name} removida
+
 msgid  Removed {torrents}
 msgstr Removido: {torrents}
 
@@ -852,11 +891,17 @@ msgstr Retomado: {torrents}
 msgid  Reverse the sort
 msgstr Inverter a ordenação
 
+msgid  RSS download rules
+msgstr Regras de download RSS
+
 msgid  RSS Feeds
 msgstr Feeds RSS
 
 msgid  RSS feeds: read them and download from them
 msgstr Feeds RSS: leia-os e baixe deles
+
+msgid  Rules
+msgstr Regras
 
 msgid  Run
 msgstr Executar
@@ -1047,6 +1092,9 @@ msgstr Esta ajuda
 msgid  Thursday
 msgstr Quinta
 
+msgid  Tick
+msgstr Marcar
+
 msgid  Tier
 msgstr Nível
 
@@ -1161,11 +1209,17 @@ msgstr Fins de semana
 msgid  What it is, for whoever gets it
 msgstr O que é, para quem o receber
 
+msgid  What it takes now
+msgstr O que ela pega agora
+
 msgid  When a download finishes, move it to:
 msgstr Quando um download terminar, mover para:
 
 msgid  When a download finishes, run:
 msgstr Quando um download terminar, executar:
+
+msgid  Words in any case; spaces mean all of them, | means either side
+msgstr Palavras em maiúsculas ou minúsculas; espaços pedem todas, | uma ou outra
 
 msgid  Working
 msgstr Funciona

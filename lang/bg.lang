@@ -49,6 +49,9 @@ msgstr Добави емисия
 msgid  Add on ice (paused)
 msgstr Добави на лед (на пауза)
 
+msgid  Add rule
+msgstr Добави правило
+
 msgid  Add the .torrent files that land in:
 msgstr Добавяй .torrent файловете, които попаднат в:
 
@@ -284,6 +287,9 @@ msgstr Дарено
 msgid  Donating
 msgstr Дарява
 
+msgid  Done
+msgstr Готово
+
 msgid  Donor Card
 msgstr Карта на дарител
 
@@ -299,6 +305,9 @@ msgstr Изтегляне
 msgid  Download
 msgstr Изтегляне
 
+msgid  Download Rules
+msgstr Правила за изтегляне
+
 msgid  Downloaded
 msgstr Изтеглено
 
@@ -311,8 +320,14 @@ msgstr Изтеглянето и споделянето спират до сле
 msgid  Drives
 msgstr Дискове
 
+msgid  Edit
+msgstr Редактирай
+
 msgid  Edit Category
 msgstr Редактиране на категория
+
+msgid  Enabled
+msgstr Включено
 
 msgid  Error
 msgstr Грешка
@@ -548,11 +563,20 @@ msgstr В началото на опашката: {torrents}
 msgid  Moved up in the queue: {torrents}
 msgstr Нагоре в опашката: {torrents}
 
+msgid  Must contain
+msgstr Трябва да съдържа
+
+msgid  Must not contain
+msgstr Не трябва да съдържа
+
 msgid  Name
 msgstr Име
 
 msgid  Name the file or folder to share
 msgstr Посочете файла или папката за споделяне
+
+msgid  New rule
+msgstr Ново правило
 
 msgid  Next
 msgstr Напред
@@ -589,6 +613,9 @@ msgstr Няма случайни числа за връзката
 
 msgid  no room
 msgstr няма място
+
+msgid  No rules yet
+msgstr Все още няма правила
 
 msgid  No torrents here
 msgstr Тук няма торенти
@@ -638,6 +665,9 @@ msgstr Нищо
 msgid  Nothing here
 msgstr Тук няма нищо
 
+msgid  Nothing in the feeds now
+msgstr Сега нищо в емисиите
+
 msgid  Nothing in this feed yet
 msgstr Все още няма нищо в тази емисия
 
@@ -655,6 +685,9 @@ msgstr На лед
 
 msgid  On ice: {torrents}
 msgstr На лед: {torrents}
+
+msgid  On/off
+msgstr Вкл./изкл.
 
 msgid  Only for files
 msgstr Само с файлове
@@ -752,6 +785,9 @@ msgstr Предварително заемане на място
 msgid  Press a to add a feed's address
 msgstr Натиснете a, за да добавите адрес на емисия
 
+msgid  Press a to add a rule
+msgstr Натиснете a, за да добавите правило
+
 msgid  Press Del to enter Setup, any other key to skip
 msgstr Del за Setup, друг клавиш за пропускане
 
@@ -834,6 +870,9 @@ msgstr Категорията {name} е премахната
 msgid  Removed the feed {name}
 msgstr Премахната е емисията {name}
 
+msgid  Removed the rule {name}
+msgstr Премахнато е правилото {name}
+
 msgid  Removed {torrents}
 msgstr Премахнато: {torrents}
 
@@ -852,11 +891,17 @@ msgstr Продължено: {torrents}
 msgid  Reverse the sort
 msgstr Обърни подредбата
 
+msgid  RSS download rules
+msgstr RSS правила за изтегляне
+
 msgid  RSS Feeds
 msgstr RSS емисии
 
 msgid  RSS feeds: read them and download from them
 msgstr RSS емисии: четете ги и изтегляйте от тях
+
+msgid  Rules
+msgstr Правила
 
 msgid  Run
 msgstr Изпълни
@@ -1047,6 +1092,9 @@ msgstr Тази помощ
 msgid  Thursday
 msgstr Четвъртък
 
+msgid  Tick
+msgstr Отметни
+
 msgid  Tier
 msgstr Ниво
 
@@ -1161,11 +1209,17 @@ msgstr Почивни дни
 msgid  What it is, for whoever gets it
 msgstr Какво е, за този, който го получи
 
+msgid  What it takes now
+msgstr Какво взема сега
+
 msgid  When a download finishes, move it to:
 msgstr Когато изтеглянето приключи, премести го в:
 
 msgid  When a download finishes, run:
 msgstr Когато изтеглянето приключи, изпълни:
+
+msgid  Words in any case; spaces mean all of them, | means either side
+msgstr Думи с главни или малки букви; интервалите значат всички, | едната или другата
 
 msgid  Working
 msgstr Работи

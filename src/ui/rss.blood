@@ -38,6 +38,7 @@ pub fn App.rss_key(mut app: App, k: str) {
         "a" | "Ins" => { app.rss_adding = true; app.rss_input = "" }
         "Del" | "d" | "F8" => if app.rss_focus == 0 { app.remove_feed() },
         "F5" | "r" => { app.outbox.push(.RefreshFeeds); app.say(app.t("Reading the feeds again"), false) }
+        "e" | "u" => app.open_rules(),
         "Enter" => if app.rss_focus == 0 { if items > 0 { app.rss_focus = 1; app.rss_item = 0 } } else { app.rss_download() },
         "Down" | "j" => app.rss_move(1),
         "Up" | "k" => app.rss_move(-1),
@@ -224,9 +225,203 @@ pub fn App.draw_rss(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
     let keys = if app.rss_adding {
         app.keys_line(["Enter", "Add feed", "Esc", "Cancel"])
     } else if app.rss_focus == 0 {
-        app.keys_line(["a", "Add feed", "Del", "Remove", "F5", "Refresh", "Tab", "Items", "Esc", "Close"])
+        app.keys_line(["a", "Add feed", "Del", "Remove", "e", "Rules", "F5", "Refresh", "Tab", "Items", "Esc", "Close"])
     } else {
-        app.keys_line(["Enter", "Download", "a", "Add feed", "F5", "Refresh", "Tab", "Feeds", "Esc", "Close"])
+        app.keys_line(["Enter", "Download", "e", "Rules", "F5", "Refresh", "Tab", "Feeds", "Esc", "Close"])
+    }
+    f.render_widget(keys, inner.row(inner.h - 1))
+}
+
+// ---------------------------------------------------------------- rules
+
+// The download rules dialog (e in the RSS dialog): the rules on the left,
+// the chosen one's fields on the right, and under them what it would take
+// from what the feeds say now.
+
+pub const RULE_LABELS: [str; 5] = ["Name", "Must contain", "Must not contain", "Category", "Save path"]
+pub const RULE_FIELDS: u64 = 7
+
+pub fn App.open_rules(mut app: App) {
+    app.dialog = .RssRules
+    app.rule_focus = 0
+    app.rule_field = 0
+    if app.rule_cursor >= app.rules.len() { app.rule_cursor = 0 }
+}
+
+/// Send the rules to the engine (and so to config.toml).
+priv fn App.send_rules(mut app: App) { app.outbox.push(.SetRules(app.rules.clone())) }
+
+priv fn App.rule_text(app: App, field: u64) -> str {
+    let r = app.rules[app.rule_cursor].clone()
+    match field { 0 => r.name, 1 => r.must, 2 => r.must_not, 3 => r.category, _ => r.save_path }
+}
+
+priv fn App.set_rule_text(mut app: App, field: u64, v: str) {
+    let k = app.rule_cursor
+    match field {
+        0 => app.rules[k].name = v.clone(),
+        1 => app.rules[k].must = v.clone(),
+        2 => app.rules[k].must_not = v.clone(),
+        3 => app.rules[k].category = v.clone(),
+        _ => app.rules[k].save_path = v.clone(),
+    }
+}
+
+pub fn App.new_rule(mut app: App) {
+    let name = "${app.t("New rule")} ${app.rules.len() + 1}"
+    app.rules.push(transfusion.rss.Rule { name })
+    app.rule_cursor = app.rules.len() - 1
+    app.rule_focus = 1
+    app.rule_field = 1
+    app.send_rules()
+}
+
+/// Back from the fields to the list: a rule keeps a name.
+priv fn App.leave_rule(mut app: App) {
+    app.rule_focus = 0
+    if app.rule_cursor < app.rules.len() && std.text.trim(app.rules[app.rule_cursor].name) == "" {
+        app.rules[app.rule_cursor].name = "${app.t("New rule")} ${app.rule_cursor + 1}"
+    }
+    app.send_rules()
+}
+
+pub fn App.rules_key(mut app: App, k: str) {
+    let n = app.rules.len()
+    if app.rule_focus == 1 && app.rule_cursor < n {
+        let f = app.rule_field
+        match k {
+            "Esc" | "Enter" => app.leave_rule(),
+            "Tab" | "Down" => app.rule_field = (f + 1) % RULE_FIELDS,
+            "BackTab" | "Up" => app.rule_field = (f + RULE_FIELDS - 1) % RULE_FIELDS,
+            _ => if f >= 5 {
+                if k == " " {
+                    if f == 5 { app.rules[app.rule_cursor].enabled = !app.rules[app.rule_cursor].enabled } else { app.rules[app.rule_cursor].paused = !app.rules[app.rule_cursor].paused }
+                }
+            } else if k == "Backspace" {
+                app.set_rule_text(f, drop_last(app.rule_text(f)))
+            } else if k == "C-U" {
+                app.set_rule_text(f, "")
+            } else if printable(k) || k == " " {
+                let v = app.rule_text(f)
+                v.push(k)
+                app.set_rule_text(f, v)
+            },
+        }
+        return
+    }
+    match k {
+        "Esc" | "q" => { app.dialog = .Rss }
+        "a" | "Ins" => app.new_rule(),
+        "Down" | "j" => if n > 0 { app.rule_cursor = std.num.min(app.rule_cursor + 1, n - 1) },
+        "Up" | "k" => app.rule_cursor = batatui.sub(app.rule_cursor, 1),
+        "Enter" | "Tab" | "Right" | "l" => if n > 0 { app.rule_focus = 1; app.rule_field = 0 },
+        " " => if app.rule_cursor < n {
+            app.rules[app.rule_cursor].enabled = !app.rules[app.rule_cursor].enabled
+            app.send_rules()
+        },
+        "Del" | "d" | "F8" => if app.rule_cursor < n {
+            let gone = app.rules[app.rule_cursor].name.clone()
+            let kept: Vec<transfusion.rss.Rule> = []
+            for i in 0..n { if i != app.rule_cursor { kept.push(app.rules[i].clone()) } }
+            app.rules = kept
+            if app.rule_cursor >= app.rules.len() { app.rule_cursor = batatui.sub(app.rules.len(), 1) }
+            app.say(app.tf("Removed the rule {name}", [("name", gone)]), false)
+            app.send_rules()
+        },
+        _ => {}
+    }
+}
+
+pub fn App.rules_paste(mut app: App, text: str) {
+    if app.rule_focus != 1 || app.rule_cursor >= app.rules.len() || app.rule_field >= 5 { return }
+    let v = app.rule_text(app.rule_field)
+    v.push(text)
+    app.set_rule_text(app.rule_field, v)
+}
+
+pub fn App.rules_mouse(mut app: App, button: u64, x: u64, y: u64) -> batatui.Action {
+    if button != 0 { return .Continue }
+    let la = app.rules_list_area
+    if la.contains(x, y) {
+        if app.rule_focus == 1 { app.leave_rule() }
+        let i = y - la.y
+        if i < app.rules.len() { app.rule_cursor = i }
+    } else if !app.rss_area.contains(x, y) {
+        if app.rule_focus == 1 { app.leave_rule() }
+        app.dialog = .Rss
+    }
+    .Redraw
+}
+
+/// The feed items rule `r` takes now: (feed, title).
+pub fn App.rule_takes(app: App, r: transfusion.rss.Rule) -> Vec<(str, str)> {
+    let out: Vec<(str, str)> = []
+    for f in app.snap.feeds {
+        for it in f.items { if r.wants(it.title) { out.push((if f.title != "" { f.title.clone() } else { f.url.clone() }, it.title.clone())) } }
+    }
+    out
+}
+
+pub fn App.draw_rules(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
+    let box = centered(area, 112, 30)
+    app.rss_area = box
+    app.rules_list_area = batatui.Rect {}
+    let inner = app.dialog_box(mut f, "Download Rules", box)
+    if inner.h < 12 || inner.w < 50 { return }
+    let left_w = std.num.min(30, inner.w / 3)
+    let list_h = inner.h - 2
+    let head = batatui.Style { fg: app.p.info, add: batatui.BOLD }
+    f.render_widget(batatui.span(app.t("Rules"), if app.rule_focus == 0 { bold(app.p.highlight) } else { head }), batatui.rect(inner.x, inner.y, left_w, 1))
+    let la = batatui.rect(inner.x, inner.y + 1, left_w - 1, list_h - 1)
+    app.rules_list_area = la
+    if app.rules.len() == 0 { f.render_widget(app.muted_line("No rules yet"), la) }
+    for k in 0..std.num.min(app.rules.len(), la.h) {
+        let r = app.rules[k].clone()
+        let chosen = k == app.rule_cursor
+        let style = if chosen && app.rule_focus == 0 { batatui.Style { fg: app.p.bg, bg: app.p.highlight, add: batatui.BOLD } } else if chosen { batatui.Style { fg: app.p.text, bg: app.p.surface, add: batatui.BOLD } } else { batatui.fg(if r.enabled { app.p.text } else { app.p.muted }) }
+        let y = batatui.rect(la.x, la.y + k, la.w, 1)
+        f.buffer.paint(y, style)
+        f.render_widget(batatui.span("${if r.enabled { "[x] " } else { "[ ] " }}${fit(r.name, batatui.sub(la.w, 4))}", style), y)
+    }
+    for r in 0..list_h { f.render_widget(batatui.span("│", batatui.fg(app.p.border)), batatui.rect(inner.x + left_w - 1, inner.y + r, 1, 1)) }
+    let rx = inner.x + left_w + 1
+    let rw = batatui.sub(inner.w, left_w + 1)
+    if app.rule_cursor >= app.rules.len() {
+        f.render_widget(app.muted_line("Press a to add a rule"), batatui.rect(rx, inner.y + 1, rw, 1))
+    } else {
+        let r = app.rules[app.rule_cursor].clone()
+        let at: u64 = 0
+        for l in RULE_LABELS { at = std.num.max(at, batatui.width(app.t(l)) + 2) }
+        let editing = app.rule_focus == 1
+        for k in 0..5 {
+            let y = batatui.rect(rx, inner.y + k, rw, 1)
+            f.render_widget(batatui.span(app.t(RULE_LABELS[k]), if editing && app.rule_field == k { bold(app.p.highlight) } else { batatui.fg(app.p.info) }), y)
+            app.input(mut f, batatui.rect(rx + at, y.y, batatui.sub(rw, at), 1), app.rule_text(k), if k == 4 { "The default folder" } else { "" }, editing && app.rule_field == k)
+        }
+        f.render_widget(app.checkbox(r.enabled, "Enabled", editing && app.rule_field == 5), batatui.rect(rx, inner.y + 5, rw, 1))
+        f.render_widget(app.checkbox(r.paused, "Add on ice (paused)", editing && app.rule_field == 6), batatui.rect(rx, inner.y + 6, rw, 1))
+        f.render_widget(batatui.span(fit(app.t("Words in any case; spaces mean all of them, | means either side"), rw), batatui.fg(app.p.muted)), batatui.rect(rx, inner.y + 7, rw, 1))
+        // What it takes now.
+        let takes = app.rule_takes(r)
+        f.render_widget(batatui.rich([
+            batatui.span(app.t("What it takes now"), head),
+            batatui.span(" ${takes.len()}", batatui.fg(app.p.muted)),
+        ]), batatui.rect(rx, inner.y + 9, rw, 1))
+        let room = batatui.sub(list_h, 10)
+        if takes.len() == 0 { f.render_widget(batatui.span(app.t("Nothing in the feeds now"), batatui.fg(app.p.muted)), batatui.rect(rx, inner.y + 10, rw, 1)) }
+        for k in 0..std.num.min(takes.len(), room) {
+            let (feed, title) = takes[k].clone()
+            let tw = batatui.sub(rw, std.num.min(batatui.width(feed), rw / 3) + 2)
+            f.render_widget(batatui.rich([
+                batatui.span(pad_right(fit(title, tw), tw + 2), batatui.fg(app.p.text)),
+                batatui.span(fit(feed, rw / 3), batatui.fg(app.p.muted)),
+            ]), batatui.rect(rx, inner.y + 10 + k, rw, 1))
+        }
+    }
+    let keys = if app.rule_focus == 1 {
+        app.keys_line(["Tab", "Next", "Space", "Tick", "Enter", "Done"])
+    } else {
+        app.keys_line(["a", "Add rule", "Enter", "Edit", "Space", "On/off", "Del", "Remove", "Esc", "Back"])
     }
     f.render_widget(keys, inner.row(inner.h - 1))
 }

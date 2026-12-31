@@ -49,6 +49,9 @@ msgstr Lägg till flöde
 msgid  Add on ice (paused)
 msgstr Lägg till på is (pausad)
 
+msgid  Add rule
+msgstr Lägg till regel
+
 msgid  Add the .torrent files that land in:
 msgstr Lägg till .torrent-filerna som hamnar i:
 
@@ -284,6 +287,9 @@ msgstr Givet
 msgid  Donating
 msgstr Ger
 
+msgid  Done
+msgstr Klar
+
 msgid  Donor Card
 msgstr Givarkort
 
@@ -299,6 +305,9 @@ msgstr Ned
 msgid  Download
 msgstr Nedladdning
 
+msgid  Download Rules
+msgstr Nedladdningsregler
+
 msgid  Downloaded
 msgstr Nedladdad
 
@@ -311,8 +320,14 @@ msgstr Nedladdning och delning stannar till nästa start.
 msgid  Drives
 msgstr Enheter
 
+msgid  Edit
+msgstr Redigera
+
 msgid  Edit Category
 msgstr Redigera kategori
+
+msgid  Enabled
+msgstr Aktiverad
 
 msgid  Error
 msgstr Fel
@@ -548,11 +563,20 @@ msgstr Flyttade först i kön: {torrents}
 msgid  Moved up in the queue: {torrents}
 msgstr Flyttade upp i kön: {torrents}
 
+msgid  Must contain
+msgstr Måste innehålla
+
+msgid  Must not contain
+msgstr Får inte innehålla
+
 msgid  Name
 msgstr Namn
 
 msgid  Name the file or folder to share
 msgstr Ange filen eller mappen som ska delas
+
+msgid  New rule
+msgstr Ny regel
 
 msgid  Next
 msgstr Nästa
@@ -589,6 +613,9 @@ msgstr Inga slumptal till länken
 
 msgid  no room
 msgstr inget utrymme
+
+msgid  No rules yet
+msgstr Inga regler än
 
 msgid  No torrents here
 msgstr Inga torrenter här
@@ -638,6 +665,9 @@ msgstr Ingenting
 msgid  Nothing here
 msgstr Ingenting här
 
+msgid  Nothing in the feeds now
+msgstr Inget i flödena nu
+
 msgid  Nothing in this feed yet
 msgstr Inget i det här flödet än
 
@@ -655,6 +685,9 @@ msgstr På is
 
 msgid  On ice: {torrents}
 msgstr På is: {torrents}
+
+msgid  On/off
+msgstr På/av
 
 msgid  Only for files
 msgstr Bara för filer
@@ -752,6 +785,9 @@ msgstr Förallokera filer
 msgid  Press a to add a feed's address
 msgstr Tryck a för att lägga till ett flödes adress
 
+msgid  Press a to add a rule
+msgstr Tryck a för att lägga till en regel
+
 msgid  Press Del to enter Setup, any other key to skip
 msgstr Del för Setup, annan tangent för att hoppa över
 
@@ -834,6 +870,9 @@ msgstr Tog bort kategorin {name}
 msgid  Removed the feed {name}
 msgstr Tog bort flödet {name}
 
+msgid  Removed the rule {name}
+msgstr Tog bort regeln {name}
+
 msgid  Removed {torrents}
 msgstr Tog bort {torrents}
 
@@ -852,11 +891,17 @@ msgstr Återupptog {torrents}
 msgid  Reverse the sort
 msgstr Vänd sorteringen
 
+msgid  RSS download rules
+msgstr RSS-nedladdningsregler
+
 msgid  RSS Feeds
 msgstr RSS-flöden
 
 msgid  RSS feeds: read them and download from them
 msgstr RSS-flöden: läs dem och ladda ner från dem
+
+msgid  Rules
+msgstr Regler
 
 msgid  Run
 msgstr Kör
@@ -1047,6 +1092,9 @@ msgstr Den här hjälpen
 msgid  Thursday
 msgstr Torsdag
 
+msgid  Tick
+msgstr Kryssa
+
 msgid  Tier
 msgstr Nivå
 
@@ -1161,11 +1209,17 @@ msgstr Helger
 msgid  What it is, for whoever gets it
 msgstr Vad det är, för den som får det
 
+msgid  What it takes now
+msgstr Vad den tar nu
+
 msgid  When a download finishes, move it to:
 msgstr När en nedladdning är klar, flytta den till:
 
 msgid  When a download finishes, run:
 msgstr När en nedladdning är klar, kör:
+
+msgid  Words in any case; spaces mean all of them, | means either side
+msgstr Ord i valfritt skiftläge; mellanslag betyder alla, | det ena eller andra
 
 msgid  Working
 msgstr Fungerar
