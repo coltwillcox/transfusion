@@ -1895,3 +1895,33 @@ test "F11's Toolbar row: with labels, icons only, or off; kept in the settings" 
     let _ = back.app.apply_settings(transfusion.config.Settings { toolbar: "off" })
     assert back.app.toolbar_mode == 2
 }
+
+test "a menu: the theme's background, and the entry under the pointer lit; motion elsewhere does nothing" {
+    let r = transfusion.Runner.new()
+    let _ = frame_of(mut r, 150, 42)
+    let ta = r.app.table_area
+    let before = r.app.selected
+    // Motion with no menu open: nothing.
+    assert r.app.mouse(35, ta.x + 10, ta.y + 3, false) == .Continue
+    assert r.app.selected == before
+    let _ = r.handle(.Mouse { button: 2, x: ta.x + 10, y: ta.y + 2, released: false })
+    let f = frame_of(mut r, 150, 42)
+    let a = r.app.menu_area
+    assert style_at(f, a.x + a.w - 3, a.y + 2).bg == r.app.p.bg
+    // Hovering the third entry (Recheck) lights it, cursor and all.
+    let _ = r.handle(.Mouse { button: 35, x: a.x + 3, y: a.y + 3, released: false })
+    assert r.app.dialog == .Menu && r.app.menu_cursor == 2
+    let g = frame_of(mut r, 150, 42)
+    assert style_at(g, a.x + 3, a.y + 3).bg == r.app.p.highlight && style_at(g, a.x + 3, a.y + 2).bg == r.app.p.bg
+    // A separator, the border and outside: the light stays; the menu too.
+    let sep: u64 = 5
+    assert r.app.menu_items[sep].separator
+    for (x, y) in [(a.x + 3, a.y + 1 + sep), (a.x + 3, a.y), (a.x + a.w + 5, a.y + 3)] {
+        let _ = r.handle(.Mouse { button: 35, x, y, released: false })
+        assert r.app.dialog == .Menu && r.app.menu_cursor == 2
+    }
+    // Only a menu asks for motion.
+    assert r.wants_motion()
+    press(mut r, ["\x1b"])
+    assert !r.wants_motion()
+}

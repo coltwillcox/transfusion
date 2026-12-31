@@ -342,6 +342,8 @@ priv fn ui_loop(mut r: Runner, jobs: std.sync.Channel<transfusion.engine.Job>, a
 
 impl batatui.Application for Runner {
     fn wants_mouse(r: Runner) -> bool { true }
+    /// Motion only while a menu is open, for its hover.
+    fn wants_motion(r: Runner) -> bool { r.app.dialog == .Menu }
     fn tick_interval(r: Runner, fallback: i32) -> i32 { TICK_MS.to_i32() }
     fn view(mut r: Runner, mut frame: batatui.Frame, now: std.time.Timestamp) {
         r.app.draw(mut frame)

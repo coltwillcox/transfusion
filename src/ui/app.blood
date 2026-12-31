@@ -2099,6 +2099,8 @@ pub fn App.mouse(mut app: App, button: u64, x: u64, y: u64, released: bool) -> b
     if released { return .Continue }
     if app.post_on { app.post_key(""); return .Redraw }
     if app.dialog == .Menu { return app.menu_mouse(button, x, y) }
+    // Motion (a menu's hover; a drag) means nothing elsewhere.
+    if button >= 32 && button < 64 { return .Continue }
     if app.dialog == .Palette { return app.palette_mouse(button, x, y) }
     if app.dialog == .Options { return app.options_mouse(button, x, y) }
     if app.dialog == .Browse { return app.browse_mouse(button, x, y) }

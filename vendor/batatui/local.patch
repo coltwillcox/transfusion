@@ -42,7 +42,7 @@ diff -ruN a/src/event.blood b/src/event.blood
              return decode_events(input)
          }
      }
-@@ -62,6 +65,14 @@
+@@ -62,12 +65,23 @@
      assert events[4] is .Mouse { x: 3, y: 5, .. }
      assert events[5] is .Paste("q")
  }
@@ -57,7 +57,16 @@ diff -ruN a/src/event.blood b/src/event.blood
  
  @derive(Copy, Eq)
  pub enum Action { Continue, Redraw, Quit }
-@@ -89,14 +100,33 @@
+ pub trait Application {
+     fn take_history(mut app: Self) -> Vec<str> { [] }
+     fn wants_mouse(app: Self) -> bool { false }
++    /// Pointer motion with no button held, for hover effects; asked on each
++    /// draw, so an app can want it only while something hoverable shows.
++    fn wants_motion(app: Self) -> bool { false }
+     fn tick_interval(app: Self, fallback: i32) -> i32 { fallback }
+     fn view(mut app: Self, mut frame: Frame, now: std.time.Timestamp)
+     fn on_event(mut app: Self, event: Event, area: Rect) -> Action
+@@ -89,14 +103,34 @@
      if o.focus { modes.push("\x1b[?1004$code") }
      modes
  }
@@ -75,6 +84,7 @@ diff -ruN a/src/event.blood b/src/event.blood
 +    leave: str,
 +    t: Terminal,
 +    tracking: bool,
++    motion: bool = false,
 +    screen: Rect = Rect {},
 +    redraw: bool = true,
 +}
@@ -98,7 +108,7 @@ diff -ruN a/src/event.blood b/src/event.blood
      let enter = "\x1b[?25l"
      let leave = "\x1b[0m\x1b[?25h"
      match opts.viewport {
-@@ -113,53 +143,85 @@
+@@ -113,53 +147,93 @@
          .Fixed(_) => {}
      }
      leave.push(terminal_modes(opts,false))
@@ -149,6 +159,7 @@ diff -ruN a/src/event.blood b/src/event.blood
 +
 +/// Give the terminal back as it was.
 +pub fn Screen.close(s: Screen) needs { std.sys.Tty, std.sys.Stdio } {
++    if s.motion { std.sys.Stdio.write_out("\x1b[?1003l") ?? () }
 +    if s.tracking && !s.opts.mouse { std.sys.Stdio.write_out("\x1b[?1003l\x1b[?1006l") ?? () }
 +    std.sys.Stdio.write_out(s.leave) ?? ()
 +    let fd = std.os.from_raw(0)
@@ -177,6 +188,13 @@ diff -ruN a/src/event.blood b/src/event.blood
 +        s.tracking = wanted
 +        let code = if s.tracking { "h" } else { "l" }
 +        std.sys.Stdio.write_out("\x1b[?1003$code\x1b[?1006$code")?
++    }
++    // Motion on top of button tracking, or back to it (1003 off turns all
++    // off). Tracking asked by `wants_mouse` alone is 1003 already.
++    let moving = s.opts.mouse && app.wants_motion()
++    if s.motion != moving {
++        s.motion = moving
++        std.sys.Stdio.write_out(if moving { "\x1b[?1003h" } else { "\x1b[?1003l\x1b[?1002h" })?
 +    }
 +    if !s.redraw { return .Continue }
 +    if s.opts.viewport is .Inline(height) {

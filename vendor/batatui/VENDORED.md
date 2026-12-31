@@ -21,6 +21,10 @@ exist only here; upstream has none of them:
 - Alt keys (`src/event.blood`): ESC and a printable key that come in the
   same read are one key, `"\x1bQ"` for Alt+Shift+Q, as terminals send Alt;
   upstream gives Esc and then the key.
+- Hover (`src/event.blood`): `Application.wants_motion`, asked on each
+  draw, adds any-motion reports (1003) on top of button tracking while it
+  is true, and goes back to 1002 after; upstream has motion only through
+  `wants_mouse` with `mouse` off. Transfusion wants it while a menu is open.
 - Demos left out: the gallery, examples, theme, apps and `main` (`EXCLUDE`).
   The four widget examples in `src/widgets/` and their helpers are removed,
   `logo` moved into `mascot.blood` (the public `BatatuiLogo` needs it), and the

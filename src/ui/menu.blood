@@ -77,6 +77,16 @@ pub fn App.menu_key(mut app: App, k: str) -> batatui.Action {
 pub fn App.menu_mouse(mut app: App, button: u64, x: u64, y: u64) -> batatui.Action {
     if button == 64 || button == 65 { app.menu_step(if button == 64 { -1 } else { 1 }); return .Redraw }
     let a = app.menu_area
+    // Motion: the entry under the pointer lights up.
+    if button >= 32 && button < 64 {
+        if !a.contains(x, y) || y == a.y || y + 1 >= a.y + a.h { return .Continue }
+        let k = y - a.y - 1
+        if k >= app.menu_items.len() || k == app.menu_cursor { return .Continue }
+        let it = app.menu_items[k].clone()
+        if it.separator || !it.enabled { return .Continue }
+        app.menu_cursor = k
+        return .Redraw
+    }
     if a.contains(x, y) {
         if button != 0 { return .Redraw }
         if y > a.y && y < a.y + a.h - 1 { return app.menu_run(y - a.y - 1) }
@@ -104,27 +114,27 @@ pub fn App.draw_menu(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
     let box = batatui.rect(x, y, w, h)
     app.menu_area = box
     f.buffer.clear(box)
-    f.buffer.paint(box, batatui.Style { fg: app.p.text, bg: app.p.surface })
-    let block = batatui.Block { title: if title == "" { "" } else { " $title " }, kind: .Rounded, border_style: batatui.Style { fg: app.p.accent, bg: app.p.surface }, title_style: batatui.Style { fg: app.p.highlight, bg: app.p.surface, add: batatui.BOLD } }
+    f.buffer.paint(box, batatui.Style { fg: app.p.text, bg: app.back() })
+    let block = batatui.Block { title: if title == "" { "" } else { " $title " }, kind: .Rounded, border_style: batatui.Style { fg: app.p.accent, bg: app.back() }, title_style: batatui.Style { fg: app.p.highlight, bg: app.back(), add: batatui.BOLD } }
     let inner = block.inner(box)
     f.render_widget(block, box)
     for k in 0..std.num.min(app.menu_items.len(), inner.h) {
         let it = app.menu_items[k].clone()
         let row = inner.row(k)
         if it.separator {
-            f.render_widget(batatui.span(batatui.repeat("─", row.w), batatui.Style { fg: app.p.border, bg: app.p.surface }), row)
+            f.render_widget(batatui.span(batatui.repeat("─", row.w), batatui.Style { fg: app.p.border, bg: app.back() }), row)
             continue
         }
         let chosen = k == app.menu_cursor
-        let base = if chosen { batatui.Style { fg: app.p.bg, bg: app.p.highlight, add: batatui.BOLD } } else if it.enabled { batatui.Style { fg: app.p.text, bg: app.p.surface } } else { batatui.Style { fg: app.p.muted, bg: app.p.surface } }
+        let base = if chosen { batatui.Style { fg: app.p.bg, bg: app.p.highlight, add: batatui.BOLD } } else if it.enabled { batatui.Style { fg: app.p.text, bg: app.back() } } else { batatui.Style { fg: app.p.muted, bg: app.back() } }
         f.buffer.paint(row, base)
         let tick = match it.checked { .Some(true) => "✓ ", .Some(false) => "  ", .None => "  " }
         let label = app.t(it.label)
         let room = batatui.sub(row.w, 3 + hint_w + 2)
         f.render_widget(batatui.rich([
-            batatui.span(" $tick", if chosen { base } else { batatui.Style { fg: app.p.accent, bg: app.p.surface, add: batatui.BOLD } }),
+            batatui.span(" $tick", if chosen { base } else { batatui.Style { fg: app.p.accent, bg: app.back(), add: batatui.BOLD } }),
             batatui.span(pad_right(fit(label, room), room + 1), base),
-            batatui.span("${pad_left(it.hint, hint_w)} ", if chosen { base } else { batatui.Style { fg: app.p.muted, bg: app.p.surface } }),
+            batatui.span("${pad_left(it.hint, hint_w)} ", if chosen { base } else { batatui.Style { fg: app.p.muted, bg: app.back() } }),
         ]), row)
     }
 }
