@@ -8,6 +8,8 @@ All notable changes to Transfusion will be documented in this file.
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-31
+
 ### ✨ Added
 - 🤖 **RSS download rules** (e in the RSS dialog) - a feed item whose title a rule takes is added by itself, once, with the rule's category, folder and start-paused box; what was added is remembered across runs (`rss-taken.txt` beside the torrents' state, the newest 5000). Must contain and Must not contain are words in any case: spaces mean all of them, `|` means either side, and an empty Must contain takes every title. The dialog lists the rules and the chosen one's fields, with what it takes from the feeds now; a new or changed rule looks at what the feeds said last at once. At most ten items are added from one read of a feed. Rules are kept as `[[rss.rules]]` in `config.toml`
 - 🔗 **Torrents from URLs** - an http or https URL in the Add dialog (or pasted, or an RSS item's .torrent link) is fetched on the worker tasks, through redirects, up to 10 MiB, and added as if read from disk, its category and folder kept; the same URL twice at once is fetched once. One that cannot be fetched, or is not a torrent, is an error row saying why. Before, such a URL only said "torrent URLs come later"
@@ -195,7 +197,8 @@ Released again, with no changes to the program.
 - 📄 **`transfusion info`** describes a .torrent file, and **`transfusion check`** hashes its data on every core and says what is there
 - 📦 **Release binaries** for Linux, macOS and Windows, built when a tag is pushed
 
-[Unreleased]: https://github.com/coltwillcox/transfusion/compare/v0.8.4...HEAD
+[Unreleased]: https://github.com/coltwillcox/transfusion/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/coltwillcox/transfusion/compare/v0.8.4...v0.9.0
 [0.8.4]: https://github.com/coltwillcox/transfusion/compare/v0.8.3...v0.8.4
 [0.8.3]: https://github.com/coltwillcox/transfusion/compare/v0.8.2...v0.8.3
 [0.8.2]: https://github.com/coltwillcox/transfusion/compare/v0.8.1...v0.8.2
