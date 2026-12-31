@@ -3,7 +3,7 @@ namespace transfusion
 test "a desktop entry runs the program in a terminal with the link" {
     let e = desktop_entry("/opt/tfx/transfusion")
     assert e.contains("Exec=\"/opt/tfx/transfusion\" %u\n")
-    assert e.contains("Terminal=true\n")
+    assert e.contains("Terminal=true\n") && e.contains("Icon=transfusion\n")
     assert e.contains("MimeType=x-scheme-handler/magnet;application/x-bittorrent;\n")
     for t in LINK_TYPES { assert e.contains(t) }
     // Quoted as the desktop entry spec asks.
@@ -34,6 +34,13 @@ test "unregistering takes our lines out of mimeapps.list and leaves the rest" {
     assert without_ours(text) == "[Default Applications]\ntext/html=firefox.desktop\n\n[Added Associations]\nx-scheme-handler/magnet=other.desktop;\n"
     assert without_ours("a=b") == "a=b"
     assert without_ours("") == ""
+}
+
+test "the icon put in is images/icon.svg" {
+    provide { std.sys.Host, std.sys.FsSys } {
+        assert std.bytes.to_str(std.sys.Fs.read("images/icon.svg")?)? == ICON_SVG
+        assert ICON_SVG.starts_with("<svg ")
+    }
 }
 
 test "the program finds its own path, whole and there" {

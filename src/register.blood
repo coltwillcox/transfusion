@@ -11,6 +11,28 @@ namespace transfusion
 /// The desktop entry's file name, as xdg-mime names it.
 pub const DESKTOP_FILE: str = "transfusion.desktop"
 
+/// The icon the desktop entry names, put in this user's icon theme folder.
+/// The same as images/icon.svg (a test sees to it), kept in the program so
+/// one copied alone still has it.
+pub const ICON_NAME: str = "transfusion"
+pub const ICON_SVG: str = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" width=\"256\" height=\"256\">
+  <defs>
+    <linearGradient id=\"bg\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">
+      <stop offset=\"0\" stop-color=\"#2a1a48\"/>
+      <stop offset=\"1\" stop-color=\"#140b26\"/>
+    </linearGradient>
+    <linearGradient id=\"blood\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">
+      <stop offset=\"0\" stop-color=\"#ff3d81\"/>
+      <stop offset=\"1\" stop-color=\"#b0002a\"/>
+    </linearGradient>
+  </defs>
+  <rect x=\"8\" y=\"8\" width=\"240\" height=\"240\" rx=\"52\" fill=\"url(#bg)\"/>
+  <path d=\"M128 28 C128 28 52 116 52 160 A76 76 0 0 0 204 160 C204 116 128 28 128 28 Z\" fill=\"url(#blood)\"/>
+  <path d=\"M90 128 C84 142 82 152 84 166\" fill=\"none\" stroke=\"#ffffff\" stroke-opacity=\"0.55\" stroke-width=\"12\" stroke-linecap=\"round\"/>
+  <polyline points=\"24,176 92,176 108,150 128,206 146,132 162,176 232,176\" fill=\"none\" stroke=\"#7af0ff\" stroke-width=\"12\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>
+</svg>
+"
+
 /// The MIME types it opens: magnet links and .torrent files.
 pub const LINK_TYPES: [str; 2] = ["x-scheme-handler/magnet", "application/x-bittorrent"]
 
@@ -31,6 +53,7 @@ Name=Transfusion
 GenericName=BitTorrent Client
 Comment=Download and share files over BitTorrent
 Exec=${desktop_quote(exe)} %u
+Icon=$ICON_NAME
 Terminal=true
 Categories=Network;FileTransfer;P2P;
 MimeType=x-scheme-handler/magnet;application/x-bittorrent;
@@ -76,17 +99,37 @@ pub fn win_register_calls(exe: str) -> Vec<Vec<str>> {
     ]
 }
 
-/// The folder desktop entries of this user go in: $XDG_DATA_HOME, else
-/// ~/.local/share, then "applications"; empty if neither is known.
-pub fn applications_dir() -> str needs { std.sys.Env } {
-    let data = match std.sys.Env.var_non_empty("XDG_DATA_HOME") {
+/// This user's data folder: $XDG_DATA_HOME, else ~/.local/share; empty if
+/// neither is known.
+pub fn data_dir() -> str needs { std.sys.Env } {
+    match std.sys.Env.var_non_empty("XDG_DATA_HOME") {
         .Some(d) => d,
         .None => match std.sys.home_dir_for(.Posix) {
             .Some(h) => std.path.join_in(.Posix, h, ".local/share"),
-            .None => return "",
+            .None => "",
         },
     }
+}
+
+/// The folder desktop entries of this user go in; empty if unknown.
+pub fn applications_dir() -> str needs { std.sys.Env } {
+    let data = data_dir()
+    if data == "" { return "" }
     std.path.join_in(.Posix, data, "applications")
+}
+
+/// Where the icon goes in: the hicolor theme's scalable apps, which every
+/// desktop looks in; empty if unknown.
+pub fn icon_dir() -> str needs { std.sys.Env } {
+    let data = data_dir()
+    if data == "" { return "" }
+    std.path.join_in(.Posix, data, "icons/hicolor/scalable/apps")
+}
+
+/// Put the icon in; false if it could not be.
+priv fn write_icon(dir: str) -> bool needs { std.sys.Fs } {
+    let file = std.path.join_in(.Posix, dir, "$ICON_NAME.svg")
+    try { std.sys.Fs.make_dir_all(dir)?; std.sys.Fs.write_atomic(file, std.bytes.of_str(ICON_SVG))?; true } catch { std.sys.IoError { .. } => false }
 }
 
 /// This program's own path, whole: as the system tells it, else the
@@ -184,8 +227,10 @@ pub fn run_register(undo: bool) -> (str, u8) needs { std.sys.Fs, std.sys.FsSys, 
     let dir = applications_dir()
     if dir == "" { return ("no home folder to put a desktop entry in", 1) }
     let file = std.path.join_in(.Posix, dir, DESKTOP_FILE)
+    let icons = icon_dir()
     if undo {
         std.sys.Fs.remove(file) ?? ()
+        std.sys.Fs.remove(std.path.join_in(.Posix, icons, "$ICON_NAME.svg")) ?? ()
         let _ = run_tool("update-desktop-database", [dir.clone()])
         let cfg = std.sys.config_dir_for(.Posix) ?? ""
         if cfg != "" { drop_ours(std.path.join_in(.Posix, cfg, "mimeapps.list")) }
@@ -195,6 +240,8 @@ pub fn run_register(undo: bool) -> (str, u8) needs { std.sys.Fs, std.sys.FsSys, 
     if exe == "" { return ("could not tell where this program is", 1) }
     let wrote = try { std.sys.Fs.make_dir_all(dir)?; std.sys.Fs.write_atomic(file, std.bytes.of_str(desktop_entry(exe)))?; true } catch { std.sys.IoError { .. } => false }
     if !wrote { return ("could not write $file", 1) }
+    // Without it the entry still works, with the desktop's own icon.
+    let iconed = write_icon(icons)
     let _ = run_tool("update-desktop-database", [dir.clone()])
     // xdg-mime writes mimeapps.list there, and fails quietly (status 0)
     // if the folder is missing.
@@ -208,7 +255,8 @@ pub fn run_register(undo: bool) -> (str, u8) needs { std.sys.Fs, std.sys.FsSys, 
     if code != 0 || std.text.trim(now) != DESKTOP_FILE {
         return ("Wrote $file, but xdg-mime did not make it the default (${std.text.trim(said)}); choose Transfusion for magnet links in your desktop's settings", 1)
     }
-    ("Magnet links and .torrent files now open with $exe, in a terminal (desktop entry: $file)", 0)
+    let no_icon = if iconed { "" } else { "; its icon could not be put in $icons" }
+    ("Magnet links and .torrent files now open with $exe, in a terminal (desktop entry: $file$no_icon)", 0)
 }
 
 priv fn win_register(undo: bool) -> (str, u8) needs { std.sys.Fs, std.sys.FsSys, std.sys.Env, std.sys.Process } {

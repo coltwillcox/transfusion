@@ -8,6 +8,9 @@ All notable changes to Transfusion will be documented in this file.
 
 ## [Unreleased]
 
+### ✨ Added
+- 🩸 **An icon for the Linux desktop entry** - `transfusion register` also puts the icon (images/icon.svg, kept in the program) in the user's `icons/hicolor/scalable/apps`, and the entry names it, so "Open with" lists and app menus show it; `unregister` takes it away. A test keeps the two copies the same
+
 ## [0.13.0] - 2026-12-31
 
 ### ✨ Added

@@ -2,6 +2,8 @@
 # Rebuild images/transfusion.ico, the Windows icon package.blood names, and
 # images/transfusion.icns, the macOS app's, from images/icon-small.svg (16 to
 # 32 pixels) and images/icon.svg (48 and up). Each size is stored as a PNG.
+# images/icon.svg is also in src/register.blood (ICON_SVG), for Linux
+# desktops; a test fails until it is the same there.
 # Needs rsvg-convert and python3.
 set -eu
 root=$(cd "$(dirname "$0")/.." && pwd)
