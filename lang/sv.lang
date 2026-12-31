@@ -497,6 +497,9 @@ msgstr Hög
 msgid  HIGH SCORES
 msgstr REKORD
 
+msgid  Icons only
+msgstr Bara ikoner
+
 msgid  In Content: file priority up, down, skip
 msgstr I Innehåll: filprioritet upp, ned, hoppa över
 
@@ -1193,6 +1196,9 @@ msgstr För stor för en .torrent-fil
 
 msgid  Took the tag {name} off {torrents}
 msgstr Tog bort taggen {name} från {torrents}
+
+msgid  Toolbar
+msgstr Verktygsfält
 
 msgid  Torrent Speed Limits
 msgstr Hastighetsgränser för torrent

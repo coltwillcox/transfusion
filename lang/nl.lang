@@ -497,6 +497,9 @@ msgstr Hoog
 msgid  HIGH SCORES
 msgstr RECORDS
 
+msgid  Icons only
+msgstr Alleen pictogrammen
+
 msgid  In Content: file priority up, down, skip
 msgstr In Inhoud: bestandsprioriteit omhoog, omlaag, overslaan
 
@@ -1193,6 +1196,9 @@ msgstr Te groot voor een .torrent-bestand
 
 msgid  Took the tag {name} off {torrents}
 msgstr Label {name} gehaald van: {torrents}
+
+msgid  Toolbar
+msgstr Werkbalk
 
 msgid  Torrent Speed Limits
 msgstr Snelheidslimieten van torrent

@@ -216,7 +216,7 @@ its folder, or remove it with F8; its torrents' files stay where they are.
 .TP
 .B F11
 Options: theme, background, progress as blood bags or plain bars, key
-hints, the startup screen (a BIOS\-style POST, off by default; any key
+hints, the toolbar (with labels, icons only, or off), the startup screen (a BIOS\-style POST, off by default; any key
 skips it, Del opens Options), asking before removing and before quitting, language, queueing
 and preallocating files.
 .TP
@@ -230,7 +230,13 @@ limits are on) and RSS. A click does what the button's key does; the
 ones that act on torrents are dimmed when none is selected. A narrow
 window shows icons only, then fewer buttons; the speeds always stay.
 The key hints in the status bar are buttons too: a click on one does
-what its key does.
+what its key does. F11's Toolbar row shows the buttons with labels,
+icons only, or not at all
+.RB ( toolbar
+under
+.B [ui]
+in
+.IR config.toml ).
 .TP
 .BR Menu ", " Shift+F10 ", or a right\-click on a transfer"
 Its menu: resume, pause, recheck, remove (with files too), category and

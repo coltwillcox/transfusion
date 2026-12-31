@@ -17,6 +17,10 @@ pub const TOOL_BUTTONS: [str; 24] = [
     "RSS", "≋", "R",
 ]
 
+/// The toolbar's modes as F11 says them, and as config.toml does.
+pub const TOOLBAR_MODES: [str; 3] = ["On", "Icons only", "Off"]
+pub const TOOLBAR_KEYS: [str; 3] = ["on", "icons", "off"]
+
 /// A button where it was drawn.
 pub struct ToolSpot {
     pub x: u64,
@@ -31,7 +35,9 @@ pub fn App.toolbar(app: App, x: u64, room: u64) -> Vec<(str, batatui.Style, Tool
     let n = TOOL_BUTTONS.len() / 3
     let have = app.targets().len() > 0
     let alt = app.snap.totals.alt_speed
+    if app.toolbar_mode == 2 { return [] }
     for labels in [true, false] {
+        if labels && app.toolbar_mode == 1 { continue }
         let out: Vec<(str, batatui.Style, ToolSpot)> = []
         let at = x
         for k in 0..n {

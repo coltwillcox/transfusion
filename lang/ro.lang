@@ -498,6 +498,9 @@ msgstr Mare
 msgid  HIGH SCORES
 msgstr RECORDURI
 
+msgid  Icons only
+msgstr Doar pictograme
+
 msgid  In Content: file priority up, down, skip
 msgstr În Conținut: prioritatea fișierului sus, jos, omite
 
@@ -1195,6 +1198,9 @@ msgstr Prea mare pentru un fișier .torrent
 
 msgid  Took the tag {name} off {torrents}
 msgstr Eticheta {name} scoasă de pe: {torrents}
+
+msgid  Toolbar
+msgstr Bară de instrumente
 
 msgid  Torrent Speed Limits
 msgstr Limite de viteză ale torrentului

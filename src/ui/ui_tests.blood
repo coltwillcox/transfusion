@@ -571,7 +571,7 @@ test "F11 options change in place: the theme repaints at once" {
 
 test "options keep the terminal background, hide hints and skip the remove question" {
     let r = transfusion.Runner.new()
-    press(mut r, ["\x1b[23~", "j", " ", "j", "j", "\r", "j", "j", "l"])
+    press(mut r, ["\x1b[23~", "j", " ", "j", "j", "\r", "j", "j", "j", "l"])
     assert !r.app.paint_bg
     assert !r.app.show_hints
     assert !r.app.confirm_remove
@@ -1225,8 +1225,8 @@ test "quitting asks first, unless Options says not to, and that is kept" {
     assert r.handle(.Key("Q")) == batatui.Action.Quit
     // Off in Options: q quits at once.
     r.app.dialog = .None
-    r.app.change_option(6, 1)
-    assert !r.app.confirm_quit && r.app.option_value(6) == "Quit at once"
+    r.app.change_option(7, 1)
+    assert !r.app.confirm_quit && r.app.option_value(7) == "Quit at once"
     assert r.handle(.Key("q")) == batatui.Action.Quit
     assert !r.app.settings().confirm_quit
     let app = transfusion.ui.App.new()
@@ -1873,4 +1873,25 @@ test "a click on a status bar hint runs its key" {
     assert r.app.notice == "On ice: 1 torrent"
     let _ = frame_of(mut r, 200, 40)
     assert r.app.hint_spots.len() == 0
+}
+
+test "F11's Toolbar row: with labels, icons only, or off; kept in the settings" {
+    let r = transfusion.Runner.new()
+    assert r.app.option_value(TOOLBAR_ROW) == "On" && r.app.settings().toolbar == "on"
+    r.app.change_option(TOOLBAR_ROW, 1)
+    assert r.app.option_value(TOOLBAR_ROW) == "Icons only" && r.app.settings().toolbar == "icons"
+    let s = screen(mut r, 160, 40)
+    assert r.app.tool_spots.len() == 8 && !s[0..std.text.find(s, "\n") ?? s.len()].contains("Pause")
+    r.app.change_option(TOOLBAR_ROW, 1)
+    let _ = frame_of(mut r, 160, 40)
+    assert r.app.option_value(TOOLBAR_ROW) == "Off" && r.app.tool_spots.len() == 0
+    // A click in the title row then does nothing.
+    let _ = r.handle(.Mouse { button: 0, x: 30, y: 0, released: false })
+    assert r.app.dialog == .None
+    r.app.change_option(TOOLBAR_ROW, -1)
+    assert r.app.settings().toolbar == "icons"
+    // Read back from the file's words.
+    let back = transfusion.Runner.new()
+    let _ = back.app.apply_settings(transfusion.config.Settings { toolbar: "off" })
+    assert back.app.toolbar_mode == 2
 }

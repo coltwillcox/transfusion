@@ -497,6 +497,9 @@ msgstr Magas
 msgid  HIGH SCORES
 msgstr REKORDOK
 
+msgid  Icons only
+msgstr Csak ikonok
+
 msgid  In Content: file priority up, down, skip
 msgstr Tartalomban: fájl prioritása fel, le, kihagyás
 
@@ -1193,6 +1196,9 @@ msgstr Túl nagy egy .torrent fájlhoz
 
 msgid  Took the tag {name} off {torrents}
 msgstr {name} címke levéve: {torrents}
+
+msgid  Toolbar
+msgstr Eszköztár
 
 msgid  Torrent Speed Limits
 msgstr Torrent sebességkorlátai

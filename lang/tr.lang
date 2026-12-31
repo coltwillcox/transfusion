@@ -497,6 +497,9 @@ msgstr Yüksek
 msgid  HIGH SCORES
 msgstr REKORLAR
 
+msgid  Icons only
+msgstr Yalnızca simgeler
+
 msgid  In Content: file priority up, down, skip
 msgstr İçerik'te: dosya önceliği artır, azalt, atla
 
@@ -1193,6 +1196,9 @@ msgstr Bir .torrent dosyası için çok büyük
 
 msgid  Took the tag {name} off {torrents}
 msgstr {name} etiketi kaldırıldı: {torrents}
+
+msgid  Toolbar
+msgstr Araç çubuğu
 
 msgid  Torrent Speed Limits
 msgstr Torrent Hız Sınırları

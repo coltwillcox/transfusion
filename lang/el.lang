@@ -497,6 +497,9 @@ msgstr Υψηλή
 msgid  HIGH SCORES
 msgstr ΡΕΚΟΡ
 
+msgid  Icons only
+msgstr Μόνο εικονίδια
+
 msgid  In Content: file priority up, down, skip
 msgstr Στο Περιεχόμενο: προτεραιότητα αρχείου πάνω, κάτω, παράλειψη
 
@@ -1193,6 +1196,9 @@ msgstr Πολύ μεγάλο για αρχείο .torrent
 
 msgid  Took the tag {name} off {torrents}
 msgstr Η ετικέτα {name} αφαιρέθηκε από: {torrents}
+
+msgid  Toolbar
+msgstr Γραμμή εργαλείων
 
 msgid  Torrent Speed Limits
 msgstr Όρια ταχύτητας torrent

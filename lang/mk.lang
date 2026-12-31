@@ -497,6 +497,9 @@ msgstr Висок
 msgid  HIGH SCORES
 msgstr РЕКОРДИ
 
+msgid  Icons only
+msgstr Само икони
+
 msgid  In Content: file priority up, down, skip
 msgstr Во Содржина: приоритет на датотека горе, долу, прескокни
 
@@ -1193,6 +1196,9 @@ msgstr Преголемо за .torrent датотека
 
 msgid  Took the tag {name} off {torrents}
 msgstr Ознаката {name} е тргната од: {torrents}
+
+msgid  Toolbar
+msgstr Лента со алатки
 
 msgid  Torrent Speed Limits
 msgstr Ограничувања на брзина на торент

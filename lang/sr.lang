@@ -499,6 +499,9 @@ msgstr Visok
 msgid  HIGH SCORES
 msgstr REKORDI
 
+msgid  Icons only
+msgstr Samo ikone
+
 msgid  In Content: file priority up, down, skip
 msgstr U Sadržaju: prioritet datoteke gore, dole, preskoči
 
@@ -1196,6 +1199,9 @@ msgstr Preveliko za .torrent fajl
 
 msgid  Took the tag {name} off {torrents}
 msgstr Oznaka {name} skinuta sa: {torrents}
+
+msgid  Toolbar
+msgstr Traka alata
 
 msgid  Torrent Speed Limits
 msgstr Ograničenja brzine torenta

@@ -17,6 +17,8 @@ pub struct Settings {
     /// Progress as blood bags; plain bars when false.
     pub blood_bags: bool = true,
     pub key_hints: bool = true,
+    /// The toolbar: "on" (with labels), "icons" or "off".
+    pub toolbar: str = "on",
     /// "auto" (the environment's) or a language's code.
     pub language: str = "auto",
     /// Ask before removing torrents; removing their files always asks.
@@ -252,6 +254,9 @@ pub fn decode(text: str) -> Loaded {
         else { out.problems.push("ui.progress must be \"bag\" or \"bar\"") }
     }
     if read_bool(ui, "key_hints", mut out.problems) is .Some(v) { out.settings.key_hints = v }
+    if read_str(ui, "toolbar", mut out.problems) is .Some(v) {
+        if v == "on" || v == "icons" || v == "off" { out.settings.toolbar = v } else { out.problems.push("ui.toolbar must be \"on\", \"icons\" or \"off\"") }
+    }
     if read_str(ui, "language", mut out.problems) is .Some(v) {
         let known = v == "auto"
         for c in transfusion.i18n.CODES { if c == v { known = true } }
@@ -357,6 +362,8 @@ pub fn encode(s: Settings) -> str {
     out.push("# \"bag\" shows progress as blood bags; \"bar\" as plain bars.\n")
     out.push("progress = ${if s.blood_bags { "\"bag\"" } else { "\"bar\"" }}\n")
     out.push("key_hints = ${s.key_hints}\n")
+    out.push("# The title row's buttons: \"on\" with labels, \"icons\" only, or \"off\".\n")
+    out.push("toolbar = ${quote(s.toolbar)}\n")
     out.push("# \"auto\" follows LANGUAGE, LC_ALL, LC_MESSAGES and LANG; or ${std.text.join(transfusion.i18n.CODES.to_vec(), ", ")}.\n")
     out.push("language = ${quote(s.language)}\n")
     out.push("# Ask before removing torrents; removing their files always asks.\n")

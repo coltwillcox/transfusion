@@ -142,6 +142,8 @@ pub struct App {
     pub detail_rows: batatui.Rect = batatui.Rect {},
     /// Where the toolbar's buttons were drawn, in the title row.
     pub tool_spots: Vec<ToolSpot> = [],
+    /// The toolbar: 0 with labels, 1 icons only, 2 hidden.
+    pub toolbar_mode: u64 = 0,
     /// Where the status bar's key hints were drawn, and the row.
     pub hint_spots: Vec<ToolSpot> = [],
     pub status_y: u64 = 0,
@@ -1857,16 +1859,18 @@ pub fn App.palette_mouse(mut app: App, button: u64, x: u64, y: u64) -> batatui.A
 
 // ---------------------------------------------------------------- options
 
-pub const OPTION_ROWS: u64 = 14
+pub const OPTION_ROWS: u64 = 15
 /// The startup screen's, the language's and the IP filter's option rows
 /// (Enter on the IP filter's opens its dialog).
-pub const POST_ROW: u64 = 4
-pub const LANGUAGE_ROW: u64 = 8
-pub const FILTER_ROW: u64 = 7
+pub const POST_ROW: u64 = 5
+pub const LANGUAGE_ROW: u64 = 9
+pub const FILTER_ROW: u64 = 8
+/// The toolbar's row: with labels, icons only, or hidden.
+pub const TOOLBAR_ROW: u64 = 4
 /// The first of the queue's option rows, and the last of them.
-pub const QUEUE_ROW: u64 = 9
-pub const ACTIVE_ROW: u64 = 12
-pub const PREALLOCATE_ROW: u64 = 13
+pub const QUEUE_ROW: u64 = 10
+pub const ACTIVE_ROW: u64 = 13
+pub const PREALLOCATE_ROW: u64 = 14
 
 pub fn App.set_theme(mut app: App, t: u64) {
     app.theme = t % THEMES.len()
@@ -1880,15 +1884,16 @@ pub fn App.option_value(app: App, k: u64) -> str {
         1 => app.t(if app.paint_bg { "Painted" } else { "Terminal's own" }),
         2 => app.t(if app.blood_bags { "Blood bags" } else { "Plain bars" }),
         3 => app.t(if app.show_hints { "Shown" } else { "Hidden" }),
-        4 => app.t(if app.post_screen { "POST" } else { "Off" }),
-        5 => app.t(if app.confirm_remove { "Ask" } else { "Only for files" }),
-        6 => app.t(if app.confirm_quit { "Ask" } else { "Quit at once" }),
-        7 => app.filter_text(),
-        8 => if app.language == "auto" { app.tf("Automatic ({language})", [("language", app.l.name.clone())]) } else { app.l.name.clone() },
-        9 => app.t(if app.queueing.on { "On" } else { "Off" }),
-        10 => app.count_or_none(app.queueing.downloads),
-        11 => app.count_or_none(app.queueing.uploads),
-        12 => app.count_or_none(app.queueing.active),
+        4 => app.t(TOOLBAR_MODES[app.toolbar_mode]),
+        5 => app.t(if app.post_screen { "POST" } else { "Off" }),
+        6 => app.t(if app.confirm_remove { "Ask" } else { "Only for files" }),
+        7 => app.t(if app.confirm_quit { "Ask" } else { "Quit at once" }),
+        8 => app.filter_text(),
+        9 => if app.language == "auto" { app.tf("Automatic ({language})", [("language", app.l.name.clone())]) } else { app.l.name.clone() },
+        10 => app.t(if app.queueing.on { "On" } else { "Off" }),
+        11 => app.count_or_none(app.queueing.downloads),
+        12 => app.count_or_none(app.queueing.uploads),
+        13 => app.count_or_none(app.queueing.active),
         _ => app.t(if app.preallocate { "On" } else { "Off" }),
     }
 }
@@ -1934,24 +1939,25 @@ pub fn App.change_option(mut app: App, k: u64, step: i64) {
         1 => app.paint_bg = !app.paint_bg,
         2 => app.blood_bags = !app.blood_bags,
         3 => app.show_hints = !app.show_hints,
-        4 => app.post_screen = !app.post_screen,
-        5 => app.confirm_remove = !app.confirm_remove,
-        6 => app.confirm_quit = !app.confirm_quit,
-        7 => {
+        4 => app.toolbar_mode = if step < 0 { (app.toolbar_mode + 2) % 3 } else { (app.toolbar_mode + 1) % 3 },
+        5 => app.post_screen = !app.post_screen,
+        6 => app.confirm_remove = !app.confirm_remove,
+        7 => app.confirm_quit = !app.confirm_quit,
+        8 => {
             if std.text.trim(app.ip_filter) == "" { app.say("Press Enter to choose a list", true); return }
             app.ip_filter_on = !app.ip_filter_on
             app.outbox.push(.SetIpFilter { on: app.ip_filter_on, path: app.ip_filter.clone() })
         },
-        8 => {
+        9 => {
             let all = language_choices()
             let at: u64 = 0
             for i in 0..all.len() { if all[i] == app.language { at = i } }
             app.set_language(all[if step < 0 { (at + all.len() - 1) % all.len() } else { (at + 1) % all.len() }])
         },
-        9 => app.queueing.on = !app.queueing.on,
-        10 => app.queueing.downloads = step_count(app.queueing.downloads, step),
-        11 => app.queueing.uploads = step_count(app.queueing.uploads, step),
-        12 => app.queueing.active = step_count(app.queueing.active, step),
+        10 => app.queueing.on = !app.queueing.on,
+        11 => app.queueing.downloads = step_count(app.queueing.downloads, step),
+        12 => app.queueing.uploads = step_count(app.queueing.uploads, step),
+        13 => app.queueing.active = step_count(app.queueing.active, step),
         _ => {
             app.preallocate = !app.preallocate
             app.outbox.push(.SetPreallocate(app.preallocate))

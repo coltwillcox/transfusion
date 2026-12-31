@@ -500,6 +500,9 @@ msgstr Ard
 msgid  HIGH SCORES
 msgstr CURAÍOCHTAÍ
 
+msgid  Icons only
+msgstr Deilbhíní amháin
+
 msgid  In Content: file priority up, down, skip
 msgstr In Ábhar: tosaíocht an chomhaid suas, síos, scipeáil
 
@@ -1199,6 +1202,9 @@ msgstr Rómhór do chomhad .torrent
 
 msgid  Took the tag {name} off {torrents}
 msgstr Baineadh an chlib {name} de: {torrents}
+
+msgid  Toolbar
+msgstr Barra uirlisí
 
 msgid  Torrent Speed Limits
 msgstr Teorainneacha luais an torrent

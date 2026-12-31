@@ -209,3 +209,9 @@ test "RSS rules round-trip as [[rss.rules]], and a bad one is reported" {
     assert decode("[[rss.rules]]\nname = \"x\"\nenabled = \"yes\"\n").problems == ["each rss.rules needs a name, and text or true/false values"]
     assert decode("[rss]\nrules = 3\n").problems == ["rss.rules must be tables: [[rss.rules]]"]
 }
+
+test "the toolbar setting round-trips, and a wrong one is reported" {
+    assert decode(encode(Settings { toolbar: "icons" })).settings.toolbar == "icons"
+    assert encode(Settings {}).contains("toolbar = \"on\"\n")
+    assert decode("[ui]\ntoolbar = \"big\"\n").problems == ["ui.toolbar must be \"on\", \"icons\" or \"off\""]
+}
