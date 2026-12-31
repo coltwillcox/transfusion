@@ -309,6 +309,13 @@ on macOS, and
 .I %APPDATA%\etransfusion
 on Windows.
 .TP
+.I transfusion.lock
+Locked while Transfusion runs, so that a second one started for the same
+settings folder, from any terminal, says one is already running and exits
+with status 1. The system lets go of the lock however Transfusion ends;
+the file itself is left, empty, and means nothing on its own. Locks on a
+network-mounted folder may not hold.
+.TP
 .I config.toml
 The settings: theme, language, columns, sort, queueing, the schedule,
 the folder the Open Torrent browser starts in, automation and the IP

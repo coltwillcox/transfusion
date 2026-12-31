@@ -359,10 +359,84 @@ impl batatui.Application for Runner {
     }
 }
 
+/// The one-instance lock: taken, held by another Transfusion (in `dir`),
+/// or not to be had (no config folder).
+pub enum Locking { Got(std.sys.Fs.Lock), Held { dir: str }, Nowhere }
+
+/// The lock file, in the config folder, used for nothing else: a POSIX
+/// lock goes when any handle to its file closes.
+pub const LOCK_FILE: str = "transfusion.lock"
+
+/// Take the one-instance lock in the config folder. The system lets go of
+/// it when the process ends, however it ends.
+pub fn take_lock() -> Locking needs { std.sys.Fs, std.sys.Env } {
+    let cfg = transfusion.config.path() ?? ""
+    let dir = std.path.parent_in(std.path.host_flavor(), cfg) ?? ""
+    if dir == "" { return .Nowhere }
+    std.sys.Fs.make_dir_all(dir) ?? ()
+    let got = std.sys.Fs.try_lock_path(transfusion.meta.join_kept(dir, LOCK_FILE)) catch { std.sys.IoError { .. } => return .Nowhere }
+    match move got { .Some(l) => .Got(move l), .None => .Held { dir } }
+}
+
+/// The interface: the demo engine for screenshots (TRANSFUSION_DEMO_WARMUP)
+/// and TRANSFUSION_DEMO, the real one otherwise.
+priv fn run_ui() needs { std.sys.Host, std.sys.FsSys, std.os.Libc, batatui.WinConsoleSys, std.sys.Dns, http.Client, std.tasks.Tasks } fails { std.sys.IoError } {
+    let warm = warm_up_seconds()
+    let demo = warm > 0 || std.sys.Env.var("TRANSFUSION_DEMO") is .Some(_)
+    if demo {
+        let r = Runner.new()
+        r.warm_up(warm)
+        let file = r.load_settings()
+        if r.app.post_screen { r.app.start_post() }
+        let before = transfusion.config.encode(r.app.settings())
+        // On the way out, even when the terminal fails.
+        defer { save_settings(file, before, r.app.settings()) }
+        batatui.run_app(mut r, batatui.Options { tick_ms: TICK_MS.to_i32(), mouse: true, paste: true })?
+        return
+    }
+    let random = std.sys.Random.bytes(12) catch { std.os.Errno { .. } => Vec.filled(12, 0u8) }
+    let home = std.sys.Env.var("HOME") ?? (std.sys.Env.var("USERPROFILE") ?? "")
+    let engine = transfusion.engine.Engine.new(home, transfusion.tracker.peer_id(VERSION, random))
+    // A finished torrent's command gets our environment (and its own variables).
+    for (k, v) in std.sys.Env.vars() { engine.env.push("$k=$v") }
+    engine.created_by = "Transfusion $VERSION"
+    // Torrents are kept next to config.toml, in "torrents".
+    let cfg = transfusion.config.path() ?? ""
+    let up = std.path.parent_in(std.path.host_flavor(), cfg) ?? ""
+    if up != "" { engine.open_store(transfusion.meta.join_kept(up, "torrents")) }
+    engine.listen(6881)
+    engine.map_port = true
+    engine.start_dht(random)
+    engine.start_lsd(transfusion.net.LSD_PORT, random)
+    let r = Runner.live(move engine)
+    let file = r.load_settings()
+    if r.app.post_screen { r.app.start_post() }
+    let before = transfusion.config.encode(r.app.settings())
+    run_live(mut r, file, before)?
+}
+
 pub fn main() fails { std.sys.IoError } {
     provide { std.sys.Host, std.sys.FsSys, std.os.Libc, batatui.WinConsoleSys } {
         match command_of(std.os.args()) {
             .Ui => {},
+            .HoldLock { seconds } => {
+                match take_lock() {
+                    .Got(l) => {
+                        std.sys.Stdio.write_out(std.bytes.of_str("holding the lock\n")) ?? ()
+                        std.time.sleep(std.time.seconds(seconds.to_i64()))
+                        std.sys.Fs.Lock.release(move l)
+                    },
+                    .Held { dir } => {
+                        let _ = complain("Transfusion is already running (its files are in ${transfusion.config.tilde(dir)}); only one runs at a time")
+                        std.os.exit(1)
+                    },
+                    .Nowhere => {
+                        let _ = complain("no config folder to lock")
+                        std.os.exit(2)
+                    },
+                }
+                return
+            },
             .Version => {
                 std.sys.Stdio.write_out(banner())?
                 return
@@ -407,40 +481,23 @@ pub fn main() fails { std.sys.IoError } {
                 std.os.exit(2)
             },
         }
-        // The demo engine for screenshots (TRANSFUSION_DEMO_WARMUP) and
-        // `transfusion demo`; the real one otherwise.
-        let warm = warm_up_seconds()
-        let demo = warm > 0 || std.sys.Env.var("TRANSFUSION_DEMO") is .Some(_)
-        if demo {
-            let r = Runner.new()
-            r.warm_up(warm)
-            let file = r.load_settings()
-            if r.app.post_screen { r.app.start_post() }
-            let before = transfusion.config.encode(r.app.settings())
-            // On the way out, even when the terminal fails.
-            defer { save_settings(file, before, r.app.settings()) }
-            batatui.run_app(mut r, batatui.Options { tick_ms: TICK_MS.to_i32(), mouse: true, paste: true })?
-            return
+        // One Transfusion at a time per config folder: two would share its
+        // torrents, their files and config.toml.
+        let lock: Option<std.sys.Fs.Lock> = match take_lock() {
+            .Got(l) => .Some(l),
+            .Nowhere => Option.None,
+            .Held { dir } => {
+                let _ = complain("Transfusion is already running (its files are in ${transfusion.config.tilde(dir)}); only one runs at a time")
+                std.os.exit(1)
+                return
+            },
         }
-        let random = std.sys.Random.bytes(12) catch { std.os.Errno { .. } => Vec.filled(12, 0u8) }
-        let home = std.sys.Env.var("HOME") ?? (std.sys.Env.var("USERPROFILE") ?? "")
-        let engine = transfusion.engine.Engine.new(home, transfusion.tracker.peer_id(VERSION, random))
-        // A finished torrent's command gets our environment (and its own variables).
-        for (k, v) in std.sys.Env.vars() { engine.env.push("$k=$v") }
-        engine.created_by = "Transfusion $VERSION"
-        // Torrents are kept next to config.toml, in "torrents".
-        let cfg = transfusion.config.path() ?? ""
-        let up = std.path.parent_in(std.path.host_flavor(), cfg) ?? ""
-        if up != "" { engine.open_store(transfusion.meta.join_kept(up, "torrents")) }
-        engine.listen(6881)
-        engine.map_port = true
-        engine.start_dht(random)
-        engine.start_lsd(transfusion.net.LSD_PORT, random)
-        let r = Runner.live(move engine)
-        let file = r.load_settings()
-        if r.app.post_screen { r.app.start_post() }
-        let before = transfusion.config.encode(r.app.settings())
-        provide { transfusion.tracker.Ipv4First, http.ClientFetch(transfusion.tracker.fetch_config()), std.tasks.PoolTasks } { run_live(mut r, file, before)? }
+        let out: Result<(), std.sys.IoError> = try {
+            provide { transfusion.tracker.Ipv4First, http.ClientFetch(transfusion.tracker.fetch_config()), std.tasks.PoolTasks } { run_ui()? }
+            .Ok(())
+        } catch { e => .Err(e) }
+        match move lock { .Some(l) => std.sys.Fs.Lock.release(move l), .None => {} }
+        if out is .Err(e) { fail e }
     }
 }
 

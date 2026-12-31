@@ -200,3 +200,10 @@ test "create writes the torrent, describes it, and will not overwrite" {
         assert std.sys.Stdio.CaptureControl.stderr_text()?.contains("nothing to share")
     }
 }
+
+test "--hold-lock takes seconds; it is not in the usage" {
+    assert command_of(["--hold-lock", "5"]) is .HoldLock { seconds } && seconds == 5
+    assert command_of(["--hold-lock"]) is .Wrong { msg } && msg == "--hold-lock takes a number of seconds"
+    assert command_of(["--hold-lock", "soon"]) is .Wrong { .. }
+    assert !USAGE.contains("hold-lock")
+}

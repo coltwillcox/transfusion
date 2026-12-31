@@ -137,6 +137,27 @@ jobs:
           if [ "${{ runner.os }}" = "Windows" ]; then exe=transfusion.exe; fi
           blood build transfusion.main --release --target ${{ matrix.target }} -o "dist/$exe"
 
+      # One Transfusion at a time: while one holds the lock in a config
+      # folder, a second is turned away; once it lets go, the next gets it.
+      # Two processes, as the lock is per process. A scratch config folder
+      # (XDG_CONFIG_HOME, or APPDATA on Windows) keeps the runner's own out.
+      - name: Check a second instance is turned away
+        if: ${{ !matrix.cross }}
+        run: |
+          exe=dist/transfusion
+          if [ "${{ runner.os }}" = "Windows" ]; then exe=dist/transfusion.exe; fi
+          scratch="$RUNNER_TEMP/one-instance"
+          mkdir -p "$scratch"
+          export XDG_CONFIG_HOME="$scratch" APPDATA="$scratch"
+          "$exe" --hold-lock 20 &
+          holder=$!
+          # Wait for the first to say it holds the lock.
+          sleep 3
+          if "$exe" --hold-lock 0; then echo "a second instance ran while the first held the lock"; exit 1; fi
+          kill "$holder" 2>/dev/null || true
+          wait "$holder" 2>/dev/null || true
+          "$exe" --hold-lock 0
+
       - name: Prepare artifacts (Unix)
         if: runner.os != 'Windows'
         run: |
