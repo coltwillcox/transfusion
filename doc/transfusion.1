@@ -18,7 +18,9 @@ local network, and
 talks to them with or without protocol encryption, and with the Fast
 Extension (BEP 6) where they have it.
 A torrent's web seeds (BEP 19) send it pieces over HTTP as well; the
-Trackers tab lists them as Web.
+Trackers tab lists them as Web. Trackers that take scrapes are asked
+for their counts every half hour, paused torrents too, and the Trackers
+tab shows how many have downloaded each torrent.
 .PP
 With no command it opens the interface.
 The commands are small tools that print and exit.

@@ -60,12 +60,23 @@ pub fn announce_packet(conn: u64, tid: u64, key: u64, r: Request) -> Vec<u8> {
     out
 }
 
+/// A scrape for one torrent, under connection `conn` (BEP 15's action 2).
+pub fn scrape_packet(conn: u64, tid: u64, hash: [u8; 20]) -> Vec<u8> {
+    let out: Vec<u8> = []
+    put_be(mut out, conn, 8)
+    put_be(mut out, 2, 4)
+    put_be(mut out, tid, 4)
+    for b in hash { out.push(b) }
+    out
+}
+
 /// What a datagram from the tracker is.
 pub enum Reply {
     /// Not for this request (another transaction, too short): wait on.
     Other,
     Connected { conn: u64 },
     Announced { resp: Response },
+    Scraped { counts: Scrape },
 }
 
 /// A reply to transaction `tid`; peers are `ip_len` address bytes (4 over
@@ -80,6 +91,11 @@ pub fn parse_reply(b: [u8], tid: u64, ip_len: u64) -> Reply fails { TrackerError
     if action == 0 {
         if b.len() < 16 { return .Other }
         return .Connected { conn: get_be(b, 8, 8) }
+    }
+    if action == 2 {
+        // Seeders, completed, leechers: 12 bytes for each torrent asked.
+        if b.len() < 20 { return .Other }
+        return .Scraped { counts: Scrape { seeders: get_be(b, 8, 4), completed: get_be(b, 12, 4), leechers: get_be(b, 16, 4) } }
     }
     if action != 1 || b.len() < 20 { return .Other }
     let r = Response { interval: get_be(b, 8, 4), leechers: .Some(get_be(b, 12, 4)), seeders: .Some(get_be(b, 16, 4)) }
@@ -159,6 +175,62 @@ pub fn announce_udp_at(addr: std.sys.SocketAddr, r: Request, waits_ms: [u64]) ->
         .Announced { resp } => resp,
         _ => fail TrackerError { why: .BadReply, msg: "answered the announce with something else" },
     }
+}
+
+/// Scrape one address of a UDP tracker for `hash`.
+pub fn scrape_udp_at(addr: std.sys.SocketAddr, hash: [u8; 20], waits_ms: [u64]) -> Scrape
+    needs { std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Random } fails { TrackerError } {
+    let family = addr.ip().family()
+    let ip_len: u64 = if family == .V4 { 4 } else { 16 }
+    let fd = std.sys.Net.socket(family, .Datagram) catch {
+        e => fail TrackerError { why: .Unreachable, msg: transfusion.net.net_error(e, "opening a UDP socket").msg },
+    }
+    defer std.sys.Net.close_quiet(move fd)
+    std.sys.Net.set_nonblocking(fd, true) catch {
+        e => fail TrackerError { why: .Unreachable, msg: transfusion.net.net_error(e, "opening a UDP socket").msg },
+    }
+    let tid = rand_u32()
+    let conn = match exchange(fd, addr, connect_packet(tid), tid, ip_len, waits_ms)? {
+        .Connected { conn } => conn,
+        _ => fail TrackerError { why: .BadReply, msg: "answered the connect with something else" },
+    }
+    let tid2 = rand_u32()
+    match exchange(fd, addr, scrape_packet(conn, tid2, hash), tid2, ip_len, waits_ms)? {
+        .Scraped { counts } => counts,
+        _ => fail TrackerError { why: .BadReply, msg: "answered the scrape with something else" },
+    }
+}
+
+/// Scrape the tracker at `url` for `hash`: over UDP, or HTTP(S) where its
+/// announce URL has a scrape one.
+pub fn scrape_to(url: str, hash: [u8; 20]) -> Scrape
+    needs { http.Client, std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Random, std.sys.Dns } fails { TrackerError } {
+    let lower = std.text.ascii_lower_str(url)
+    if !lower.starts_with("udp://") { return scrape(url, hash)? }
+    let u = transfusion.net.parse_url(url) catch {
+        transfusion.net.NetError { msg, .. } => fail TrackerError { why: .Unsupported, msg },
+    }
+    let addrs = transfusion.net.resolve(transfusion.net.HostPort { host: u.host, port: u.port }) catch {
+        transfusion.net.NetError { msg, .. } => fail TrackerError { why: .Unreachable, msg },
+    }
+    let last = TrackerError { why: .Unreachable, msg: "no address" }
+    for want in [std.sys.IpFamily.V4, .V6] {
+        for a in addrs {
+            if a.ip().family() != want { continue }
+            let got: Result<Scrape, TrackerError> = try { .Ok(scrape_udp_at(a, hash, UDP_WAITS_MS)?) } catch { e => .Err(e) }
+            match got {
+                .Ok(c) => return c,
+                .Err(e) => if e.why == .Refused { fail e } else { last = e },
+            }
+        }
+    }
+    fail last
+}
+
+/// Whether the tracker at `url` can be scraped: UDP ones can (BEP 15), and
+/// HTTP ones whose announce URL ends in "announce" (BEP 48).
+pub fn scrapes(url: str) -> bool {
+    std.text.ascii_lower_str(url).starts_with("udp://") || scrape_url(url) is .Some(_)
 }
 
 /// Announce `r` to the tracker at `url`, over HTTP(S) or UDP as it says.

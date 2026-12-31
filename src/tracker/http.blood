@@ -39,6 +39,8 @@ pub struct Response {
     /// Peers in a full swarm list who are seeding and who are not, if said.
     pub seeders: Option<u64> = .None,
     pub leechers: Option<u64> = .None,
+    /// How many have finished the torrent, if said (some HTTP trackers do).
+    pub downloaded: Option<u64> = .None,
     /// Something the tracker wants shown; the announce still worked.
     pub warning: str = "",
     pub tracker_id: str = "",
@@ -144,6 +146,7 @@ pub fn parse_response(move body: Vec<u8>) -> Response fails { TrackerError } {
     if d.get(root, "min interval") is .Some(n) && d.int_of(n) is .Some(v) && v > 0 { r.min_interval = .Some(v.to_u64()) }
     if d.get(root, "complete") is .Some(n) && d.int_of(n) is .Some(v) && v >= 0 { r.seeders = .Some(v.to_u64()) }
     if d.get(root, "incomplete") is .Some(n) && d.int_of(n) is .Some(v) && v >= 0 { r.leechers = .Some(v.to_u64()) }
+    if d.get(root, "downloaded") is .Some(n) && d.int_of(n) is .Some(v) && v >= 0 { r.downloaded = .Some(v.to_u64()) }
     if d.get(root, "warning message") is .Some(w) { r.warning = d.text(w) }
     if d.get(root, "tracker id") is .Some(t) { r.tracker_id = d.text(t) }
     if d.get(root, "peers") is .Some(p) { read_peers(d, p, 4, mut r) }
@@ -200,6 +203,74 @@ priv fn ipv6_text(b: [u8], at: u64) -> str {
         for shift in [12u64, 8, 4, 0] { out.push(hexd[(v >> shift) & 15..((v >> shift) & 15) + 1]) }
     }
     out
+}
+
+// ---------------------------------------------------------------- scrape
+
+/// A tracker's counts for one torrent, from a scrape (BEP 48, BEP 15):
+/// seeds, peers still downloading, and how many have finished it.
+@derive(Copy, Eq)
+pub struct Scrape {
+    pub seeders: u64 = 0,
+    pub leechers: u64 = 0,
+    pub completed: u64 = 0,
+}
+
+/// Where an HTTP tracker takes scrapes, from its announce URL: the last
+/// path segment's "announce" becomes "scrape" (BEP 48); none when that
+/// segment does not start with "announce", as the tracker has no scrape.
+pub fn scrape_url(announce: str) -> Option<str> {
+    let lower = std.text.ascii_lower_str(announce)
+    if !lower.starts_with("http://") && !lower.starts_with("https://") { return .None }
+    let end = announce.find("?") ?? announce.len()
+    let path = announce[0..end].clone()
+    let slash = std.text.rfind(path, "/") ?? return .None
+    // Past the scheme's two slashes: a URL with no path at all.
+    if slash < 8 { return .None }
+    if !path[slash + 1..path.len()].starts_with("announce") { return .None }
+    .Some("${path[0..slash + 1]}scrape${path[slash + 9..path.len()]}${announce[end..announce.len()]}")
+}
+
+/// A scrape reply's counts for `hash`: in its `files` dictionary, keyed by
+/// the raw info-hash. A failure reason, or no entry, says why not.
+pub fn parse_scrape(move body: Vec<u8>, hash: [u8; 20]) -> Scrape fails { TrackerError } {
+    let d = transfusion.bencode.decode(body) catch {
+        transfusion.bencode.Error { msg, .. } => fail bad("not a scrape reply: $msg"),
+    }
+    let root = transfusion.bencode.ROOT
+    if d.kind(root) != .Dict { fail bad("not a scrape reply: no dictionary") }
+    if d.get(root, "failure reason") is .Some(f) { fail TrackerError { why: .Refused, msg: d.text(f) } }
+    let files = d.get(root, "files") ?? fail bad("not a scrape reply: no files")
+    // Keys and values alternate.
+    let kids = d.children(files)
+    let i: u64 = 0
+    while i + 1 < kids.len() {
+        let entry = kids[i + 1]
+        if d.bytes(kids[i]) == hash.to_vec() && d.kind(entry) == .Dict {
+            return Scrape { seeders: count_of(d, entry, "complete"), leechers: count_of(d, entry, "incomplete"), completed: count_of(d, entry, "downloaded") }
+        }
+        i = i + 2
+    }
+    fail bad("the scrape says nothing of this torrent")
+}
+
+/// A count under `key` in dictionary `n`; 0 when missing or below 0.
+priv fn count_of(d: transfusion.bencode.Doc, n: u64, key: str) -> u64 {
+    match d.get(n, key) { .Some(c) => match d.int_of(c) { .Some(v) => if v > 0 { v.to_u64() } else { 0 }, .None => 0 }, .None => 0 }
+}
+
+/// Scrape the HTTP tracker whose announce URL is `url` for `hash`.
+pub fn scrape(url: str, hash: [u8; 20]) -> Scrape needs { http.Client } fails { TrackerError } {
+    let base = scrape_url(url) ?? fail TrackerError { why: .Unsupported, msg: "this tracker takes no scrapes" }
+    let sep = if base.contains("?") { "&" } else { "?" }
+    let req = http.ClientRequest.get("$base${sep}info_hash=${percent_encode(hash)}")
+        .with_timeout(http.ClientTimeout { connect_ms: 5_000, total_ms: 30_000 })
+        .with_max_response_bytes(1 << 20)
+    let resp = http.Client.execute(req) catch {
+        e => fail TrackerError { why: .Unreachable, msg: unreachable_text(e.describe()) },
+    }
+    if resp.status != 200 { fail TrackerError { why: .Unreachable, msg: "HTTP ${resp.status}" } }
+    parse_scrape(resp.body, hash)?
 }
 
 // ---------------------------------------------------------------- announce

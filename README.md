@@ -137,6 +137,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 - **Encryption** (MSE/PE): connections are encrypted first (RC4 after a Diffie-Hellman handshake), falling back to plain text for peers that hang up on it; peers that come to us may use either; the Peers tab marks encrypted ones with E
 - **Fast Extension** (BEP 6), with peers that have it too: what we have is said in one message (Have All or Have None) when a bitfield is not needed, a request that will not be served is refused out loud rather than left hanging, and each peer is allowed ten pieces it may ask for while we choke it (BEP 6's set for its address, so coming back from the next address over gets it no more), so a new peer gets going before it is unchoked; the same from its side, as long as it lets us
 - **IP filter**: a block list in eMule `.dat` or PeerGuardian `.p2p` form (not compressed): Enter on F11's IP filter row types or browses for it (Ctrl+O) and turns it on or off, ← → switch it, and the row shows its ranges and how many peers it kept away; kept as `[ip_filter]` in `config.toml`. Peers from trackers, the DHT, peer exchange and the local network are left out before they are dialed, peers already connected are let go when it is turned on, and peers that dial in are hung up on before their handshake. IPv4 and IPv6 ranges both work, and an IPv4 address written as IPv6 (`::ffff:1.2.3.4`) is checked against the IPv4 ranges
+- **Tracker scrape** (BEP 48 over HTTP, BEP 15 over UDP): each tracker that takes scrapes is asked for its counts ten seconds after a torrent comes and every half hour after, paused and queued torrents too, so the Trackers tab shows seeds, peers and how many have downloaded it (the new Downloaded column) without announcing; run on the worker tasks, a tracker that does not answer changes nothing shown
 - **Peer exchange** (BEP 11): peers tell each other of more peers once a minute, so a swarm keeps growing between announces; not for private torrents
 - **Port mapping**: the router is asked to forward the port, by NAT-PMP or else UPnP, at start and every twenty minutes; the status bar says whether it is open
 - **Queueing**: only so many torrents download, seed, and run at once (3, 3 and 5, set in F11); the rest wait as Triage, in the order of the `#` column; Ctrl+Up/Down (or K/J) and Ctrl+Home/End move them
@@ -167,7 +168,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 5. ~~**qBittorrent parity** - queueing, sequential download, port mapping, scheduler, creating torrents, moving when done, a watch folder, a command when done, an IP filter, web seeds~~ done
 6. ~~**Synthwave theatrics** - an EKG for vitals, a blood bag for progress, a donor card, a POST screen, a phone link~~ done
 7. **Release** - ~~languages (fm84's 23)~~, binaries for Linux, macOS and Windows
-8. **The rest of the swarm** - ~~IPv6, local peers, super seeding, preallocation, the Fast Extension, DHT ports between peers~~, tracker scrape, uTP, BitTorrent v2
+8. **The rest of the swarm** - ~~IPv6, local peers, super seeding, preallocation, the Fast Extension, DHT ports between peers, tracker scrape~~, uTP, BitTorrent v2
 
 ---
 

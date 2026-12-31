@@ -31,6 +31,10 @@ pub const HISTORY: u64 = 300
 pub const MAX_TRACKERS: u64 = 8
 /// After a failed announce, try again this much later.
 pub const RETRY_NS: u64 = 120_000_000_000
+/// A tracker's counts are asked for (a scrape) this long after a torrent
+/// comes, then every half hour, running or not.
+pub const SCRAPE_FIRST_NS: u64 = 10_000_000_000
+pub const SCRAPE_NS: u64 = 1_800_000_000_000
 
 /// An announce for a worker to make.
 pub struct Job {
@@ -47,6 +51,8 @@ pub struct Job {
     pub env: Vec<str> = [],
     /// For `MAKE`: hash `from`, write `to`, the torrent named `name`.
     pub making: transfusion.meta.Making = transfusion.meta.Making {},
+    /// A scrape of the tracker at `url` for `req.info_hash`.
+    pub scrape: bool = false,
     /// A web seed's piece: `url` is the seed's, `spans` what to fetch.
     pub seed: bool = false,
     pub piece: u64 = 0,
@@ -63,6 +69,9 @@ pub struct Answer {
     pub error: str,
     /// For `MADE_SOME`: bytes hashed, of how many.
     pub done: u64 = 0,
+    /// A scrape's answer: the counts, unless `error` says why not.
+    pub scrape: bool = false,
+    pub counts: transfusion.tracker.Scrape = transfusion.tracker.Scrape {},
     /// A web seed's piece, and its bytes; `lasting` when the server said
     /// the file is not there or not for us.
     pub seed: bool = false,
@@ -80,6 +89,15 @@ pub fn worker(jobs: std.sync.Channel<Job>, answers: std.sync.Channel<Answer>)
         let event = job.req.event
         if job.seed {
             let _ = answers.send(fetch_seed_piece(job))
+            continue
+        }
+        if job.scrape {
+            let a = try {
+                Answer { torrent: job.torrent, url: job.url.clone(), event, resp: transfusion.tracker.Response {}, error: "", scrape: true, counts: transfusion.tracker.scrape_to(job.url, job.req.info_hash)? }
+            } catch {
+                transfusion.tracker.TrackerError { msg, .. } => Answer { torrent: job.torrent, url: job.url.clone(), event, resp: transfusion.tracker.Response {}, error: msg, scrape: true },
+            }
+            let _ = answers.send(a)
             continue
         }
         if job.url == MOVE {
@@ -283,10 +301,15 @@ pub struct Tracker {
     pub message: str = "",
     pub seeds: u64 = 0,
     pub peers: u64 = 0,
+    /// How many have finished the torrent, once the tracker has said.
+    pub downloaded: Option<u64> = .None,
     pub tracker_id: str = "",
     /// When to announce next.
     pub next_ns: u64 = 0,
     pub busy: bool = false,
+    /// When to scrape next (0: not set yet), and a scrape under way.
+    pub scrape_ns: u64 = 0,
+    pub scraping: bool = false,
     /// "started" went out and was answered.
     pub started: bool = false,
 }
@@ -1394,6 +1417,10 @@ priv fn Engine.take_answers(mut e: Engine, answers: std.sync.Channel<Answer>, jo
             e.seed_answer(a, now)
             continue
         }
+        if a.scrape {
+            e.scrape_answer(a, now)
+            continue
+        }
         if a.torrent == 0 && a.url == PORTMAP {
             e.port_mapped = .Some(a.error == "")
             e.port_note = a.resp.warning.clone()
@@ -1457,6 +1484,7 @@ priv fn Engine.take_answers(mut e: Engine, answers: std.sync.Channel<Answer>, jo
             e.items[k].trackers[j].message = a.resp.warning.clone()
             e.items[k].trackers[j].seeds = a.resp.seeders ?? 0
             e.items[k].trackers[j].peers = a.resp.leechers ?? 0
+            if a.resp.downloaded is .Some(n) { e.items[k].trackers[j].downloaded = .Some(n) }
             if a.resp.tracker_id != "" { e.items[k].trackers[j].tracker_id = a.resp.tracker_id.clone() }
             e.items[k].trackers[j].next_ns = now + a.resp.interval * 1_000_000_000
             if a.event is .Started { e.items[k].trackers[j].started = true }
@@ -1540,6 +1568,39 @@ priv fn Engine.announce_due(mut e: Engine, k: u64, jobs: std.sync.Channel<Job>) 
     }
 }
 
+/// Ask the trackers of torrent `k` that take scrapes for its counts, when
+/// each is due: shortly after it comes, then every half hour, paused or
+/// queued too, so their counts show without announcing.
+pub fn Engine.scrape_due(mut e: Engine, k: u64, jobs: std.sync.Channel<Job>, now: u64) {
+    for j in 0..e.items[k].trackers.len() {
+        let tr = e.items[k].trackers[j]
+        if tr.scraping || !transfusion.tracker.scrapes(tr.url) { continue }
+        if tr.scrape_ns == 0 {
+            e.items[k].trackers[j].scrape_ns = now + SCRAPE_FIRST_NS
+            continue
+        }
+        if now < tr.scrape_ns { continue }
+        let _ = jobs.send(Job { torrent: e.items[k].id, url: tr.url.clone(), req: e.request(k, j, .Regular), scrape: true })
+        e.items[k].trackers[j].scraping = true
+    }
+}
+
+/// A scrape came back: the tracker's counts, or nothing shown if it failed
+/// (its announces say how it is); asked again in half an hour either way.
+pub fn Engine.scrape_answer(mut e: Engine, a: Answer, now: u64) {
+    let k = match e.find(a.torrent) { .Some(k) => k, .None => return }
+    for j in 0..e.items[k].trackers.len() {
+        if e.items[k].trackers[j].url != a.url { continue }
+        e.items[k].trackers[j].scraping = false
+        e.items[k].trackers[j].scrape_ns = now + SCRAPE_NS
+        if a.error != "" { return }
+        e.items[k].trackers[j].seeds = a.counts.seeders
+        e.items[k].trackers[j].peers = a.counts.leechers
+        e.items[k].trackers[j].downloaded = .Some(a.counts.completed)
+        return
+    }
+}
+
 /// Is any torrent moving data or checking? The loop waits less then.
 pub fn Engine.busy(e: Engine) -> bool {
     if e.seed_jobs > 0 { return true }
@@ -1596,8 +1657,10 @@ pub fn Engine.tick(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync
     for it in e.items { if !it.paused && !it.queued && it.error == "" && it.check.is_none() { running = running + 1 } }
     let wait = if running == 0 { 0 } else { 8_000_000 / running }
     let (down_share, up_share) = e.allowances(running)
+    let scrape_now = std.sys.Clock.now()
     for k in 0..e.items.len() {
         if e.items[k].error != "" { continue }
+        e.scrape_due(k, jobs, scrape_now)
         if e.items[k].check is .Some(c) {
             let c2 = c.clone()
             c2.step(e.items[k].t, CHECK_STEP)
@@ -1999,7 +2062,7 @@ priv fn Engine.detail(e: Engine, it: Item, tab: transfusion.model.Tab) -> transf
     match tab {
         .Trackers => {
             for tr in it.trackers {
-                out.trackers.push(transfusion.model.TrackerRow { url: tr.url.clone(), tier: tr.tier, status: tr.status.clone(), seeds: tr.seeds, peers: tr.peers, message: tr.message.clone() })
+                out.trackers.push(transfusion.model.TrackerRow { url: tr.url.clone(), tier: tr.tier, status: tr.status.clone(), seeds: tr.seeds, peers: tr.peers, downloaded: tr.downloaded, message: tr.message.clone() })
             }
             for sd in it.seeds {
                 out.trackers.push(transfusion.model.TrackerRow { url: sd.url.clone(), web: true, status: sd.status.clone(), got: sd.got, message: sd.message.clone() })

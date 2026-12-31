@@ -8,6 +8,9 @@ All notable changes to Transfusion will be documented in this file.
 
 ## [Unreleased]
 
+### ✨ Added
+- 📊 **Tracker scrape** (BEP 48 over HTTP, BEP 15 over UDP) - each tracker that takes scrapes (UDP ones, and HTTP ones whose announce URL ends in "announce") is asked for its counts ten seconds after a torrent comes and every half hour after, paused and queued torrents included, so their seeds and peers show without announcing. The Trackers tab has a new Downloaded column: how many have finished the torrent, as the tracker says (an HTTP announce that says it fills it too). Scrapes run on the worker tasks; one that fails changes nothing shown
+
 ## [0.8.4] - 2026-12-30
 
 ### 🐛 Fixed

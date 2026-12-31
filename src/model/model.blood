@@ -240,6 +240,9 @@ pub struct TrackerRow {
     pub status: str = "Not contacted",
     pub seeds: u64 = 0,
     pub peers: u64 = 0,
+    /// How many have finished the torrent, as the tracker says (from a
+    /// scrape): none until it has said.
+    pub downloaded: Option<u64> = .None,
     pub message: str = "",
     /// A web seed (BEP 19), not a tracker: no tier, seeds or peers; `got`
     /// is what it sent.

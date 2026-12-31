@@ -160,3 +160,41 @@ test "no answer says why, not the whole URL again" {
     assert unreachable_text("GET https://t.example/a: tls handshake: Error.Alert { code: 40 }").starts_with("TLS handshake failed (the tracker may speak only TLS 1.2")
     assert unreachable_text("connection refused") == "connection refused"
 }
+
+test "scrape URLs as BEP 48 makes them, and the counts read from a reply" {
+    assert scrape_url("http://example.com/announce") == .Some("http://example.com/scrape")
+    assert scrape_url("http://example.com/x/announce") == .Some("http://example.com/x/scrape")
+    assert scrape_url("http://example.com/announce.php") == .Some("http://example.com/scrape.php")
+    assert scrape_url("https://example.com/announce?x2%0644") == .Some("https://example.com/scrape?x2%0644")
+    assert scrape_url("http://example.com/a") is .None
+    assert scrape_url("http://example.com/announce?x=2/4") == .Some("http://example.com/scrape?x=2/4")
+    assert scrape_url("http://example.com/x%064announce") is .None
+    assert scrape_url("http://example.com") is .None
+    assert scrape_url("udp://example.com:80/announce") is .None
+    let h = hash()
+    let other: [u8; 20] = [9u8; 20]
+    let body = transfusion.bencode.encode(transfusion.bencode.Value.dict([("files", transfusion.bencode.Value.dict([
+        (std.text.from_utf8_lossy(other.to_vec()), transfusion.bencode.Value.dict([("complete", transfusion.bencode.Value.Int { v: 1 })])),
+    ]))]))
+    let missing = try { let _ = parse_scrape(body, h)?; "" } catch { TrackerError { msg, .. } => msg }
+    assert missing == "the scrape says nothing of this torrent"
+    let refused = try { let _ = parse_scrape(std.bytes.of_str("d14:failure reason8:no scrapee"), h)?; Why.BadReply } catch { TrackerError { why, .. } => why }
+    assert refused == .Refused
+    // An announce may say how many finished, too.
+    assert parse_response(std.bytes.of_str("d8:intervali900e10:downloadedi42ee"))?.downloaded == .Some(42)
+}
+
+test "scrape over a stubbed client: the reply's counts for our torrent" {
+    provide { http.Client.Stub(.empty()) } {
+        // Letters only: the stub takes its body as text.
+        let h: [u8; 20] = [0x41u8; 20]
+        let body: Vec<u8> = std.bytes.of_str("d5:filesd20:")
+        for b in h { body.push(b) }
+        for b in std.bytes.of_str("d8:completei12e10:downloadedi345e10:incompletei6eeee") { body.push(b) }
+        http.ClientStubCtrl.on_get("/scrape", 200, std.text.from_utf8_lossy(body))
+        let s = scrape("http://t.example/announce", h)?
+        assert s == Scrape { seeders: 12, leechers: 6, completed: 345 }
+        let none = try { let _ = scrape("http://t.example/tracker", h)?; Why.Refused } catch { TrackerError { why, .. } => why }
+        assert none == .Unsupported
+    }
+}

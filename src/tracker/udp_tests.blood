@@ -142,3 +142,51 @@ test "a silent UDP tracker times out after every wait" {
         assert std.sys.Clock.now() - start >= 150 * transfusion.net.MS
     }
 }
+
+test "scrape packets and replies as BEP 15 lays them out" {
+    let h: [u8; 20] = [7u8; 20]
+    let p = scrape_packet(77, 5, h)
+    assert p.len() == 36 && p[0..8].to_vec() == be(77, 8) && p[8..12].to_vec() == be(2, 4) && p[12..16].to_vec() == be(5, 4) && p[16..36].to_vec() == h.to_vec()
+    match parse_reply(cat([be(2, 4), be(5, 4), be(12, 4), be(345, 4), be(6, 4)]), 5, 4)? {
+        .Scraped { counts } => assert counts == Scrape { seeders: 12, completed: 345, leechers: 6 },
+        _ => assert false,
+    }
+    assert parse_reply(cat([be(2, 4), be(5, 4), be(12, 4)]), 5, 4)? is .Other
+    assert scrapes("udp://t.example:80") && scrapes("http://t.example/announce") && !scrapes("http://t.example/tracker") && !scrapes("wss://t.example")
+}
+
+/// A UDP tracker that answers one connect and one scrape.
+priv fn serve_scrape(fd: std.os.Fd) -> bool needs { std.sys.Net } {
+    try {
+        for _ in 0..2 {
+            let got = std.bytes.Bytes.with_capacity(2048)
+            let info = std.sys.Net.recv_from(fd, mut got, 2048)?
+            let b = got.view_of()
+            let tid = b[12..16].to_vec()
+            if b.len() == 16 {
+                let _ = std.sys.Net.send_to(fd, info.addr, cat([be(0, 4), tid, be(77, 8)]))?
+            } else {
+                if b.len() != 36 || b[8..12].to_vec() != be(2, 4) { return false }
+                let _ = std.sys.Net.send_to(fd, info.addr, cat([be(2, 4), tid, be(3, 4), be(40, 4), be(9, 4)]))?
+            }
+        }
+        true
+    } catch {
+        std.sys.IoError { .. } => false,
+    }
+}
+
+test "scrape a UDP tracker over the real loopback" {
+    provide { std.sys.Host, std.tasks.PoolTasks } {
+        let server = udp_server()?
+        defer std.sys.Net.close_quiet(move server)
+        let port = std.sys.Net.local_port(server)?
+        let (served, got) = scope {
+            let task = fork { serve_scrape(server) }
+            let got = try scrape_udp_at(std.sys.SocketAddr.localhost(port), [7u8; 20], [2_000u64])
+            (std.tasks.Task.join_ok(move task), got)
+        }
+        assert served
+        assert got? == Scrape { seeders: 3, completed: 40, leechers: 9 }
+    }
+}

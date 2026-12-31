@@ -1329,3 +1329,46 @@ test "a new category moves the files to its folder, with no command after; added
     }
     }
 }
+
+test "scrapes: asked shortly after a torrent comes, paused or not, then each half hour; the counts shown" {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc } {
+    provide { std.sys.MemFs } {
+        let all = content()
+        std.sys.Fs.write("/t.torrent", torrent_bytes(all))?
+        let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
+        defer std.sync.Channel.release(move jobs)
+        let e = engine()
+        e.apply(.Add { source: "/t.torrent", save_path: "/dl", paused: true }, jobs)
+        let id = e.items[0].id
+        let drained: Vec<Job> = []
+        let _ = jobs.drain(mut drained)
+        // A second after boot: the first scrape is set for ten seconds on.
+        let boot: u64 = 1_000_000_000
+        e.scrape_due(0, jobs, boot)
+        e.scrape_due(0, jobs, boot + 5_000_000_000)
+        assert jobs.len() == 0
+        e.scrape_due(0, jobs, boot + SCRAPE_FIRST_NS)
+        let out: Vec<Job> = []
+        let _ = jobs.drain(mut out)
+        assert out.len() == 1 && out[0].scrape && out[0].url == "udp://127.0.0.1:9" && out[0].req.info_hash == e.items[0].t.info_hash
+        // One at a time.
+        e.scrape_due(0, jobs, boot + SCRAPE_FIRST_NS + 1)
+        assert jobs.len() == 0
+        let at = boot + SCRAPE_FIRST_NS + 2_000_000_000
+        e.scrape_answer(Answer { torrent: id, url: "udp://127.0.0.1:9", event: .Regular, resp: transfusion.tracker.Response {}, error: "", scrape: true, counts: transfusion.tracker.Scrape { seeders: 5, leechers: 7, completed: 123 } }, at)
+        e.apply(.Watch { id, tab: .Trackers }, jobs)
+        let d = e.snapshot().detail ?? transfusion.model.Detail { id: 0, tab: .Trackers }
+        assert d.trackers.len() == 1 && d.trackers[0].seeds == 5 && d.trackers[0].peers == 7 && d.trackers[0].downloaded == .Some(123)
+        // Paused, its status is still the announce's.
+        assert d.trackers[0].status == "Not contacted"
+        // Not again for half an hour; a failure then keeps what was said.
+        e.scrape_due(0, jobs, at + SCRAPE_NS - 1)
+        assert jobs.len() == 0
+        e.scrape_due(0, jobs, at + SCRAPE_NS)
+        assert jobs.len() == 1
+        e.scrape_answer(Answer { torrent: id, url: "udp://127.0.0.1:9", event: .Regular, resp: transfusion.tracker.Response {}, error: "timed out", scrape: true }, at + SCRAPE_NS + 1)
+        assert e.items[0].trackers[0].downloaded == .Some(123) && !e.items[0].trackers[0].scraping
+        jobs.close()
+    }
+    }
+}

@@ -85,7 +85,7 @@ pub fn file(path: str, mib: u64) -> transfusion.model.FileRow { transfusion.mode
 
 pub fn trackers(host: str, working: bool) -> Vec<transfusion.model.TrackerRow> {
     [
-        transfusion.model.TrackerRow { url: "https://$host/announce", status: if working { "Working" } else { "Not working" }, seeds: if working { 40 } else { 0 }, peers: if working { 112 } else { 0 }, message: if working { "" } else { "timed out" } },
+        transfusion.model.TrackerRow { url: "https://$host/announce", status: if working { "Working" } else { "Not working" }, seeds: if working { 40 } else { 0 }, peers: if working { 112 } else { 0 }, downloaded: if working { .Some(9314) } else { .None }, message: if working { "" } else { "timed out" } },
         transfusion.model.TrackerRow { url: "udp://tracker.example.org:6969/announce", tier: 1, status: "Not contacted" },
     ]
 }
