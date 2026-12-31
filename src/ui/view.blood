@@ -809,10 +809,13 @@ pub const TAG_LABELS: [str; 3] = ["Category", "Folder", "Tags"]
 
 pub fn App.draw_tags(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
     // On Category, ^O lists them.
-    let keys: Vec<str> = if app.tag_field == 0 { ["Enter", "Apply", "↑↓", "Category", "^O", "Choose", "Tab", "Next", "Esc", "Cancel"] } else { ["Enter", "Apply", "↑↓", "Category", "Tab", "Next", "Esc", "Cancel"] }
-    // As wide as the longer footer needs, so it fits on every field.
-    let wide: Vec<str> = ["Enter", "Apply", "↑↓", "Category", "^O", "Choose", "Tab", "Next", "Esc", "Cancel"]
-    let inner = app.dialog_box(mut f, "Category and Tags", centered(area, std.num.max(76, app.keys_width(wide) + 4), 13))
+    // On the folder, ^O browses for one.
+    let keys: Vec<str> = if app.tag_field == 0 { ["Enter", "Apply", "↑↓", "Category", "^O", "Choose", "Tab", "Next", "Esc", "Cancel"] } else if app.tag_field == 1 { ["Enter", "Apply", "↑↓", "Category", "^O", "Browse", "Tab", "Next", "Esc", "Cancel"] } else { ["Enter", "Apply", "↑↓", "Category", "Tab", "Next", "Esc", "Cancel"] }
+    // As wide as the longer footers need, so they fit on every field.
+    let choose: Vec<str> = ["Enter", "Apply", "↑↓", "Category", "^O", "Choose", "Tab", "Next", "Esc", "Cancel"]
+    let browse: Vec<str> = ["Enter", "Apply", "↑↓", "Category", "^O", "Browse", "Tab", "Next", "Esc", "Cancel"]
+    let wide = std.num.max(app.keys_width(choose), app.keys_width(browse))
+    let inner = app.dialog_box(mut f, "Category and Tags", centered(area, std.num.max(76, wide + 4), 13))
     if inner.h < 10 { return }
     f.render_widget(batatui.span(fit(app.some_names(app.tag_ids), inner.w), bold(app.p.emphasis)), inner.row(0))
     let at: u64 = 0
@@ -832,7 +835,9 @@ pub fn App.draw_tags(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
 
 pub fn App.draw_edit_category(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
     let new = app.edit_cat == ""
-    let inner = app.dialog_box(mut f, if new { "New Category" } else { "Edit Category" }, centered(area, 72, 10))
+    // As wide as its longest footer needs: on the folder, with ^O.
+    let longest: Vec<str> = ["Enter", "Save", "F8", "Remove", "^O", "Browse", "Tab", "Next", "Esc", "Cancel"]
+    let inner = app.dialog_box(mut f, if new { "New Category" } else { "Edit Category" }, centered(area, std.num.max(72, app.keys_width(longest) + 4), 10))
     if inner.h < 7 { return }
     let at = std.num.max(batatui.width(app.t("Name")), batatui.width(app.t("Folder"))) + 2
     for k in 0..2 {
@@ -846,7 +851,8 @@ pub fn App.draw_edit_category(mut app: App, mut f: batatui.Frame, area: batatui.
         f.render_widget(app.muted_line(app.with_count("{torrents} in it; their files stay where they are", n)), inner.row(3))
     }
     // A new one has nothing to remove.
-    let keys: Vec<str> = if new { ["Enter", "Save", "Tab", "Next", "Esc", "Cancel"] } else { ["Enter", "Save", "F8", "Remove", "Tab", "Next", "Esc", "Cancel"] }
+    let on_folder = app.edit_field == 1
+    let keys: Vec<str> = if new && on_folder { ["Enter", "Save", "^O", "Browse", "Tab", "Next", "Esc", "Cancel"] } else if new { ["Enter", "Save", "Tab", "Next", "Esc", "Cancel"] } else if on_folder { ["Enter", "Save", "F8", "Remove", "^O", "Browse", "Tab", "Next", "Esc", "Cancel"] } else { ["Enter", "Save", "F8", "Remove", "Tab", "Next", "Esc", "Cancel"] }
     app.keys_row(mut f, keys, inner.row(inner.h - 1))
 }
 

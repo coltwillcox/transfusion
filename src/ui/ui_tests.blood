@@ -2440,7 +2440,7 @@ test "Add's Save to can be browsed for; the source and the rest are kept; ^O els
     press(mut r, ["\x0f"])
     // From the folder typed (the real browser climbs to the nearest there
     // is; the demo's made-up one does not).
-    assert r.app.dialog == .Browse && r.app.pick_dir && r.app.pick_save && r.app.browse.dir == "/home/ada/Downloads"
+    assert r.app.dialog == .Browse && r.app.pick_dir && r.app.pick_to == .Add && r.app.browse.dir == "/home/ada/Downloads"
     assert screen(mut r, 150, 42).contains("Choose a Folder")
     for i in 0..r.app.browse_view().len() { if r.app.browse.entries[r.app.browse_view()[i]].name == "isos" { r.app.browse_cursor = i } }
     press(mut r, ["\r", " "])
@@ -2453,7 +2453,7 @@ test "Add's Save to can be browsed for; the source and the rest are kept; ^O els
     press(mut r, ["\t", "\t"])
     assert r.app.add_field == 0
     press(mut r, ["\x0f"])
-    assert r.app.dialog == .Browse && !r.app.pick_dir && !r.app.pick_save && r.app.browse_from_add
+    assert r.app.dialog == .Browse && !r.app.pick_dir && r.app.pick_to == .None && r.app.browse_from_add
 }
 
 test "Add's category picker: ^O on Category lists None and every category, and goes back to Add" {
@@ -2534,8 +2534,10 @@ test "e's category picker: ^O on Category lists them, the torrents' one ticked; 
     // Esc goes back unchanged; the footer has no ^O off Category.
     press(mut r, ["\x0f", "\x1b"])
     assert r.app.dialog == .Tags && r.app.cat_input == pick
-    press(mut r, ["\t"])
-    assert !screen(mut r, 150, 42).contains("^O Choose")
+    // On Tags (the folder browses), no ^O at all.
+    press(mut r, ["\t", "\t"])
+    let t = screen(mut r, 150, 42)
+    assert r.app.tag_field == 2 && !t.contains("^O Choose") && !t.contains("^O Browse")
     press(mut r, ["\x0f"])
     assert r.app.dialog == .Tags
     press(mut r, ["\x1b"])
@@ -2621,4 +2623,73 @@ test "a menu without key hints shows its longest label whole" {
         rows.push("\n")
     }
     assert rows.contains("New category") && rows.contains("Somewhat longer entry") && !rows.contains("…")
+}
+
+/// In the folder browser: into each of `names`, the last with no folders
+/// of its own, then Space chooses it.
+fn choose_folder(mut r: transfusion.Runner, names: Vec<str>) {
+    for name in names {
+        for i in 0..r.app.browse_view().len() { if r.app.browse.entries[r.app.browse_view()[i]].name == name { r.app.browse_cursor = i } }
+        press(mut r, ["\r"])
+    }
+    press(mut r, [" "])
+}
+
+test "a category's folder, e's folder and an RSS rule's save path can be browsed for; Esc goes back" {
+    let r = transfusion.Runner.new()
+    // New Category: the name kept, the folder chosen.
+    press(mut r, ["\x10"])
+    type_in(mut r, "new category")
+    press(mut r, ["\r"])
+    type_in(mut r, "films")
+    press(mut r, ["\t"])
+    assert r.app.dialog == .EditCategory && r.app.edit_field == 1
+    let s = screen(mut r, 150, 42)
+    assert s.contains("^O Browse")
+    press(mut r, ["\x0f"])
+    assert r.app.dialog == .Browse && r.app.pick_dir && r.app.pick_to == .EditCategory
+    choose_folder(mut r, ["Documents"])
+    assert r.app.dialog == .EditCategory && r.app.edit_name == "films" && r.app.edit_path == "/home/ada/Documents" && r.app.edit_cat == ""
+    // Esc: back, unchanged; off the folder, no ^O.
+    press(mut r, ["\x0f", "\x1b"])
+    assert r.app.dialog == .EditCategory && r.app.edit_path == "/home/ada/Documents"
+    press(mut r, ["\t"])
+    let footer_ok = true
+    for l in screen(mut r, 150, 42).split("\n") { if l.contains("Enter Save") && l.contains("^O") { footer_ok = false } }
+    assert footer_ok
+    press(mut r, ["\x0f"])
+    assert r.app.dialog == .EditCategory
+    press(mut r, ["\r"])
+    assert r.app.category_path("films") == "/home/ada/Documents"
+    // e: the folder chosen, the move to it still asked for.
+    let a = row_named(r, "debian-13.2-amd64-netinst.iso")
+    r.app.marked = [a.id]
+    press(mut r, ["e", "\t"])
+    assert r.app.dialog == .Tags && r.app.tag_field == 1 && screen(mut r, 150, 42).contains("^O Browse")
+    press(mut r, ["\x0f"])
+    assert r.app.pick_to == .Tags
+    // From the category's folder; up one, into another.
+    assert r.app.browse.dir.ends_with("/Downloads/${a.category}")
+    press(mut r, ["\x1b[D"])
+    choose_folder(mut r, ["movies"])
+    assert r.app.dialog == .Tags && r.app.cat_path == "/home/ada/Downloads/movies" && r.app.cat_touched && r.app.cat_input == a.category
+    press(mut r, ["\x1b"])
+    // An RSS rule's save path, while editing it.
+    press(mut r, ["R"])
+    let _ = r.handle(.Paste("https://releases.example.org/rss"))
+    press(mut r, ["\r", "e", "a", "\r"])
+    // Editing the new rule, on its save path.
+    press(mut r, ["\r"])
+    for _ in 0..4 { press(mut r, ["\t"]) }
+    assert r.app.dialog == .RssRules && r.app.rule_focus == 1 && r.app.rule_field == 4
+    assert screen(mut r, 150, 42).contains("^O Browse")
+    press(mut r, ["\x0f"])
+    assert r.app.pick_to == .RssRules
+    // From home, as the path is empty.
+    choose_folder(mut r, ["Downloads", "isos"])
+    assert r.app.dialog == .RssRules && r.app.rule_focus == 1 && r.app.rule_field == 4
+    assert r.app.rules[r.app.rule_cursor].save_path == "/home/ada/Downloads/isos"
+    // ^O elsewhere in the rule does nothing.
+    press(mut r, ["\t", "\x0f"])
+    assert r.app.dialog == .RssRules
 }

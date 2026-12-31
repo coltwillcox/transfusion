@@ -188,7 +188,7 @@ F1 lists them all inside Transfusion.
 | `F1` / `?` | Help |
 | `Ctrl+P` | Command palette |
 | `F2` / `a` / paste | Add a torrent |
-| `F3` / `Ctrl+O` | Open a .torrent file from a folder (also `Ctrl+O` in Add; on its Save to field, a folder for it) |
+| `F3` / `Ctrl+O` | Open a .torrent file from a folder (also `Ctrl+O` in Add; on a folder field, here or in `e`, a category's dialog or an RSS rule, a folder for it) |
 | `Ctrl+N` | Create a torrent from a file or folder |
 | `Alt+Shift+Q` | Phone link: send a torrent from a phone |
 | `R` | RSS feeds: read them and download from them |

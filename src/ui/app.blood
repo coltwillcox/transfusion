@@ -267,8 +267,9 @@ pub struct App {
     /// Picking a folder for the Automation field being edited: only folders
     /// show, and Space chooses one.
     pub pick_dir: bool = false,
-    /// With `pick_dir`: the folder is for the Add dialog's Save to instead.
-    pub pick_save: bool = false,
+    /// With `pick_dir`: the dialog the folder is for, and goes back to (Add's
+    /// Save to, Automation's folders, a category's, an RSS rule's).
+    pub pick_to: DialogKind = .None,
     /// The IP Filter dialog: the path typed, whether to use it, the field.
     pub filter_input: str = "",
     pub filter_use: bool = true,
@@ -919,8 +920,7 @@ pub fn App.add_key(mut app: App, k: str) {
         // On Category, one of them; on Save to, a folder for it; elsewhere
         // a .torrent file to add.
         "C-O" => if app.add_field == 1 { app.pick_category(app.add_category, false, .Add) } else if app.add_field == 2 {
-            app.pick_folder(app.add_path.clone())
-            app.pick_save = true
+            app.pick_folder(app.add_path.clone(), .Add)
         } else { app.open_browse(true) },
         "Enter" => {
             let category = std.text.trim(app.add_category)
@@ -1083,7 +1083,7 @@ pub fn App.tags_key(mut app: App, k: str) {
         "Down" => if f == 0 { app.set_cat_input(app.next_category(app.cat_input, 1)) } else { app.tag_field = (f + 1) % 4 },
         "Up" => if f == 0 { app.set_cat_input(app.next_category(app.cat_input, -1)) } else { app.tag_field = (f + 3) % 4 },
         "Enter" => app.apply_tags(),
-        "C-O" => if f == 0 { app.pick_category(app.cat_input, app.cat_mixed && !app.cat_touched, .Tags) },
+        "C-O" => if f == 0 { app.pick_category(app.cat_input, app.cat_mixed && !app.cat_touched, .Tags) } else if f == 1 { app.pick_folder(app.cat_path, .Tags) },
         "Backspace" => {
             if f == 0 { app.set_cat_input(drop_last(app.cat_input)) }
             else if f == 1 { app.cat_path = drop_last(app.cat_path); app.cat_touched = true }
@@ -1136,6 +1136,7 @@ pub fn App.edit_category_key(mut app: App, k: str) {
         "Esc" => app.dialog = .None,
         "Tab" | "BackTab" | "Down" | "Up" => app.edit_field = 1 - app.edit_field,
         "Enter" => app.save_category(),
+        "C-O" => if app.edit_field == 1 { app.pick_folder(app.edit_path, .EditCategory) },
         // A new one has nothing to remove yet.
         "F8" | "Del" => if app.edit_cat != "" { app.remove_category() },
         "Backspace" => if app.edit_field == 0 { app.edit_name = drop_last(app.edit_name) } else { app.edit_path = drop_last(app.edit_path) },
@@ -1195,7 +1196,7 @@ pub fn App.open_browse(mut app: App, from_add: bool) {
     app.browse_from_add = from_add
     app.browse_pick = false
     app.pick_dir = false
-    app.pick_save = false
+    app.pick_to = .None
     app.browse_filter = ""
     app.browse_marked = []
     app.browse_cursor = 0
@@ -1294,11 +1295,12 @@ pub fn App.pick_from(mut app: App, typed: str, list: bool) {
 
 /// The browser picking a folder for the Automation field being edited,
 /// from the one typed there, else home.
-pub fn App.pick_folder(mut app: App, typed: str) {
+pub fn App.pick_folder(mut app: App, typed: str, to: DialogKind) {
     let t = std.text.trim(typed)
     app.open_browse(false)
     app.browse_pick = true
     app.pick_dir = true
+    app.pick_to = to
     app.browse_want = .Some(if t == "" { "~" } else { t })
 }
 
@@ -1306,17 +1308,18 @@ pub fn App.pick_folder(mut app: App, typed: str) {
 /// IP filter with a list, or Automation with a folder.
 pub fn App.pick(mut app: App, path: str) {
     app.browse_pick = false
-    if app.pick_dir && app.pick_save {
-        app.pick_dir = false
-        app.pick_save = false
-        app.add_path = path.clone()
-        app.dialog = .Add
-        return
-    }
     if app.pick_dir {
         app.pick_dir = false
-        app.auto_inputs[app.auto_field] = path.clone()
-        app.dialog = .Automation
+        let to = app.pick_to
+        app.pick_to = .None
+        match to {
+            .Add => app.add_path = path.clone(),
+            .EditCategory => app.edit_path = path.clone(),
+            .Tags => { app.cat_path = path.clone(); app.cat_touched = true }
+            .RssRules => app.set_rule_text(4, path),
+            _ => app.auto_inputs[app.auto_field] = path.clone(),
+        }
+        app.dialog = if to == .None { .Automation } else { to }
         return
     }
     if app.pick_list {
@@ -1411,7 +1414,7 @@ pub fn App.browse_key(mut app: App, k: str) {
         "Esc" => {
             // A wider filter keeps the cursor where it was.
             if app.browse_filter != "" { app.browse_filter = ""; app.browse_hold(held) }
-            else { app.dialog = if app.browse_from_add || app.pick_save { .Add } else if app.pick_list { .IpFilter } else if app.pick_dir { .Automation } else if app.browse_pick { .Create } else { .None } }
+            else { app.dialog = if app.browse_from_add { .Add } else if app.pick_list { .IpFilter } else if app.pick_dir { if app.pick_to == .None { .Automation } else { app.pick_to } } else if app.browse_pick { .Create } else { .None } }
         }
         "Up" => app.browse_move(-1),
         "Down" => app.browse_move(1),
@@ -1746,7 +1749,7 @@ pub fn App.automation_key(mut app: App, k: str) {
         "Tab" | "Down" => app.auto_field = (f + 1) % AUTO_FIELDS,
         "BackTab" | "Up" => app.auto_field = (f + AUTO_FIELDS - 1) % AUTO_FIELDS,
         // The two folders can be browsed for; the command cannot.
-        "C-O" => if f < 2 { app.pick_folder(app.auto_inputs[f].clone()) },
+        "C-O" => if f < 2 { app.pick_folder(app.auto_inputs[f].clone(), .Automation) },
         "Enter" => {
             let a = transfusion.model.Automation { move_to: std.text.trim(app.auto_inputs[0]), watch: std.text.trim(app.auto_inputs[1]), run: std.text.trim(app.auto_inputs[2]) }
             if !a.same(app.automation) {
