@@ -362,6 +362,9 @@ pub enum Command {
     /// Announce now, without waiting out the interval: to the tracker at
     /// `url`, or to all of each torrent's when it is "".
     Reannounce { ids: Vec<u64>, url: str = "" },
+    /// Keep the peer at `address` ("ip:port", as the Peers tab shows it)
+    /// away from every torrent until Transfusion quits.
+    BlockPeer(str),
     /// The download rules: the whole list, in order.
     SetRules(Vec<transfusion.rss.Rule>),
     /// Give torrents' files their full size before their pieces come.

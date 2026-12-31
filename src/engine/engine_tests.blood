@@ -1527,3 +1527,29 @@ test "reannounce: one tracker or all of a torrent's, at once instead of after th
     }
     }
 }
+
+test "block a peer: let go of its IP everywhere, any port, and kept out of what comes later" {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc } {
+    provide { std.sys.MemFs } {
+        let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
+        defer std.sync.Channel.release(move jobs)
+        let e = engine()
+        e.apply(.Add { source: "magnet:?xt=urn:btih:${transfusion.meta.hex([0x11u8; 20])}&tr=udp%3A%2F%2F127.0.0.1%3A9", save_path: "/dl", paused: false }, jobs)
+        let a = std.sys.SocketAddr.parse("10.1.2.3:6881")?
+        let b = std.sys.SocketAddr.parse("10.1.2.3:7000")?
+        let c = std.sys.SocketAddr.parse("10.9.9.9:1")?
+        e.items[0].session.pool = [a, b, c]
+        e.apply(.BlockPeer("10.1.2.3:6881"), jobs)
+        assert e.items[0].session.pool == [c] && e.banned.len() == 1
+        assert e.keeps_out(b) && !e.keeps_out(c) && e.notice == "Blocked 10.1.2.3:6881 until Transfusion quits"
+        // Learned again later: screened out, though the IP filter is off.
+        let later = std.sys.SocketAddr.parse("10.1.2.3:9")?
+        e.items[0].session.known.push(later)
+        e.items[0].session.pool.push(later)
+        e.screen(0)
+        assert e.items[0].session.pool == [c]
+        e.apply(.BlockPeer("incoming"), jobs)
+        assert e.notice == "Not a peer's address: incoming" && e.banned.len() == 1
+    }
+    }
+}

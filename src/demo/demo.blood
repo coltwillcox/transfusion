@@ -249,6 +249,7 @@ pub fn Demo.apply(mut d: Demo, cmd: transfusion.model.Command) {
         .RefreshFeeds => {},
         .SetRules(_) => {},
         .Reannounce { .. } => {},
+        .BlockPeer(_) => {},
         .SetSchedule(_) => {},
         .SetAutomation(_) => {},
         .SetIpFilter { on, path } => {

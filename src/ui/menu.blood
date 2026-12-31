@@ -253,7 +253,8 @@ pub fn App.detail_menu(mut app: App, x: u64, y: u64) -> bool {
         return true
     }
     if app.tab == .Peers && i < d.peers.len() {
-        app.open_menu(d.peers[i].address, [item("Copy the address", "", "copy-peer")], x, y + 1)
+        let known = d.peers[i].address != "incoming"
+        app.open_menu(d.peers[i].address, [MenuItem { label: "Block this peer", act: .Key("block-peer"), enabled: known }, MenuItem { label: "Copy the address", act: .Key("copy-peer"), enabled: known }], x, y + 1)
         return true
     }
     false
@@ -274,6 +275,13 @@ pub fn App.reannounce(mut app: App, one: bool) {
     if ids.len() == 0 { app.say("Nothing selected", true); return }
     app.outbox.push(.Reannounce { ids: ids.clone() })
     app.say(app.with_count("Announcing: {torrents}", ids.len()), false)
+}
+
+/// Block the peer the details menu was opened on, for this run.
+pub fn App.block_peer(mut app: App) {
+    let d = app.snap.detail ?? return
+    if app.menu_target >= d.peers.len() { return }
+    app.outbox.push(.BlockPeer(d.peers[app.menu_target].address.clone()))
 }
 
 /// Copy the tracker or peer the details menu was opened on.

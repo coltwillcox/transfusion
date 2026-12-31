@@ -594,6 +594,8 @@ pub struct Engine {
     pub rules: Vec<transfusion.rss.Rule> = [],
     pub taken: Vec<str> = [],
     pub taken_loaded: bool = false,
+    /// Peers blocked by hand for this run, by `ip_key`.
+    pub banned: Vec<str> = [],
     /// Give a torrent's files their full size once it is checked.
     pub preallocate: bool = false,
     pub schedule: transfusion.model.Schedule = transfusion.model.Schedule {},
@@ -1317,6 +1319,7 @@ pub fn Engine.apply(mut e: Engine, cmd: transfusion.model.Command, jobs: std.syn
         .SetPreallocate(on) => e.preallocate = on,
         .SetFeeds(urls) => e.set_feeds(urls),
         .RefreshFeeds => for k in 0..e.feeds.len() { e.feeds[k].next_ns = 0 },
+        .BlockPeer(address) => e.block_peer(address),
         .Reannounce { ids, url } => for id in ids {
             if e.find(id) is .Some(k) {
                 for j in 0..e.items[k].trackers.len() {
@@ -1413,6 +1416,35 @@ priv fn Engine.set_ip_filter(mut e: Engine, on: bool, path: str) needs { std.sys
     }
 }
 
+/// An address's IP, as a key: its port left out.
+pub fn ip_key(a: std.sys.SocketAddr) -> str { std.sys.SocketAddr.from_ip(a.ip(), 0u16).text() }
+
+/// Is `a` kept away: by the IP filter (when on) or blocked by hand?
+pub fn Engine.keeps_out(e: Engine, a: std.sys.SocketAddr) -> bool {
+    (e.filter_on && e.ip_filter.blocks_addr(a)) || (e.banned.len() > 0 && e.banned.contains(ip_key(a)))
+}
+
+/// Block the peer at `address` for this run: let go of it everywhere, and
+/// never dial it or take it in again.
+pub fn Engine.block_peer(mut e: Engine, address: str) needs { std.sys.Net } {
+    let a = std.sys.SocketAddr.parse(std.text.trim(address)) catch {
+        std.Malformed { .. } => { e.say("Not a peer's address: $address"); return }
+    }
+    let key = ip_key(a)
+    if !e.banned.contains(key) { e.banned.push(key.clone()) }
+    for k in 0..e.items.len() {
+        let bad: Vec<std.sys.SocketAddr> = []
+        for p in e.items[k].session.peers { if ip_key(p.addr) == key { bad.push(p.addr) } }
+        for q in e.items[k].session.known { if ip_key(q) == key && !bad.contains(q) { bad.push(q) } }
+        for q in e.items[k].session.pool { if ip_key(q) == key && !bad.contains(q) { bad.push(q) } }
+        if bad.len() > 0 {
+            e.blocked = e.blocked + 1
+            e.items[k].session.let_go(bad)
+        }
+    }
+    e.say("Blocked ${a.text()} until Transfusion quits")
+}
+
 /// Keep out of torrent `k`'s pool the addresses it learned since the last
 /// look that the block list has, and let go of such peers.
 pub fn Engine.screen(mut e: Engine, k: u64) needs { std.sys.Net } {
@@ -1422,7 +1454,7 @@ pub fn Engine.screen(mut e: Engine, k: u64) needs { std.sys.Net } {
     let bad: Vec<std.sys.SocketAddr> = []
     for i in e.items[k].screened..n {
         let a = e.items[k].session.known[i]
-        if e.ip_filter.blocks_addr(a) { bad.push(a) }
+        if e.keeps_out(a) { bad.push(a) }
     }
     e.items[k].screened = n
     if bad.len() == 0 { return }
@@ -1927,7 +1959,7 @@ pub fn Engine.tick(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync
         if e.items[k].moving_to != "" { continue }
         e.announce_due(k, jobs)
         e.ask_dht(k)
-        if e.filter_on { e.screen(k) }
+        if e.filter_on || e.banned.len() > 0 { e.screen(k) }
         e.items[k].session.encrypt = e.encrypt
         e.items[k].session.allow_plain = e.allow_plain
         e.items[k].session.dht_port = if e.dht_on() && !e.items[k].t.private { e.dht.port } else { 0 }
@@ -1939,7 +1971,7 @@ pub fn Engine.tick(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync
         // DHT nodes its peers named: asked to join our table.
         if e.items[k].session.dht_heard.len() > 0 {
             let heard = std.mem.take(mut e.items[k].session.dht_heard)
-            if e.dht_on() { for a in heard { if !(e.filter_on && e.ip_filter.blocks_addr(a)) { e.dht.ping(a, std.sys.Clock.now()) } } }
+            if e.dht_on() { for a in heard { if !e.keeps_out(a) { e.dht.ping(a, std.sys.Clock.now()) } } }
         }
         if e.items[k].magnet != "" && !e.items[k].session.needs_meta {
             e.got_info(k)
@@ -2077,7 +2109,7 @@ priv fn Engine.take_incoming(mut e: Engine) needs { std.sys.Net, std.sys.Clock, 
         for _ in 0..16 {
             let raw = match transfusion.net.raw_accept(listener) { .Some(r) => r, .None => break }
             let ip = transfusion.platform.peer_ip(raw)
-            if e.filter_on && ip is .Some(v) && e.ip_filter.blocks_ip(v) {
+            if ip is .Some(v) && e.keeps_out(std.sys.SocketAddr.from_ip(v, 0u16)) {
                 transfusion.net.raw_close(raw)
                 e.blocked = e.blocked + 1
                 continue

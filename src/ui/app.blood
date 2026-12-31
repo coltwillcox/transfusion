@@ -801,6 +801,7 @@ pub fn App.key(mut app: App, raw: str) -> batatui.Action {
         "reannounce" => app.reannounce(false),
         "reannounce-tracker" => app.reannounce(true),
         "copy-peer" => app.copy_detail(true),
+        "block-peer" => app.block_peer(),
         "prio-skip" => app.set_file_priority(.Skip),
         "prio-low" => app.set_file_priority(.Low),
         "prio-normal" => app.set_file_priority(.Normal),
