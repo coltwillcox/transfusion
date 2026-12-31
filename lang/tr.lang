@@ -76,6 +76,9 @@ msgstr Tümü
 msgid  Also delete the files
 msgstr Dosyaları da sil
 
+msgid  Alt
+msgstr Alt
+
 msgid  ALT LIMITS
 msgstr ALT. SINIRLAR
 
@@ -956,6 +959,9 @@ msgstr Sürdürüldü: {torrents}
 
 msgid  Reverse the sort
 msgstr Sıralamayı ters çevir
+
+msgid  RSS
+msgstr RSS
 
 msgid  RSS download rules
 msgstr RSS indirme kuralları

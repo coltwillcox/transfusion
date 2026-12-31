@@ -140,6 +140,8 @@ pub struct App {
     /// Trackers and Peers tabs drew their rows (under a header line).
     pub menu_target: u64 = 0,
     pub detail_rows: batatui.Rect = batatui.Rect {},
+    /// Where the toolbar's buttons were drawn, in the title row.
+    pub tool_spots: Vec<ToolSpot> = [],
     pub post_ms: u64 = 0,
     /// The IP block list's path ("" for none) and whether it is used.
     pub ip_filter: str = "",
@@ -2096,6 +2098,11 @@ pub fn App.mouse(mut app: App, button: u64, x: u64, y: u64, released: bool) -> b
     if app.dialog == .RssRules { return app.rules_mouse(button, x, y) }
     if app.dialog != .None {
         if app.dialog == .Help { app.dialog = .None; return .Redraw }
+        return .Continue
+    }
+    // A toolbar button, in the title row.
+    if button == 0 && y == 0 {
+        if app.toolbar_click(x) is .Some(a) { return a }
         return .Continue
     }
     if button == 64 || button == 65 {

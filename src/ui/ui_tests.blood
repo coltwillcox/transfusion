@@ -265,7 +265,9 @@ test "colors: badge, focus, selection and marks" {
     let f = frame_of(mut r, 140, 36)
     assert style_at(f, 3, 0).bg == p.accent
     assert style_at(f, 3, 0).fg == p.bg
-    assert style_at(f, 60, 0).bg == p.surface
+    // The title row is surface; its toolbar buttons, background.
+    let b = r.app.tool_spots[0].clone()
+    assert style_at(f, b.x + b.w, 0).bg == p.surface && style_at(f, b.x + 1, 0).bg == p.bg
     assert style_at(f, 2, 35).fg == p.accent
     let ta = r.app.table_area
     assert style_at(f, ta.x - 1, ta.y + 3).fg == p.accent
@@ -1814,4 +1816,34 @@ test "reannounce from the row menu, the palette, or one tracker's menu" {
     assert r.app.menu_items[0].label == "Reannounce now" && r.app.menu_items[0].enabled == !d.trackers[0].web
     press(mut r, ["\r"])
     if !d.trackers[0].web { assert r.app.notice == "Announcing to ${d.trackers[0].url}" }
+}
+
+test "the toolbar: buttons in the title row that run their keys; icons only when short; Alt lit when on" {
+    let r = transfusion.Runner.new()
+    let f = frame_of(mut r, 160, 40)
+    let top = f.buffer.plain()
+    let line = top[0..std.text.find(top, "\n") ?? top.len()].clone()
+    assert line.contains(" + Add ") && line.contains(" ‖ Pause ") && line.contains(" ≋ RSS ") && line.contains("↓ ")
+    assert r.app.tool_spots.len() == 8
+    // A click on Pause pauses the selected torrent.
+    let pause = r.app.tool_spots[2].clone()
+    assert pause.key == "F4"
+    let _ = r.handle(.Mouse { button: 0, x: pause.x + 1, y: 0, released: false })
+    assert r.app.notice == "On ice: 1 torrent"
+    // Between buttons, nothing.
+    let _ = r.handle(.Mouse { button: 0, x: pause.x + pause.w, y: 0, released: false })
+    // Alt: lit while the alternative limits are on.
+    let alt = r.app.tool_spots[6].clone()
+    let _ = r.handle(.Mouse { button: 0, x: alt.x, y: 0, released: false })
+    let g = frame_of(mut r, 160, 40)
+    assert r.app.snap.totals.alt_speed && style_at(g, r.app.tool_spots[6].x + 1, 0).bg == r.app.p.emphasis
+    // Narrower: icons only, still all of them; narrower still, fewer.
+    let n = frame_of(mut r, 100, 30).buffer.plain()
+    assert r.app.tool_spots.len() == 8 && !n[0..std.text.find(n, "\n") ?? n.len()].contains("Pause")
+    let _ = frame_of(mut r, 70, 30)
+    assert r.app.tool_spots.len() < 8
+    // A click in a dialog's time goes to the dialog, not the toolbar.
+    press(mut r, ["\x1b[P"])
+    let _ = r.handle(.Mouse { button: 0, x: 30, y: 0, released: false })
+    assert r.app.dialog == .None
 }

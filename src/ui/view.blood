@@ -155,12 +155,14 @@ pub fn App.draw(mut app: App, mut f: batatui.Frame) {
     }
 }
 
-pub fn App.draw_title(app: App, mut f: batatui.Frame, area: batatui.Rect) {
+pub fn App.draw_title(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
     f.buffer.paint(area, batatui.Style { bg: app.p.surface })
-    f.render_widget(batatui.rich([
+    let left = batatui.rich([
         batatui.span(" 🩸 TRANSFUSION ", batatui.Style { fg: app.p.bg, bg: app.p.accent, add: batatui.BOLD }),
         batatui.span(" v${transfusion.VERSION} ", batatui.fg(app.p.muted)),
-    ]), area)
+    ])
+    let left_w = left.width()
+    f.render_widget(left, area)
     let t = app.snap.totals
     let spans: Vec<batatui.Span> = []
     if t.alt_speed { spans.push(batatui.span(" ${app.t("ALT LIMITS")} ", batatui.Style { fg: app.p.bg, bg: app.p.emphasis, add: batatui.BOLD })); spans.push(batatui.plain("  ")) }
@@ -170,7 +172,16 @@ pub fn App.draw_title(app: App, mut f: batatui.Frame, area: batatui.Rect) {
     spans.push(batatui.plain(speed_or_zero(t.up_rate)))
     spans.push(batatui.plain(" "))
     let speeds = line_at(spans, .Right)
-    if speeds.width() + 22 < area.w { f.render_widget(speeds, area) }
+    let show_speeds = speeds.width() + 22 < area.w
+    if show_speeds { f.render_widget(speeds, area) }
+    // The toolbar, in what is left between them.
+    app.tool_spots = []
+    let used = left_w + 1 + (if show_speeds { speeds.width() + 2 } else { 0 })
+    if used >= area.w { return }
+    for (text, style, spot) in app.toolbar(area.x + left_w + 1, area.w - used) {
+        f.render_widget(batatui.span(text, style), batatui.rect(spot.x, area.y, spot.w, 1))
+        app.tool_spots.push(spot.clone())
+    }
 }
 
 pub fn App.draw_sidebar(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {

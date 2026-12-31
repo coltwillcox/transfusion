@@ -76,6 +76,9 @@ msgstr Všetko
 msgid  Also delete the files
 msgstr Odstrániť aj súbory
 
+msgid  Alt
+msgstr Alt
+
 msgid  ALT LIMITS
 msgstr ALT. LIMITY
 
@@ -958,6 +961,9 @@ msgstr Pokračuje: {torrents}
 
 msgid  Reverse the sort
 msgstr Obrátiť triedenie
+
+msgid  RSS
+msgstr RSS
 
 msgid  RSS download rules
 msgstr Pravidlá sťahovania RSS

@@ -76,6 +76,9 @@ msgstr Сите
 msgid  Also delete the files
 msgstr Избриши ги и датотеките
 
+msgid  Alt
+msgstr Алт.
+
 msgid  ALT LIMITS
 msgstr АЛТ. ОГРАНИЧУВАЊА
 
@@ -956,6 +959,9 @@ msgstr Продолжено: {torrents}
 
 msgid  Reverse the sort
 msgstr Обратно подредување
+
+msgid  RSS
+msgstr RSS
 
 msgid  RSS download rules
 msgstr RSS правила за преземање

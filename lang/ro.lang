@@ -76,6 +76,9 @@ msgstr Toate
 msgid  Also delete the files
 msgstr Șterge și fișierele
 
+msgid  Alt
+msgstr Alt
+
 msgid  ALT LIMITS
 msgstr LIMITE ALT.
 
@@ -958,6 +961,9 @@ msgstr Reluat: {torrents}
 
 msgid  Reverse the sort
 msgstr Inversează sortarea
+
+msgid  RSS
+msgstr RSS
 
 msgid  RSS download rules
 msgstr Reguli de descărcare RSS

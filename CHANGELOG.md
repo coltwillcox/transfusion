@@ -9,6 +9,7 @@ All notable changes to Transfusion will be documented in this file.
 ## [Unreleased]
 
 ### ✨ Added
+- 🧰 **Toolbar** - buttons in the title row, which was empty between the version and the speeds: Add, Resume, Pause, Remove, Recheck, Limits, Alt and RSS. A click runs the button's key; Alt is lit while the alternative limits are on, and the buttons that act on torrents are dimmed when none is selected. In a narrow window the labels go first, then buttons from the right; the speeds always stay
 - 🚫 **Block a peer** - from a peer's menu in Peers: its IP, on any port, is let go of in every torrent and kept away (not dialed, not taken in, not pinged on the DHT) until Transfusion quits, whether the IP filter is on or not. The filter's file is not changed. A peer that came to us shows as "incoming" and cannot be named, so it cannot be blocked this way
 - 📣 **Reannounce now** - from the row menu or the command palette, every tracker of the selected or marked torrents is asked again at once instead of after its interval; from a tracker's menu in Trackers, only that one (not a web seed)
 - 📑 **Menus in the details** - a right-click on a file in Content (or the Menu key there) sets its priority, the one it has ticked; on a tracker in Trackers it copies the URL, on a peer in Peers its address

@@ -76,6 +76,9 @@ msgstr Mind
 msgid  Also delete the files
 msgstr A fájlok törlése is
 
+msgid  Alt
+msgstr Alt
+
 msgid  ALT LIMITS
 msgstr ALT. KORLÁTOK
 
@@ -956,6 +959,9 @@ msgstr Folytatva: {torrents}
 
 msgid  Reverse the sort
 msgstr Rendezés megfordítása
+
+msgid  RSS
+msgstr RSS
 
 msgid  RSS download rules
 msgstr RSS letöltési szabályok

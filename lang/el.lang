@@ -76,6 +76,9 @@ msgstr Όλα
 msgid  Also delete the files
 msgstr Διαγραφή και των αρχείων
 
+msgid  Alt
+msgstr Εναλ.
+
 msgid  ALT LIMITS
 msgstr ΕΝΑΛΛ. ΟΡΙΑ
 
@@ -956,6 +959,9 @@ msgstr Συνεχίστηκε: {torrents}
 
 msgid  Reverse the sort
 msgstr Αντιστροφή ταξινόμησης
+
+msgid  RSS
+msgstr RSS
 
 msgid  RSS download rules
 msgstr Κανόνες λήψης RSS

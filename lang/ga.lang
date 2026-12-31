@@ -76,6 +76,9 @@ msgstr Iad uile
 msgid  Also delete the files
 msgstr Scrios na comhaid freisin
 
+msgid  Alt
+msgstr Alt
+
 msgid  ALT LIMITS
 msgstr TEORAINNEACHA EILE
 
@@ -962,6 +965,9 @@ msgstr Ar aghaidh arís: {torrents}
 
 msgid  Reverse the sort
 msgstr Aisiompaigh an tsórtáil
+
+msgid  RSS
+msgstr RSS
 
 msgid  RSS download rules
 msgstr Rialacha íoslódála RSS

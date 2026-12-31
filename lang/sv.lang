@@ -76,6 +76,9 @@ msgstr Alla
 msgid  Also delete the files
 msgstr Radera även filerna
 
+msgid  Alt
+msgstr Alt
+
 msgid  ALT LIMITS
 msgstr ALT. GRÄNSER
 
@@ -956,6 +959,9 @@ msgstr Återupptog {torrents}
 
 msgid  Reverse the sort
 msgstr Vänd sorteringen
+
+msgid  RSS
+msgstr RSS
 
 msgid  RSS download rules
 msgstr RSS-nedladdningsregler

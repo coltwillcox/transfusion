@@ -76,6 +76,9 @@ msgstr Wszystkie
 msgid  Also delete the files
 msgstr Usuń też pliki
 
+msgid  Alt
+msgstr Alt
+
 msgid  ALT LIMITS
 msgstr LIMITY ALT.
 
@@ -958,6 +961,9 @@ msgstr Wznowiono: {torrents}
 
 msgid  Reverse the sort
 msgstr Odwróć sortowanie
+
+msgid  RSS
+msgstr RSS
 
 msgid  RSS download rules
 msgstr Reguły pobierania RSS

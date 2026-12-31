@@ -76,6 +76,9 @@ msgstr Alle
 msgid  Also delete the files
 msgstr Ook de bestanden verwijderen
 
+msgid  Alt
+msgstr Alt
+
 msgid  ALT LIMITS
 msgstr ALT. LIMIETEN
 
@@ -956,6 +959,9 @@ msgstr Hervat: {torrents}
 
 msgid  Reverse the sort
 msgstr Sortering omkeren
+
+msgid  RSS
+msgstr RSS
 
 msgid  RSS download rules
 msgstr RSS-downloadregels
