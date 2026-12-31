@@ -261,6 +261,10 @@ pub struct App {
     pub browse_from_add: bool = false,
     pub browse_preview: Option<transfusion.model.Preview> = .None,
     pub browse_area: batatui.Rect = batatui.Rect {},
+    /// The browser's line under the pointer, one past its place in the view
+    /// (0: none). Lit apart from the cursor, which hover does not move:
+    /// moving it reads a .torrent file for the preview.
+    pub browse_hover: u64 = 0,
     /// The row clicked last (1 + its place; 0 for none) and when.
     pub browse_click_row: u64 = 0,
     pub browse_click_ms: u64 = 0,
@@ -1170,6 +1174,7 @@ pub fn App.take_listing(mut app: App, move l: transfusion.model.Listing) {
     app.browse = l
     app.browse_cursor = 0
     app.browse_offset = 0
+    app.browse_hover = 0
     // Going up puts the cursor on the folder just left.
     for i in 0..app.browse_view().len() {
         let k = app.browse_view()[i]
@@ -1306,6 +1311,8 @@ priv fn App.browse_hold(mut app: App, k: Option<u64>) {
 }
 
 pub fn App.browse_key(mut app: App, k: str) {
+    // The keys take over from the pointer.
+    app.browse_hover = 0
     let held = app.browse_at()
     match k {
         "Esc" => {
@@ -1354,8 +1361,16 @@ pub fn App.browse_mouse(mut app: App, button: u64, x: u64, y: u64) -> batatui.Ac
         app.browse_settle()
         return .Redraw
     }
-    if button != 0 { return .Continue }
     let a = app.browse_area
+    // Motion: light the line under the pointer.
+    if button >= 32 && button < 64 {
+        let pos = if a.contains(x, y) { app.browse_offset + y - a.y } else { app.browse_view().len() }
+        let lit = if pos < app.browse_view().len() { pos + 1 } else { 0 }
+        if lit == app.browse_hover { return .Continue }
+        app.browse_hover = lit
+        return .Redraw
+    }
+    if button != 0 { return .Continue }
     if !a.contains(x, y) { app.dialog = if app.browse_from_add { .Add } else { .None }; return .Redraw }
     let pos = app.browse_offset + y - a.y
     if pos >= app.browse_view().len() { return .Continue }
@@ -2126,12 +2141,12 @@ pub fn App.mouse(mut app: App, button: u64, x: u64, y: u64, released: bool) -> b
     if app.dialog == .Menu { return app.menu_mouse(button, x, y) }
     if app.dialog == .Palette { return app.palette_mouse(button, x, y) }
     if app.dialog == .Options { return app.options_mouse(button, x, y) }
+    if app.dialog == .Browse { return app.browse_mouse(button, x, y) }
     if app.dialog == .Columns { return app.columns_mouse(button, x, y) }
     if app.dialog == .Rss { return app.rss_mouse(button, x, y) }
     if app.dialog == .RssRules { return app.rules_mouse(button, x, y) }
     // Motion (a list's hover; a drag) means nothing elsewhere.
     if button >= 32 && button < 64 { return .Continue }
-    if app.dialog == .Browse { return app.browse_mouse(button, x, y) }
     if app.dialog != .None {
         if app.dialog == .Help { app.dialog = .None; return .Redraw }
         return .Continue

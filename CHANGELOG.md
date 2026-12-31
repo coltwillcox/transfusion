@@ -9,7 +9,7 @@ All notable changes to Transfusion will be documented in this file.
 ## [Unreleased]
 
 ### ✨ Added
-- 🖱️ **Hover** - in menus, the command palette, F11's options and the column picker, the line under the pointer lights up, as the keys' cursor does. In the RSS feeds, items and rules it gets a light of its own and the chosen line stays chosen, since choosing a feed or a rule changes what else shows. The terminal reports pointer motion only while one of them is open
+- 🖱️ **Hover** - in menus, the command palette, F11's options and the column picker, the line under the pointer lights up, as the keys' cursor does. In the RSS feeds, items and rules and in the Open Torrent browser it gets a light of its own and the chosen line stays chosen, since choosing a feed, a rule or a file changes what else shows. The terminal reports pointer motion only while one of them is open
 - 🎛️ **Toolbar option** - F11's new Toolbar row shows the title row's buttons with labels, icons only, or not at all; kept as `toolbar = "on"`, `"icons"` or `"off"` under `[ui]` in `config.toml`
 - 👆 **Clickable key hints** - a click on a hint in the status bar (F1 Help, F4 Pause, ^P Commands and the rest) does what its key does; while a notice stands in their place there is nothing to click
 - 🧰 **Toolbar** - buttons in the title row, which was empty between the version and the speeds: Add, Resume, Pause, Remove, Recheck, Limits, Alt and RSS. A click runs the button's key; Alt is lit while the alternative limits are on, and the buttons that act on torrents are dimmed when none is selected. In a narrow window the labels go first, then buttons from the right; the speeds always stay

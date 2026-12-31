@@ -2004,3 +2004,33 @@ test "hover in the column picker moves its cursor; in the RSS lists it lights a 
     let g = frame_of(mut r, 150, 42)
     assert style_at(g, la.x + 2, la.y + other).bg == r.app.p.selection
 }
+
+test "hover in the file browser lights a line and leaves the cursor and preview" {
+    let r = transfusion.Runner.new()
+    press(mut r, ["\x1b[13~"])
+    assert r.app.dialog == .Browse && r.wants_motion()
+    let _ = screen(mut r, 140, 36)
+    let a = r.app.browse_area
+    let n = r.app.browse_view().len()
+    assert n > 3
+    let _ = r.handle(.Mouse { button: 35, x: a.x + 3, y: a.y + 2, released: false })
+    assert r.app.browse_hover == 3 && r.app.browse_cursor == 0 && r.app.preview_want == .None
+    let f = frame_of(mut r, 140, 36)
+    assert style_at(f, a.x + 3, a.y + 2).bg == r.app.p.surface && style_at(f, a.x + 3, a.y).bg == r.app.p.selection
+    assert style_at(f, a.x + 3, a.y + 1).bg != r.app.p.surface
+    // Past the last line, or out of the list: nothing lit; the dialog stays.
+    let _ = r.handle(.Mouse { button: 35, x: a.x + 3, y: a.y + n, released: false })
+    assert r.app.browse_hover == 0 && r.app.dialog == .Browse
+    let _ = r.handle(.Mouse { button: 35, x: a.x + 3, y: a.y + 2, released: false })
+    let _ = r.handle(.Mouse { button: 35, x: 0, y: 0, released: false })
+    assert r.app.browse_hover == 0 && r.app.dialog == .Browse
+    // A key puts the light out; so does a new folder.
+    let _ = r.handle(.Mouse { button: 35, x: a.x + 3, y: a.y + 2, released: false })
+    press(mut r, ["\x1b[B"])
+    assert r.app.browse_hover == 0 && r.app.browse_cursor == 1
+    press(mut r, ["\x1b[A"])
+    let _ = r.handle(.Mouse { button: 35, x: a.x + 3, y: a.y + 2, released: false })
+    let _ = r.handle(.Mouse { button: 0, x: a.x + 3, y: a.y, released: false })
+    let _ = r.handle(.Mouse { button: 0, x: a.x + 3, y: a.y, released: false })
+    assert r.app.browse.dir == "/home/ada/Downloads/isos" && r.app.browse_hover == 0
+}

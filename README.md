@@ -129,7 +129,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 
 ### 🧪 The first of the engine
 - **Create Torrent** (Ctrl+N): a .torrent of a file or folder (typed, or picked with Ctrl+O in a browser that shows every file; Space there shares a whole folder), with trackers, web seeds, a comment, the piece size and the private flag; it hashes on a worker with a progress bar (Esc hides the dialog, hashing goes on), is written beside the data unless told otherwise, and seeds at once from where the data is
-- **Open Torrent** (F3 or Ctrl+O): a browser for .torrent files, folders first, with a preview of the one under the cursor (name, size, files, trackers, private or not) and why a broken one will not load; type to filter, Space to mark several, the mouse to click and double-click; it opens where it was left
+- **Open Torrent** (F3 or Ctrl+O): a browser for .torrent files, folders first, with a preview of the one under the cursor (name, size, files, trackers, private or not) and why a broken one will not load; type to filter, Space to mark several, the mouse to click and double-click (the line under the pointer is lit; the cursor and preview stay until a click); it opens where it was left
 - **In the interface**, `a` adds a .torrent file: it is checked against what is already in the save path, then downloaded, with live speeds, peers, pieces, files and trackers in the details; pause, resume, recheck and remove (with or without its files) work on it
 - Torrents are kept next to `config.toml`, in `torrents/`, and come back on the next start, checked again, paused or not as they were
 - Announces run on worker tasks, so a dead tracker never freezes the interface, and quitting never waits for one

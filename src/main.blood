@@ -345,7 +345,7 @@ impl batatui.Application for Runner {
     /// Motion only while a list with hover is open.
     fn wants_motion(r: Runner) -> bool {
         let d = r.app.dialog
-        d == .Menu || d == .Palette || d == .Options || d == .Columns || d == .Rss || d == .RssRules
+        d == .Menu || d == .Palette || d == .Options || d == .Columns || d == .Rss || d == .RssRules || d == .Browse
     }
     fn tick_interval(r: Runner, fallback: i32) -> i32 { TICK_MS.to_i32() }
     fn view(mut r: Runner, mut frame: batatui.Frame, now: std.time.Timestamp) {
