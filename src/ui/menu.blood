@@ -14,7 +14,13 @@ pub struct MenuItem {
     pub checked: Option<bool> = .None,
     /// A line between groups; not an entry.
     pub separator: bool = false,
+    /// The user's own text (a category's name): shown as it is, not
+    /// translated.
+    pub own: bool = false,
 }
+
+/// What an entry shows: translated, unless it is the user's own.
+pub fn App.menu_label(app: App, it: MenuItem) -> str { if it.own { it.label.clone() } else { app.t(it.label) } }
 
 pub fn item(label: str, hint: str, key: str) -> MenuItem { MenuItem { label: label.clone(), hint: hint.clone(), act: .Key(key.clone()) } }
 pub fn separator() -> MenuItem { MenuItem { separator: true } }
@@ -26,6 +32,7 @@ pub fn App.open_menu(mut app: App, title: str, items: Vec<MenuItem>, x: u64, y: 
     app.menu_x = x
     app.menu_y = y
     app.menu_cursor = 0
+    app.menu_back = .None
     if !app.menu_usable(0) { app.menu_step(1) }
     app.dialog = .Menu
 }
@@ -49,13 +56,13 @@ pub fn App.menu_step(mut app: App, delta: i64) {
 pub fn App.menu_run(mut app: App, i: u64) -> batatui.Action {
     if !app.menu_usable(i) { return .Redraw }
     let act = app.menu_items[i].act.clone()
-    app.dialog = .None
+    app.dialog = app.menu_back
     app.run_act(act)
 }
 
 pub fn App.menu_key(mut app: App, k: str) -> batatui.Action {
     match k {
-        "Esc" | "Menu" | "q" => app.dialog = .None,
+        "Esc" | "Menu" | "q" => app.dialog = app.menu_back,
         "Down" | "j" | "Tab" => app.menu_step(1),
         "Up" | "k" | "BackTab" => app.menu_step(-1),
         "Home" => { app.menu_cursor = app.menu_items.len() - 1; app.menu_step(1) }
@@ -67,7 +74,7 @@ pub fn App.menu_key(mut app: App, k: str) -> batatui.Action {
             let n = app.menu_items.len()
             for d in 1..n + 1 {
                 let i = (app.menu_cursor + d) % n
-                if app.menu_usable(i) && std.text.ascii_lower_str(app.t(app.menu_items[i].label)).starts_with(want) { app.menu_cursor = i; break }
+                if app.menu_usable(i) && std.text.ascii_lower_str(app.menu_label(app.menu_items[i])).starts_with(want) { app.menu_cursor = i; break }
             }
         },
     }
@@ -92,9 +99,10 @@ pub fn App.menu_mouse(mut app: App, button: u64, x: u64, y: u64) -> batatui.Acti
         if y > a.y && y < a.y + a.h - 1 { return app.menu_run(y - a.y - 1) }
         return .Redraw
     }
-    // A click elsewhere closes it; a right-click elsewhere opens that one's.
-    app.dialog = .None
-    if button == 2 { return app.mouse(button, x, y, false) }
+    // A click elsewhere closes it; a right-click elsewhere opens that one's
+    // (on the main screen; over a dialog it only closes).
+    app.dialog = app.menu_back
+    if button == 2 && app.menu_back == .None { return app.mouse(button, x, y, false) }
     .Redraw
 }
 
@@ -102,7 +110,7 @@ pub fn App.draw_menu(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
     let label_w: u64 = 0
     let hint_w: u64 = 0
     for it in app.menu_items {
-        label_w = std.num.max(label_w, batatui.width(app.t(it.label)))
+        label_w = std.num.max(label_w, batatui.width(app.menu_label(it)))
         hint_w = std.num.max(hint_w, batatui.width(it.hint))
     }
     let title = fit(app.menu_title, 40)
@@ -129,7 +137,7 @@ pub fn App.draw_menu(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
         let base = if chosen { batatui.Style { fg: app.p.bg, bg: app.p.highlight, add: batatui.BOLD } } else if it.enabled { batatui.Style { fg: app.p.text, bg: app.back() } } else { batatui.Style { fg: app.p.muted, bg: app.back() } }
         f.buffer.paint(row, base)
         let tick = match it.checked { .Some(true) => "✓ ", .Some(false) => "  ", .None => "  " }
-        let label = app.t(it.label)
+        let label = app.menu_label(it)
         let room = batatui.sub(row.w, 3 + hint_w + 2)
         f.render_widget(batatui.rich([
             batatui.span(" $tick", if chosen { base } else { batatui.Style { fg: app.p.accent, bg: app.back(), add: batatui.BOLD } }),

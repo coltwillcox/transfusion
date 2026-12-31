@@ -10,6 +10,7 @@ All notable changes to Transfusion will be documented in this file.
 
 ### ✨ Added
 - ☑️ **Clickable checkboxes, choices and labels** - a click on a dialog's checkbox (Add on ice, Private, Seed it when made, Also delete the files, Use it, the speed limits' two, a rule's Enabled and Add on ice) ticks it and a click on a ◂ choice ▸ (Create's piece size, the schedule's days) steps it, each as Space does; a click on a field's label focuses the field, as one on the field does
+- 🏷️ **A category picker in Add** - Ctrl+O on the Add dialog's Category field opens a list of None and every category, the one in the field ticked, under the field; Enter or a click chooses one (and its folder fills Save to, as ↑↓ does), Esc or a click outside goes back to Add unchanged. The footer shows "^O Choose" there. Category names in menus are shown as typed, never translated
 - 📂 **Browsing for Add's Save to** - Ctrl+O on the Add dialog's Save to field opens the folder browser (only folders, Space chooses one) from the folder typed there; the link and the rest of the dialog stay as they were. Elsewhere in the dialog Ctrl+O still opens a .torrent file
 - 🎯 **Hover on the sidebar** - the filter under the pointer lights up as the other lists do, without being chosen or moving the cursor; a click still chooses it
 

@@ -2454,3 +2454,52 @@ test "Add's Save to can be browsed for; the source and the rest are kept; ^O els
     press(mut r, ["\x0f"])
     assert r.app.dialog == .Browse && !r.app.pick_dir && !r.app.pick_save && r.app.browse_from_add
 }
+
+test "Add's category picker: ^O on Category lists None and every category, and goes back to Add" {
+    let r = transfusion.Runner.new()
+    let names = r.app.category_names()
+    assert names.len() > 1
+    press(mut r, ["\x1b[12~", "\t"])
+    assert r.app.dialog == .Add && r.app.add_field == 1
+    let s = screen(mut r, 150, 42)
+    assert s.contains("^O Choose")
+    press(mut r, ["\x0f"])
+    assert r.app.dialog == .Menu && r.app.menu_back == .Add
+    // None, a line, then the categories; None is the ticked one, and the
+    // cursor is on it.
+    assert r.app.menu_items.len() == names.len() + 2 && r.app.menu_items[0].label == "None" && r.app.menu_cursor == 0
+    let t = screen(mut r, 150, 42)
+    assert t.contains("Add Torrent") && t.contains(names[0])
+    // Under the field.
+    let _ = frame_of(mut r, 150, 42)
+    assert r.app.menu_area.x == r.app.category_area.x && r.app.menu_area.y == r.app.category_area.y + 1
+    // The second category, by key: back in Add with it, and its folder.
+    press(mut r, ["\x1b[B", "\x1b[B", "\r"])
+    assert r.app.dialog == .Add && r.app.add_category == names[1] && r.app.add_field == 1
+    assert r.app.add_path == r.app.category_path(names[1])
+    // Again: the cursor starts on the one chosen; Esc changes nothing.
+    press(mut r, ["\x0f"])
+    assert r.app.menu_cursor == 3
+    press(mut r, ["\x1b"])
+    assert r.app.dialog == .Add && r.app.add_category == names[1]
+    // By mouse: a click on None clears it; a click outside goes back too.
+    press(mut r, ["\x0f"])
+    let _ = frame_of(mut r, 150, 42)
+    let a = r.app.menu_area
+    let _ = r.handle(.Mouse { button: 0, x: a.x + 2, y: a.y + 1, released: false })
+    assert r.app.dialog == .Add && r.app.add_category == "" && r.app.add_path == ""
+    press(mut r, ["\x0f"])
+    let _ = frame_of(mut r, 150, 42)
+    assert r.app.dialog == .Menu
+    let _ = r.handle(.Mouse { button: 2, x: 1, y: 1, released: false })
+    assert r.app.dialog == .Add
+    // ^O on the source still opens a .torrent; a main-screen menu still
+    // goes back to the main screen.
+    press(mut r, ["\x1b"])
+    let _ = frame_of(mut r, 150, 42)
+    let ta = r.app.table_area
+    let _ = r.handle(.Mouse { button: 2, x: ta.x + 3, y: ta.y + 2, released: false })
+    assert r.app.dialog == .Menu && r.app.menu_back == .None
+    press(mut r, ["\x1b"])
+    assert r.app.dialog == .None
+}

@@ -144,7 +144,16 @@ pub fn App.draw(mut app: App, mut f: batatui.Frame) {
         .Intake => app.draw_intake(mut f, area),
         .Rss => app.draw_rss(mut f, area),
         .RssRules => app.draw_rules(mut f, area),
-        .Menu => app.draw_menu(mut f, area),
+        .Menu => {
+            // A picker over a dialog: the dialog under it, its spots
+            // dropped, as the menu takes every click.
+            if app.menu_back == .Add {
+                app.draw_add(mut f, area)
+                app.field_spots = []
+                app.key_spots = []
+            }
+            app.draw_menu(mut f, area)
+        },
         .Quit => app.draw_quit(mut f, area),
         .Help => app.draw_help(mut f, area),
         .Limits => app.draw_limits(mut f, area),
@@ -759,11 +768,14 @@ pub fn App.draw_add(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
     f.render_widget(app.field_label(1, "Category:"), inner.row(3))
     app.label_spot(inner.row(3), 1, false)
     app.input_field(mut f, inner.row(4), app.add_category, "None (↑↓ to choose)", app.add_field == 1, 1)
+    app.category_area = inner.row(4)
     f.render_widget(app.field_label(2, "Save to:"), inner.row(6))
     app.label_spot(inner.row(6), 2, false)
     app.input_field(mut f, inner.row(7), app.add_path, "~/Downloads", app.add_field == 2, 2)
     app.check_field(mut f, app.add_paused, "Add on ice (paused)", app.add_field == 3, inner.row(9), 3)
-    app.keys_row(mut f, ["Enter", "Add", "^O", "Browse", "Tab", "Next field", "Esc", "Cancel"], inner.row(inner.h - 1))
+    // ^O chooses a category on Category, browses elsewhere.
+    let keys: Vec<str> = if app.add_field == 1 { ["Enter", "Add", "^O", "Choose", "Tab", "Next field", "Esc", "Cancel"] } else { ["Enter", "Add", "^O", "Browse", "Tab", "Next field", "Esc", "Cancel"] }
+    app.keys_row(mut f, keys, inner.row(inner.h - 1))
 }
 
 pub fn App.draw_quit(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {

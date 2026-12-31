@@ -96,7 +96,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 
 ### 🗂️ The ward
 - **Sidebar filters** by status, category, tag and tracker, combined as in qBittorrent, with counts
-- **Categories and tags** (`e`): a category has a folder of its own, which the Add dialog fills in when one is chosen (↑↓, or typed new), and which a torrent's files can move to when it changes category; tags are free words, any number each, given and taken away across marked torrents. A category in the sidebar is renamed, given a folder or removed with `e` or its right-click menu; categories are kept in `config.toml`, a torrent's own in `session.txt`
+- **Categories and tags** (`e`): a category has a folder of its own, which the Add dialog fills in when one is chosen (↑↓, Ctrl+O for a list of them, or typed new), and which a torrent's files can move to when it changes category; tags are free words, any number each, given and taken away across marked torrents. A category in the sidebar is renamed, given a folder or removed with `e` or its right-click menu; categories are kept in `config.toml`, a torrent's own in `session.txt`
 - **Transfer list** sorted by any column, by key or header click; columns drop as the window narrows, the name never
 - **Blood bag progress**: each torrent fills an IV bag in eighths of a cell; while it downloads, the blood runs dark to arterial red in Transfusion, magenta to cyan in the neon themes. Plain bars by default; F11's Progress row turns the bags on
 - **Donor card** (`b`): everything given and taken since the first run, kept between runs; awards at 1, 10, 50, 100, 500 and 1024 GiB donated, as for blood donors, with a bag filling toward the next; the best speeds as arcade high scores
@@ -115,7 +115,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 - **File priorities** from the Content tab: skip, low, normal, high
 
 ### 💉 Dialogs
-- **Add** a magnet, info hash, .torrent file or a .torrent's http(s) URL (fetched on the worker tasks, up to 10 MiB; one that fails is an error row saying why) - or just paste a magnet or URL anywhere; Ctrl+O on its Save to field browses for the folder
+- **Add** a magnet, info hash, .torrent file or a .torrent's http(s) URL (fetched on the worker tasks, up to 10 MiB; one that fails is an error row saying why) - or just paste a magnet or URL anywhere; Ctrl+O on its Category field lists the categories to choose from, and on its Save to field browses for the folder
 - **Remove**, with or without the files
 - **Speed limits** (F9), normal and alternative, switched with `t`, and per torrent (`L`)
 - **Command palette** (Ctrl+P): every action, filter, tab, sort and theme, found by typing; the line under the pointer lights up
