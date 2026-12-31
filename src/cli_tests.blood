@@ -227,3 +227,10 @@ test "a link or a .torrent file alone opens the interface with it; a path is mad
     assert whole_path("a.torrent", "") == "a.torrent"
     assert USAGE.contains("LINK | FILE.torrent")
 }
+
+test "--hand-off takes one link; it is not in the usage" {
+    assert command_of(["--hand-off", "magnet:?xt=urn:btih:abc"]) is .HandOff { link } && link == "magnet:?xt=urn:btih:abc"
+    assert command_of(["--hand-off"]) is .Wrong { .. }
+    assert command_of(["--hand-off", "a", "b"]) is .Wrong { .. }
+    assert !USAGE.contains("hand-off")
+}

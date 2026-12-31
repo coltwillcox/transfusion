@@ -506,6 +506,13 @@ pub fn main() fails { std.sys.IoError } {
                 }
                 return
             },
+            .HandOff { link } => {
+                // Exits 1 when none takes it: the launcher then starts one.
+                if transfusion.net.hand_off(config_dir(), whole_path(link, std.sys.cwd() ?? "")) { return }
+                let _ = complain("no Transfusion is running to take it")
+                std.os.exit(1)
+                return
+            },
             .Register { undo } => {
                 let (said, code) = transfusion.run_register(undo)
                 if code != 0 {

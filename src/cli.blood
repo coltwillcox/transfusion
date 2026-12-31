@@ -8,6 +8,9 @@ pub enum Command {
     /// The interface, with the Add dialog filled in with a magnet link, a
     /// .torrent file or its web address.
     Open { what: str },
+    /// Hand a link to the Transfusion running, and nothing else: for the
+    /// macOS launcher, which has no terminal to start one in. Hidden.
+    HandOff { link: str },
     /// Make Transfusion open magnet links and .torrent files, or stop.
     Register { undo: bool },
     /// Take the one-instance lock and hold it `seconds`, as the interface
@@ -92,6 +95,10 @@ pub fn command_of(args: Vec<str>) -> Command {
     if args.len() == 1 && is_link(first) { return .Open { what: first } }
     if args.len() == 1 && first == "register" { return .Register { undo: false } }
     if args.len() == 1 && first == "unregister" { return .Register { undo: true } }
+    if first == "--hand-off" {
+        if args.len() != 2 { return .Wrong { msg: "--hand-off takes one link" } }
+        return .HandOff { link: args[1].clone() }
+    }
     if first == "--hold-lock" {
         if args.len() != 2 { return .Wrong { msg: "--hold-lock takes a number of seconds" } }
         let n = std.num.parse_u64(args[1]) catch {
