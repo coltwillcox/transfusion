@@ -2320,3 +2320,17 @@ test "F11's Status bar row opens a checklist of what the status bar shows; all o
     r.app.reset_option(STATUS_ROW)
     assert r.app.option_value(STATUS_ROW) == "Everything"
 }
+
+test "the demo listens on a port, forwarded a few seconds in; the status bar's Port item shows it" {
+    let r = transfusion.Runner.new()
+    let a = screen(mut r, 180, 40)
+    let first = a[std.text.rfind(std.text.trim_end(a), "\n") ?? 0..a.len()].clone()
+    assert r.app.snap.totals.port == transfusion.demo.DEMO_PORT
+    for _ in 0..30 { let _ = r.handle(.Tick) }
+    let b = screen(mut r, 180, 40)
+    let later = b[std.text.rfind(std.text.trim_end(b), "\n") ?? 0..b.len()].clone()
+    assert later.contains("Port 6881 open │ DHT") && (first.contains("Port 6881 │") || first.contains("Port 6881 open"))
+    r.app.status_shown[0] = false
+    let c = screen(mut r, 180, 40)
+    assert !c[std.text.rfind(std.text.trim_end(c), "\n") ?? 0..c.len()].contains("Port")
+}

@@ -9,7 +9,7 @@ All notable changes to Transfusion will be documented in this file.
 ## [Unreleased]
 
 ### ✨ Added
-- 📋 **Status bar items** - F11's new Status bar row opens a checklist of what the status bar shows on its right: port, DHT, download speed, downloaded, upload speed and uploaded, all on by default; a direction with only its total shows "↓ 193 MiB". The ALT LIMITS badge always shows. Kept as `status_bar = [...]` under `[ui]` in `config.toml`
+- 📋 **Status bar items** - F11's new Status bar row opens a checklist of what the status bar shows on its right: port, DHT, download speed, downloaded, upload speed and uploaded, all on by default; a direction with only its total shows "↓ 193 MiB". The ALT LIMITS badge always shows. Kept as `status_bar = [...]` under `[ui]` in `config.toml`. The demo listens on port 6881, forwarded by its pretend router a few seconds in, so the Port item shows there too
 - ⬜ **Corners** - F11's new Corners row draws every panel, dialog and menu with square corners (the default) or rounded ones; kept as `corners = "square"` or `"rounded"` under `[ui]` in `config.toml`
 - ● **Changed options marked** - in F11 a dot marks each row that differs from an untouched `config.toml`, and the cursor row's default shows under the list ("Default: Plain bars"); `r` puts that row back and `R`, pressed twice, puts them all back, both also as footer buttons shown when there is something to reset
 - 📁 **Browse in Automation** - Ctrl+O (or a click on ^O Browse) on F7's move-to or watched folder opens a browser of folders only; Space chooses one, or the folder shown when it has none. The command field has no Browse, being a command line, not a path

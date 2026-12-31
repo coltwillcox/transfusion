@@ -588,10 +588,15 @@ priv fn demo_feed(url: str, at: u64) -> transfusion.model.FeedRow {
     transfusion.model.FeedRow { url: url.clone(), title: "${host.host}: new releases", items, updating: at % 30000 < 600 }
 }
 
+/// The port the pretend client listens on.
+pub const DEMO_PORT: u64 = 6881
+
 pub fn Demo.snapshot(d: Demo) -> transfusion.model.Snapshot {
     let rows: Vec<transfusion.model.Row> = []
     let totals = transfusion.model.Totals {
         downloaded: d.downloaded, uploaded: d.uploaded, dht_nodes: .Some(312 + d.clock_ms / 1000 % 40), free_space: 412 * 1024 * MIB,
+        // Listening, and forwarded by the router a few seconds in.
+        port: DEMO_PORT, port_mapped: if d.clock_ms < 3000 { .None } else { .Some(true) },
         down_limit: d.down_limit, up_limit: d.up_limit, alt_down_limit: d.alt_down, alt_up_limit: d.alt_up, alt_speed: d.alt,
         notice: d.notice.clone(), notices: d.notices, notice_ok: d.notice_ok,
         making: d.making_name.clone(), making_done: d.making_done, making_size: d.making_size,
