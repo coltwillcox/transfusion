@@ -50,7 +50,9 @@ Open the interface with a magnet link, the web address of a
 file, or a
 .I .torrent
 file in the Add dialog. A relative path is taken from the folder
-Transfusion was started in.
+Transfusion was started in. If Transfusion is running already for the same
+settings folder, the link is handed to it instead, which opens it in its
+Add dialog and rings the terminal's bell, and this one exits.
 .TP
 .BI info " FILE.torrent"
 Describe a torrent: name, info\-hash, size and pieces, whether it is
@@ -322,10 +324,15 @@ on Windows.
 .TP
 .I transfusion.lock
 Locked while Transfusion runs, so that a second one started for the same
-settings folder, from any terminal, says one is already running and exits
-with status 1. The system lets go of the lock however Transfusion ends;
+settings folder, from any terminal, hands its link to the one running, or
+without a link says one is already running and exits with status 1. The system lets go of the lock however Transfusion ends;
 the file itself is left, empty, and means nothing on its own. Locks on a
 network-mounted folder may not hold.
+.TP
+.I transfusion.port
+Where the running Transfusion takes links from another: a port on
+127.0.0.1 and a random token, new each start, readable by its user alone.
+A connection without the token is hung up on.
 .TP
 .I config.toml
 The settings: theme, language, columns, sort, queueing, the schedule,

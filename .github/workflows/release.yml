@@ -138,7 +138,8 @@ jobs:
           blood build transfusion.main --release --target ${{ matrix.target }} -o "dist/$exe"
 
       # One Transfusion at a time: while one holds the lock in a config
-      # folder, a second is turned away; once it lets go, the next gets it.
+      # folder, a second is turned away, and a link given to the second is
+      # handed to the first; once the first lets go, the next gets the lock.
       # Two processes, as the lock is per process. A scratch config folder
       # (XDG_CONFIG_HOME, or APPDATA on Windows) keeps the runner's own out.
       - name: Check a second instance is turned away
@@ -149,13 +150,16 @@ jobs:
           scratch="$RUNNER_TEMP/one-instance"
           mkdir -p "$scratch"
           export XDG_CONFIG_HOME="$scratch" APPDATA="$scratch"
-          "$exe" --hold-lock 20 &
+          link="magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567"
+          "$exe" --hold-lock 10 > "$scratch/holder.out" &
           holder=$!
           # Wait for the first to say it holds the lock.
           sleep 3
           if "$exe" --hold-lock 0; then echo "a second instance ran while the first held the lock"; exit 1; fi
-          kill "$holder" 2>/dev/null || true
-          wait "$holder" 2>/dev/null || true
+          "$exe" "$link" || { echo "the link was not handed to the first instance"; exit 1; }
+          wait "$holder"
+          cat "$scratch/holder.out"
+          grep -qF "took $link" "$scratch/holder.out" || { echo "the first instance did not take the link"; exit 1; }
           "$exe" --hold-lock 0
 
       - name: Prepare artifacts (Unix)

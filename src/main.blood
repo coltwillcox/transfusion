@@ -23,6 +23,10 @@ pub struct Runner {
     settings_text: str = "",
     /// The phone intake, while it runs.
     intake: Option<transfusion.net.Intake> = .None,
+    /// Where another Transfusion hands links over, and the links it handed
+    /// over that wait for the main screen.
+    handoff: Option<transfusion.net.Handoff> = .None,
+    opens: Vec<str> = [],
 }
 
 /// The demo's phone link: a made-up address, and no socket.
@@ -163,6 +167,31 @@ pub fn Runner.save_settings(mut r: Runner, quitting: bool) needs { std.sys.Fs, s
 /// The real engine's turn: commands the UI queued, a step of every
 /// torrent, and, four times a second, the UI's tick and a fresh snapshot.
 /// Whether the screen needs drawing.
+/// Listen for links from another Transfusion, its port and a new token in
+/// the config folder.
+pub fn Runner.start_handoff(mut r: Runner) needs { std.sys.Net, std.sys.Fs, std.sys.Env, std.sys.Random } {
+    let dir = config_dir()
+    if dir == "" { return }
+    let random = std.sys.Random.bytes(16) catch { std.os.Errno { .. } => [] }
+    if random.len() < 16 { return }
+    r.handoff = transfusion.net.Handoff.start(dir, transfusion.meta.hex(random))
+}
+
+/// Links another Transfusion handed over, each opened in the Add dialog
+/// once the main screen is free; the terminal's bell rings for it, as its
+/// window may be behind another. Whether the screen needs drawing.
+pub fn Runner.handoff_turn(mut r: Runner) -> bool needs { std.sys.Net, std.sys.Clock, std.sys.Stdio } {
+    if std.mem.take(mut r.handoff) is .Some(h) {
+        for l in h.turn(std.sys.Clock.now()) { r.opens.push(l.clone()) }
+        r.handoff = .Some(h)
+    }
+    if r.opens.len() == 0 || r.app.dialog != .None || r.app.post_on { return false }
+    let l = r.opens.remove(0) ?? ""
+    r.app.open_add(l)
+    std.sys.Stdio.write_out(std.bytes.of_str("\x07")) ?? ()
+    true
+}
+
 /// The phone intake's turn: started when asked, stopped once its dialog
 /// is gone (after the last reply is out), and what a phone sent handed to
 /// the Add dialog. A .torrent file is kept in "phone", next to `store` (or
@@ -336,6 +365,16 @@ priv fn ui_loop(mut r: Runner, jobs: std.sync.Channel<transfusion.engine.Job>, a
             std.sys.Stdio.write_out(std.bytes.of_str(transfusion.ui.osc52(r.app.clip))) ?? ()
             r.app.clip = ""
         }
+        // The demo's turn, by the clock, as the real engine's is in `pump`.
+        if r.live is .None {
+            let now = std.sys.Clock.now()
+            if now - r.last_tick >= TICK_MS * 1_000_000 {
+                r.last_tick = now
+                let _ = r.handle(.Tick)
+                s.dirty()
+            }
+        }
+        if r.handoff_turn() { s.dirty() }
         if r.pump(jobs, answers) { s.dirty() }
     }
 }
@@ -359,6 +398,13 @@ impl batatui.Application for Runner {
     }
 }
 
+/// The folder config.toml is in, the lock and the handoff file beside it;
+/// empty if there is none.
+pub fn config_dir() -> str needs { std.sys.Env } {
+    let cfg = transfusion.config.path() ?? ""
+    std.path.parent_in(std.path.host_flavor(), cfg) ?? ""
+}
+
 /// The one-instance lock: taken, held by another Transfusion (in `dir`),
 /// or not to be had (no config folder).
 pub enum Locking { Got(std.sys.Fs.Lock), Held { dir: str }, Nowhere }
@@ -370,8 +416,7 @@ pub const LOCK_FILE: str = "transfusion.lock"
 /// Take the one-instance lock in the config folder. The system lets go of
 /// it when the process ends, however it ends.
 pub fn take_lock() -> Locking needs { std.sys.Fs, std.sys.Env } {
-    let cfg = transfusion.config.path() ?? ""
-    let dir = std.path.parent_in(std.path.host_flavor(), cfg) ?? ""
+    let dir = config_dir()
     if dir == "" { return .Nowhere }
     std.sys.Fs.make_dir_all(dir) ?? ()
     let got = std.sys.Fs.try_lock_path(transfusion.meta.join_kept(dir, LOCK_FILE)) catch { std.sys.IoError { .. } => return .Nowhere }
@@ -389,10 +434,19 @@ priv fn run_ui(open: str) needs { std.sys.Host, std.sys.FsSys, std.os.Libc, bata
         let file = r.load_settings()
         if r.app.post_screen { r.app.start_post() }
         if open != "" { r.app.open_add(open) }
+        r.start_handoff()
         let before = transfusion.config.encode(r.app.settings())
         // On the way out, even when the terminal fails.
         defer { save_settings(file, before, r.app.settings()) }
-        batatui.run_app(mut r, batatui.Options { tick_ms: TICK_MS.to_i32(), mouse: true, paste: true })?
+        // The live loop, with nothing to send to the engine's workers.
+        let jobs: std.sync.Channel<transfusion.engine.Job> = std.sync.Channel.unbounded()
+        let answers: std.sync.Channel<transfusion.engine.Answer> = std.sync.Channel.unbounded()
+        let got: Result<(), std.sys.IoError> = try { ui_loop(mut r, jobs, answers)?; .Ok(()) } catch { e => .Err(e) }
+        jobs.close()
+        answers.close()
+        std.sync.Channel.release(move jobs)
+        std.sync.Channel.release(move answers)
+        if got is .Err(e) { fail e }
         return
     }
     let random = std.sys.Random.bytes(12) catch { std.os.Errno { .. } => Vec.filled(12, 0u8) }
@@ -413,6 +467,7 @@ priv fn run_ui(open: str) needs { std.sys.Host, std.sys.FsSys, std.os.Libc, bata
     let file = r.load_settings()
     if r.app.post_screen { r.app.start_post() }
     if open != "" { r.app.open_add(open) }
+    r.start_handoff()
     let before = transfusion.config.encode(r.app.settings())
     run_live(mut r, file, before)?
 }
@@ -426,8 +481,18 @@ pub fn main() fails { std.sys.IoError } {
             .HoldLock { seconds } => {
                 match take_lock() {
                     .Got(l) => {
+                        // Taking links handed over meanwhile, as the
+                        // interface does, and saying each.
+                        let random = std.sys.Random.bytes(16) catch { std.os.Errno { .. } => Vec.filled(16, 7u8) }
+                        let started = transfusion.net.Handoff.start(config_dir(), transfusion.meta.hex(random))
+                        let h = match started { .Some(x) => x, .None => transfusion.net.Handoff { token: "" } }
                         std.sys.Stdio.write_out(std.bytes.of_str("holding the lock\n")) ?? ()
-                        std.time.sleep(std.time.seconds(seconds.to_i64()))
+                        let until = std.sys.Clock.now() + seconds * 1_000_000_000
+                        while std.sys.Clock.now() < until {
+                            let _ = transfusion.net.raw_wait([], 50_000_000) ?? []
+                            for link in h.turn(std.sys.Clock.now()) { std.sys.Stdio.write_out(std.bytes.of_str("took $link\n")) ?? () }
+                        }
+                        h.stop()
                         std.sys.Fs.Lock.release(move l)
                     },
                     .Held { dir } => {
@@ -491,6 +556,8 @@ pub fn main() fails { std.sys.IoError } {
             .Got(l) => .Some(l),
             .Nowhere => Option.None,
             .Held { dir } => {
+                // A link goes to the one running, which opens it.
+                if open != "" && transfusion.net.hand_off(dir, open) { return }
                 let _ = complain("Transfusion is already running (its files are in ${transfusion.config.tilde(dir)}); only one runs at a time")
                 std.os.exit(1)
                 return

@@ -1,0 +1,150 @@
+namespace transfusion.net
+
+// Handing a link to the Transfusion already running. It listens on
+// loopback, on a port the system picks, and writes the port and a random
+// token into a file next to its lock, readable by its user alone. A second
+// Transfusion, turned away by the lock, reads the file, connects, and sends
+// two lines: the token and the link. The first answers "ok" and opens its
+// Add dialog with the link. Without the token (another program on the
+// port, or another user), nothing is taken.
+
+/// The file next to the lock: "PORT TOKEN\n".
+pub const HANDOFF_FILE: str = "transfusion.port"
+
+/// The most a message may be: the token, a long magnet link, two newlines.
+pub const HANDOFF_MAX_BYTES: u64 = 16384
+
+/// How long a connection may take to say its piece.
+pub const HANDOFF_CONN_NS: u64 = 5_000_000_000
+
+/// How long the sender waits for the running one to answer.
+pub const HANDOFF_WAIT_NS: u64 = 3_000_000_000
+
+pub struct HandoffConn {
+    pub raw: i32,
+    pub since: u64,
+    pub inbox: Vec<u8> = [],
+}
+
+pub struct Handoff {
+    pub listener: i32 = -1,
+    pub token: str,
+    pub conns: Vec<HandoffConn> = [],
+}
+
+pub enum HandoffRead { More, Bad, Link(str) }
+
+/// The message in `inbox` so far, checked against `token`.
+pub fn handoff_read(inbox: [u8], token: str) -> HandoffRead {
+    if inbox.len() > HANDOFF_MAX_BYTES { return .Bad }
+    let text = std.text.from_utf8_lossy(inbox)
+    let lines = text.split("\n")
+    // The token's line, the link's line and what follows its newline.
+    if lines.len() < 3 { return .More }
+    let got = std.text.trim(lines[0])
+    let link = std.text.trim(lines[1])
+    if got != token || token == "" || link == "" || link.contains("\r") { return .Bad }
+    .Link(link)
+}
+
+/// The message a sender writes.
+pub fn handoff_message(token: str, link: str) -> str { "$token\n$link\n" }
+
+/// The port and token in a handoff file's `text`.
+pub fn handoff_file_parse(text: str) -> Option<(u16, str)> {
+    let parts = std.text.trim(text).split(" ")
+    if parts.len() != 2 { return .None }
+    let port = std.num.parse_u64(parts[0]) catch {
+        std.Overflow { .. } => return .None,
+        std.Malformed { .. } => return .None,
+    }
+    if port == 0 || port > 65535 || parts[1] == "" { return .None }
+    .Some((port.to_u16(), parts[1].clone()))
+}
+
+/// Listen on loopback and write the port and `token` into `dir`'s
+/// handoff file; none if either cannot be done.
+pub fn Handoff.start(dir: str, token: str) -> Option<Handoff> needs { std.sys.Net, std.sys.Fs } {
+    let (raw, port) = match intake_listen(std.sys.Ipv4Addr.LOCALHOST) { .Some(x) => x, .None => return .None }
+    let path = std.path.OsPath.from_str(transfusion.meta.join_kept(dir, HANDOFF_FILE))
+    // Readable by this user alone: the token is all that keeps others out.
+    let wrote = try {
+        let fd = std.sys.Fs.open_mode_os(path, .ReadWriteCreateTrunc, 384)?
+        let r: Result<(), std.sys.IoError> = try { std.sys.Fs.write_all(fd, std.bytes.of_str("$port $token\n").view_of())?; .Ok(()) } catch { e => .Err(e) }
+        std.sys.Fs.close(move fd)?
+        if r is .Err(e) { fail e }
+        true
+    } catch { std.sys.IoError { .. } => false }
+    if !wrote {
+        raw_close(raw)
+        return .None
+    }
+    .Some(Handoff { listener: raw, token: token.clone() })
+}
+
+/// Take what has come: the links sent with the right token, each answered
+/// "ok". A connection that sends something else, or too slowly, is hung up.
+pub fn Handoff.turn(mut h: Handoff, now: u64) -> Vec<str> needs { std.sys.Net } {
+    let links: Vec<str> = []
+    if h.listener < 0 { return links }
+    for _ in 0..8 {
+        if h.conns.len() >= 8 { break }
+        let raw = match raw_accept(h.listener) { .Some(r) => r, .None => break }
+        h.conns.push(HandoffConn { raw, since: now })
+    }
+    let keep: Vec<HandoffConn> = []
+    for c0 in h.conns {
+        let c = c0.clone()
+        let gone = false
+        loop {
+            let b = std.bytes.Bytes.with_capacity(4096)
+            let n = raw_recv(c.raw, mut b, 4096) catch { NetError { .. } => { gone = true; break } }
+            if n == 0 { break }
+            for x in b.view_of() { c.inbox.push(x) }
+            if c.inbox.len() > HANDOFF_MAX_BYTES { break }
+        }
+        if !gone {
+            match handoff_read(c.inbox, h.token) {
+                .More => {},
+                .Bad => gone = true,
+                .Link(l) => {
+                    // A reply of three bytes fits any socket buffer.
+                    let _ = raw_send(c.raw, std.bytes.Bytes.from_vec(std.bytes.of_str("ok\n")), 0) ?? 0
+                    links.push(l)
+                    gone = true
+                },
+            }
+        }
+        if now - c.since > HANDOFF_CONN_NS { gone = true }
+        if gone { raw_close(c.raw) } else { keep.push(c) }
+    }
+    h.conns = keep
+    links
+}
+
+pub fn Handoff.stop(mut h: Handoff) needs { std.sys.Net } {
+    for c in h.conns { raw_close(c.raw) }
+    h.conns = []
+    if h.listener >= 0 { raw_close(h.listener) }
+    h.listener = -1
+}
+
+/// Hand `link` to the Transfusion whose handoff file is in `dir`: whether
+/// it said it took it.
+pub fn hand_off(dir: str, link: str) -> bool needs { std.sys.Net, std.sys.Fs, std.sys.Poll, std.sys.Clock } {
+    if link.contains("\n") || link.contains("\r") { return false }
+    let text = std.sys.Fs.read_text(transfusion.meta.join_kept(dir, HANDOFF_FILE)) catch {
+        std.sys.IoError { .. } => return false,
+        std.Malformed { .. } => return false,
+    }
+    let (port, token) = match handoff_file_parse(text) { .Some(x) => x, .None => return false }
+    let deadline = deadline_in(HANDOFF_WAIT_NS)
+    let fd = dial(std.sys.SocketAddr.v4(std.sys.Ipv4Addr.LOCALHOST, port), HANDOFF_WAIT_NS) catch { NetError { .. } => return false }
+    let ok = try {
+        send_all(fd, std.bytes.of_str(handoff_message(token, link)).view_of(), deadline)?
+        let inbox = Inbox {}
+        read_exact(fd, mut inbox, 3, deadline)? == std.bytes.of_str("ok\n")
+    } catch { NetError { .. } => false }
+    std.sys.Net.close_quiet(move fd)
+    ok
+}

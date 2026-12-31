@@ -1,0 +1,27 @@
+namespace transfusion.net
+
+test "a handoff message is the token's line and the link's line" {
+    let tok = "0123abcd"
+    let m = std.bytes.of_str(handoff_message(tok, "magnet:?xt=urn:btih:abc"))
+    assert handoff_read(m, tok) is .Link(l) && l == "magnet:?xt=urn:btih:abc"
+    // Not all here yet: no link line, or no newline after it.
+    assert handoff_read(std.bytes.of_str("0123abcd\n"), tok) is .More
+    assert handoff_read(std.bytes.of_str("0123abcd\nmagnet:?xt"), tok) is .More
+    // A wrong or missing token, or no link, is hung up on.
+    assert handoff_read(std.bytes.of_str("ffff\nmagnet:?xt=urn:btih:abc\n"), tok) is .Bad
+    assert handoff_read(std.bytes.of_str("0123abcd\n\n"), tok) is .Bad
+    assert handoff_read(m, "") is .Bad
+    // Windows line ends are taken too.
+    assert handoff_read(std.bytes.of_str("0123abcd\r\nC:\\t\\a.torrent\r\n"), tok) is .Link(p) && p == "C:\\t\\a.torrent"
+    let big: Vec<u8> = Vec.filled(HANDOFF_MAX_BYTES + 1, 97u8)
+    assert handoff_read(big, tok) is .Bad
+}
+
+test "the handoff file holds the port and the token" {
+    assert handoff_file_parse("43117 0123abcd\n") is .Some((p, t)) && p == 43117u16 && t == "0123abcd"
+    assert handoff_file_parse("") is .None
+    assert handoff_file_parse("0 abc") is .None
+    assert handoff_file_parse("70000 abc") is .None
+    assert handoff_file_parse("port abc") is .None
+    assert handoff_file_parse("43117") is .None
+}
