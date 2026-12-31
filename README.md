@@ -25,7 +25,7 @@
 >
 > *It takes and it gives now!*
 >
-> Add a .torrent file, a magnet link or a bare info-hash and Transfusion
+> Add a .torrent file or its URL, a magnet link or a bare info-hash and Transfusion
 > fetches it from the swarm, then seeds it. It asks the router to forward
 > its port (6881, TCP and UDP) by UPnP or NAT-PMP; without either, forward
 > it by hand so peers can reach you.
@@ -112,7 +112,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 - **File priorities** from the Content tab: skip, low, normal, high
 
 ### 💉 Dialogs
-- **Add** a magnet, URL, info hash or .torrent file - or just paste a magnet anywhere
+- **Add** a magnet, info hash, .torrent file or a .torrent's http(s) URL (fetched on the worker tasks, up to 10 MiB; one that fails is an error row saying why) - or just paste a magnet or URL anywhere
 - **Remove**, with or without the files
 - **Speed limits** (F9), normal and alternative, switched with `t`, and per torrent (`L`)
 - **Command palette** (Ctrl+P): every action, filter, tab, sort and theme, found by typing

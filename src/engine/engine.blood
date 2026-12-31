@@ -58,6 +58,8 @@ pub struct Job {
     pub scrape: bool = false,
     /// A read of the RSS feed at `url`.
     pub feed: bool = false,
+    /// A .torrent file to fetch from `url`.
+    pub fetch: bool = false,
     /// A web seed's piece: `url` is the seed's, `spans` what to fetch.
     pub seed: bool = false,
     pub piece: u64 = 0,
@@ -80,6 +82,9 @@ pub struct Answer {
     /// An RSS feed's read: the feed, unless `error` says why not.
     pub feed: bool = false,
     pub got: transfusion.rss.Feed = transfusion.rss.Feed {},
+    /// A .torrent file fetched from `url`: its bytes in `data`, unless
+    /// `error` says why not.
+    pub fetch: bool = false,
     /// A web seed's piece, and its bytes; `lasting` when the server said
     /// the file is not there or not for us.
     pub seed: bool = false,
@@ -97,6 +102,15 @@ pub fn worker(jobs: std.sync.Channel<Job>, answers: std.sync.Channel<Answer>)
         let event = job.req.event
         if job.seed {
             let _ = answers.send(fetch_seed_piece(job))
+            continue
+        }
+        if job.fetch {
+            let a = try {
+                Answer { torrent: 0, url: job.url.clone(), event, resp: transfusion.tracker.Response {}, error: "", fetch: true, data: fetch_torrent(job.url)? }
+            } catch {
+                transfusion.rss.RssError { msg } => Answer { torrent: 0, url: job.url.clone(), event, resp: transfusion.tracker.Response {}, error: msg, fetch: true },
+            }
+            let _ = answers.send(a)
             continue
         }
         if job.feed {
@@ -159,11 +173,23 @@ pub fn fetch_feed(url: str) -> transfusion.rss.Feed needs { http.Client } fails 
     let req = http.ClientRequest.get(url)
         .with_timeout(http.ClientTimeout { connect_ms: 10_000, total_ms: 30_000 })
         .with_max_response_bytes(4 << 20)
-    let resp = http.Client.execute(req) catch {
+    let resp = http.execute_with_redirects(req, http.RedirectConfig {}) catch {
         e => fail transfusion.rss.RssError { msg: transfusion.tracker.unreachable_text(e.describe()) },
     }
     if resp.status != 200 { fail transfusion.rss.RssError { msg: "HTTP ${resp.status}" } }
     transfusion.rss.parse(std.text.from_utf8_lossy(resp.body))?
+}
+
+/// The .torrent file at `url`, at most 10 MiB.
+pub fn fetch_torrent(url: str) -> Vec<u8> needs { http.Client } fails { transfusion.rss.RssError } {
+    let req = http.ClientRequest.get(url)
+        .with_timeout(http.ClientTimeout { connect_ms: 10_000, total_ms: 60_000 })
+        .with_max_response_bytes(10 << 20)
+    let resp = http.execute_with_redirects(req, http.RedirectConfig {}) catch {
+        e => fail transfusion.rss.RssError { msg: transfusion.tracker.unreachable_text(e.describe()) },
+    }
+    if resp.status != 200 { fail transfusion.rss.RssError { msg: "HTTP ${resp.status}" } }
+    resp.body.clone()
 }
 
 /// A web seed's piece, as `job` asks for it.
@@ -561,6 +587,8 @@ pub struct Engine {
     pub queueing: transfusion.model.Queueing = transfusion.model.Queueing {},
     /// The RSS feeds, as last read, and when each is read next.
     pub feeds: Vec<FeedState> = [],
+    /// .torrent files being fetched, to add when they come.
+    pub fetching: Vec<Fetching> = [],
     /// Give a torrent's files their full size once it is checked.
     pub preallocate: bool = false,
     pub schedule: transfusion.model.Schedule = transfusion.model.Schedule {},
@@ -693,11 +721,48 @@ pub fn Engine.find(e: Engine, id: u64) -> Option<u64> {
     .None
 }
 
-/// What a source the Add dialog gave is, if not a .torrent file we read.
-pub fn not_a_file(source: str) -> str {
+/// A source to fetch over HTTP rather than read from disk.
+pub fn is_url(source: str) -> bool {
     let s = std.text.ascii_lower_str(std.text.trim(source))
-    if s.starts_with("http://") || s.starts_with("https://") { return "torrent URLs come later: download the .torrent file and add that" }
-    ""
+    s.starts_with("http://") || s.starts_with("https://")
+}
+
+/// A torrent's URL to fetch, and where it goes once fetched.
+pub struct Fetching {
+    pub url: str,
+    pub dir: str,
+    pub paused: bool,
+    pub category: str = "",
+}
+
+/// Add the .torrent file at `url`: fetched on a worker, added when it
+/// comes (`fetched`). The same URL twice at once is fetched once.
+pub fn Engine.fetch(mut e: Engine, url: str, save_path: str, paused: bool, category: str, jobs: std.sync.Channel<Job>) {
+    let u = std.text.trim(url)
+    for f in e.fetching { if f.url == u { return } }
+    e.fetching.push(Fetching { url: u.clone(), dir: e.expand(save_path), paused, category: category.clone() })
+    let _ = jobs.send(Job { torrent: 0, url: u.clone(), req: transfusion.tracker.Request { info_hash: [0u8; 20], peer_id: e.peer_id, port: 0u16, left: 0 }, fetch: true })
+    e.say("Fetching $u")
+}
+
+/// A fetched .torrent file: added as if read from disk, or an error row.
+pub fn Engine.fetched(mut e: Engine, a: Answer) needs { std.sys.Fs, std.sys.Clock } {
+    let kept: Vec<Fetching> = []
+    let want: Option<Fetching> = .None
+    for f in e.fetching { if f.url == a.url && want is .None { want = .Some(f.clone()) } else { kept.push(f.clone()) } }
+    e.fetching = kept
+    let f = want ?? return
+    let now = (std.sys.Clock.wall().ns / 1_000_000_000).to_u64()
+    let n = e.items.len()
+    if a.error != "" {
+        e.add_failed(transfusion.demo.name_of(f.url), "${f.url}: ${a.error}", f.dir, now)
+    } else {
+        e.add_data(a.data, transfusion.demo.name_of(f.url), f.dir, f.paused, now)
+    }
+    if e.items.len() > n && f.category != "" {
+        e.items[n].category = f.category.clone()
+        e.unsaved = true
+    }
 }
 
 /// A torrent that could not be added: shown as an error row, so the user
@@ -715,14 +780,18 @@ priv fn Engine.add(mut e: Engine, source: str, save_path: str, paused: bool) nee
     let src = std.text.trim(source)
     if std.text.ascii_lower_str(src).starts_with("magnet:") { return e.add_magnet(src, dir, paused, now) }
     if is_hash(src) { return e.add_magnet("magnet:?xt=urn:btih:$src", dir, paused, now) }
-    let why = not_a_file(src)
-    if why != "" { return e.add_failed(transfusion.demo.name_of(src), why, dir, now) }
     let path = e.expand(src)
     let data = std.sys.Fs.read(path) catch {
         std.sys.IoError { kind, .. } => return e.add_failed(std.path.file_name(path) ?? path.clone(), "$path: ${kind.message()}", dir, now),
     }
+    e.add_data(data.clone(), std.path.file_name(path) ?? path.clone(), dir, paused, now)
+}
+
+/// A .torrent file's bytes, from disk or fetched; `label` names it if it
+/// is not a torrent.
+priv fn Engine.add_data(mut e: Engine, data: Vec<u8>, label: str, dir: str, paused: bool, now: u64) needs { std.sys.Fs } {
     let t = transfusion.meta.parse(data.clone(), transfusion.meta.Rules.host()) catch {
-        transfusion.meta.Error { msg } => return e.add_failed(std.path.file_name(path) ?? path.clone(), "not a torrent: $msg", dir, now),
+        transfusion.meta.Error { msg } => return e.add_failed(label, "not a torrent: $msg", dir, now),
     }
     for it in e.items { if it.t.info_hash == t.info_hash && (it.t.size > 0 || it.magnet != "") { return } }
     let s = transfusion.download.Session.new(t, dir, e.peer_id, Vec.filled(t.piece_count(), false))
@@ -1146,6 +1215,7 @@ priv fn Engine.recheck(mut e: Engine, k: u64, jobs: std.sync.Channel<Job>) needs
 pub fn Engine.apply(mut e: Engine, cmd: transfusion.model.Command, jobs: std.sync.Channel<Job>) needs { std.sys.Fs, std.sys.FsSys, std.sys.Clock, std.sys.Net } {
     match cmd {
         .Add { source, save_path, paused, category } => {
+            if is_url(source) { return e.fetch(source, save_path, paused, category, jobs) }
             let n = e.items.len()
             e.add(source, save_path, paused)
             if e.items.len() > n && category != "" {
@@ -1469,6 +1539,10 @@ priv fn Engine.take_answers(mut e: Engine, answers: std.sync.Channel<Answer>, jo
         }
         if a.feed {
             e.feed_answer(a, now)
+            continue
+        }
+        if a.fetch {
+            e.fetched(a)
             continue
         }
         if a.torrent == 0 && a.url == PORTMAP {

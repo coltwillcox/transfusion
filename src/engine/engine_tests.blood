@@ -54,10 +54,10 @@ priv fn settle(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync.Cha
 }
 
 test "sources that are not files say what to do instead" {
-    assert not_a_file("magnet:?xt=urn:btih:abc") == ""
-    assert not_a_file("https://example.org/a.torrent").starts_with("torrent URLs come later")
+    assert !is_url("magnet:?xt=urn:btih:abc")
+    assert is_url(" HTTPS://example.org/a.torrent") && is_url("http://example.org/get?id=1")
     assert is_hash("0123456789abcdef0123456789abcdef01234567") && !is_hash("0123")
-    assert not_a_file("/home/ada/a.torrent") == ""
+    assert !is_url("/home/ada/a.torrent")
     let e = engine()
     assert e.expand("") == "/home/ada/Downloads"
     assert e.expand("~/films") == "/home/ada/films"
@@ -1429,5 +1429,37 @@ test "a feed fetched over a stubbed client" {
         assert page != ""
         let ftp = try { let _ = fetch_feed("ftp://f.example/rss")?; "" } catch { transfusion.rss.RssError { msg } => msg }
         assert ftp == "a feed's address starts with http:// or https://"
+    }
+}
+
+test "a torrent's URL: fetched once on a worker, then added, or an error row saying why" {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc } {
+    provide { std.sys.MemFs } {
+        let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
+        defer std.sync.Channel.release(move jobs)
+        let e = engine()
+        let url = "https://example.org/get/linux.torrent"
+        e.apply(.Add { source: url.clone(), save_path: "/dl", paused: true, category: "linux" }, jobs)
+        e.apply(.Add { source: url.clone(), save_path: "/dl", paused: true }, jobs)
+        let out: Vec<Job> = []
+        let _ = jobs.drain(mut out)
+        assert out.len() == 1 && out[0].fetch && out[0].url == url
+        assert e.items.len() == 0 && e.fetching.len() == 1 && e.notice == "Fetching $url"
+        e.fetched(Answer { torrent: 0, url: url.clone(), event: .Regular, resp: transfusion.tracker.Response {}, error: "", fetch: true, data: torrent_bytes(content()) })
+        assert e.items.len() == 1 && e.items[0].error == "" && e.items[0].paused && e.items[0].category == "linux" && e.items[0].dir == "/dl"
+        assert e.fetching.len() == 0
+        // A failure, or what is not a torrent, is a row with the reason.
+        let bad = "https://example.org/gone.torrent"
+        e.apply(.Add { source: bad.clone(), save_path: "/dl", paused: false }, jobs)
+        e.fetched(Answer { torrent: 0, url: bad.clone(), event: .Regular, resp: transfusion.tracker.Response {}, error: "HTTP 404", fetch: true })
+        assert e.items.len() == 2 && e.items[1].t.name == "gone.torrent" && e.items[1].error == "$bad: HTTP 404"
+        let page = "https://example.org/page"
+        e.apply(.Add { source: page.clone(), save_path: "/dl", paused: false }, jobs)
+        e.fetched(Answer { torrent: 0, url: page.clone(), event: .Regular, resp: transfusion.tracker.Response {}, error: "", fetch: true, data: std.bytes.of_str("<html></html>") })
+        assert e.items.len() == 3 && e.items[2].error.starts_with("not a torrent")
+        // An answer nobody waits for changes nothing.
+        e.fetched(Answer { torrent: 0, url: page.clone(), event: .Regular, resp: transfusion.tracker.Response {}, error: "", fetch: true })
+        assert e.items.len() == 3
+    }
     }
 }
