@@ -298,6 +298,9 @@ msgstr Kopírovat název
 msgid  Copy the URL
 msgstr Kopírovat URL
 
+msgid  Corners
+msgstr Rohy
+
 msgid  Could not keep the phone's file in {path}
 msgstr Soubor z telefonu se nepodařilo uložit do {path}
 
@@ -986,6 +989,9 @@ msgstr Pokračuje: {torrents}
 msgid  Reverse the sort
 msgstr Obrátit řazení
 
+msgid  Rounded
+msgstr Zaoblené
+
 msgid  RSS
 msgstr RSS
 
@@ -1114,6 +1120,9 @@ msgstr Limity rychlosti (běžné a alternativní)
 
 msgid  Speed limits for the selected torrents
 msgstr Limity rychlosti vybraných torrentů
+
+msgid  Square
+msgstr Ostré
 
 msgid  Stalled
 msgstr Vázne

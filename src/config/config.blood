@@ -16,6 +16,8 @@ pub struct Settings {
     pub terminal_background: bool = false,
     /// Progress as blood bags; plain bars when false.
     pub blood_bags: bool = false,
+    /// Rounded corners on panels and dialogs; square when false.
+    pub rounded_corners: bool = false,
     pub key_hints: bool = true,
     /// The toolbar: "on" (with labels), "icons" or "off".
     pub toolbar: str = "on",
@@ -253,6 +255,10 @@ pub fn decode(text: str) -> Loaded {
         if v == "bag" || v == "bar" { out.settings.blood_bags = v == "bag" }
         else { out.problems.push("ui.progress must be \"bag\" or \"bar\"") }
     }
+    if read_str(ui, "corners", mut out.problems) is .Some(v) {
+        if v == "square" || v == "rounded" { out.settings.rounded_corners = v == "rounded" }
+        else { out.problems.push("ui.corners must be \"square\" or \"rounded\"") }
+    }
     if read_bool(ui, "key_hints", mut out.problems) is .Some(v) { out.settings.key_hints = v }
     if read_str(ui, "toolbar", mut out.problems) is .Some(v) {
         if v == "on" || v == "icons" || v == "off" { out.settings.toolbar = v } else { out.problems.push("ui.toolbar must be \"on\", \"icons\" or \"off\"") }
@@ -361,6 +367,8 @@ pub fn encode(s: Settings) -> str {
     out.push("background = ${if s.terminal_background { "\"terminal\"" } else { "\"theme\"" }}\n")
     out.push("# \"bag\" shows progress as blood bags; \"bar\" as plain bars.\n")
     out.push("progress = ${if s.blood_bags { "\"bag\"" } else { "\"bar\"" }}\n")
+    out.push("# \"square\" or \"rounded\" corners on panels and dialogs.\n")
+    out.push("corners = ${if s.rounded_corners { "\"rounded\"" } else { "\"square\"" }}\n")
     out.push("key_hints = ${s.key_hints}\n")
     out.push("# The title row's buttons: \"on\" with labels, \"icons\" only, or \"off\".\n")
     out.push("toolbar = ${quote(s.toolbar)}\n")

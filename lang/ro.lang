@@ -298,6 +298,9 @@ msgstr Copiază numele
 msgid  Copy the URL
 msgstr Copiază URL-ul
 
+msgid  Corners
+msgstr Colțuri
+
 msgid  Could not keep the phone's file in {path}
 msgstr Fișierul de pe telefon nu a putut fi păstrat în {path}
 
@@ -986,6 +989,9 @@ msgstr Reluat: {torrents}
 msgid  Reverse the sort
 msgstr Inversează sortarea
 
+msgid  Rounded
+msgstr Rotunjite
+
 msgid  RSS
 msgstr RSS
 
@@ -1114,6 +1120,9 @@ msgstr Limite de viteză (normale și alternative)
 
 msgid  Speed limits for the selected torrents
 msgstr Limite de viteză pentru torrentele alese
+
+msgid  Square
+msgstr Drepte
 
 msgid  Stalled
 msgstr Blocat

@@ -298,6 +298,9 @@ msgstr Kopier navnet
 msgid  Copy the URL
 msgstr Kopier URL'en
 
+msgid  Corners
+msgstr Hjørner
+
 msgid  Could not keep the phone's file in {path}
 msgstr Kunne ikke gemme filen fra telefonen i {path}
 
@@ -984,6 +987,9 @@ msgstr Genoptog {torrents}
 msgid  Reverse the sort
 msgstr Vend sorteringen
 
+msgid  Rounded
+msgstr Afrundede
+
 msgid  RSS
 msgstr RSS
 
@@ -1112,6 +1118,9 @@ msgstr Hastighedsgrænser (normale og alternative)
 
 msgid  Speed limits for the selected torrents
 msgstr Hastighedsgrænser for valgte torrents
+
+msgid  Square
+msgstr Skarpe
 
 msgid  Stalled
 msgstr Går i stå

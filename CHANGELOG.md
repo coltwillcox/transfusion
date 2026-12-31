@@ -9,6 +9,7 @@ All notable changes to Transfusion will be documented in this file.
 ## [Unreleased]
 
 ### ✨ Added
+- ⬜ **Corners** - F11's new Corners row draws every panel, dialog and menu with square corners (the default) or rounded ones; kept as `corners = "square"` or `"rounded"` under `[ui]` in `config.toml`
 - ● **Changed options marked** - in F11 a dot marks each row that differs from an untouched `config.toml`, and the cursor row's default shows under the list ("Default: Plain bars"); `r` puts that row back and `R`, pressed twice, puts them all back, both also as footer buttons shown when there is something to reset
 - 📁 **Browse in Automation** - Ctrl+O (or a click on ^O Browse) on F7's move-to or watched folder opens a browser of folders only; Space chooses one, or the folder shown when it has none. The command field has no Browse, being a command line, not a path
 - ✏️ **Clickable fields** - a click on a dialog's input field (Add, Create Torrent, speed limits and their schedule, a torrent's limits, categories and tags, the IP filter, Automation, an RSS rule) focuses it, as Tab would; in the rules list it starts editing that field
@@ -25,6 +26,7 @@ All notable changes to Transfusion will be documented in this file.
 - 🖱️ **Context menus** - a right-click on a transfer opens its menu where the click was: resume, pause, recheck, remove and remove with files, category and tags, speed limits, sequential download, first and last pieces first and super seeding (ticked when on, super seeding only for a whole torrent), and its queue place. The Menu key and Shift+F10 open it at the selected row. Each entry runs what its key does; a right-click on a marked row keeps the marks, another row clears them. In the menu, ↑↓ and Enter choose, a letter jumps to the entry it starts, the wheel moves, and Esc or a click outside closes it (a right-click outside opens that one's menu instead)
 
 ### 🛠️ Changed
+- 📐 **Square corners by default** - panels, dialogs and menus were always rounded; they are square now unless F11's Corners row asks for rounded ones
 - 📊 **Plain bars by default** - progress shows as plain bars unless F11's Progress row (or `progress = "bag"` in `config.toml`) asks for blood bags. A `config.toml` saved by an earlier version already says `progress = "bag"`, so it keeps them
 
 ## [0.9.0] - 2026-12-31

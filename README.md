@@ -119,7 +119,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 - **Remove**, with or without the files
 - **Speed limits** (F9), normal and alternative, switched with `t`, and per torrent (`L`)
 - **Command palette** (Ctrl+P): every action, filter, tab, sort and theme, found by typing; the line under the pointer lights up
-- **Options** (F11): 19 themes, the terminal's own background, blood bags or plain bars, key hints, the toolbar (with labels, icons only, or off), confirmation before removing and before quitting, the IP filter on or off, preallocating files; the row under the pointer lights up, and a click changes it. A dot marks each row changed from its default, which shows under the list; `r` puts the row back, `R` twice puts them all back
+- **Options** (F11): 19 themes, the terminal's own background, blood bags or plain bars, square or rounded corners, key hints, the toolbar (with labels, icons only, or off), confirmation before removing and before quitting, the IP filter on or off, preallocating files; the row under the pointer lights up, and a click changes it. A dot marks each row changed from its default, which shows under the list; `r` puts the row back, `R` twice puts them all back
 - **Settings kept** in `config.toml` - options, automation, columns, sort and the details panel - in `~/.config/transfusion/` on Linux, `~/Library/Application Support/transfusion/` on macOS, `%APPDATA%\transfusion\` on Windows; written as soon as a change is done (a dialog closed, a sort or column changed), so a crash keeps them
 
 ### 🖱️ Everywhere

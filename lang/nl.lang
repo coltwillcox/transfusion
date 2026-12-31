@@ -298,6 +298,9 @@ msgstr Naam kopiëren
 msgid  Copy the URL
 msgstr URL kopiëren
 
+msgid  Corners
+msgstr Hoeken
+
 msgid  Could not keep the phone's file in {path}
 msgstr Kon het bestand van de telefoon niet bewaren in {path}
 
@@ -984,6 +987,9 @@ msgstr Hervat: {torrents}
 msgid  Reverse the sort
 msgstr Sortering omkeren
 
+msgid  Rounded
+msgstr Afgerond
+
 msgid  RSS
 msgstr RSS
 
@@ -1112,6 +1118,9 @@ msgstr Snelheidslimieten (normaal en alternatief)
 
 msgid  Speed limits for the selected torrents
 msgstr Snelheidslimieten van de gekozen torrents
+
+msgid  Square
+msgstr Recht
 
 msgid  Stalled
 msgstr Vastgelopen

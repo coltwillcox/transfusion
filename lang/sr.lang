@@ -299,6 +299,9 @@ msgstr Kopiraj ime
 msgid  Copy the URL
 msgstr Kopiraj URL
 
+msgid  Corners
+msgstr Uglovi
+
 msgid  Could not keep the phone's file in {path}
 msgstr Fajl sa telefona ne može da se sačuva u {path}
 
@@ -987,6 +990,9 @@ msgstr Nastavljeno: {torrents}
 msgid  Reverse the sort
 msgstr Obrni sortiranje
 
+msgid  Rounded
+msgstr Zaobljeni
+
 msgid  RSS
 msgstr RSS
 
@@ -1115,6 +1121,9 @@ msgstr Ograničenja brzine (obična i alternativna)
 
 msgid  Speed limits for the selected torrents
 msgstr Ograničenja brzine za izabrane torente
+
+msgid  Square
+msgstr Oštri
 
 msgid  Stalled
 msgstr Zastao

@@ -28,6 +28,7 @@ pub fn App.settings(app: App) -> transfusion.config.Settings {
         theme: THEME_KEYS[app.theme].clone(),
         terminal_background: !app.paint_bg,
         blood_bags: app.blood_bags,
+        rounded_corners: app.rounded,
         key_hints: app.show_hints,
         toolbar: TOOLBAR_KEYS[app.toolbar_mode].clone(),
         language: app.language.clone(),
@@ -75,6 +76,7 @@ pub fn App.apply_settings(mut app: App, s: transfusion.config.Settings) -> Vec<s
     }
     app.paint_bg = !s.terminal_background
     app.blood_bags = s.blood_bags
+    app.rounded = s.rounded_corners
     app.show_hints = s.key_hints
     app.toolbar_mode = index_of_key(["on", "icons", "off"], s.toolbar) ?? 0
     app.set_language(s.language)

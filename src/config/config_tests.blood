@@ -215,3 +215,10 @@ test "the toolbar setting round-trips, and a wrong one is reported" {
     assert encode(Settings {}).contains("toolbar = \"on\"\n")
     assert decode("[ui]\ntoolbar = \"big\"\n").problems == ["ui.toolbar must be \"on\", \"icons\" or \"off\""]
 }
+
+test "the corners setting round-trips, and a wrong one is reported" {
+    assert decode(encode(Settings { rounded_corners: true })).settings.rounded_corners
+    assert encode(Settings {}).contains("corners = \"square\"\n")
+    let l = decode("[ui]\ncorners = \"bevelled\"\n")
+    assert !l.settings.rounded_corners && l.problems == ["ui.corners must be \"square\" or \"rounded\""]
+}

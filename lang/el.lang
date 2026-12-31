@@ -298,6 +298,9 @@ msgstr Αντιγραφή του ονόματος
 msgid  Copy the URL
 msgstr Αντιγραφή του URL
 
+msgid  Corners
+msgstr Γωνίες
+
 msgid  Could not keep the phone's file in {path}
 msgstr Το αρχείο του τηλεφώνου δεν αποθηκεύτηκε στο {path}
 
@@ -984,6 +987,9 @@ msgstr Συνεχίστηκε: {torrents}
 msgid  Reverse the sort
 msgstr Αντιστροφή ταξινόμησης
 
+msgid  Rounded
+msgstr Στρογγυλές
+
 msgid  RSS
 msgstr RSS
 
@@ -1112,6 +1118,9 @@ msgstr Όρια ταχύτητας (κανονικά και εναλλακτικ
 
 msgid  Speed limits for the selected torrents
 msgstr Όρια ταχύτητας για τα επιλεγμένα torrent
+
+msgid  Square
+msgstr Ορθές
 
 msgid  Stalled
 msgstr Κολλημένο

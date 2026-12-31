@@ -298,6 +298,9 @@ msgstr Név másolása
 msgid  Copy the URL
 msgstr URL másolása
 
+msgid  Corners
+msgstr Sarkok
+
 msgid  Could not keep the phone's file in {path}
 msgstr A telefon fájlját nem sikerült ide menteni: {path}
 
@@ -984,6 +987,9 @@ msgstr Folytatva: {torrents}
 msgid  Reverse the sort
 msgstr Rendezés megfordítása
 
+msgid  Rounded
+msgstr Lekerekített
+
 msgid  RSS
 msgstr RSS
 
@@ -1112,6 +1118,9 @@ msgstr Sebességkorlátok (normál és alternatív)
 
 msgid  Speed limits for the selected torrents
 msgstr A kijelölt torrentek sebességkorlátai
+
+msgid  Square
+msgstr Szögletes
 
 msgid  Stalled
 msgstr Elakadt

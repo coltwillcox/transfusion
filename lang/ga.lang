@@ -298,6 +298,9 @@ msgstr Cóipeáil an t-ainm
 msgid  Copy the URL
 msgstr Cóipeáil an URL
 
+msgid  Corners
+msgstr Coirnéil
+
 msgid  Could not keep the phone's file in {path}
 msgstr Níorbh fhéidir comhad an fhóin a choinneáil i {path}
 
@@ -990,6 +993,9 @@ msgstr Ar aghaidh arís: {torrents}
 msgid  Reverse the sort
 msgstr Aisiompaigh an tsórtáil
 
+msgid  Rounded
+msgstr Cruinn
+
 msgid  RSS
 msgstr RSS
 
@@ -1118,6 +1124,9 @@ msgstr Teorainneacha luais (gnáth agus malartach)
 
 msgid  Speed limits for the selected torrents
 msgstr Teorainneacha luais na dtorrent roghnaithe
+
+msgid  Square
+msgstr Cearnach
 
 msgid  Stalled
 msgstr Stoptha

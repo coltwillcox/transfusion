@@ -29,7 +29,7 @@ test "the main screen shows every region" {
     let r = transfusion.Runner.new()
     for _ in 0..4 { let _ = r.handle(.Tick) }
     let s = screen(mut r, 140, 36)
-    for want in ["🩸 TRANSFUSION", "v0.9.0", "╭ Filters ", " Status", "≡ All            (7)", " Categories", "• linux          (4)",
+    for want in ["🩸 TRANSFUSION", "v0.9.0", "┌ Filters ", " Status", "≡ All            (7)", " Categories", "• linux          (4)",
                  " Tags", "# 4k             (2)", " Trackers", "Transfers · All (7)", "Name ▲", "debian-13.2-amd64-netinst",
                  "754.00 MiB", "Transfusing", "General │ Trackers │ Peers │ Content │ Pieces │ Vitals", "Donating (Seeding)",
                  "F1 Help", "DHT: 31"] {
@@ -191,7 +191,7 @@ test "help opens with F1 and any key closes it" {
     press(mut r, ["\x1b[P"])
     assert r.app.dialog == .Help
     let s = screen(mut r, 140, 36)
-    assert s.contains("╭ Keys ")
+    assert s.contains("┌ Keys ")
     assert s.contains("Any key closes this")
     press(mut r, ["x"])
     assert r.app.dialog == .None
@@ -446,7 +446,7 @@ test "the palette lists commands, filters, tabs and sorts, and runs the chosen o
     let all = r.app.palette_view()
     assert all[0].label == "Add a torrent"
     let s = screen(mut r, 140, 36)
-    assert s.contains("╭ Commands ")
+    assert s.contains("┌ Commands ")
     assert s.contains("Shift+Del")
     // Typing narrows; Enter runs the best match.
     press(mut r, ["d", "o", "n", "a"])
@@ -552,7 +552,7 @@ test "F11 options change in place: the theme repaints at once" {
     press(mut r, ["\x1b[23~"])
     assert r.app.dialog == .Options
     let s = screen(mut r, 140, 36)
-    assert s.contains("╭ Options ")
+    assert s.contains("┌ Options ")
     assert s.contains("◂ Synthwave ▸")
     assert s.contains("2/19")
     press(mut r, ["\x1b[C"])
@@ -571,7 +571,7 @@ test "F11 options change in place: the theme repaints at once" {
 
 test "options keep the terminal background, hide hints and skip the remove question" {
     let r = transfusion.Runner.new()
-    press(mut r, ["\x1b[23~", "j", " ", "j", "j", "\r", "j", "j", "j", "l"])
+    press(mut r, ["\x1b[23~", "j", " ", "j", "j", "j", "\r", "j", "j", "j", "l"])
     assert !r.app.paint_bg
     assert !r.app.show_hints
     assert !r.app.confirm_remove
@@ -735,7 +735,7 @@ test "the column picker shows, hides and moves columns, and resets" {
     press(mut r, ["v"])
     assert r.app.dialog == .Columns
     let s = screen(mut r, 140, 36)
-    assert s.contains("╭ Columns ")
+    assert s.contains("┌ Columns ")
     assert s.contains("always")
     // The keys whole, in the box: no gap after the last pushes them out.
     assert s.contains("│Space Show   ⇧↑↓ Move   R Reset   Esc Close │")
@@ -1224,8 +1224,8 @@ test "quitting asks first, unless Options says not to, and that is kept" {
     assert r.handle(.Key("Q")) == batatui.Action.Quit
     // Off in Options: q quits at once.
     r.app.dialog = .None
-    r.app.change_option(7, 1)
-    assert !r.app.confirm_quit && r.app.option_value(7) == "Quit at once"
+    r.app.change_option(8, 1)
+    assert !r.app.confirm_quit && r.app.option_value(8) == "Quit at once"
     assert r.handle(.Key("q")) == batatui.Action.Quit
     assert !r.app.settings().confirm_quit
     let app = transfusion.ui.App.new()
@@ -1240,7 +1240,7 @@ test "L gives the selected torrents speed limits of their own" {
     press(mut r, ["L"])
     assert r.app.dialog == .TorrentLimits && r.app.own_inputs == ["", ""]
     let s = screen(mut r, 140, 36)
-    assert s.contains("╭ Torrent Speed Limits ") && s.contains(first) && s.contains("KiB/s; empty is unlimited")
+    assert s.contains("┌ Torrent Speed Limits ") && s.contains(first) && s.contains("KiB/s; empty is unlimited")
     // Digits only, seven at most.
     press(mut r, ["5", "x", "0", "0", "\t", "1", "2", "3", "4", "5", "6", "7", "8", "\r"])
     assert r.app.dialog == .None
@@ -1275,7 +1275,7 @@ test "Ctrl+N makes a torrent: checked first, hashed with progress, then seeded" 
     press(mut r, ["\x0e"])
     assert r.app.dialog == .Create
     let s = screen(mut r, 140, 36)
-    assert s.contains("╭ Create Torrent ") && s.contains("beside the file or folder") && s.contains("◂ Automatic ▸") && s.contains("[x] Seed it when made")
+    assert s.contains("┌ Create Torrent ") && s.contains("beside the file or folder") && s.contains("◂ Automatic ▸") && s.contains("[x] Seed it when made")
     // Nothing named yet.
     press(mut r, ["\r"])
     assert r.app.notice == "Name the file or folder to share" && r.app.make_field == 0
@@ -1313,7 +1313,7 @@ test "Ctrl+O in Create Torrent picks what to share: every file shows, Space take
     press(mut r, ["\x0e", "\x0f"])
     assert r.app.dialog == .Browse && r.app.browse_pick && r.app.browse.dir == "/home/ada"
     let s = screen(mut r, 140, 36)
-    assert s.contains("╭ Pick What to Share ") && s.contains("Space Share this") && s.contains("Esc Back")
+    assert s.contains("┌ Pick What to Share ") && s.contains("Space Share this") && s.contains("Esc Back")
     // Hidden ones wait for Alt+.; files that are not torrents show.
     assert !s.contains(".bashrc") && s.contains("Videos/")
     type_in(mut r, "vid")
@@ -1363,11 +1363,11 @@ test "Enter on F11's IP filter row edits it: typed or browsed for, used or not" 
     press(mut r, ["\r"])
     assert r.app.dialog == .IpFilter && r.app.filter_input == "" && r.app.filter_use
     let s = screen(mut r, 140, 36)
-    assert s.contains("╭ IP Filter ") && s.contains("[x] Use it") && s.contains("Not set") && s.contains("^O Browse")
+    assert s.contains("┌ IP Filter ") && s.contains("[x] Use it") && s.contains("Not set") && s.contains("^O Browse")
     // Ctrl+O browses every file; Space on a folder opens it, Enter takes a file.
     press(mut r, ["\x0f"])
     assert r.app.dialog == .Browse && r.app.pick_list && r.app.browse.dir == "/home/ada"
-    assert screen(mut r, 140, 36).contains("╭ Choose a Block List ")
+    assert screen(mut r, 140, 36).contains("┌ Choose a Block List ")
     type_in(mut r, "docu")
     press(mut r, [" "])
     assert r.app.dialog == .Browse && r.app.browse.dir == "/home/ada/Documents"
@@ -1438,7 +1438,7 @@ test "e sets the category and tags of the marked torrents: moved there, tags add
     press(mut r, ["e"])
     assert r.app.dialog == .Tags && !r.app.cat_mixed && r.app.cat_input == "linux"
     let s = screen(mut r, 140, 36)
-    assert s.contains("╭ Category and Tags ") && s.contains("Move their files")
+    assert s.contains("┌ Category and Tags ") && s.contains("Move their files")
     press(mut r, ["\x15"])
     type_in(mut r, "distros")
     press(mut r, ["\t", "\x15"])
@@ -1482,7 +1482,7 @@ test "a category in the sidebar is renamed, given a folder, or removed; its torr
     r.app.side_cursor = at
     press(mut r, ["e"])
     assert r.app.dialog == .EditCategory && r.app.edit_name == "linux"
-    assert screen(mut r, 140, 36).contains("╭ Edit Category ")
+    assert screen(mut r, 140, 36).contains("┌ Edit Category ")
     press(mut r, ["\x15"])
     type_in(mut r, "empty")
     press(mut r, ["\r"])
@@ -2226,7 +2226,7 @@ test "F11 marks changed rows, shows the default, and r or R twice puts them back
     assert !r.app.options_changed() && r.app.notice == "Options reset"
     assert r.app.settings().max_downloads == 3 && r.app.settings().theme == "synthwave"
     // The footer keys are buttons: a click on R Reset all twice does it too.
-    r.app.change_option(5, 1)
+    r.app.change_option(POST_ROW, 1)
     let _ = frame_of(mut r, 150, 42)
     for _ in 0..2 {
         for s in r.app.key_spots.clone() {
@@ -2235,4 +2235,27 @@ test "F11 marks changed rows, shows the default, and r or R twice puts them back
         let _ = frame_of(mut r, 150, 42)
     }
     assert !r.app.post_screen && !r.app.options_changed()
+}
+
+test "F11's Corners row: square by default, rounded on every panel, dialog and menu when chosen" {
+    let r = transfusion.Runner.new()
+    assert !r.app.rounded && r.app.option_value(CORNERS_ROW) == "Square" && !r.app.option_changed(CORNERS_ROW)
+    let s = screen(mut r, 150, 42)
+    assert s.contains("┌ Filters ") && !s.contains("╭") && !s.contains("╰")
+    r.app.change_option(CORNERS_ROW, 1)
+    assert r.app.option_value(CORNERS_ROW) == "Rounded" && r.app.option_changed(CORNERS_ROW) && r.app.settings().rounded_corners
+    let t = screen(mut r, 150, 42)
+    assert t.contains("╭ Filters ") && t.contains("╰") && !t.contains("┌")
+    // A dialog and a menu too.
+    press(mut r, ["\x1b[12~"])
+    assert screen(mut r, 150, 42).contains("╭ Add Torrent ")
+    press(mut r, ["\x1b", "\x1b[29~"])
+    assert r.app.dialog == .Menu
+    let m = frame_of(mut r, 150, 42)
+    let a = r.app.menu_area
+    assert m.buffer.plain().contains("╭") && style_at(m, a.x, a.y).fg == r.app.p.accent
+    press(mut r, ["\x1b"])
+    // Reset puts it back.
+    r.app.reset_option(CORNERS_ROW)
+    assert !r.app.rounded && screen(mut r, 150, 42).contains("┌ Filters ")
 }

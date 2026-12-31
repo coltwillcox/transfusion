@@ -6,7 +6,7 @@ namespace transfusion.ui
 /// plain border and info title when not.
 pub fn App.panel(app: App, title: str, focused: bool) -> batatui.Block {
     batatui.Block {
-        title: " ${app.t(title)} ", kind: .Rounded,
+        title: " ${app.t(title)} ", kind: app.border_kind(),
         border_style: batatui.fg(if focused { app.p.accent } else { app.p.border }),
         title_style: bold(if focused { app.p.highlight } else { app.p.info }),
     }
@@ -327,7 +327,7 @@ pub fn App.draw_details(mut app: App, mut f: batatui.Frame, area: batatui.Rect) 
         spans.push(batatui.span(" ${app.t(t.label())} ", style))
     }
     let focused = app.focus == .Details
-    let block = batatui.Block { titles: [batatui.rich(spans)], kind: .Rounded, border_style: batatui.fg(if focused { app.p.accent } else { app.p.border }) }
+    let block = batatui.Block { titles: [batatui.rich(spans)], kind: app.border_kind(), border_style: batatui.fg(if focused { app.p.accent } else { app.p.border }) }
     let inner = block.inner(area)
     f.render_widget(block, area)
     app.tabs_area = batatui.rect(area.x + 1, area.y, batatui.sub(area.w, 2), 1)
@@ -1180,9 +1180,12 @@ pub fn App.draw_palette(mut app: App, mut f: batatui.Frame, area: batatui.Rect) 
 }
 
 /// The background to paint: the theme's, or the terminal's own.
+/// The border of every panel and dialog: rounded or square, as F11 says.
+pub fn App.border_kind(app: App) -> batatui.BorderType { if app.rounded { .Rounded } else { .Plain } }
+
 pub fn App.back(app: App) -> batatui.Color { if app.paint_bg { app.p.bg } else { .Reset } }
 
-pub const OPTION_LABELS: [str; 15] = ["Theme", "Background", "Progress", "Key hints", "Toolbar", "Startup screen", "Before removing", "Before quitting", "IP filter", "Language", "Queueing", "Active downloads", "Active uploads", "Active torrents", "Preallocate files"]
+pub const OPTION_LABELS: [str; 16] = ["Theme", "Background", "Progress", "Corners", "Key hints", "Toolbar", "Startup screen", "Before removing", "Before quitting", "IP filter", "Language", "Queueing", "Active downloads", "Active uploads", "Active torrents", "Preallocate files"]
 
 pub fn App.draw_options(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
     // The labels' column, as wide as the language's longest needs.
