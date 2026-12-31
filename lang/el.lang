@@ -181,6 +181,9 @@ msgstr Κατηγορία
 msgid  Category and Tags
 msgstr Κατηγορία και ετικέτες
 
+msgid  Category and tags
+msgstr Κατηγορία και ετικέτες
+
 msgid  Category and tags of the selected torrents
 msgstr Κατηγορία και ετικέτες των επιλεγμένων torrent
 
@@ -208,8 +211,8 @@ msgstr Επιλογή λίστας αποκλεισμού
 msgid  Clear marks or the name filter
 msgstr Καθαρισμός σημαδιών ή του φίλτρου ονόματος
 
-msgid  Click filters, rows, headers and tabs; scroll
-msgstr Κλικ σε φίλτρα, γραμμές, κεφαλίδες και καρτέλες· κύλιση
+msgid  Click filters, rows, headers and tabs; scroll; right-click a row for its menu
+msgstr Κλικ σε φίλτρα, γραμμές, κεφαλίδες και καρτέλες· κύλιση; δεξί κλικ σε γραμμή για το μενού της
 
 msgid  Client
 msgstr Πρόγραμμα
@@ -373,6 +376,9 @@ msgstr Εύρεση με όνομα· Enter το κρατά, Esc το σβήνε
 
 msgid  First / last
 msgstr Πρώτο / τελευταίο
+
+msgid  First and last pieces first
+msgstr Πρώτα τα πρώτα και τελευταία κομμάτια
 
 msgid  First and last pieces first off: {torrents}
 msgstr Πρώτα τα πρώτα και τελευταία κομμάτια, ανενεργό: {torrents}
@@ -951,6 +957,9 @@ msgstr Αποστολή...
 msgid  Sent: {name}. Confirm it on the computer.
 msgstr Στάλθηκε: {name}. Επιβεβαιώστε στον υπολογιστή.
 
+msgid  Sequential download
+msgstr Σειριακή λήψη
+
 msgid  Sequential download off: {torrents}
 msgstr Σειριακή λήψη ανενεργή: {torrents}
 
@@ -1037,6 +1046,9 @@ msgstr Ακόμα δημιουργείται το {name}
 
 msgid  Sunday
 msgstr Κυριακή
+
+msgid  Super seeding
+msgstr Υπερδιαμοιρασμός
 
 msgid  Super seeding off: {torrents}
 msgstr Υπερδιαμοιρασμός ανενεργός: {torrents}

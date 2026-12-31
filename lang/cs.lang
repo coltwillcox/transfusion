@@ -181,6 +181,9 @@ msgstr Kategorie
 msgid  Category and Tags
 msgstr Kategorie a štítky
 
+msgid  Category and tags
+msgstr Kategorie a štítky
+
 msgid  Category and tags of the selected torrents
 msgstr Kategorie a štítky vybraných torrentů
 
@@ -208,8 +211,8 @@ msgstr Vyberte seznam blokovaných
 msgid  Clear marks or the name filter
 msgstr Zrušit označení nebo filtr podle názvu
 
-msgid  Click filters, rows, headers and tabs; scroll
-msgstr Klik na filtry, řádky, záhlaví a karty; kolečko
+msgid  Click filters, rows, headers and tabs; scroll; right-click a row for its menu
+msgstr Klik na filtry, řádky, záhlaví a karty; kolečko; pravým kliknutím na řádek jeho nabídka
 
 msgid  Client
 msgstr Klient
@@ -374,6 +377,9 @@ msgstr Hledat podle názvu; Enter ponechá, Esc smaže
 
 msgid  First / last
 msgstr První / poslední
+
+msgid  First and last pieces first
+msgstr Nejprve první a poslední části
 
 msgid  First and last pieces first off: {torrents}
 msgstr Nejprve první a poslední části, vypnuto: {torrents}
@@ -953,6 +959,9 @@ msgstr Odesílá se...
 msgid  Sent: {name}. Confirm it on the computer.
 msgstr Odesláno: {name}. Potvrď na počítači.
 
+msgid  Sequential download
+msgstr Postupné stahování
+
 msgid  Sequential download off: {torrents}
 msgstr Postupné stahování vypnuto: {torrents}
 
@@ -1039,6 +1048,9 @@ msgstr {name} se ještě vytváří
 
 msgid  Sunday
 msgstr Neděle
+
+msgid  Super seeding
+msgstr Super sdílení
 
 msgid  Super seeding off: {torrents}
 msgstr Super sdílení vypnuto: {torrents}

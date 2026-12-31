@@ -1655,3 +1655,45 @@ test "e in the RSS dialog: download rules, what each takes now, kept in the sett
     press(mut r, ["\x1b"])
     assert r.app.dialog == .Rss
 }
+
+test "right-click on a row: its menu, at the click; an entry runs its key; Menu and Shift+F10 open it too" {
+    let r = transfusion.Runner.new()
+    let _ = frame_of(mut r, 150, 42)
+    let ta = r.app.table_area
+    let view = r.app.view()
+    let second = r.app.snap.rows[view[1]].clone()
+    let _ = r.handle(.Mouse { button: 2, x: ta.x + 10, y: ta.y + 2, released: false })
+    assert r.app.dialog == .Menu && r.app.selected == .Some(second.id) && r.app.focus == .List
+    assert r.app.menu_title == second.name && r.app.menu_items[0].label == "Resume"
+    let f = frame_of(mut r, 150, 42)
+    let s = f.buffer.plain()
+    assert s.contains("Remove with files") && s.contains("Shift+Del") && s.contains("Move to the bottom of the queue")
+    // Drawn just under the click; Pause is its second line.
+    let a = r.app.menu_area
+    assert a.x == ta.x + 10 && a.y == ta.y + 3
+    let _ = r.handle(.Mouse { button: 0, x: a.x + 3, y: a.y + 2, released: false })
+    assert r.app.dialog == .None && r.app.notice == "On ice: 1 torrent"
+    // A toggle shows its state; separators are skipped by the keys.
+    press(mut r, ["\x1b[29~"])
+    assert r.app.dialog == .Menu
+    let seq = r.app.menu_items[9].clone()
+    assert seq.label == "Sequential download" && seq.checked == .Some(second.sequential)
+    press(mut r, ["\x1b[B", "\x1b[B", "\x1b[B", "\x1b[B", "\x1b[B"])
+    assert r.app.menu_cursor == 6 && r.app.menu_items[6].label == "Category and tags"
+    // A letter jumps to the entry it starts; Enter runs it.
+    press(mut r, ["s", "\r"])
+    assert r.app.dialog == .TorrentLimits
+    press(mut r, ["\x1b", "\x1b[21;2~", "\x1b"])
+    assert r.app.dialog == .None
+    // A right-click on a marked row keeps the marks; outside a menu closes it.
+    press(mut r, [" ", "\x1b[B", " "])
+    let _ = frame_of(mut r, 150, 42)
+    let _ = r.handle(.Mouse { button: 2, x: ta.x + 10, y: ta.y + 2, released: false })
+    assert r.app.marked.len() == 2 && r.app.menu_title == "2 torrents"
+    let _ = frame_of(mut r, 150, 42)
+    let _ = r.handle(.Mouse { button: 0, x: 1, y: 1, released: false })
+    assert r.app.dialog == .None && r.app.marked.len() == 2
+    // On an unmarked row, the marks go.
+    let _ = r.handle(.Mouse { button: 2, x: ta.x + 10, y: ta.y + 5, released: false })
+    assert r.app.marked.len() == 0 && r.app.dialog == .Menu
+}

@@ -141,6 +141,7 @@ pub fn App.draw(mut app: App, mut f: batatui.Frame) {
         .Intake => app.draw_intake(mut f, area),
         .Rss => app.draw_rss(mut f, area),
         .RssRules => app.draw_rules(mut f, area),
+        .Menu => app.draw_menu(mut f, area),
         .Quit => app.draw_quit(mut f, area),
         .Help => app.draw_help(mut f, area),
         .Limits => app.draw_limits(mut f, area),
@@ -867,7 +868,7 @@ pub const HELP_KEYS: [str; 62] = [
     "r", "Reverse the sort",
     "← →  [ ]", "Previous / next details tab",
     "i  Enter", "Show or hide details",
-    "Mouse", "Click filters, rows, headers and tabs; scroll",
+    "Mouse", "Click filters, rows, headers and tabs; scroll; right-click a row for its menu",
     "F1  ?", "This help",
     "q  F10", "Quit",
 ]

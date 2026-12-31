@@ -11,7 +11,7 @@ pub enum Focus { Sidebar, List, Details }
 pub enum Section { Status, Category, Tag, Tracker }
 
 @derive(Copy, Eq)
-pub enum DialogKind { None, Add, Remove, Help, Limits, Palette, Options, Columns, Donor, Automation, Browse, Quit, TorrentLimits, Create, IpFilter, Tags, EditCategory, Intake, Rss, RssRules }
+pub enum DialogKind { None, Add, Remove, Help, Limits, Palette, Options, Columns, Donor, Automation, Browse, Quit, TorrentLimits, Create, IpFilter, Tags, EditCategory, Intake, Rss, RssRules, Menu }
 
 /// Status filters. As in qBittorrent they overlap: Full bag counts every
 /// complete torrent, so it includes Donating.
@@ -126,6 +126,14 @@ pub struct App {
     pub rule_focus: u64 = 0,
     pub rule_field: u64 = 0,
     pub rules_list_area: batatui.Rect = batatui.Rect {},
+    /// The open context menu: its title, entries, where it was asked for,
+    /// the chosen entry, and where it was drawn.
+    pub menu_title: str = "",
+    pub menu_items: Vec<MenuItem> = [],
+    pub menu_x: u64 = 0,
+    pub menu_y: u64 = 0,
+    pub menu_cursor: u64 = 0,
+    pub menu_area: batatui.Rect = batatui.Rect {},
     pub post_ms: u64 = 0,
     /// The IP block list's path ("" for none) and whether it is used.
     pub ip_filter: str = "",
@@ -663,6 +671,7 @@ pub fn key_name(k: str) -> str {
         "\x1b[2~" => "Ins",
         "\x1b[3~" => "Del",
         "\x1b[3;2~" => "S-Del",
+        "\x1b[29~" | "\x1b[21;2~" => "Menu",
         "\x1b[Z" => "BackTab",
         "\x1b[1;5A" => "C-Up",
         "\x1b[1;5B" => "C-Down",
@@ -720,6 +729,7 @@ pub fn App.key(mut app: App, raw: str) -> batatui.Action {
         .Intake => { app.intake_key(k); return .Redraw }
         .Rss => { app.rss_key(k); return .Redraw }
         .RssRules => { app.rules_key(k); return .Redraw }
+        .Menu => return app.menu_key(k),
         .Automation => { app.automation_key(k); return .Redraw }
         .Browse => { app.browse_key(k); return .Redraw }
         // q or F10 again, y or Enter quits; anything else stays.
@@ -769,6 +779,7 @@ pub fn App.key(mut app: App, raw: str) -> batatui.Action {
         "A-Q" => app.open_intake(),
         "R" => app.open_rss(),
         "rss-rules" => app.open_rules(),
+        "Menu" => if list { app.open_row_menu_here() },
         "F3" | "C-O" => app.open_browse(false),
         "C-N" => { app.dialog = .Create }
         "F4" | "p" => app.act("pause"),
@@ -1754,7 +1765,12 @@ pub fn App.run_palette(mut app: App, pos: u64) -> batatui.Action {
     let view = app.palette_view()
     app.dialog = .None
     if pos >= view.len() { return .Redraw }
-    match view[pos].act {
+    app.run_act(view[pos].act.clone())
+}
+
+/// Do what a palette entry or menu entry says.
+pub fn App.run_act(mut app: App, act: PaletteAct) -> batatui.Action {
+    match act {
         .Key(k) => return app.key(k),
         .Side(i) => {
             let side = app.side_items()
@@ -2038,6 +2054,7 @@ pub fn App.paste(mut app: App, text: str) -> batatui.Action {
 pub fn App.mouse(mut app: App, button: u64, x: u64, y: u64, released: bool) -> batatui.Action {
     if released { return .Continue }
     if app.post_on { app.post_key(""); return .Redraw }
+    if app.dialog == .Menu { return app.menu_mouse(button, x, y) }
     if app.dialog == .Palette { return app.palette_mouse(button, x, y) }
     if app.dialog == .Options { return app.options_mouse(button, x, y) }
     if app.dialog == .Browse { return app.browse_mouse(button, x, y) }
@@ -2067,6 +2084,19 @@ pub fn App.mouse(mut app: App, button: u64, x: u64, y: u64, released: bool) -> b
     }
     // A right click on the list's header picks columns, as in qBittorrent.
     if button == 2 && app.table_area.contains(x, y) && y == app.table_area.y { app.open_columns(); return .Redraw }
+    // On a row: its menu. A marked row keeps the marks; another clears them.
+    if button == 2 && app.table_area.contains(x, y) {
+        let view = app.view()
+        let i = y - app.table_area.y - 1 + app.table.offset
+        if i >= view.len() { return .Continue }
+        let id = app.snap.rows[view[i]].id
+        if !app.marked.contains(id) { app.marked = [] }
+        app.focus = .List
+        app.selected = .Some(id)
+        app.settle()
+        app.open_menu(app.row_menu_title(), app.row_menu(), x, y + 1)
+        return .Redraw
+    }
     if button != 0 { return .Continue }
     let sa = app.sidebar_area
     if sa.contains(x, y) {

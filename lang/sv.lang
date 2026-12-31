@@ -181,6 +181,9 @@ msgstr Kategori
 msgid  Category and Tags
 msgstr Kategori och taggar
 
+msgid  Category and tags
+msgstr Kategori och taggar
+
 msgid  Category and tags of the selected torrents
 msgstr Kategori och taggar för valda torrenter
 
@@ -208,8 +211,8 @@ msgstr Välj blockeringslista
 msgid  Clear marks or the name filter
 msgstr Rensa markeringar eller namnfiltret
 
-msgid  Click filters, rows, headers and tabs; scroll
-msgstr Klicka på filter, rader, rubriker och flikar; rulla
+msgid  Click filters, rows, headers and tabs; scroll; right-click a row for its menu
+msgstr Klicka på filter, rader, rubriker och flikar; rulla; högerklicka på en rad för dess meny
 
 msgid  Client
 msgstr Klient
@@ -373,6 +376,9 @@ msgstr Sök på namn; Enter behåller, Esc rensar
 
 msgid  First / last
 msgstr Första / sista
+
+msgid  First and last pieces first
+msgstr Första och sista delarna först
 
 msgid  First and last pieces first off: {torrents}
 msgstr Första och sista delarna först av: {torrents}
@@ -951,6 +957,9 @@ msgstr Skickar...
 msgid  Sent: {name}. Confirm it on the computer.
 msgstr Skickat: {name}. Bekräfta på datorn.
 
+msgid  Sequential download
+msgstr Sekventiell nedladdning
+
 msgid  Sequential download off: {torrents}
 msgstr Sekventiell nedladdning av: {torrents}
 
@@ -1037,6 +1046,9 @@ msgstr Skapar fortfarande {name}
 
 msgid  Sunday
 msgstr Söndag
+
+msgid  Super seeding
+msgstr Superdelning
 
 msgid  Super seeding off: {torrents}
 msgstr Superdelning av: {torrents}

@@ -1,0 +1,178 @@
+namespace transfusion.ui
+
+// Context menus: a small popup where the right-click was, or at the
+// selected row from the Menu key or Shift+F10. Each entry runs a palette
+// act, so it does exactly what its key or command does.
+
+pub struct MenuItem {
+    pub label: str = "",
+    /// Its key, shown muted on the right.
+    pub hint: str = "",
+    pub act: PaletteAct = .Key(""),
+    pub enabled: bool = true,
+    /// A toggle's state: a tick when on.
+    pub checked: Option<bool> = .None,
+    /// A line between groups; not an entry.
+    pub separator: bool = false,
+}
+
+pub fn item(label: str, hint: str, key: str) -> MenuItem { MenuItem { label: label.clone(), hint: hint.clone(), act: .Key(key.clone()) } }
+pub fn separator() -> MenuItem { MenuItem { separator: true } }
+
+/// Open `items` as a menu titled `title`, its corner at (`x`, `y`).
+pub fn App.open_menu(mut app: App, title: str, items: Vec<MenuItem>, x: u64, y: u64) {
+    app.menu_title = title.clone()
+    app.menu_items = items.clone()
+    app.menu_x = x
+    app.menu_y = y
+    app.menu_cursor = 0
+    if !app.menu_usable(0) { app.menu_step(1) }
+    app.dialog = .Menu
+}
+
+priv fn App.menu_usable(app: App, i: u64) -> bool {
+    i < app.menu_items.len() && !app.menu_items[i].separator && app.menu_items[i].enabled
+}
+
+/// Move to the next entry that can be chosen, `delta` 1 or -1, round.
+pub fn App.menu_step(mut app: App, delta: i64) {
+    let n = app.menu_items.len()
+    if n == 0 { return }
+    let at = app.menu_cursor
+    for _ in 0..n {
+        at = if delta > 0 { (at + 1) % n } else { (at + n - 1) % n }
+        if app.menu_usable(at) { app.menu_cursor = at; return }
+    }
+}
+
+/// Run entry `i` (the menu closes first, so what it opens stays open).
+pub fn App.menu_run(mut app: App, i: u64) -> batatui.Action {
+    if !app.menu_usable(i) { return .Redraw }
+    let act = app.menu_items[i].act.clone()
+    app.dialog = .None
+    app.run_act(act)
+}
+
+pub fn App.menu_key(mut app: App, k: str) -> batatui.Action {
+    match k {
+        "Esc" | "Menu" | "q" => app.dialog = .None,
+        "Down" | "j" | "Tab" => app.menu_step(1),
+        "Up" | "k" | "BackTab" => app.menu_step(-1),
+        "Home" => { app.menu_cursor = app.menu_items.len() - 1; app.menu_step(1) }
+        "End" => { app.menu_cursor = 0; app.menu_step(-1) }
+        "Enter" | " " => return app.menu_run(app.menu_cursor),
+        _ => if k.len() == 1 {
+            // A letter jumps to the next entry it starts.
+            let want = std.text.ascii_lower_str(k)
+            let n = app.menu_items.len()
+            for d in 1..n + 1 {
+                let i = (app.menu_cursor + d) % n
+                if app.menu_usable(i) && std.text.ascii_lower_str(app.t(app.menu_items[i].label)).starts_with(want) { app.menu_cursor = i; break }
+            }
+        },
+    }
+    .Redraw
+}
+
+pub fn App.menu_mouse(mut app: App, button: u64, x: u64, y: u64) -> batatui.Action {
+    if button == 64 || button == 65 { app.menu_step(if button == 64 { -1 } else { 1 }); return .Redraw }
+    let a = app.menu_area
+    if a.contains(x, y) {
+        if button != 0 { return .Redraw }
+        if y > a.y && y < a.y + a.h - 1 { return app.menu_run(y - a.y - 1) }
+        return .Redraw
+    }
+    // A click elsewhere closes it; a right-click elsewhere opens that one's.
+    app.dialog = .None
+    if button == 2 { return app.mouse(button, x, y, false) }
+    .Redraw
+}
+
+pub fn App.draw_menu(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
+    let label_w: u64 = 0
+    let hint_w: u64 = 0
+    for it in app.menu_items {
+        label_w = std.num.max(label_w, batatui.width(app.t(it.label)))
+        hint_w = std.num.max(hint_w, batatui.width(it.hint))
+    }
+    let title = fit(app.menu_title, 40)
+    // "│ ✓ label   hint │"
+    let w = std.num.min(std.num.max(4 + label_w + (if hint_w > 0 { hint_w + 3 } else { 0 }) + 2, batatui.width(title) + 6), area.w)
+    let h = std.num.min(app.menu_items.len() + 2, area.h)
+    let x = if app.menu_x + w > area.x + area.w { batatui.sub(area.x + area.w, w) } else { app.menu_x }
+    let y = if app.menu_y + h > area.y + area.h { batatui.sub(area.y + area.h, h) } else { app.menu_y }
+    let box = batatui.rect(x, y, w, h)
+    app.menu_area = box
+    f.buffer.clear(box)
+    f.buffer.paint(box, batatui.Style { fg: app.p.text, bg: app.p.surface })
+    let block = batatui.Block { title: if title == "" { "" } else { " $title " }, kind: .Rounded, border_style: batatui.Style { fg: app.p.accent, bg: app.p.surface }, title_style: batatui.Style { fg: app.p.highlight, bg: app.p.surface, add: batatui.BOLD } }
+    let inner = block.inner(box)
+    f.render_widget(block, box)
+    for k in 0..std.num.min(app.menu_items.len(), inner.h) {
+        let it = app.menu_items[k].clone()
+        let row = inner.row(k)
+        if it.separator {
+            f.render_widget(batatui.span(batatui.repeat("─", row.w), batatui.Style { fg: app.p.border, bg: app.p.surface }), row)
+            continue
+        }
+        let chosen = k == app.menu_cursor
+        let base = if chosen { batatui.Style { fg: app.p.bg, bg: app.p.highlight, add: batatui.BOLD } } else if it.enabled { batatui.Style { fg: app.p.text, bg: app.p.surface } } else { batatui.Style { fg: app.p.muted, bg: app.p.surface } }
+        f.buffer.paint(row, base)
+        let tick = match it.checked { .Some(true) => "✓ ", .Some(false) => "  ", .None => "  " }
+        let label = app.t(it.label)
+        let room = batatui.sub(row.w, 3 + hint_w + 2)
+        f.render_widget(batatui.rich([
+            batatui.span(" $tick", if chosen { base } else { batatui.Style { fg: app.p.accent, bg: app.p.surface, add: batatui.BOLD } }),
+            batatui.span(pad_right(fit(label, room), room + 1), base),
+            batatui.span("${pad_left(it.hint, hint_w)} ", if chosen { base } else { batatui.Style { fg: app.p.muted, bg: app.p.surface } }),
+        ]), row)
+    }
+}
+
+// ---------------------------------------------------------------- menus
+
+/// The transfer list's menu, for the selected row or the marked ones.
+pub fn App.row_menu(app: App) -> Vec<MenuItem> {
+    let r = app.current()
+    let seq: Option<bool> = match r { .Some(row) => .Some(row.sequential), .None => .None }
+    let ends: Option<bool> = match r { .Some(row) => .Some(row.first_last), .None => .None }
+    let sup: Option<bool> = match r { .Some(row) => .Some(row.super_seed), .None => .None }
+    let whole = match r { .Some(row) => row.complete(), .None => false }
+    let out: Vec<MenuItem> = [
+        item("Resume", "F5", "F5"),
+        item("Pause", "F4", "F4"),
+        item("Recheck", "F6", "F6"),
+        item("Remove", "Del", "F8"),
+        item("Remove with files", "Shift+Del", "D"),
+        separator(),
+        item("Category and tags", "e", "e"),
+        item("Speed limits", "L", "L"),
+        separator(),
+        MenuItem { label: "Sequential download", act: .Key("seq"), checked: seq },
+        MenuItem { label: "First and last pieces first", act: .Key("ends"), checked: ends },
+        MenuItem { label: "Super seeding", act: .Key("super"), checked: sup, enabled: whole || app.marked.len() > 0 },
+        separator(),
+        item("Move to the top of the queue", "Ctrl+Home", "C-Home"),
+        item("Move up in the queue", "K", "K"),
+        item("Move down in the queue", "J", "J"),
+        item("Move to the bottom of the queue", "Ctrl+End", "C-End"),
+    ]
+    out
+}
+
+/// The title of the row menu: the torrent's name, or how many are marked.
+pub fn App.row_menu_title(app: App) -> str {
+    if app.marked.len() > 1 { return app.count_text(app.marked.len()) }
+    match app.current() { .Some(r) => r.name.clone(), .None => "" }
+}
+
+/// Open the row menu at the selected row (the Menu key, Shift+F10).
+pub fn App.open_row_menu_here(mut app: App) {
+    if app.selected is .None { app.say("Nothing selected", true); return }
+    let ta = app.table_area
+    let view = app.view()
+    let at: u64 = 0
+    for i in 0..view.len() { if app.selected is .Some(id) && app.snap.rows[view[i]].id == id { at = i } }
+    let y = ta.y + 1 + batatui.sub(at, app.table.offset)
+    app.open_menu(app.row_menu_title(), app.row_menu(), ta.x + 4, std.num.min(y + 1, ta.y + ta.h))
+}

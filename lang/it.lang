@@ -181,6 +181,9 @@ msgstr Categoria
 msgid  Category and Tags
 msgstr Categoria ed etichette
 
+msgid  Category and tags
+msgstr Categoria ed etichette
+
 msgid  Category and tags of the selected torrents
 msgstr Categoria ed etichette dei torrent selezionati
 
@@ -208,8 +211,8 @@ msgstr Scegli una lista di blocco
 msgid  Clear marks or the name filter
 msgstr Togli i segni o il filtro per nome
 
-msgid  Click filters, rows, headers and tabs; scroll
-msgstr Clic su filtri, righe, intestazioni e schede; rotella
+msgid  Click filters, rows, headers and tabs; scroll; right-click a row for its menu
+msgstr Clic su filtri, righe, intestazioni e schede; rotella; clic destro su una riga per il suo menu
 
 msgid  Client
 msgstr Client
@@ -373,6 +376,9 @@ msgstr Cerca per nome; Enter lo tiene, Esc lo cancella
 
 msgid  First / last
 msgstr Primo / ultimo
+
+msgid  First and last pieces first
+msgstr Prima i pezzi iniziali e finali
 
 msgid  First and last pieces first off: {torrents}
 msgstr Prima i pezzi iniziali e finali, disattivato: {torrents}
@@ -951,6 +957,9 @@ msgstr Invio...
 msgid  Sent: {name}. Confirm it on the computer.
 msgstr Inviato: {name}. Conferma sul computer.
 
+msgid  Sequential download
+msgstr Download sequenziale
+
 msgid  Sequential download off: {torrents}
 msgstr Download sequenziale disattivato: {torrents}
 
@@ -1037,6 +1046,9 @@ msgstr Creazione di {name} ancora in corso
 
 msgid  Sunday
 msgstr Domenica
+
+msgid  Super seeding
+msgstr Super seeding
 
 msgid  Super seeding off: {torrents}
 msgstr Super seeding disattivato: {torrents}

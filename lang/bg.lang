@@ -181,6 +181,9 @@ msgstr Категория
 msgid  Category and Tags
 msgstr Категория и етикети
 
+msgid  Category and tags
+msgstr Категория и етикети
+
 msgid  Category and tags of the selected torrents
 msgstr Категория и етикети на избраните торенти
 
@@ -208,8 +211,8 @@ msgstr Изберете списък за блокиране
 msgid  Clear marks or the name filter
 msgstr Изчисти отметките или филтъра по име
 
-msgid  Click filters, rows, headers and tabs; scroll
-msgstr Клик по филтри, редове, заглавия и раздели; колелце
+msgid  Click filters, rows, headers and tabs; scroll; right-click a row for its menu
+msgstr Клик по филтри, редове, заглавия и раздели; колелце; десен клик върху ред за менюто му
 
 msgid  Client
 msgstr Клиент
@@ -373,6 +376,9 @@ msgstr Търси по име; Enter го запазва, Esc изчиства
 
 msgid  First / last
 msgstr Първи / последен
+
+msgid  First and last pieces first
+msgstr Първо първите и последните части
 
 msgid  First and last pieces first off: {torrents}
 msgstr Първо първите и последните части, изключено: {torrents}
@@ -951,6 +957,9 @@ msgstr Изпращане...
 msgid  Sent: {name}. Confirm it on the computer.
 msgstr Изпратено: {name}. Потвърдете на компютъра.
 
+msgid  Sequential download
+msgstr Последователно изтегляне
+
 msgid  Sequential download off: {torrents}
 msgstr Последователно изтегляне изключено: {torrents}
 
@@ -1037,6 +1046,9 @@ msgstr Все още се създава {name}
 
 msgid  Sunday
 msgstr Неделя
+
+msgid  Super seeding
+msgstr Супер раздаване
 
 msgid  Super seeding off: {torrents}
 msgstr Супер раздаване изключено: {torrents}

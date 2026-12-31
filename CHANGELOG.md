@@ -8,6 +8,9 @@ All notable changes to Transfusion will be documented in this file.
 
 ## [Unreleased]
 
+### ✨ Added
+- 🖱️ **Context menus** - a right-click on a transfer opens its menu where the click was: resume, pause, recheck, remove and remove with files, category and tags, speed limits, sequential download, first and last pieces first and super seeding (ticked when on, super seeding only for a whole torrent), and its queue place. The Menu key and Shift+F10 open it at the selected row. Each entry runs what its key does; a right-click on a marked row keeps the marks, another row clears them. In the menu, ↑↓ and Enter choose, a letter jumps to the entry it starts, the wheel moves, and Esc or a click outside closes it (a right-click outside opens that one's menu instead)
+
 ## [0.9.0] - 2026-12-31
 
 ### ✨ Added

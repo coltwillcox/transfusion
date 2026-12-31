@@ -181,6 +181,9 @@ msgstr Kategori
 msgid  Category and Tags
 msgstr Kategori ve Etiketler
 
+msgid  Category and tags
+msgstr Kategori ve etiketler
+
 msgid  Category and tags of the selected torrents
 msgstr Seçili torrentlerin kategorisi ve etiketleri
 
@@ -208,8 +211,8 @@ msgstr Engel Listesi Seçin
 msgid  Clear marks or the name filter
 msgstr İşaretleri veya ad süzgecini temizle
 
-msgid  Click filters, rows, headers and tabs; scroll
-msgstr Süzgeçlere, satırlara, başlıklara ve sekmelere tıkla; kaydır
+msgid  Click filters, rows, headers and tabs; scroll; right-click a row for its menu
+msgstr Süzgeçlere, satırlara, başlıklara ve sekmelere tıkla; kaydır; menüsü için bir satıra sağ tıklayın
 
 msgid  Client
 msgstr İstemci
@@ -373,6 +376,9 @@ msgstr Ada göre bul; Enter tutar, Esc temizler
 
 msgid  First / last
 msgstr İlk / son
+
+msgid  First and last pieces first
+msgstr Önce ilk ve son parçalar
 
 msgid  First and last pieces first off: {torrents}
 msgstr Önce ilk ve son parçalar kapalı: {torrents}
@@ -951,6 +957,9 @@ msgstr Gönderiliyor...
 msgid  Sent: {name}. Confirm it on the computer.
 msgstr Gönderildi: {name}. Bilgisayarda onayla.
 
+msgid  Sequential download
+msgstr Sıralı indirme
+
 msgid  Sequential download off: {torrents}
 msgstr Sıralı indirme kapalı: {torrents}
 
@@ -1037,6 +1046,9 @@ msgstr Hâlâ oluşturuluyor: {name}
 
 msgid  Sunday
 msgstr Pazar
+
+msgid  Super seeding
+msgstr Süper gönderim
 
 msgid  Super seeding off: {torrents}
 msgstr Süper gönderim kapalı: {torrents}
