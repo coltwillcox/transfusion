@@ -220,6 +220,12 @@ msgstr Vyber súbor .torrent
 msgid  Choose a Block List
 msgstr Vyberte zoznam blokovaných
 
+msgid  Choose a Folder
+msgstr Vyberte priečinok
+
+msgid  Choose this folder
+msgstr Vybrať tento priečinok
+
 msgid  Clear marks or the name filter
 msgstr Zrušiť označenie alebo filter podľa názvu
 
@@ -650,6 +656,9 @@ msgstr Ďalšie: {award} pri {bytes} darovaných
 
 msgid  No feeds yet
 msgstr Zatiaľ žiadne kanály
+
+msgid  No folders here
+msgstr Nie sú tu žiadne priečinky
 
 msgid  No folders or .torrent files here
 msgstr Nie sú tu priečinky ani súbory .torrent

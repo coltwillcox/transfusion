@@ -220,6 +220,12 @@ msgstr Bir .torrent dosyası seç
 msgid  Choose a Block List
 msgstr Engel Listesi Seçin
 
+msgid  Choose a Folder
+msgstr Klasör Seçin
+
+msgid  Choose this folder
+msgstr Bu klasörü seç
+
 msgid  Clear marks or the name filter
 msgstr İşaretleri veya ad süzgecini temizle
 
@@ -649,6 +655,9 @@ msgstr Sonraki: {bytes} bağışta {award}
 
 msgid  No feeds yet
 msgstr Henüz besleme yok
+
+msgid  No folders here
+msgstr Burada klasör yok
 
 msgid  No folders or .torrent files here
 msgstr Burada klasör ya da .torrent dosyası yok

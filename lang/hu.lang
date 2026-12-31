@@ -220,6 +220,12 @@ msgstr Válassz egy .torrent fájlt
 msgid  Choose a Block List
 msgstr Tiltólista választása
 
+msgid  Choose a Folder
+msgstr Mappa választása
+
+msgid  Choose this folder
+msgstr Ez a mappa
+
 msgid  Clear marks or the name filter
 msgstr Jelölések vagy a névszűrő törlése
 
@@ -649,6 +655,9 @@ msgstr Következő: {award} {bytes} adománynál
 
 msgid  No feeds yet
 msgstr Még nincs hírcsatorna
+
+msgid  No folders here
+msgstr Itt nincsenek mappák
 
 msgid  No folders or .torrent files here
 msgstr Itt nincs mappa és .torrent fájl

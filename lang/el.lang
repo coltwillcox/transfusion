@@ -220,6 +220,12 @@ msgstr Επιλέξτε αρχείο .torrent
 msgid  Choose a Block List
 msgstr Επιλογή λίστας αποκλεισμού
 
+msgid  Choose a Folder
+msgstr Επιλογή φακέλου
+
+msgid  Choose this folder
+msgstr Επιλογή αυτού του φακέλου
+
 msgid  Clear marks or the name filter
 msgstr Καθαρισμός σημαδιών ή του φίλτρου ονόματος
 
@@ -649,6 +655,9 @@ msgstr Επόμενο: {award} στα {bytes} δωρεάς
 
 msgid  No feeds yet
 msgstr Καμία ροή ακόμα
+
+msgid  No folders here
+msgstr Δεν υπάρχουν φάκελοι εδώ
 
 msgid  No folders or .torrent files here
 msgstr Κανένας φάκελος ή αρχείο .torrent εδώ

@@ -220,6 +220,12 @@ msgstr Odaberi .torrent datoteku
 msgid  Choose a Block List
 msgstr Odaberite popis blokiranih
 
+msgid  Choose a Folder
+msgstr Odaberite mapu
+
+msgid  Choose this folder
+msgstr Odaberi ovu mapu
+
 msgid  Clear marks or the name filter
 msgstr Poništi oznake ili filtar po imenu
 
@@ -650,6 +656,9 @@ msgstr Sljedeća: {award} na {bytes} darovano
 
 msgid  No feeds yet
 msgstr Još nema izvora
+
+msgid  No folders here
+msgstr Ovdje nema mapa
 
 msgid  No folders or .torrent files here
 msgstr Ovdje nema mapa ni .torrent datoteka

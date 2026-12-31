@@ -220,6 +220,12 @@ msgstr Изберете .torrent файл
 msgid  Choose a Block List
 msgstr Изберете списък за блокиране
 
+msgid  Choose a Folder
+msgstr Изберете папка
+
+msgid  Choose this folder
+msgstr Избери тази папка
+
 msgid  Clear marks or the name filter
 msgstr Изчисти отметките или филтъра по име
 
@@ -649,6 +655,9 @@ msgstr Следваща: {award} при {bytes} дарени
 
 msgid  No feeds yet
 msgstr Все още няма емисии
+
+msgid  No folders here
+msgstr Тук няма папки
 
 msgid  No folders or .torrent files here
 msgstr Тук няма папки или .torrent файлове

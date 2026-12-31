@@ -220,6 +220,12 @@ msgstr Wybierz plik .torrent
 msgid  Choose a Block List
 msgstr Wybierz listę blokad
 
+msgid  Choose a Folder
+msgstr Wybierz folder
+
+msgid  Choose this folder
+msgstr Wybierz ten folder
+
 msgid  Clear marks or the name filter
 msgstr Wyczyść zaznaczenia lub filtr nazwy
 
@@ -650,6 +656,9 @@ msgstr Następna: {award} przy {bytes} oddanych
 
 msgid  No feeds yet
 msgstr Nie ma jeszcze kanałów
+
+msgid  No folders here
+msgstr Nie ma tu folderów
 
 msgid  No folders or .torrent files here
 msgstr Brak tu folderów i plików .torrent

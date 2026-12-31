@@ -221,6 +221,12 @@ msgstr Изабери .torrent фајл
 msgid  Choose a Block List
 msgstr Изаберите листу блокираних
 
+msgid  Choose a Folder
+msgstr Изаберите фасциклу
+
+msgid  Choose this folder
+msgstr Изабери ову фасциклу
+
 msgid  Clear marks or the name filter
 msgstr Поништи ознаке или филтер по имену
 
@@ -651,6 +657,9 @@ msgstr Следећа: {award} на {bytes} донирано
 
 msgid  No feeds yet
 msgstr Још нема фидова
+
+msgid  No folders here
+msgstr Овде нема фасцикли
 
 msgid  No folders or .torrent files here
 msgstr Овде нема фасцикли ни .torrent фајлова

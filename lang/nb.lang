@@ -220,6 +220,12 @@ msgstr Velg en .torrent-fil
 msgid  Choose a Block List
 msgstr Velg blokkeringsliste
 
+msgid  Choose a Folder
+msgstr Velg mappe
+
+msgid  Choose this folder
+msgstr Velg denne mappen
+
 msgid  Clear marks or the name filter
 msgstr Fjern markeringer eller navnefilteret
 
@@ -649,6 +655,9 @@ msgstr Neste: {award} ved {bytes} gitt
 
 msgid  No feeds yet
 msgstr Ingen kanaler ennå
+
+msgid  No folders here
+msgstr Ingen mapper her
 
 msgid  No folders or .torrent files here
 msgstr Ingen mapper eller .torrent-filer her

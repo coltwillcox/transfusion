@@ -221,6 +221,12 @@ msgstr Izaberi .torrent fajl
 msgid  Choose a Block List
 msgstr Izaberite listu blokiranih
 
+msgid  Choose a Folder
+msgstr Izaberite fasciklu
+
+msgid  Choose this folder
+msgstr Izaberi ovu fasciklu
+
 msgid  Clear marks or the name filter
 msgstr Poništi oznake ili filter po imenu
 
@@ -651,6 +657,9 @@ msgstr Sledeća: {award} na {bytes} donirano
 
 msgid  No feeds yet
 msgstr Još nema fidova
+
+msgid  No folders here
+msgstr Ovde nema fascikli
 
 msgid  No folders or .torrent files here
 msgstr Ovde nema fascikli ni .torrent fajlova

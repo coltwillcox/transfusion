@@ -220,6 +220,12 @@ msgstr Kies een .torrent-bestand
 msgid  Choose a Block List
 msgstr Kies een blokkeerlijst
 
+msgid  Choose a Folder
+msgstr Kies een map
+
+msgid  Choose this folder
+msgstr Deze map kiezen
+
 msgid  Clear marks or the name filter
 msgstr Markeringen of het naamfilter wissen
 
@@ -649,6 +655,9 @@ msgstr Volgende: {award} bij {bytes} gedoneerd
 
 msgid  No feeds yet
 msgstr Nog geen feeds
+
+msgid  No folders here
+msgstr Hier zijn geen mappen
 
 msgid  No folders or .torrent files here
 msgstr Geen mappen of .torrent-bestanden hier

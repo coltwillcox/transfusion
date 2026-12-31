@@ -147,8 +147,14 @@ def ids():
                         found.add(lit)
         for m in re.finditer(r"(?:\.[A-Z][A-Za-z]* => |status = )\"([A-Z][^\"]*)\"", text):
             found.add(m.group(1))
-        for keys in re.finditer(r"keys_line\(\[(.*?)\]\)", text):
-            lits = LITERAL.findall(keys.group(1))
+        # Dialog footers: key, label pairs, in keys_row(mut f, [...], row)
+        # or in a `let keys: Vec<str> = ...` built for one (one list per
+        # line, or one list per branch).
+        footers = [m.group(1) for m in re.finditer(r"keys_(?:line|row)\((?:mut f, )?\[(.*?)\](?:\)|, )", text)]
+        for m in re.finditer(r"let keys: Vec<str> = (.*?)\n    app\.keys_row", text, re.S):
+            footers += re.findall(r"\[([^\[\]]*)\]", m.group(1))
+        for body in footers:
+            lits = LITERAL.findall(body)
             for k in range(1, len(lits), 2):
                 found.add(lits[k])
         # Menu entries: item("Label", "hint", "key") and MenuItem { label: "Label" }.

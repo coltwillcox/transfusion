@@ -2118,3 +2118,38 @@ test "a dialog's footer keys are buttons: lit under the pointer, a click runs th
     let _ = frame_of(mut r, 150, 42)
     assert r.app.key_spots.len() == 0
 }
+
+test "F7's folders can be browsed for: only folders show; Space chooses one; Esc goes back; not for the command" {
+    let r = transfusion.Runner.new()
+    press(mut r, ["\x1b[18~"])
+    assert r.app.dialog == .Automation
+    assert screen(mut r, 150, 42).contains("^O Browse")
+    for _ in 0..20 { press(mut r, ["\x7f"]) }
+    for c in ["/", "h", "o", "m", "e", "/", "a", "d", "a", "/", "D", "o", "w", "n", "l", "o", "a", "d", "s"] { press(mut r, [c.clone()]) }
+    press(mut r, ["\x0f"])
+    assert r.app.dialog == .Browse && r.app.pick_dir && r.app.browse.dir == "/home/ada/Downloads"
+    let s = screen(mut r, 150, 42)
+    assert s.contains("Choose a Folder") && s.contains("Space Choose this folder") && !s.contains(".torrent")
+    for k in r.app.browse_view() { assert r.app.browse.entries[k].dir }
+    // Into isos, which has no folders: Space takes the folder shown.
+    let at = r.app.browse_cursor
+    for i in 0..r.app.browse_view().len() { if r.app.browse.entries[r.app.browse_view()[i]].name == "isos" { r.app.browse_cursor = i } }
+    assert r.app.browse_cursor != at || r.app.browse.entries[r.app.browse_view()[at]].name == "isos"
+    press(mut r, ["\r"])
+    assert r.app.browse.dir == "/home/ada/Downloads/isos"
+    assert r.app.browse_view().len() > 0 || screen(mut r, 150, 42).contains("No folders here")
+    press(mut r, ["\x1b[D", " "])
+    assert r.app.dialog == .Automation && !r.app.pick_dir && r.app.auto_field == 0
+    assert r.app.auto_inputs[0] == "/home/ada/Downloads/isos"
+    // From the watched folder; Esc goes back without a change.
+    press(mut r, ["\t", "\x0f"])
+    assert r.app.dialog == .Browse && r.app.pick_dir
+    press(mut r, ["\x1b"])
+    assert r.app.dialog == .Automation && r.app.auto_field == 1
+    // The command: no Browse.
+    press(mut r, ["\t", "\x0f"])
+    assert r.app.dialog == .Automation && r.app.auto_field == 2 && !screen(mut r, 150, 42).contains("^O Browse")
+    // Saved with the folder chosen.
+    press(mut r, ["\r"])
+    assert r.app.automation.move_to == "/home/ada/Downloads/isos"
+}

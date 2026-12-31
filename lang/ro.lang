@@ -220,6 +220,12 @@ msgstr Alege un fișier .torrent
 msgid  Choose a Block List
 msgstr Alegeți o listă de blocare
 
+msgid  Choose a Folder
+msgstr Alegeți un dosar
+
+msgid  Choose this folder
+msgstr Alegeți acest dosar
+
 msgid  Clear marks or the name filter
 msgstr Șterge marcajele sau filtrul după nume
 
@@ -650,6 +656,9 @@ msgstr Următoarea: {award} la {bytes} donați
 
 msgid  No feeds yet
 msgstr Încă nu sunt fluxuri
+
+msgid  No folders here
+msgstr Nu sunt dosare aici
 
 msgid  No folders or .torrent files here
 msgstr Niciun dosar sau fișier .torrent aici

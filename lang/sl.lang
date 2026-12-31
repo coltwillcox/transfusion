@@ -220,6 +220,12 @@ msgstr Izberi datoteko .torrent
 msgid  Choose a Block List
 msgstr Izberite seznam blokiranih
 
+msgid  Choose a Folder
+msgstr Izberite mapo
+
+msgid  Choose this folder
+msgstr Izberi to mapo
+
 msgid  Clear marks or the name filter
 msgstr Počisti oznake ali filter po imenu
 
@@ -651,6 +657,9 @@ msgstr Naslednje: {award} pri {bytes} darovanih
 
 msgid  No feeds yet
 msgstr Še ni virov
+
+msgid  No folders here
+msgstr Tu ni map
 
 msgid  No folders or .torrent files here
 msgstr Tu ni map ne datotek .torrent

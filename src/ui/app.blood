@@ -247,6 +247,9 @@ pub struct App {
     pub browse_pick: bool = false,
     /// Picking a block list for the IP filter, not what to share.
     pub pick_list: bool = false,
+    /// Picking a folder for the Automation field being edited: only folders
+    /// show, and Space chooses one.
+    pub pick_dir: bool = false,
     /// The IP Filter dialog: the path typed, whether to use it, the field.
     pub filter_input: str = "",
     pub filter_use: bool = true,
@@ -1139,6 +1142,7 @@ pub fn App.remove_category(mut app: App) {
 pub fn App.open_browse(mut app: App, from_add: bool) {
     app.browse_from_add = from_add
     app.browse_pick = false
+    app.pick_dir = false
     app.browse_filter = ""
     app.browse_marked = []
     app.browse_cursor = 0
@@ -1155,6 +1159,7 @@ pub fn App.browse_view(app: App) -> Vec<u64> {
     for k in 0..app.browse.entries.len() {
         let e = app.browse.entries[k]
         if e.hidden && !app.browse_hidden { continue }
+        if app.pick_dir && !e.dir { continue }
         if app.browse_filter != "" && match_positions(e.name, app.browse_filter) is .None { continue }
         out.push(k)
     }
@@ -1234,9 +1239,26 @@ pub fn App.pick_from(mut app: App, typed: str, list: bool) {
     app.browse_want = .Some(from)
 }
 
-/// Back to Create Torrent with `path` to share.
+/// The browser picking a folder for the Automation field being edited,
+/// from the one typed there, else home.
+pub fn App.pick_folder(mut app: App, typed: str) {
+    let t = std.text.trim(typed)
+    app.open_browse(false)
+    app.browse_pick = true
+    app.pick_dir = true
+    app.browse_want = .Some(if t == "" { "~" } else { t })
+}
+
+/// Back to where the pick began: Create Torrent with `path` to share, the
+/// IP filter with a list, or Automation with a folder.
 pub fn App.pick(mut app: App, path: str) {
     app.browse_pick = false
+    if app.pick_dir {
+        app.pick_dir = false
+        app.auto_inputs[app.auto_field] = path.clone()
+        app.dialog = .Automation
+        return
+    }
     if app.pick_list {
         app.pick_list = false
         app.filter_input = path.clone()
@@ -1320,11 +1342,16 @@ pub fn App.browse_key(mut app: App, k: str) {
     // The keys take over from the pointer.
     app.browse_hover = 0
     let held = app.browse_at()
+    // Choosing a folder: the one under the cursor, else the one shown.
+    if app.pick_dir && k == " " {
+        app.pick(match held { .Some(i) => app.browse_path(i), .None => app.browse.dir.clone() })
+        return
+    }
     match k {
         "Esc" => {
             // A wider filter keeps the cursor where it was.
             if app.browse_filter != "" { app.browse_filter = ""; app.browse_hold(held) }
-            else { app.dialog = if app.browse_from_add { .Add } else if app.pick_list { .IpFilter } else if app.browse_pick { .Create } else { .None } }
+            else { app.dialog = if app.browse_from_add { .Add } else if app.pick_list { .IpFilter } else if app.pick_dir { .Automation } else if app.browse_pick { .Create } else { .None } }
         }
         "Up" => app.browse_move(-1),
         "Down" => app.browse_move(1),
@@ -1658,6 +1685,8 @@ pub fn App.automation_key(mut app: App, k: str) {
         "Esc" => app.dialog = .None,
         "Tab" | "Down" => app.auto_field = (f + 1) % AUTO_FIELDS,
         "BackTab" | "Up" => app.auto_field = (f + AUTO_FIELDS - 1) % AUTO_FIELDS,
+        // The two folders can be browsed for; the command cannot.
+        "C-O" => if f < 2 { app.pick_folder(app.auto_inputs[f].clone()) },
         "Enter" => {
             let a = transfusion.model.Automation { move_to: std.text.trim(app.auto_inputs[0]), watch: std.text.trim(app.auto_inputs[1]), run: std.text.trim(app.auto_inputs[2]) }
             if !a.same(app.automation) {

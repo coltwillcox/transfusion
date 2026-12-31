@@ -220,6 +220,12 @@ msgstr Roghnaigh comhad .torrent
 msgid  Choose a Block List
 msgstr Roghnaigh Liosta Coiscthe
 
+msgid  Choose a Folder
+msgstr Roghnaigh Fillteán
+
+msgid  Choose this folder
+msgstr Roghnaigh an fillteán seo
+
 msgid  Clear marks or the name filter
 msgstr Glan na marcanna nó an scagaire ainm
 
@@ -652,6 +658,9 @@ msgstr Ar aghaidh: {award} ag {bytes} deonaithe
 
 msgid  No feeds yet
 msgstr Gan fothaí fós
+
+msgid  No folders here
+msgstr Níl aon fhillteán anseo
 
 msgid  No folders or .torrent files here
 msgstr Níl fillteán ná comhad .torrent anseo
