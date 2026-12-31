@@ -43,6 +43,8 @@ mv Transfusion.app /Applications/
 xattr -dr com.apple.quarantine /Applications/Transfusion.app
 # The same program on PATH, if wanted:
 ln -s /Applications/Transfusion.app/Contents/MacOS/transfusion ~/.local/bin/transfusion
+# Make it what opens magnet links and .torrent files (macOS may ask to confirm):
+/Applications/Transfusion.app/Contents/MacOS/transfusion register
 ```
 
 ### macOS: "cannot be opened because the developer cannot be verified"

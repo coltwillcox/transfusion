@@ -43,3 +43,10 @@ test "the program finds its own path, whole and there" {
         assert std.sys.Fs.exists(p)?
     }
 }
+
+test "the app around the program is found from the program's path" {
+    assert app_of("/Applications/Transfusion.app/Contents/MacOS/transfusion") is .Some(a) && a == "/Applications/Transfusion.app"
+    assert app_of("/Users/ada/Apps/My Transfusion.app/Contents/MacOS/transfusion") is .Some(b) && b == "/Users/ada/Apps/My Transfusion.app"
+    assert app_of("/usr/local/bin/transfusion") is .None
+    assert app_of("/opt/Contents/MacOS/transfusion") is .None
+}

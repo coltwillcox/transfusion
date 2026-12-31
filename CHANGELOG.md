@@ -10,6 +10,7 @@ All notable changes to Transfusion will be documented in this file.
 
 ### ✨ Added
 - 🍎 **Transfusion.app on macOS** - the macOS download has an app beside the plain binary, as macOS hands clicked magnet links and opened .torrent files only to an app: a small Swift launcher runs Transfusion with the link in a Terminal window, or hands it to the one running (`--hand-off`, hidden). With the icon, ad-hoc signed. The release build checks it through macOS itself: Launch Services takes the app, `open` gives it a magnet link and a .torrent file, and both reach the Transfusion running. The release workflow can also be run by hand, to build and check everything without a release
+- 🔗 **`transfusion register` on macOS** - finds Transfusion.app (around the program, through a link on PATH too, or in /Applications or ~/Applications), tells Launch Services about it, and has its launcher ask macOS to make it the default for magnet links and .torrent files; `unregister` has macOS forget it
 
 ## [0.11.1] - 2026-12-31
 

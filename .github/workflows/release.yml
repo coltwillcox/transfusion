@@ -233,6 +233,14 @@ jobs:
           cat "$RUNNER_TEMP/holder.out"
           grep -qF "took $link" "$RUNNER_TEMP/holder.out" || { echo "the magnet link did not come through the app"; exit 1; }
           grep -q 'from-finder.torrent' "$RUNNER_TEMP/holder.out" || { echo "the .torrent file did not come through the app"; exit 1; }
+          "$tfx" unregister
+
+      # `register` asks macOS to make the app the default, which may wait for
+      # a person to confirm: shown, not required.
+      - name: Try registering Transfusion.app
+        if: ${{ !matrix.cross && runner.os == 'macOS' }}
+        continue-on-error: true
+        run: dist/Transfusion.app/Contents/MacOS/transfusion register
 
       - name: Prepare artifacts (Unix)
         if: runner.os != 'Windows'

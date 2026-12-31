@@ -72,9 +72,18 @@ Windows may still ask which program to use the first time.
 removes them, and leaves
 .I .torrent
 alone if another program has taken it since. macOS gives links only to an
-app, which Transfusion is not yet; there
+app: there it is
+.IR Transfusion.app ,
+from the macOS download, which runs Transfusion in Terminal with the link;
 .B register
-says so and exits with status 1.
+finds the app around the program, or in
+.I /Applications
+or
+.IR ~/Applications ,
+tells Launch Services about it and asks macOS to make it the default, which
+macOS may ask to confirm.
+.B unregister
+has macOS forget it until it is opened again.
 .TP
 .BI info " FILE.torrent"
 Describe a torrent: name, info\-hash, size and pieces, whether it is

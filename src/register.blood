@@ -4,8 +4,9 @@ namespace transfusion
 // .torrent files, for this user. On Linux a desktop entry, made the default
 // for both with xdg-mime; on Windows keys under HKEY_CURRENT_USER, written
 // with reg.exe. Either runs Transfusion in a terminal with the link, which
-// hands it to the one running if there is one. macOS hands links only to
-// an app bundle, which Transfusion is not.
+// hands it to the one running if there is one. macOS hands links only to an
+// app: Transfusion.app (macos/), told to Launch Services and asked to make
+// itself the default.
 
 /// The desktop entry's file name, as xdg-mime names it.
 pub const DESKTOP_FILE: str = "transfusion.desktop"
@@ -119,10 +120,54 @@ priv fn drop_ours(list: str) needs { std.sys.Fs } {
     if left != text { std.sys.Fs.write_atomic(list, std.bytes.of_str(left)) ?? () }
 }
 
+/// Where Launch Services' own tool is.
+pub const LSREGISTER: str = "/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
+
+/// The Transfusion.app `exe` is the program inside of, if it is.
+pub fn app_of(exe: str) -> Option<str> {
+    let inside = "/Contents/MacOS/transfusion"
+    if !exe.ends_with(inside) { return .None }
+    let app = exe[0..exe.len() - inside.len()].clone()
+    if !app.ends_with(".app") { return .None }
+    .Some(app)
+}
+
+/// The Transfusion.app to register: the one this program is inside of
+/// (through a link on PATH too), else one in /Applications or
+/// ~/Applications; empty if none.
+pub fn find_app() -> str needs { std.sys.Fs, std.sys.FsSys, std.sys.Env, std.sys.Process } {
+    let me = own_path()
+    let real = std.sys.Fs.resolve(me) ?? me.clone()
+    if app_of(real) is .Some(a) { return a }
+    let places: Vec<str> = ["/Applications/Transfusion.app"]
+    if std.sys.home_dir_for(.Posix) is .Some(h) { places.push(std.path.join_in(.Posix, h, "Applications/Transfusion.app")) }
+    for p in places {
+        if std.sys.Fs.exists("$p/Contents/MacOS/launcher") ?? false { return p.clone() }
+    }
+    ""
+}
+
+priv fn mac_register(undo: bool) -> (str, u8) needs { std.sys.Fs, std.sys.FsSys, std.sys.Env, std.sys.Process } {
+    let app = find_app()
+    if app == "" { return ("there is no Transfusion.app here; put the one from the macOS download in Applications, then run this again", 1) }
+    if undo {
+        let _ = run_tool(LSREGISTER, ["-u", app.clone()])
+        return ("macOS forgets $app until it is opened again; choose another app for magnet links and .torrent files, or remove it to stop for good", 0)
+    }
+    let (code, said) = run_tool(LSREGISTER, ["-f", app.clone()])
+    if code != 0 { return ("Launch Services did not take $app: ${std.text.trim(said)}", 1) }
+    // macOS may ask the user to confirm; the launcher waits for the answer.
+    let (asked, why) = run_tool("$app/Contents/MacOS/launcher", ["--make-default"])
+    if asked != 0 {
+        return ("macOS knows $app now, but did not make it the default (${std.text.trim(why)}); choose it with Get Info on a .torrent file, Open with, Change All", 1)
+    }
+    ("Magnet links and .torrent files now open with $app", 0)
+}
+
 /// Run `program` with `args`; its exit code (255 if it could not run) and
 /// what it wrote.
 priv fn run_tool(program: str, args: [str]) -> (u8, str) needs { std.sys.Process } {
-    let cmd = std.sys.Command { program: program.clone(), args: args.to_vec(), cwd: "", stdout: .Capture, stderr: .MergeStdout, timeout_ns: 20_000_000_000 }
+    let cmd = std.sys.Command { program: program.clone(), args: args.to_vec(), cwd: "", stdout: .Capture, stderr: .MergeStdout, timeout_ns: 120_000_000_000 }
     let out = std.sys.Process.run_status(cmd) catch { std.sys.IoError { kind, .. } => return (255u8, kind.message()) }
     let code: u8 = match out.status { .Code { code } => code, _ => 255u8 }
     (code, out.stdout.clone())
@@ -132,7 +177,7 @@ priv fn run_tool(program: str, args: [str]) -> (u8, str) needs { std.sys.Process
 /// .torrent files; what to say, and the exit code.
 pub fn run_register(undo: bool) -> (str, u8) needs { std.sys.Fs, std.sys.FsSys, std.sys.Env, std.sys.Process } {
     match std.os.target() {
-        .MacOs => return ("macOS opens links only with an app, which Transfusion is not yet; open them with `transfusion LINK` meanwhile", 1),
+        .MacOs => return mac_register(undo),
         .Windows => return win_register(undo),
         _ => {},
     }
