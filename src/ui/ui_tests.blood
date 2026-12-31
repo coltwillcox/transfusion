@@ -1958,3 +1958,49 @@ test "the palette and F11: the line under the pointer lit; outside or past the e
     press(mut r, ["\x1b"])
     assert !r.wants_motion()
 }
+
+test "hover in the column picker moves its cursor; in the RSS lists it lights a line apart from the chosen one" {
+    let r = transfusion.Runner.new()
+    press(mut r, ["v"])
+    assert r.app.dialog == .Columns && r.wants_motion()
+    let _ = frame_of(mut r, 150, 42)
+    let c = r.app.columns_area
+    let hidden = r.app.col_hidden.clone()
+    let _ = r.handle(.Mouse { button: 35, x: c.x + 4, y: c.y + 2, released: false })
+    assert r.app.col_cursor == 2 && r.app.col_hidden == hidden
+    press(mut r, ["\x1b", "R"])
+    let _ = r.handle(.Paste("https://releases.example.org/rss"))
+    press(mut r, ["\r", "a"])
+    let _ = r.handle(.Paste("https://other.example.org/feed"))
+    press(mut r, ["\r", "\x1b[A"])
+    assert r.app.feeds.len() == 2 && r.app.rss_feed == 0 && r.wants_motion()
+    let _ = frame_of(mut r, 150, 42)
+    // Over the second feed: lit, but the first stays chosen.
+    let fa = r.app.rss_feeds_area
+    let _ = r.handle(.Mouse { button: 35, x: fa.x + 3, y: fa.y + 1, released: false })
+    assert r.app.rss_feed == 0 && r.app.rss_hover_list == 1 && r.app.rss_hover_row == 1
+    let f = frame_of(mut r, 150, 42)
+    assert style_at(f, fa.x + 3, fa.y + 1).bg == r.app.p.selection && style_at(f, fa.x + 3, fa.y).bg == r.app.p.highlight
+    // Over an item; then out of the lists, nothing is lit.
+    let ia = r.app.rss_items_area
+    assert r.app.rss_row().items.len() > 2
+    let _ = r.handle(.Mouse { button: 35, x: ia.x + 3, y: ia.y + 2, released: false })
+    assert r.app.rss_hover_list == 2 && r.app.rss_hover_row == 2 + r.app.rss_offset && r.app.rss_item == 0
+    let _ = r.handle(.Mouse { button: 35, x: 0, y: 0, released: false })
+    assert r.app.dialog == .Rss && r.app.rss_hover_list == 0
+    // A key puts the pointer's light out.
+    let _ = r.handle(.Mouse { button: 35, x: fa.x + 3, y: fa.y + 1, released: false })
+    press(mut r, ["\x1b[B"])
+    assert r.app.rss_hover_list == 0 && r.app.rss_feed == 1
+    // The rules list too.
+    press(mut r, ["e", "a", "\r", "a", "\r"])
+    assert r.app.dialog == .RssRules && r.app.rules.len() == 2 && r.wants_motion()
+    let _ = frame_of(mut r, 150, 42)
+    let la = r.app.rules_list_area
+    let chosen = r.app.rule_cursor
+    let other: u64 = if chosen == 0 { 1 } else { 0 }
+    let _ = r.handle(.Mouse { button: 35, x: la.x + 2, y: la.y + other, released: false })
+    assert r.app.rss_hover_list == 3 && r.app.rss_hover_row == other && r.app.rule_cursor == chosen
+    let g = frame_of(mut r, 150, 42)
+    assert style_at(g, la.x + 2, la.y + other).bg == r.app.p.selection
+}

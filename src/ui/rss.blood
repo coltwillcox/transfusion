@@ -6,6 +6,7 @@ namespace transfusion.ui
 
 pub fn App.open_rss(mut app: App) {
     app.dialog = .Rss
+    app.rss_hover_list = 0
     app.rss_adding = app.feeds.len() == 0
     app.rss_input = ""
     app.rss_focus = 0
@@ -20,7 +21,36 @@ pub fn App.rss_row(app: App) -> transfusion.model.FeedRow {
     transfusion.model.FeedRow { url }
 }
 
+/// The RSS line under the pointer: its list and index, as `rss_hover_list`
+/// and `rss_hover_row` keep them.
+pub fn App.rss_spot(app: App, x: u64, y: u64) -> (u64, u64) {
+    if app.dialog == .RssRules {
+        let la = app.rules_list_area
+        if la.contains(x, y) && y - la.y < app.rules.len() { return (3, y - la.y) }
+        return (0, 0)
+    }
+    let fa = app.rss_feeds_area
+    if fa.contains(x, y) && y - fa.y < app.feeds.len() { return (1, y - fa.y) }
+    let ia = app.rss_items_area
+    if ia.contains(x, y) && y - ia.y + app.rss_offset < app.rss_row().items.len() { return (2, y - ia.y + app.rss_offset) }
+    (0, 0)
+}
+
+/// Motion in an RSS dialog: light the line under the pointer.
+priv fn App.rss_hover(mut app: App, x: u64, y: u64) -> batatui.Action {
+    let (list, row) = app.rss_spot(x, y)
+    if list == app.rss_hover_list && row == app.rss_hover_row { return .Continue }
+    app.rss_hover_list = list
+    app.rss_hover_row = row
+    .Redraw
+}
+
+/// Whether line `row` of `list` is lit by the pointer.
+priv fn App.hovered(app: App, list: u64, row: u64) -> bool { app.rss_hover_list == list && app.rss_hover_row == row }
+
 pub fn App.rss_key(mut app: App, k: str) {
+    // The keys take over from the pointer.
+    app.rss_hover_list = 0
     if app.rss_adding {
         match k {
             "Esc" => { app.rss_adding = false; app.rss_input = "" }
@@ -112,6 +142,7 @@ pub fn App.rss_mouse(mut app: App, button: u64, x: u64, y: u64) -> batatui.Actio
         app.rss_move(if button == 64 { -3 } else { 3 })
         return .Redraw
     }
+    if button >= 32 && button < 64 { return app.rss_hover(x, y) }
     if button != 0 { return .Continue }
     let fa = app.rss_feeds_area
     let ia = app.rss_items_area
@@ -160,7 +191,7 @@ pub fn App.draw_rss(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
         let name = if row.title != "" { row.title.clone() } else { url.clone() }
         let count = if row.items.len() > 0 { " ${row.items.len()}" } else { "" }
         let chosen = k == app.rss_feed
-        let style = if chosen && app.rss_focus == 0 { batatui.Style { fg: app.p.bg, bg: app.p.highlight, add: batatui.BOLD } } else if chosen { batatui.Style { fg: app.p.text, bg: app.p.surface, add: batatui.BOLD } } else { batatui.fg(app.p.text) }
+        let style = if chosen && app.rss_focus == 0 { batatui.Style { fg: app.p.bg, bg: app.p.highlight, add: batatui.BOLD } } else if chosen { batatui.Style { fg: app.p.text, bg: app.p.surface, add: batatui.BOLD } } else if app.hovered(1, k) { batatui.Style { fg: app.p.selected_text, bg: app.p.selection } } else { batatui.fg(app.p.text) }
         let room = batatui.sub(fa.w, 2 + batatui.width(count))
         let y = batatui.rect(fa.x, fa.y + k, fa.w, 1)
         f.buffer.paint(y, style)
@@ -200,7 +231,7 @@ pub fn App.draw_rss(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
         if i >= row.items.len() { break }
         let it = row.items[i].clone()
         let chosen = i == app.rss_item
-        let style = if chosen && app.rss_focus == 1 { batatui.Style { fg: app.p.bg, bg: app.p.highlight, add: batatui.BOLD } } else if chosen { batatui.Style { fg: app.p.text, bg: app.p.surface, add: batatui.BOLD } } else { batatui.fg(app.p.text) }
+        let style = if chosen && app.rss_focus == 1 { batatui.Style { fg: app.p.bg, bg: app.p.highlight, add: batatui.BOLD } } else if chosen { batatui.Style { fg: app.p.text, bg: app.p.surface, add: batatui.BOLD } } else if app.hovered(2, i) { batatui.Style { fg: app.p.selected_text, bg: app.p.selection } } else { batatui.fg(app.p.text) }
         let y = batatui.rect(rx, ia.y + k, rw, 1)
         f.buffer.paint(y, style)
         let muted = if chosen { style } else { batatui.fg(app.p.muted) }
@@ -243,6 +274,7 @@ pub const RULE_FIELDS: u64 = 7
 
 pub fn App.open_rules(mut app: App) {
     app.dialog = .RssRules
+    app.rss_hover_list = 0
     app.rule_focus = 0
     app.rule_field = 0
     if app.rule_cursor >= app.rules.len() { app.rule_cursor = 0 }
@@ -286,6 +318,7 @@ priv fn App.leave_rule(mut app: App) {
 }
 
 pub fn App.rules_key(mut app: App, k: str) {
+    app.rss_hover_list = 0
     let n = app.rules.len()
     if app.rule_focus == 1 && app.rule_cursor < n {
         let f = app.rule_field
@@ -340,6 +373,7 @@ pub fn App.rules_paste(mut app: App, text: str) {
 }
 
 pub fn App.rules_mouse(mut app: App, button: u64, x: u64, y: u64) -> batatui.Action {
+    if button >= 32 && button < 64 { return app.rss_hover(x, y) }
     if button != 0 { return .Continue }
     let la = app.rules_list_area
     if la.contains(x, y) {
@@ -378,7 +412,7 @@ pub fn App.draw_rules(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
     for k in 0..std.num.min(app.rules.len(), la.h) {
         let r = app.rules[k].clone()
         let chosen = k == app.rule_cursor
-        let style = if chosen && app.rule_focus == 0 { batatui.Style { fg: app.p.bg, bg: app.p.highlight, add: batatui.BOLD } } else if chosen { batatui.Style { fg: app.p.text, bg: app.p.surface, add: batatui.BOLD } } else { batatui.fg(if r.enabled { app.p.text } else { app.p.muted }) }
+        let style = if chosen && app.rule_focus == 0 { batatui.Style { fg: app.p.bg, bg: app.p.highlight, add: batatui.BOLD } } else if chosen { batatui.Style { fg: app.p.text, bg: app.p.surface, add: batatui.BOLD } } else if app.hovered(3, k) { batatui.Style { fg: app.p.selected_text, bg: app.p.selection } } else { batatui.fg(if r.enabled { app.p.text } else { app.p.muted }) }
         let y = batatui.rect(la.x, la.y + k, la.w, 1)
         f.buffer.paint(y, style)
         f.render_widget(batatui.span("${if r.enabled { "[x] " } else { "[ ] " }}${fit(r.name, batatui.sub(la.w, 4))}", style), y)

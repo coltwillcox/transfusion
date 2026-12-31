@@ -113,6 +113,11 @@ pub struct App {
     pub rss_focus: u64 = 0,
     pub rss_feed: u64 = 0,
     pub rss_item: u64 = 0,
+    /// The RSS line under the pointer: its list (0 none, 1 feeds, 2 items,
+    /// 3 rules) and its index. Lit apart from the chosen one, which hover
+    /// does not move: choosing a feed or a rule changes what else shows.
+    pub rss_hover_list: u64 = 0,
+    pub rss_hover_row: u64 = 0,
     pub rss_offset: u64 = 0,
     pub rss_adding: bool = false,
     pub rss_input: str = "",
@@ -2067,8 +2072,14 @@ pub fn App.columns_mouse(mut app: App, button: u64, x: u64, y: u64) -> batatui.A
         app.columns_key(if button == 64 { "Up" } else { "Down" })
         return .Redraw
     }
-    if button != 0 { return .Continue }
     let a = app.columns_area
+    // Motion: the column under the pointer lights up.
+    if button >= 32 && button < 64 {
+        if !a.contains(x, y) || y - a.y >= app.col_order.len() || y - a.y == app.col_cursor { return .Continue }
+        app.col_cursor = y - a.y
+        return .Redraw
+    }
+    if button != 0 { return .Continue }
     if a.contains(x, y) {
         let k = y - a.y
         if k < app.col_order.len() {
@@ -2115,12 +2126,12 @@ pub fn App.mouse(mut app: App, button: u64, x: u64, y: u64, released: bool) -> b
     if app.dialog == .Menu { return app.menu_mouse(button, x, y) }
     if app.dialog == .Palette { return app.palette_mouse(button, x, y) }
     if app.dialog == .Options { return app.options_mouse(button, x, y) }
-    // Motion (a list's hover; a drag) means nothing elsewhere.
-    if button >= 32 && button < 64 { return .Continue }
-    if app.dialog == .Browse { return app.browse_mouse(button, x, y) }
     if app.dialog == .Columns { return app.columns_mouse(button, x, y) }
     if app.dialog == .Rss { return app.rss_mouse(button, x, y) }
     if app.dialog == .RssRules { return app.rules_mouse(button, x, y) }
+    // Motion (a list's hover; a drag) means nothing elsewhere.
+    if button >= 32 && button < 64 { return .Continue }
+    if app.dialog == .Browse { return app.browse_mouse(button, x, y) }
     if app.dialog != .None {
         if app.dialog == .Help { app.dialog = .None; return .Redraw }
         return .Continue
