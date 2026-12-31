@@ -346,8 +346,9 @@ impl batatui.Application for Runner {
     fn wants_motion(r: Runner) -> bool {
         let d = r.app.dialog
         if r.app.post_on { return false }
-        // The main screen: its toolbar, hints and tabs.
-        d == .None || d == .Menu || d == .Palette || d == .Options || d == .Columns || d == .Rss || d == .RssRules || d == .Browse
+        // The main screen (its toolbar, hints and tabs), the lists, and any
+        // dialog with footer keys to light.
+        d == .None || d == .Menu || d == .Palette || d == .Options || d == .Columns || d == .Rss || d == .RssRules || d == .Browse || r.app.key_spots.len() > 0
     }
     fn tick_interval(r: Runner, fallback: i32) -> i32 { TICK_MS.to_i32() }
     fn view(mut r: Runner, mut frame: batatui.Frame, now: std.time.Timestamp) {

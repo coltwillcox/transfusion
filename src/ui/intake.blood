@@ -69,7 +69,7 @@ pub fn clock_of(ms: u64) -> str {
     "${s / 60}:${if sec < 10 { "0" } else { "" }}$sec"
 }
 
-pub fn App.draw_intake(app: App, mut f: batatui.Frame, area: batatui.Rect) {
+pub fn App.draw_intake(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
     let size = match app.intake_qr { .Some(q) => q.size + 4, .None => 0 }
     // Two rows of modules to a cell, a quiet zone of two all round.
     let qr_rows = (size + 1) / 2
@@ -82,12 +82,12 @@ pub fn App.draw_intake(app: App, mut f: batatui.Frame, area: batatui.Rect) {
     if inner.h < 5 { return }
     if app.intake_error != "" {
         f.render_widget(batatui.span(fit(app.t(app.intake_error), inner.w), bold(app.p.error)), inner.row(0))
-        f.render_widget(app.keys_line(["Esc", "Close"]), inner.row(inner.h - 1))
+        app.keys_row(mut f, ["Esc", "Close"], inner.row(inner.h - 1))
         return
     }
     if app.intake_url == "" {
         f.render_widget(batatui.span(app.t("Starting..."), batatui.fg(app.p.muted)), inner.row(0))
-        f.render_widget(app.keys_line(["Esc", "Close"]), inner.row(inner.h - 1))
+        app.keys_row(mut f, ["Esc", "Close"], inner.row(inner.h - 1))
         return
     }
     f.render_widget(line_at([batatui.span(fit(head, inner.w), batatui.fg(app.p.muted))], .Center), inner.row(0))
@@ -108,5 +108,5 @@ pub fn App.draw_intake(app: App, mut f: batatui.Frame, area: batatui.Rect) {
     }
     f.render_widget(line_at([batatui.span(fit(app.intake_url, inner.w), bold(app.p.accent))], .Center), inner.row(at))
     f.render_widget(line_at([batatui.span(fit(note, inner.w), batatui.fg(app.p.muted))], .Center), inner.row(at + 1))
-    f.render_widget(app.keys_line(["Esc", "Close"]), inner.row(inner.h - 1))
+    app.keys_row(mut f, ["Esc", "Close"], inner.row(inner.h - 1))
 }

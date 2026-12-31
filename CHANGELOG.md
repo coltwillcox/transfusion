@@ -9,6 +9,7 @@ All notable changes to Transfusion will be documented in this file.
 ## [Unreleased]
 
 ### ✨ Added
+- 🔘 **Dialog buttons** - the keys at the foot of every dialog (Enter Add, Tab Next, Esc Cancel and the rest) are buttons: a click does what the key does, and the one under the pointer lights up. Ones that are not a single key, such as ↑↓ Move, stay text
 - 🖱️ **Hover** - on the main screen, the toolbar button, status bar hint or details tab under the pointer lights up, so what can be clicked shows. In menus, the command palette, F11's options and the column picker, the line under the pointer lights up, as the keys' cursor does. In the RSS feeds, items and rules and in the Open Torrent browser it gets a light of its own and the chosen line stays chosen, since choosing a feed, a rule or a file changes what else shows. The terminal reports pointer motion only while one of them shows, so never during the startup screen
 - 🎛️ **Toolbar option** - F11's new Toolbar row shows the title row's buttons with labels, icons only, or not at all; kept as `toolbar = "on"`, `"icons"` or `"off"` under `[ui]` in `config.toml`
 - 👆 **Clickable key hints** - a click on a hint in the status bar (F1 Help, F4 Pause, ^P Commands and the rest) does what its key does; while a notice stands in their place there is nothing to click

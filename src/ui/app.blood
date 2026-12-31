@@ -150,6 +150,9 @@ pub struct App {
     /// What on the main screen is under the pointer: "tool:F4" (a toolbar
     /// button), "hint:F1" (a status bar hint), "tab:2" (a details tab), or "".
     pub bar_hover: str = "",
+    /// Where an open dialog's footer keys were drawn, and their row.
+    pub key_spots: Vec<ToolSpot> = [],
+    pub keys_y: u64 = 0,
     /// The toolbar: 0 with labels, 1 icons only, 2 hidden.
     pub toolbar_mode: u64 = 0,
     /// Where the status bar's key hints were drawn, and the row.
@@ -2169,7 +2172,36 @@ pub fn App.bar_spot(app: App, x: u64, y: u64) -> str {
 /// Whether `spot` is lit by the pointer: only with nothing open over it.
 pub fn App.lit(app: App, spot: str) -> bool { app.dialog == .None && app.bar_hover == spot }
 
+/// A dialog's footer key at (x, y), if there is one.
+pub fn App.key_spot(app: App, x: u64, y: u64) -> str {
+    if app.dialog == .None || y != app.keys_y { return "" }
+    for s in app.key_spots { if x >= s.x && x < s.x + s.w { return s.key.clone() } }
+    ""
+}
+
 pub fn App.mouse(mut app: App, button: u64, x: u64, y: u64, released: bool) -> batatui.Action {
+    if released || app.post_on || app.dialog == .None { return app.mouse_at(button, x, y, released) }
+    // A dialog's footer keys are buttons: a click runs one, the pointer
+    // lights it; the rest goes to the dialog.
+    let key = app.key_spot(x, y)
+    let motion = button >= 32 && button < 64
+    if motion {
+        let spot = if key == "" { "" } else { "key:$key" }
+        let changed = spot != app.bar_hover && (spot != "" || app.bar_hover.starts_with("key:"))
+        if changed { app.bar_hover = spot }
+        if key != "" { return if changed { .Redraw } else { .Continue } }
+        let a = app.mouse_at(button, x, y, released)
+        return if changed { .Redraw } else { a }
+    }
+    if key != "" {
+        if button != 0 { return .Continue }
+        app.bar_hover = ""
+        return app.run_act(.Key(key))
+    }
+    app.mouse_at(button, x, y, released)
+}
+
+priv fn App.mouse_at(mut app: App, button: u64, x: u64, y: u64, released: bool) -> batatui.Action {
     if released { return .Continue }
     let motion = button >= 32 && button < 64
     if app.post_on { if motion { return .Continue }; app.post_key(""); return .Redraw }

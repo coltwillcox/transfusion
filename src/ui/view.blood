@@ -114,6 +114,7 @@ pub fn text_cell(s: str, right: bool) -> batatui.TableCell { cell([batatui.plain
 pub fn App.draw(mut app: App, mut f: batatui.Frame) {
     let area = f.buffer.area
     f.buffer.paint(area, batatui.Style { fg: app.p.text, bg: app.back() })
+    app.key_spots = []
     if app.post_on { app.draw_post(mut f, area); return }
     if area.h < 3 || area.w < 10 {
         f.render_widget(batatui.span("TRANSFUSION", bold(app.p.accent)), area)
@@ -672,12 +673,43 @@ pub fn App.checkbox(app: App, on: bool, label: str, focused: bool) -> batatui.Li
 pub fn App.keys_line(app: App, pairs: Vec<str>) -> batatui.Line {
     let spans: Vec<batatui.Span> = []
     for k in 0..pairs.len() / 2 {
-        spans.push(batatui.span(pairs[2 * k], bold(app.p.accent)))
+        let key = footer_key(pairs[2 * k])
+        let lit = key != "" && app.dialog != .None && app.bar_hover == "key:$key"
+        spans.push(batatui.span(pairs[2 * k], if lit { batatui.Style { fg: app.p.selected_text, bg: app.p.selection, add: batatui.BOLD } } else { bold(app.p.accent) }))
+        spans.push(batatui.span(" ${app.t(pairs[2 * k + 1])}", if lit { batatui.Style { fg: app.p.selected_text, bg: app.p.selection } } else { batatui.fg(app.p.muted) }))
         // A gap between pairs, not after the last: centering counts it.
-        let gap = if 2 * k + 2 < pairs.len() { "   " } else { "" }
-        spans.push(batatui.span(" ${app.t(pairs[2 * k + 1])}$gap", batatui.fg(app.p.muted)))
+        if 2 * k + 2 < pairs.len() { spans.push(batatui.plain("   ")) }
     }
     line_at(spans, .Center)
+}
+
+/// The key a dialog footer's key stands for, as `App.key` takes it; "" for
+/// one that is not a single key ("↑↓", "←→ Enter"), which is not a button.
+pub fn footer_key(shown: str) -> str {
+    match shown {
+        "Enter" | "Esc" | "Tab" | "Del" | "F5" | "F8" => shown.clone(),
+        "Space" => " ",
+        "←" => "Left",
+        "^O" => "C-O",
+        "Alt+." => "A-.",
+        _ => if batatui.width(shown) == 1 && shown >= "a" && shown <= "z" { shown.clone() } else { "" },
+    }
+}
+
+/// A dialog's footer of keys, drawn in `row`; each key that is one key is
+/// a button there, kept in `key_spots`.
+pub fn App.keys_row(mut app: App, mut f: batatui.Frame, pairs: Vec<str>, row: batatui.Rect) {
+    let line = app.keys_line(pairs.clone())
+    let x = row.x + batatui.sub(row.w, line.width()) / 2
+    app.keys_y = row.y
+    app.key_spots = []
+    for k in 0..pairs.len() / 2 {
+        let w = batatui.width(pairs[2 * k]) + 1 + batatui.width(app.t(pairs[2 * k + 1]))
+        let key = footer_key(pairs[2 * k])
+        if key != "" && x + w <= row.x + row.w { app.key_spots.push(ToolSpot { x, w, key }) }
+        x = x + w + 3
+    }
+    f.render_widget(line, row)
 }
 
 /// How many cells `keys_line` takes for `pairs`, without its last gap.
@@ -710,7 +742,7 @@ pub fn App.field_label(app: App, n: u64, text: str) -> batatui.Span {
     batatui.span(app.t(text), if app.add_field == n { bold(app.p.highlight) } else { batatui.fg(app.p.info) })
 }
 
-pub fn App.draw_add(app: App, mut f: batatui.Frame, area: batatui.Rect) {
+pub fn App.draw_add(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
     let inner = app.dialog_box(mut f, "Add Torrent", centered(area, 76, 14))
     if inner.h < 11 { return }
     f.render_widget(app.field_label(0, "Magnet link, URL, info hash or .torrent file:"), inner.row(0))
@@ -725,16 +757,16 @@ pub fn App.draw_add(app: App, mut f: batatui.Frame, area: batatui.Rect) {
     f.render_widget(app.field_label(2, "Save to:"), inner.row(6))
     app.input(mut f, inner.row(7), app.add_path, "~/Downloads", app.add_field == 2)
     f.render_widget(app.checkbox(app.add_paused, "Add on ice (paused)", app.add_field == 3), inner.row(9))
-    f.render_widget(app.keys_line(["Enter", "Add", "^O", "Browse", "Tab", "Next field", "Esc", "Cancel"]), inner.row(inner.h - 1))
+    app.keys_row(mut f, ["Enter", "Add", "^O", "Browse", "Tab", "Next field", "Esc", "Cancel"], inner.row(inner.h - 1))
 }
 
-pub fn App.draw_quit(app: App, mut f: batatui.Frame, area: batatui.Rect) {
+pub fn App.draw_quit(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
     let w = std.num.max(48, std.num.max(batatui.width(app.t("Quit Transfusion?")), batatui.width(app.t("Downloads and seeding stop until the next start."))) + 4)
     let inner = app.dialog_box(mut f, "Quit", centered(area, w, 7))
     if inner.h < 4 { return }
     f.render_widget(batatui.span(app.t("Quit Transfusion?"), bold(app.p.emphasis)), inner.row(0))
     f.render_widget(batatui.span(app.t("Downloads and seeding stop until the next start."), batatui.fg(app.p.muted)), inner.row(1))
-    f.render_widget(app.keys_line(["Enter", "Quit", "Esc", "Stay"]), inner.row(inner.h - 1))
+    app.keys_row(mut f, ["Enter", "Quit", "Esc", "Stay"], inner.row(inner.h - 1))
 }
 
 /// The first two torrents' names, and how many more.
@@ -757,7 +789,7 @@ pub const MAKE_EMPTY: [str; 4] = ["~/Videos/holiday", "http://tracker.example.or
 
 pub const TAG_LABELS: [str; 3] = ["Category", "Folder", "Tags"]
 
-pub fn App.draw_tags(app: App, mut f: batatui.Frame, area: batatui.Rect) {
+pub fn App.draw_tags(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
     let inner = app.dialog_box(mut f, "Category and Tags", centered(area, 76, 13))
     if inner.h < 10 { return }
     f.render_widget(batatui.span(fit(app.some_names(app.tag_ids), inner.w), bold(app.p.emphasis)), inner.row(0))
@@ -771,10 +803,10 @@ pub fn App.draw_tags(app: App, mut f: batatui.Frame, area: batatui.Rect) {
         app.input(mut f, batatui.rect(y.x + at, y.y, batatui.sub(y.w, at), 1), if k == 0 { app.cat_input } else if k == 1 { app.cat_path } else { app.tag_input }, empty[k], app.tag_field == k)
     }
     f.render_widget(app.checkbox(app.cat_move, "Move their files to the category's folder", app.tag_field == 3), inner.row(7))
-    f.render_widget(app.keys_line(["Enter", "Apply", "↑↓", "Category", "Tab", "Next", "Esc", "Cancel"]), inner.row(inner.h - 1))
+    app.keys_row(mut f, ["Enter", "Apply", "↑↓", "Category", "Tab", "Next", "Esc", "Cancel"], inner.row(inner.h - 1))
 }
 
-pub fn App.draw_edit_category(app: App, mut f: batatui.Frame, area: batatui.Rect) {
+pub fn App.draw_edit_category(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
     let inner = app.dialog_box(mut f, "Edit Category", centered(area, 72, 10))
     if inner.h < 7 { return }
     let at = std.num.max(batatui.width(app.t("Name")), batatui.width(app.t("Folder"))) + 2
@@ -785,10 +817,10 @@ pub fn App.draw_edit_category(app: App, mut f: batatui.Frame, area: batatui.Rect
     }
     let n = app.in_category(app.edit_cat).len()
     f.render_widget(app.muted_line(app.with_count("{torrents} in it; their files stay where they are", n)), inner.row(3))
-    f.render_widget(app.keys_line(["Enter", "Save", "F8", "Remove", "Tab", "Next", "Esc", "Cancel"]), inner.row(inner.h - 1))
+    app.keys_row(mut f, ["Enter", "Save", "F8", "Remove", "Tab", "Next", "Esc", "Cancel"], inner.row(inner.h - 1))
 }
 
-pub fn App.draw_filter(app: App, mut f: batatui.Frame, area: batatui.Rect) {
+pub fn App.draw_filter(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
     let inner = app.dialog_box(mut f, "IP Filter", centered(area, 76, 12))
     if inner.h < 9 { return }
     let at = batatui.width(app.t("Block list")) + 2
@@ -799,14 +831,14 @@ pub fn App.draw_filter(app: App, mut f: batatui.Frame, area: batatui.Rect) {
     // Where the list in force stands.
     f.render_widget(batatui.span(fit(app.filter_text(), inner.w), batatui.fg(app.p.text)), inner.row(4))
     f.render_widget(app.muted_line("An eMule .dat or PeerGuardian .p2p file, not compressed"), inner.row(6))
-    f.render_widget(app.keys_line(["Enter", "Apply", "^O", "Browse", "Tab", "Next", "Esc", "Back"]), inner.row(inner.h - 1))
+    app.keys_row(mut f, ["Enter", "Apply", "^O", "Browse", "Tab", "Next", "Esc", "Back"], inner.row(inner.h - 1))
 }
 
 priv fn App.make_label(app: App, n: u64, text: str, w: u64) -> batatui.Span {
     batatui.span(pad_right(app.t(text), w), if app.make_field == n { bold(app.p.highlight) } else { batatui.fg(app.p.info) })
 }
 
-pub fn App.draw_create(app: App, mut f: batatui.Frame, area: batatui.Rect) {
+pub fn App.draw_create(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
     let inner = app.dialog_box(mut f, "Create Torrent", centered(area, 84, 19))
     if inner.h < 16 { return }
     let at: u64 = 12
@@ -839,10 +871,10 @@ pub fn App.draw_create(app: App, mut f: batatui.Frame, area: batatui.Rect) {
     }
     // Esc hides it while hashing goes on.
     let close = if t.making == "" { "Cancel" } else { "Hide" }
-    f.render_widget(app.keys_line(["Enter", "Create", "^O", "Browse", "Tab", "Next field", "Esc", close]), inner.row(inner.h - 1))
+    app.keys_row(mut f, ["Enter", "Create", "^O", "Browse", "Tab", "Next field", "Esc", close], inner.row(inner.h - 1))
 }
 
-pub fn App.draw_own_limits(app: App, mut f: batatui.Frame, area: batatui.Rect) {
+pub fn App.draw_own_limits(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
     let inner = app.dialog_box(mut f, "Torrent Speed Limits", centered(area, 56, 9))
     if inner.h < 7 { return }
     f.render_widget(batatui.span(fit(app.some_names(app.own_ids), inner.w), bold(app.p.emphasis)), inner.row(0))
@@ -853,17 +885,17 @@ pub fn App.draw_own_limits(app: App, mut f: batatui.Frame, area: batatui.Rect) {
         f.render_widget(batatui.span(app.t(LIMIT_LABELS[k]), if app.own_field == k { bold(app.p.highlight) } else { batatui.fg(app.p.info) }), y)
         app.input(mut f, batatui.rect(y.x + at, y.y, batatui.min(14, batatui.sub(y.w, at)), 1), app.own_inputs[k], "unlimited", app.own_field == k)
     }
-    f.render_widget(app.keys_line(["Enter", "Apply", "Tab", "Next", "Esc", "Cancel"]), inner.row(inner.h - 1))
+    app.keys_row(mut f, ["Enter", "Apply", "Tab", "Next", "Esc", "Cancel"], inner.row(inner.h - 1))
 }
 
-pub fn App.draw_remove(app: App, mut f: batatui.Frame, area: batatui.Rect) {
+pub fn App.draw_remove(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
     let inner = app.dialog_box(mut f, "Remove Torrent", centered(area, 64, 9))
     if inner.h < 6 { return }
     let n = app.remove_ids.len()
     f.render_widget(batatui.plain(app.tn("Remove this torrent from the list?", "Remove these {count} torrents from the list?", n, [])), inner.row(0))
     f.render_widget(batatui.span(fit(app.some_names(app.remove_ids), inner.w), bold(app.p.emphasis)), inner.row(1))
     f.render_widget(app.checkbox(app.remove_files, "Also delete the files", false), inner.row(3))
-    f.render_widget(app.keys_line(["Enter", "Remove", "Tab", "Toggle files", "Esc", "Cancel"]), inner.row(inner.h - 1))
+    app.keys_row(mut f, ["Enter", "Remove", "Tab", "Toggle files", "Esc", "Cancel"], inner.row(inner.h - 1))
 }
 
 pub const HELP_KEYS: [str; 62] = [
@@ -907,7 +939,7 @@ pub fn App.limits_label(app: App, n: u64, text: str) -> batatui.Span {
 /// The four limits the Speed Limits dialog edits, in its order.
 pub const LIMIT_LABELS: [str; 4] = ["Download", "Upload", "Alternative download", "Alternative upload"]
 
-pub fn App.draw_limits(app: App, mut f: batatui.Frame, area: batatui.Rect) {
+pub fn App.draw_limits(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
     let inner = app.dialog_box(mut f, "Speed Limits", centered(area, 56, 17))
     if inner.h < 14 { return }
     f.render_widget(app.muted_line("KiB/s; empty is unlimited"), inner.row(0))
@@ -939,7 +971,7 @@ pub fn App.draw_limits(app: App, mut f: batatui.Frame, area: batatui.Rect) {
         batatui.span(app.t(transfusion.model.SCHEDULE_DAYS[app.sched_days]), if on { bold(app.p.highlight) } else { batatui.fg(app.p.text) }),
         batatui.span(" ▸", batatui.fg(app.p.muted)),
     ]), days_row)
-    f.render_widget(app.keys_line(["Enter", "Apply", "Tab", "Next", "Esc", "Cancel"]), inner.row(inner.h - 1))
+    app.keys_row(mut f, ["Enter", "Apply", "Tab", "Next", "Esc", "Cancel"], inner.row(inner.h - 1))
 }
 
 /// The Automation dialog's labels and what an empty field means, in its order.
@@ -1021,11 +1053,11 @@ pub fn App.draw_browse(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
     }
     if wide { app.draw_preview(mut f, batatui.rect(list.x + list.w + 2, list.y, batatui.sub(inner.w, list.w + 2), list.h)) }
     if app.pick_list {
-        f.render_widget(app.keys_line(["Enter", "Open", "←", "Parent folder", "Alt+.", "Hidden", "Esc", "Back"]), inner.row(inner.h - 1))
+        app.keys_row(mut f, ["Enter", "Open", "←", "Parent folder", "Alt+.", "Hidden", "Esc", "Back"], inner.row(inner.h - 1))
     } else if app.browse_pick {
-        f.render_widget(app.keys_line(["Enter", "Open", "Space", "Share this", "←", "Parent folder", "Alt+.", "Hidden", "Esc", "Back"]), inner.row(inner.h - 1))
+        app.keys_row(mut f, ["Enter", "Open", "Space", "Share this", "←", "Parent folder", "Alt+.", "Hidden", "Esc", "Back"], inner.row(inner.h - 1))
     } else {
-        f.render_widget(app.keys_line(["Enter", "Open", "Space", "Mark", "←", "Parent folder", "Alt+.", "Hidden", "Esc", "Close"]), inner.row(inner.h - 1))
+        app.keys_row(mut f, ["Enter", "Open", "Space", "Mark", "←", "Parent folder", "Alt+.", "Hidden", "Esc", "Close"], inner.row(inner.h - 1))
     }
 }
 
@@ -1062,7 +1094,7 @@ pub fn App.draw_preview(app: App, mut f: batatui.Frame, area: batatui.Rect) {
 /// The Automation dialog's notes under the fields.
 pub const AUTO_NOTES: [str; 2] = ["%N name  %F file or folder  %D its folder  %I info-hash  %Z size", "Added .torrent files are renamed to .torrent.added"]
 
-pub fn App.draw_automation(app: App, mut f: batatui.Frame, area: batatui.Rect) {
+pub fn App.draw_automation(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
     // As wide as the language's longest line needs.
     let w: u64 = 76
     for x in AUTO_LABELS { w = std.num.max(w, batatui.width(app.t(x)) + 4) }
@@ -1075,7 +1107,7 @@ pub fn App.draw_automation(app: App, mut f: batatui.Frame, area: batatui.Rect) {
     }
     f.render_widget(batatui.span(app.t(AUTO_NOTES[0]), batatui.fg(app.p.muted)), inner.row(8))
     f.render_widget(batatui.span(app.t(AUTO_NOTES[1]), batatui.fg(app.p.muted)), inner.row(10))
-    f.render_widget(app.keys_line(["Enter", "Save", "Tab", "Next field", "Esc", "Cancel"]), inner.row(inner.h - 1))
+    app.keys_row(mut f, ["Enter", "Save", "Tab", "Next field", "Esc", "Cancel"], inner.row(inner.h - 1))
 }
 
 /// `text` with the bytes at `at` (match positions) in bold accent.
@@ -1133,7 +1165,7 @@ pub fn App.draw_palette(mut app: App, mut f: batatui.Frame, area: batatui.Rect) 
             f.render_widget(line_at([batatui.span("${it.hint} ", hint_style)], .Right), y)
         }
     }
-    f.render_widget(app.keys_line(["Enter", "Run", "↑↓", "Move", "Esc", "Close"]), inner.row(inner.h - 1))
+    app.keys_row(mut f, ["Enter", "Run", "↑↓", "Move", "Esc", "Close"], inner.row(inner.h - 1))
 }
 
 /// The background to paint: the theme's, or the terminal's own.
@@ -1178,7 +1210,7 @@ pub fn App.draw_options(mut app: App, mut f: batatui.Frame, area: batatui.Rect) 
             else { "$said ${fit_tail(app.config_file, batatui.sub(inner.w, batatui.width(said) + 3))}" }
         f.render_widget(app.muted_line(note), inner.row(inner.h - 3))
     }
-    f.render_widget(app.keys_line(["↑↓", "Move", "←→ Enter", "Change", "Esc", "Close"]), inner.row(inner.h - 1))
+    app.keys_row(mut f, ["↑↓", "Move", "←→ Enter", "Change", "Esc", "Close"], inner.row(inner.h - 1))
 }
 
 pub fn App.draw_columns(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
@@ -1206,7 +1238,7 @@ pub fn App.draw_columns(mut app: App, mut f: batatui.Frame, area: batatui.Rect) 
         let note = app.t(if c == 0 { "always" } else if shown && !fitted.contains(c) { "no room" } else { "" })
         if note != "" { f.render_widget(line_at([batatui.span("$note ", if on { base } else { batatui.fg(app.p.muted) })], .Right), y) }
     }
-    f.render_widget(app.keys_line(keys), inner.row(inner.h - 1))
+    app.keys_row(mut f, keys, inner.row(inner.h - 1))
 }
 
 /// The donor card: lifetime totals, the awards earned and the next one,

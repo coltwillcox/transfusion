@@ -2074,3 +2074,47 @@ test "hover on the main screen lights a toolbar button, a key hint or a details 
     assert !r.wants_motion()
     assert r.handle(.Mouse { button: 35, x: 3, y: 3, released: false }) == .Continue && r.app.post_on
 }
+
+test "a dialog's footer keys are buttons: lit under the pointer, a click runs the key; ↑↓ is not one" {
+    let r = transfusion.Runner.new()
+    // Quit asks: "Enter Quit   Esc Stay".
+    press(mut r, ["q"])
+    assert r.app.dialog == .Quit
+    let _ = frame_of(mut r, 150, 42)
+    assert r.wants_motion() && r.app.key_spots.len() == 2
+    let enter = r.app.key_spots[0].clone()
+    let stay = r.app.key_spots[1].clone()
+    assert enter.key == "Enter" && stay.key == "Esc" && stay.x == enter.x + enter.w + 3
+    let y = r.app.keys_y
+    assert r.handle(.Mouse { button: 35, x: stay.x + 1, y, released: false }) == .Redraw
+    assert r.app.bar_hover == "key:Esc"
+    let f = frame_of(mut r, 150, 42)
+    let sel = r.app.p.selection
+    assert style_at(f, stay.x, y).bg == sel && style_at(f, stay.x + stay.w - 1, y).bg == sel
+    assert style_at(f, stay.x - 1, y).bg != sel && style_at(f, enter.x, y).bg != sel
+    // Off it: the light goes out.
+    assert r.handle(.Mouse { button: 35, x: stay.x, y: y - 2, released: false }) == .Redraw
+    assert r.app.bar_hover == ""
+    let _ = r.handle(.Mouse { button: 0, x: stay.x + 1, y, released: false })
+    assert r.app.dialog == .None
+    // In the palette: Enter runs, Esc closes; "↑↓ Move" is no button.
+    press(mut r, ["\x10"])
+    let _ = frame_of(mut r, 150, 42)
+    assert r.app.key_spots.len() == 2 && r.app.key_spots[0].key == "Enter" && r.app.key_spots[1].key == "Esc"
+    let esc = r.app.key_spots[1].clone()
+    let _ = r.handle(.Mouse { button: 0, x: esc.x, y: r.app.keys_y, released: false })
+    assert r.app.dialog == .None
+    // Remove: Tab toggles the files, as the key does.
+    press(mut r, ["d"])
+    assert r.app.dialog == .Remove
+    let _ = frame_of(mut r, 150, 42)
+    let files = r.app.remove_files
+    let tab = r.app.key_spots[1].clone()
+    assert tab.key == "Tab"
+    let _ = r.handle(.Mouse { button: 0, x: tab.x, y: r.app.keys_y, released: false })
+    assert r.app.dialog == .Remove && r.app.remove_files != files
+    press(mut r, ["\x1b"])
+    // On the main screen there are none.
+    let _ = frame_of(mut r, 150, 42)
+    assert r.app.key_spots.len() == 0
+}
