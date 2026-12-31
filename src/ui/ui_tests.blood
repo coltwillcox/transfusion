@@ -2503,3 +2503,45 @@ test "Add's category picker: ^O on Category lists None and every category, and g
     press(mut r, ["\x1b"])
     assert r.app.dialog == .None
 }
+
+test "e's category picker: ^O on Category lists them, the torrents' one ticked; none ticked when they differ" {
+    let r = transfusion.Runner.new()
+    let names = r.app.category_names()
+    let a = row_named(r, "debian-13.2-amd64-netinst.iso")
+    // One in another category, for the mixed case.
+    let other = a.id
+    for row in r.app.snap.rows { if row.category != "" && row.category != a.category { other = row.id } }
+    assert other != a.id
+    r.app.marked = [a.id]
+    press(mut r, ["e"])
+    assert r.app.dialog == .Tags && r.app.tag_field == 0 && r.app.cat_input == a.category
+    assert screen(mut r, 150, 42).contains("^O Choose")
+    press(mut r, ["\x0f"])
+    assert r.app.dialog == .Menu && r.app.menu_back == .Tags
+    let t = screen(mut r, 150, 42)
+    assert t.contains("Category and Tags")
+    let _ = frame_of(mut r, 150, 42)
+    assert r.app.menu_area.x == r.app.category_area.x && r.app.menu_area.y == r.app.category_area.y + 1
+    // Its own category ticked, the cursor on it.
+    let it = r.app.menu_items[r.app.menu_cursor].clone()
+    assert it.act is .PickCategory(n) && n == a.category && it.checked == .Some(true)
+    // Another one: back in the dialog with it and its folder.
+    let pick = if names[0] == a.category { names[1].clone() } else { names[0].clone() }
+    for k in 0..r.app.menu_items.len() { if r.app.menu_items[k].act is .PickCategory(n) && n == pick { r.app.menu_cursor = k } }
+    press(mut r, ["\r"])
+    assert r.app.dialog == .Tags && r.app.cat_input == pick && r.app.cat_path == r.app.category_path(pick) && r.app.tag_field == 0
+    // Esc goes back unchanged; the footer has no ^O off Category.
+    press(mut r, ["\x0f", "\x1b"])
+    assert r.app.dialog == .Tags && r.app.cat_input == pick
+    press(mut r, ["\t"])
+    assert !screen(mut r, 150, 42).contains("^O Choose")
+    press(mut r, ["\x0f"])
+    assert r.app.dialog == .Tags
+    press(mut r, ["\x1b"])
+    // Two in different categories: nothing ticked, not even None.
+    r.app.marked = [a.id, other]
+    press(mut r, ["e"])
+    assert r.app.cat_mixed
+    press(mut r, ["\x0f"])
+    for m in r.app.menu_items { assert m.checked != .Some(true) }
+}

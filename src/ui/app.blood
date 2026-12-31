@@ -917,7 +917,7 @@ pub fn App.add_key(mut app: App, k: str) {
         "Up" => if app.add_field == 1 { app.set_add_category(app.next_category(app.add_category, -1)) },
         // On Category, one of them; on Save to, a folder for it; elsewhere
         // a .torrent file to add.
-        "C-O" => if app.add_field == 1 { app.pick_category() } else if app.add_field == 2 {
+        "C-O" => if app.add_field == 1 { app.pick_category(app.add_category, false, .Add) } else if app.add_field == 2 {
             app.pick_folder(app.add_path.clone())
             app.pick_save = true
         } else { app.open_browse(true) },
@@ -964,19 +964,22 @@ pub fn App.type_text(mut app: App, s: str) {
 
 /// The Add dialog's category is now `name`: the save path follows it,
 /// unless one was typed.
-/// The Add dialog's category picker: None and every category, the one in
-/// the field ticked, in a menu under the field that goes back to Add.
-pub fn App.pick_category(mut app: App) {
-    let now = std.text.trim(app.add_category)
-    let items: Vec<transfusion.ui.MenuItem> = [MenuItem { label: "None", act: .AddCategory(""), checked: .Some(now == "") }]
+/// The category picker of the Add dialog or the Category and Tags one
+/// (`back`): None and every category, `typed` ticked (none when `mixed`,
+/// the torrents' categories differing and nothing typed), in a menu under
+/// the field that goes back to that dialog.
+pub fn App.pick_category(mut app: App, typed: str, mixed: bool, back: DialogKind) {
+    let now = std.text.trim(typed)
+    let none = now == "" && !mixed
+    let items: Vec<transfusion.ui.MenuItem> = [MenuItem { label: "None", act: .PickCategory(""), checked: .Some(none) }]
     let names = app.category_names()
     if names.len() > 0 { items.push(MenuItem { separator: true }) }
-    for c in names { items.push(MenuItem { label: c.clone(), act: .AddCategory(c.clone()), checked: .Some(now == c), own: true }) }
+    for c in names { items.push(MenuItem { label: c.clone(), act: .PickCategory(c.clone()), checked: .Some(now == c), own: true }) }
     // Under the field, where it was drawn.
     app.open_menu(app.t("Category"), items, app.category_area.x, app.category_area.y + 1)
-    app.menu_back = .Add
+    app.menu_back = back
     // On the one in the field.
-    for k in 0..app.menu_items.len() { if app.menu_items[k].act is .AddCategory(n) && n == now { app.menu_cursor = k } }
+    for k in 0..app.menu_items.len() { if app.menu_items[k].act is .PickCategory(n) && n == now { app.menu_cursor = k } }
 }
 
 pub fn App.set_add_category(mut app: App, name: str) {
@@ -1079,6 +1082,7 @@ pub fn App.tags_key(mut app: App, k: str) {
         "Down" => if f == 0 { app.set_cat_input(app.next_category(app.cat_input, 1)) } else { app.tag_field = (f + 1) % 4 },
         "Up" => if f == 0 { app.set_cat_input(app.next_category(app.cat_input, -1)) } else { app.tag_field = (f + 3) % 4 },
         "Enter" => app.apply_tags(),
+        "C-O" => if f == 0 { app.pick_category(app.cat_input, app.cat_mixed && !app.cat_touched, .Tags) },
         "Backspace" => {
             if f == 0 { app.set_cat_input(drop_last(app.cat_input)) }
             else if f == 1 { app.cat_path = drop_last(app.cat_path); app.cat_touched = true }
@@ -1761,7 +1765,7 @@ pub fn App.toggle_alt(mut app: App) {
 
 /// What a palette entry does: replay a key through `App.key`, pick a sidebar
 /// item (an index into `side_items`), show a details tab, or sort by a column.
-pub enum PaletteAct { Key(str), Side(u64), Tab(u64), Sort(u64), Theme(u64), Column(u64), AddCategory(str) }
+pub enum PaletteAct { Key(str), Side(u64), Tab(u64), Sort(u64), Theme(u64), Column(u64), PickCategory(str) }
 
 pub struct PaletteItem {
     pub label: str,
@@ -1926,7 +1930,8 @@ pub fn App.run_act(mut app: App, act: PaletteAct) -> batatui.Action {
         }
         .Theme(t) => app.set_theme(t),
         .Column(c) => app.toggle_column(c),
-        .AddCategory(name) => { app.set_add_category(name); app.add_field = 1 }
+        // The category picker's choice, for the dialog it went back to.
+        .PickCategory(name) => if app.dialog == .Tags { app.set_cat_input(name); app.tag_field = 0 } else { app.set_add_category(name); app.add_field = 1 },
     }
     .Redraw
 }
