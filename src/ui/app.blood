@@ -152,6 +152,8 @@ pub struct App {
     pub bar_hover: str = "",
     /// Where an open dialog's footer keys were drawn, and their row.
     pub key_spots: Vec<ToolSpot> = [],
+    /// Where an open dialog's input fields were drawn.
+    pub field_spots: Vec<FieldSpot> = [],
     pub keys_y: u64 = 0,
     /// The toolbar: 0 with labels, 1 icons only, 2 hidden.
     pub toolbar_mode: u64 = 0,
@@ -2201,6 +2203,28 @@ pub fn App.bar_spot(app: App, x: u64, y: u64) -> str {
 /// Whether `spot` is lit by the pointer: only with nothing open over it.
 pub fn App.lit(app: App, spot: str) -> bool { app.dialog == .None && app.bar_hover == spot }
 
+/// An input field where it was drawn, and its number in its dialog.
+pub struct FieldSpot {
+    pub area: batatui.Rect,
+    pub at: u64,
+}
+
+/// Focus field `at` of the open dialog, as Tab would get there.
+pub fn App.focus_field(mut app: App, at: u64) {
+    match app.dialog {
+        .Add => app.add_field = at,
+        .Tags => app.tag_field = at,
+        .EditCategory => app.edit_field = at,
+        .IpFilter => app.filter_field = at,
+        .Create => app.make_field = at,
+        .TorrentLimits => app.own_field = at,
+        .Limits => app.limits_field = at,
+        .Automation => app.auto_field = at,
+        .RssRules => { app.rule_focus = 1; app.rule_field = at },
+        _ => {}
+    }
+}
+
 /// A dialog's footer key at (x, y), if there is one.
 pub fn App.key_spot(app: App, x: u64, y: u64) -> str {
     if app.dialog == .None || y != app.keys_y { return "" }
@@ -2226,6 +2250,12 @@ pub fn App.mouse(mut app: App, button: u64, x: u64, y: u64, released: bool) -> b
         if button != 0 { return .Continue }
         app.bar_hover = ""
         return app.run_act(.Key(key))
+    }
+    // A click on an input field focuses it.
+    if button == 0 {
+        for s in app.field_spots {
+            if s.area.contains(x, y) { app.focus_field(s.at); return .Redraw }
+        }
     }
     app.mouse_at(button, x, y, released)
 }

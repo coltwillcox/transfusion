@@ -430,7 +430,7 @@ pub fn App.draw_rules(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
         for k in 0..5 {
             let y = batatui.rect(rx, inner.y + k, rw, 1)
             f.render_widget(batatui.span(app.t(RULE_LABELS[k]), if editing && app.rule_field == k { bold(app.p.highlight) } else { batatui.fg(app.p.info) }), y)
-            app.input(mut f, batatui.rect(rx + at, y.y, batatui.sub(rw, at), 1), app.rule_text(k), if k == 4 { "The default folder" } else { "" }, editing && app.rule_field == k)
+            app.input_field(mut f, batatui.rect(rx + at, y.y, batatui.sub(rw, at), 1), app.rule_text(k), if k == 4 { "The default folder" } else { "" }, editing && app.rule_field == k, k)
         }
         f.render_widget(app.checkbox(r.enabled, "Enabled", editing && app.rule_field == 5), batatui.rect(rx, inner.y + 5, rw, 1))
         f.render_widget(app.checkbox(r.paused, "Add on ice (paused)", editing && app.rule_field == 6), batatui.rect(rx, inner.y + 6, rw, 1))

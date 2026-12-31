@@ -2153,3 +2153,44 @@ test "F7's folders can be browsed for: only folders show; Space chooses one; Esc
     press(mut r, ["\r"])
     assert r.app.automation.move_to == "/home/ada/Downloads/isos"
 }
+
+test "a click on a dialog's input field focuses it, and typing goes there" {
+    let r = transfusion.Runner.new()
+    // Add: source, category, save path.
+    press(mut r, ["\x1b[12~"])
+    let _ = frame_of(mut r, 150, 42)
+    assert r.app.dialog == .Add && r.app.add_field == 0 && r.app.field_spots.len() == 3
+    let path = r.app.field_spots[2].clone()
+    assert path.at == 2
+    let _ = r.handle(.Mouse { button: 0, x: path.area.x + 2, y: path.area.y, released: false })
+    assert r.app.dialog == .Add && r.app.add_field == 2
+    let before = r.app.add_path.clone()
+    press(mut r, ["x"])
+    assert r.app.add_path == "${before}x"
+    // Outside every field: nothing changes.
+    let _ = r.handle(.Mouse { button: 0, x: path.area.x + 2, y: path.area.y - 1, released: false })
+    assert r.app.add_field == 2
+    press(mut r, ["\x1b"])
+    // Speed limits: the schedule's "to" field, past the rates.
+    press(mut r, ["\x1b[20~"])
+    let _ = frame_of(mut r, 150, 42)
+    assert r.app.dialog == .Limits
+    for s in r.app.field_spots.clone() {
+        if s.at == 7 { let _ = r.handle(.Mouse { button: 0, x: s.area.x, y: s.area.y, released: false }) }
+    }
+    assert r.app.limits_field == 7
+    press(mut r, ["\x1b"])
+    // RSS rules: a click on a field from the list starts editing there.
+    press(mut r, ["R"])
+    let _ = r.handle(.Paste("https://releases.example.org/rss"))
+    press(mut r, ["\r", "e", "a", "\r"])
+    assert r.app.dialog == .RssRules && r.app.rule_focus == 0
+    let _ = frame_of(mut r, 150, 42)
+    let save = r.app.field_spots[4].clone()
+    let _ = r.handle(.Mouse { button: 0, x: save.area.x + 1, y: save.area.y, released: false })
+    assert r.app.dialog == .RssRules && r.app.rule_focus == 1 && r.app.rule_field == 4
+    // The main screen has no fields.
+    press(mut r, ["\r", "\x1b", "\x1b"])
+    let _ = frame_of(mut r, 150, 42)
+    assert r.app.dialog == .None && r.app.field_spots.len() == 0
+}

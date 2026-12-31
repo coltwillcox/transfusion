@@ -115,6 +115,7 @@ pub fn App.draw(mut app: App, mut f: batatui.Frame) {
     let area = f.buffer.area
     f.buffer.paint(area, batatui.Style { fg: app.p.text, bg: app.back() })
     app.key_spots = []
+    app.field_spots = []
     if app.post_on { app.draw_post(mut f, area); return }
     if area.h < 3 || area.w < 10 {
         f.render_widget(batatui.span("TRANSFUSION", bold(app.p.accent)), area)
@@ -720,6 +721,13 @@ pub fn App.keys_width(app: App, pairs: Vec<str>) -> u64 {
 }
 
 /// A one-line text field on surface; the end of what fits, and a cursor when focused.
+/// An input field of a dialog that a click focuses: drawn as `input`, and
+/// kept in `field_spots` with `at`, the dialog's number for it.
+pub fn App.input_field(mut app: App, mut f: batatui.Frame, area: batatui.Rect, value: str, placeholder: str, focused: bool, at: u64) {
+    app.input(mut f, area, value, placeholder, focused)
+    app.field_spots.push(FieldSpot { area, at })
+}
+
 pub fn App.input(app: App, mut f: batatui.Frame, area: batatui.Rect, value: str, placeholder: str, focused: bool) {
     f.buffer.paint(area, batatui.Style { bg: app.p.surface })
     if value == "" && !focused {
@@ -751,11 +759,11 @@ pub fn App.draw_add(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
         for p in app.add_many { names.push(std.path.file_name(p) ?? p.clone()) }
         "${app.tn("{count} .torrent file", "{count} .torrent files", app.add_many.len(), [])}: ${std.text.join(names, ", ")}"
     }
-    app.input(mut f, inner.row(1), source, "", app.add_field == 0)
+    app.input_field(mut f, inner.row(1), source, "", app.add_field == 0, 0)
     f.render_widget(app.field_label(1, "Category:"), inner.row(3))
-    app.input(mut f, inner.row(4), app.add_category, "None (↑↓ to choose)", app.add_field == 1)
+    app.input_field(mut f, inner.row(4), app.add_category, "None (↑↓ to choose)", app.add_field == 1, 1)
     f.render_widget(app.field_label(2, "Save to:"), inner.row(6))
-    app.input(mut f, inner.row(7), app.add_path, "~/Downloads", app.add_field == 2)
+    app.input_field(mut f, inner.row(7), app.add_path, "~/Downloads", app.add_field == 2, 2)
     f.render_widget(app.checkbox(app.add_paused, "Add on ice (paused)", app.add_field == 3), inner.row(9))
     app.keys_row(mut f, ["Enter", "Add", "^O", "Browse", "Tab", "Next field", "Esc", "Cancel"], inner.row(inner.h - 1))
 }
@@ -800,7 +808,7 @@ pub fn App.draw_tags(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
     for k in 0..3 {
         let y = inner.row(2 + k + if k == 2 { 1 } else { 0 })
         f.render_widget(batatui.span(app.t(TAG_LABELS[k]), if app.tag_field == k { bold(app.p.highlight) } else { batatui.fg(app.p.info) }), y)
-        app.input(mut f, batatui.rect(y.x + at, y.y, batatui.sub(y.w, at), 1), if k == 0 { app.cat_input } else if k == 1 { app.cat_path } else { app.tag_input }, empty[k], app.tag_field == k)
+        app.input_field(mut f, batatui.rect(y.x + at, y.y, batatui.sub(y.w, at), 1), if k == 0 { app.cat_input } else if k == 1 { app.cat_path } else { app.tag_input }, empty[k], app.tag_field == k, k)
     }
     f.render_widget(app.checkbox(app.cat_move, "Move their files to the category's folder", app.tag_field == 3), inner.row(7))
     app.keys_row(mut f, ["Enter", "Apply", "↑↓", "Category", "Tab", "Next", "Esc", "Cancel"], inner.row(inner.h - 1))
@@ -813,7 +821,7 @@ pub fn App.draw_edit_category(mut app: App, mut f: batatui.Frame, area: batatui.
     for k in 0..2 {
         let y = inner.row(k)
         f.render_widget(batatui.span(app.t(if k == 0 { "Name" } else { "Folder" }), if app.edit_field == k { bold(app.p.highlight) } else { batatui.fg(app.p.info) }), y)
-        app.input(mut f, batatui.rect(y.x + at, y.y, batatui.sub(y.w, at), 1), if k == 0 { app.edit_name } else { app.edit_path }, if k == 0 { "" } else { "The default folder" }, app.edit_field == k)
+        app.input_field(mut f, batatui.rect(y.x + at, y.y, batatui.sub(y.w, at), 1), if k == 0 { app.edit_name } else { app.edit_path }, if k == 0 { "" } else { "The default folder" }, app.edit_field == k, k)
     }
     let n = app.in_category(app.edit_cat).len()
     f.render_widget(app.muted_line(app.with_count("{torrents} in it; their files stay where they are", n)), inner.row(3))
@@ -826,7 +834,7 @@ pub fn App.draw_filter(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
     let at = batatui.width(app.t("Block list")) + 2
     let y = inner.row(0)
     f.render_widget(batatui.span(app.t("Block list"), if app.filter_field == 0 { bold(app.p.highlight) } else { batatui.fg(app.p.info) }), y)
-    app.input(mut f, batatui.rect(y.x + at, y.y, batatui.sub(y.w, at), 1), app.filter_input, "~/lists/level1.p2p", app.filter_field == 0)
+    app.input_field(mut f, batatui.rect(y.x + at, y.y, batatui.sub(y.w, at), 1), app.filter_input, "~/lists/level1.p2p", app.filter_field == 0, 0)
     f.render_widget(app.checkbox(app.filter_use, "Use it", app.filter_field == 1), inner.row(2))
     // Where the list in force stands.
     f.render_widget(batatui.span(fit(app.filter_text(), inner.w), batatui.fg(app.p.text)), inner.row(4))
@@ -846,7 +854,7 @@ pub fn App.draw_create(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
     for k in 0..4 {
         let y = inner.row(k)
         f.render_widget(app.make_label(k, MAKE_LABELS[k], at), y)
-        app.input(mut f, batatui.rect(y.x + at, y.y, batatui.sub(y.w, at), 1), app.make_inputs[k], MAKE_EMPTY[k], app.make_field == k)
+        app.input_field(mut f, batatui.rect(y.x + at, y.y, batatui.sub(y.w, at), 1), app.make_inputs[k], MAKE_EMPTY[k], app.make_field == k, k)
     }
     let size = if app.make_piece == 0 { app.t("Automatic") } else { piece_text(piece_of(app.make_piece)) }
     f.render_widget(batatui.rich([
@@ -861,7 +869,7 @@ pub fn App.draw_create(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
     f.render_widget(app.make_label(7, MAKE_LABELS[5], at), y)
     let path = std.text.trim(app.make_inputs[0])
     let beside = if path == "" { app.t("beside the file or folder") } else { transfusion.meta.default_out(path) }
-    app.input(mut f, batatui.rect(y.x + at, y.y, batatui.sub(y.w, at), 1), app.make_inputs[4], beside, app.make_field == 7)
+    app.input_field(mut f, batatui.rect(y.x + at, y.y, batatui.sub(y.w, at), 1), app.make_inputs[4], beside, app.make_field == 7, 7)
     f.render_widget(app.muted_line("Trackers and web seeds: URLs, with spaces between"), inner.row(11))
     let t = app.snap.totals
     if t.making != "" {
@@ -883,7 +891,7 @@ pub fn App.draw_own_limits(mut app: App, mut f: batatui.Frame, area: batatui.Rec
     for k in 0..2 {
         let y = inner.row(3 + k)
         f.render_widget(batatui.span(app.t(LIMIT_LABELS[k]), if app.own_field == k { bold(app.p.highlight) } else { batatui.fg(app.p.info) }), y)
-        app.input(mut f, batatui.rect(y.x + at, y.y, batatui.min(14, batatui.sub(y.w, at)), 1), app.own_inputs[k], "unlimited", app.own_field == k)
+        app.input_field(mut f, batatui.rect(y.x + at, y.y, batatui.min(14, batatui.sub(y.w, at)), 1), app.own_inputs[k], "unlimited", app.own_field == k, k)
     }
     app.keys_row(mut f, ["Enter", "Apply", "Tab", "Next", "Esc", "Cancel"], inner.row(inner.h - 1))
 }
@@ -950,7 +958,7 @@ pub fn App.draw_limits(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
         let y = inner.row(2 + k)
         f.render_widget(app.limits_label(k, LIMIT_LABELS[k]), y)
         let box = batatui.rect(y.x + at, y.y, batatui.min(14, batatui.sub(y.w, at)), 1)
-        app.input(mut f, box, app.limit_inputs[k], "unlimited", app.limits_field == k)
+        app.input_field(mut f, box, app.limit_inputs[k], "unlimited", app.limits_field == k, k)
     }
     f.render_widget(app.checkbox(app.limits_alt, "Use the alternative limits now", app.limits_field == 4), inner.row(7))
     f.render_widget(app.checkbox(app.sched_on, "Use them on a schedule", app.limits_field == 5), inner.row(9))
@@ -960,8 +968,8 @@ pub fn App.draw_limits(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
     let lw = std.num.max(8, std.num.max(batatui.width(app.t("From")), batatui.width(app.t("Days"))) + 1)
     let tw = std.num.max(4, batatui.width(app.t("To")) + 1)
     f.render_widget(batatui.rich([batatui.plain("    "), app.limits_label(6, pad_right(app.t("From"), lw)), batatui.plain("        "), app.limits_label(7, pad_right("  ${app.t("To")}", tw + 2))]), from_row)
-    app.input(mut f, batatui.rect(from_row.x + 4 + lw, from_row.y, 7, 1), app.sched_from, "08:00", app.limits_field == 6)
-    app.input(mut f, batatui.rect(from_row.x + 4 + lw + 10 + tw, from_row.y, 7, 1), app.sched_to, "20:00", app.limits_field == 7)
+    app.input_field(mut f, batatui.rect(from_row.x + 4 + lw, from_row.y, 7, 1), app.sched_from, "08:00", app.limits_field == 6, 6)
+    app.input_field(mut f, batatui.rect(from_row.x + 4 + lw + 10 + tw, from_row.y, 7, 1), app.sched_to, "20:00", app.limits_field == 7, 7)
     let days_row = inner.row(11)
     let on = app.limits_field == 8
     f.render_widget(batatui.rich([
@@ -1105,7 +1113,7 @@ pub fn App.draw_automation(mut app: App, mut f: batatui.Frame, area: batatui.Rec
     if inner.h < 12 { return }
     for k in 0..3 {
         f.render_widget(batatui.span(app.t(AUTO_LABELS[k]), if app.auto_field == k { bold(app.p.highlight) } else { batatui.fg(app.p.info) }), inner.row(k * 3))
-        app.input(mut f, inner.row(k * 3 + 1), app.auto_inputs[k], AUTO_EMPTY[k], app.auto_field == k)
+        app.input_field(mut f, inner.row(k * 3 + 1), app.auto_inputs[k], AUTO_EMPTY[k], app.auto_field == k, k)
     }
     f.render_widget(batatui.span(app.t(AUTO_NOTES[0]), batatui.fg(app.p.muted)), inner.row(8))
     f.render_widget(batatui.span(app.t(AUTO_NOTES[1]), batatui.fg(app.p.muted)), inner.row(10))
