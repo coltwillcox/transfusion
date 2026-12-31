@@ -250,6 +250,9 @@ msgstr Yorum
 msgid  Content
 msgstr İçerik
 
+msgid  Copied the address
+msgstr Adres kopyalandı
+
 msgid  Copied the info hash
 msgstr Bilgi özeti kopyalandı
 
@@ -259,6 +262,12 @@ msgstr Magnet bağlantısı kopyalandı
 msgid  Copied the name
 msgstr Ad kopyalandı
 
+msgid  Copied the URL
+msgstr URL kopyalandı
+
+msgid  Copy the address
+msgstr Adresi kopyala
+
 msgid  Copy the info hash
 msgstr Bilgi özetini kopyala
 
@@ -267,6 +276,9 @@ msgstr Magnet bağlantısını kopyala
 
 msgid  Copy the name
 msgstr Adı kopyala
+
+msgid  Copy the URL
+msgstr URL'yi kopyala
 
 msgid  Could not keep the phone's file in {path}
 msgstr Telefondan gelen dosya {path} içinde saklanamadı

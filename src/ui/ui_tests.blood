@@ -1760,3 +1760,41 @@ test "right-click on a filter: chosen, then pause or resume all it shows; a cate
     let _ = r.handle(.Mouse { button: 2, x: sa.x + 3, y: sa.y, released: false })
     assert r.app.dialog == .None
 }
+
+test "right-click in the details: a file's priority, a tracker's URL, a peer's address" {
+    let r = transfusion.Runner.new()
+    press(mut r, ["j", "]", "]", "]"])
+    assert r.app.tab == .Content
+    let _ = frame_of(mut r, 140, 40)
+    let ca = r.app.content_area
+    let _ = r.handle(.Mouse { button: 2, x: ca.x + 5, y: ca.y + 3, released: false })
+    assert r.app.dialog == .Menu && r.app.file_cursor == 2 && r.app.focus == .Details
+    assert r.app.menu_items.len() == 4 && r.app.menu_items[2].checked == .Some(true)
+    press(mut r, ["h", "\r"])
+    assert r.app.files()[2].priority == .High
+    // The Menu key opens it at the cursor.
+    press(mut r, ["\x1b[29~", "s", "\r"])
+    assert r.app.files()[2].priority == .Skip
+    // Trackers: copy the URL.
+    press(mut r, ["[", "["])
+    assert r.app.tab == .Trackers
+    let _ = frame_of(mut r, 140, 40)
+    let ra = r.app.detail_rows
+    let d = r.app.snap.detail.clone() ?? transfusion.model.Detail { id: 0, tab: .General }
+    assert d.trackers.len() > 0
+    let _ = r.handle(.Mouse { button: 2, x: ra.x + 5, y: ra.y + 1, released: false })
+    assert r.app.menu_title == d.trackers[0].url
+    press(mut r, ["\r"])
+    assert r.app.clip == d.trackers[0].url && r.app.notice == "Copied the URL"
+    // Peers: copy the address; below the last row, no menu.
+    press(mut r, ["]"])
+    let _ = frame_of(mut r, 140, 40)
+    let p = r.app.snap.detail.clone() ?? transfusion.model.Detail { id: 0, tab: .General }
+    if p.peers.len() > 0 {
+        let _ = r.handle(.Mouse { button: 2, x: r.app.detail_rows.x + 3, y: r.app.detail_rows.y + 1, released: false })
+        press(mut r, ["\r"])
+        assert r.app.clip == p.peers[0].address && r.app.notice == "Copied the address"
+    }
+    let _ = r.handle(.Mouse { button: 2, x: r.app.detail_rows.x + 3, y: r.app.detail_rows.y + p.peers.len() + 1, released: false })
+    assert r.app.dialog == .None
+}

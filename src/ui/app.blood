@@ -136,6 +136,10 @@ pub struct App {
     pub menu_area: batatui.Rect = batatui.Rect {},
     /// Text to put on the clipboard (OSC 52), for the runner to write out.
     pub clip: str = "",
+    /// The tracker or peer row a details menu was opened on, and where the
+    /// Trackers and Peers tabs drew their rows (under a header line).
+    pub menu_target: u64 = 0,
+    pub detail_rows: batatui.Rect = batatui.Rect {},
     pub post_ms: u64 = 0,
     /// The IP block list's path ("" for none) and whether it is used.
     pub ip_filter: str = "",
@@ -781,7 +785,11 @@ pub fn App.key(mut app: App, raw: str) -> batatui.Action {
         "A-Q" => app.open_intake(),
         "R" => app.open_rss(),
         "rss-rules" => app.open_rules(),
-        "Menu" => if list { app.open_row_menu_here() } else if app.side_item() is .Some(it) {
+        "Menu" => if app.focus == .Details && app.tab == .Content && app.file_cursor < app.files().len() {
+            let ca = app.content_area
+            let y = ca.y + 1 + batatui.sub(app.file_cursor, app.content_offset)
+            app.open_menu(fit(app.files()[app.file_cursor].path, 40), app.file_menu(), ca.x + 4, y + 1)
+        } else if list { app.open_row_menu_here() } else if app.side_item() is .Some(it) {
             let y = app.sidebar_area.y + batatui.sub(app.side_cursor, app.side_offset)
             app.open_menu(app.t(it.label), app.side_menu(it), app.sidebar_area.x + 2, y + 1)
         },
@@ -789,6 +797,12 @@ pub fn App.key(mut app: App, raw: str) -> batatui.Action {
         "resume-shown" => app.act_on_shown(true),
         "untag" => app.untag(),
         "cat-remove" => if app.side_category() is .Some(c) { app.edit_cat = c; app.remove_category() },
+        "copy-tracker" => app.copy_detail(false),
+        "copy-peer" => app.copy_detail(true),
+        "prio-skip" => app.set_file_priority(.Skip),
+        "prio-low" => app.set_file_priority(.Low),
+        "prio-normal" => app.set_file_priority(.Normal),
+        "prio-high" => app.set_file_priority(.High),
         "copy-name" => app.copy_out("name"),
         "copy-magnet" => app.copy_out("magnet"),
         "copy-hash" => app.copy_out("hash"),
@@ -2098,6 +2112,12 @@ pub fn App.mouse(mut app: App, button: u64, x: u64, y: u64, released: bool) -> b
     }
     // A right click on the list's header picks columns, as in qBittorrent.
     if button == 2 && app.table_area.contains(x, y) && y == app.table_area.y { app.open_columns(); return .Redraw }
+    // In the details: the file's, tracker's or peer's menu.
+    if button == 2 && app.show_details && app.details_area.contains(x, y) {
+        app.focus = .Details
+        if app.detail_menu(x, y) { return .Redraw }
+        return .Continue
+    }
     // On a row: its menu. A marked row keeps the marks; another clears them.
     if button == 2 && app.table_area.contains(x, y) {
         let view = app.view()

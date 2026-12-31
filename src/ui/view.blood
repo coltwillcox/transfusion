@@ -316,6 +316,7 @@ pub fn App.draw_details(mut app: App, mut f: batatui.Frame, area: batatui.Rect) 
     app.tabs_area = batatui.rect(area.x + 1, area.y, batatui.sub(area.w, 2), 1)
     app.details_area = area
     app.content_area = batatui.Rect {}
+    app.detail_rows = batatui.Rect {}
     if inner.h == 0 { return }
     let current = app.current()
     if current is .None {
@@ -331,6 +332,7 @@ pub fn App.draw_details(mut app: App, mut f: batatui.Frame, area: batatui.Rect) 
         return
     }
     let detail = d ?? transfusion.model.Detail { id: 0, tab: .General }
+    if app.tab == .Trackers || app.tab == .Peers { app.detail_rows = inner }
     match app.tab {
         .Trackers => app.draw_trackers(mut f, inner, detail),
         .Peers => app.draw_peers(mut f, inner, detail),

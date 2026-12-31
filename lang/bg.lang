@@ -250,6 +250,9 @@ msgstr Коментар
 msgid  Content
 msgstr Съдържание
 
+msgid  Copied the address
+msgstr Копиран е адресът
+
 msgid  Copied the info hash
 msgstr Копиран е info хеш
 
@@ -259,6 +262,12 @@ msgstr Копирана е магнитната връзка
 msgid  Copied the name
 msgstr Копирано е името
 
+msgid  Copied the URL
+msgstr Копиран е URL адресът
+
+msgid  Copy the address
+msgstr Копирай адреса
+
 msgid  Copy the info hash
 msgstr Копирай info хеш
 
@@ -267,6 +276,9 @@ msgstr Копирай магнитната връзка
 
 msgid  Copy the name
 msgstr Копирай името
+
+msgid  Copy the URL
+msgstr Копирай URL адреса
 
 msgid  Could not keep the phone's file in {path}
 msgstr Файлът от телефона не можа да се запази в {path}

@@ -250,6 +250,9 @@ msgstr Nóta tráchta
 msgid  Content
 msgstr Ábhar
 
+msgid  Copied the address
+msgstr Cóipeáladh an seoladh
+
 msgid  Copied the info hash
 msgstr Cóipeáladh an info hash
 
@@ -259,6 +262,12 @@ msgstr Cóipeáladh an nasc maighnéid
 msgid  Copied the name
 msgstr Cóipeáladh an t-ainm
 
+msgid  Copied the URL
+msgstr Cóipeáladh an URL
+
+msgid  Copy the address
+msgstr Cóipeáil an seoladh
+
 msgid  Copy the info hash
 msgstr Cóipeáil an info hash
 
@@ -267,6 +276,9 @@ msgstr Cóipeáil an nasc maighnéid
 
 msgid  Copy the name
 msgstr Cóipeáil an t-ainm
+
+msgid  Copy the URL
+msgstr Cóipeáil an URL
 
 msgid  Could not keep the phone's file in {path}
 msgstr Níorbh fhéidir comhad an fhóin a choinneáil i {path}

@@ -250,6 +250,9 @@ msgstr Opmerking
 msgid  Content
 msgstr Inhoud
 
+msgid  Copied the address
+msgstr Adres gekopieerd
+
 msgid  Copied the info hash
 msgstr Info-hash gekopieerd
 
@@ -259,6 +262,12 @@ msgstr Magnetlink gekopieerd
 msgid  Copied the name
 msgstr Naam gekopieerd
 
+msgid  Copied the URL
+msgstr URL gekopieerd
+
+msgid  Copy the address
+msgstr Adres kopiëren
+
 msgid  Copy the info hash
 msgstr Info-hash kopiëren
 
@@ -267,6 +276,9 @@ msgstr Magnetlink kopiëren
 
 msgid  Copy the name
 msgstr Naam kopiëren
+
+msgid  Copy the URL
+msgstr URL kopiëren
 
 msgid  Could not keep the phone's file in {path}
 msgstr Kon het bestand van de telefoon niet bewaren in {path}

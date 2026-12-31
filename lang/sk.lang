@@ -250,6 +250,9 @@ msgstr Komentár
 msgid  Content
 msgstr Obsah
 
+msgid  Copied the address
+msgstr Adresa skopírovaná
+
 msgid  Copied the info hash
 msgstr Info hash skopírovaný
 
@@ -259,6 +262,12 @@ msgstr Magnet odkaz skopírovaný
 msgid  Copied the name
 msgstr Názov skopírovaný
 
+msgid  Copied the URL
+msgstr URL skopírovaná
+
+msgid  Copy the address
+msgstr Kopírovať adresu
+
 msgid  Copy the info hash
 msgstr Kopírovať info hash
 
@@ -267,6 +276,9 @@ msgstr Kopírovať magnet odkaz
 
 msgid  Copy the name
 msgstr Kopírovať názov
+
+msgid  Copy the URL
+msgstr Kopírovať URL
 
 msgid  Could not keep the phone's file in {path}
 msgstr Súbor z telefónu sa nepodarilo uložiť do {path}

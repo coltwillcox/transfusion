@@ -251,6 +251,9 @@ msgstr Коментар
 msgid  Content
 msgstr Садржај
 
+msgid  Copied the address
+msgstr Копирана адреса
+
 msgid  Copied the info hash
 msgstr Копиран инфо хеш
 
@@ -260,6 +263,12 @@ msgstr Копиран магнет линк
 msgid  Copied the name
 msgstr Копирано име
 
+msgid  Copied the URL
+msgstr Копиран URL
+
+msgid  Copy the address
+msgstr Копирај адресу
+
 msgid  Copy the info hash
 msgstr Копирај инфо хеш
 
@@ -268,6 +277,9 @@ msgstr Копирај магнет линк
 
 msgid  Copy the name
 msgstr Копирај име
+
+msgid  Copy the URL
+msgstr Копирај URL
 
 msgid  Could not keep the phone's file in {path}
 msgstr Фајл са телефона не може да се сачува у {path}

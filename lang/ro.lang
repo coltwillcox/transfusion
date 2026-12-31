@@ -250,6 +250,9 @@ msgstr Comentariu
 msgid  Content
 msgstr Conținut
 
+msgid  Copied the address
+msgstr Adresă copiată
+
 msgid  Copied the info hash
 msgstr Info hash copiat
 
@@ -259,6 +262,12 @@ msgstr Link magnet copiat
 msgid  Copied the name
 msgstr Nume copiat
 
+msgid  Copied the URL
+msgstr URL copiat
+
+msgid  Copy the address
+msgstr Copiază adresa
+
 msgid  Copy the info hash
 msgstr Copiază info hash-ul
 
@@ -267,6 +276,9 @@ msgstr Copiază linkul magnet
 
 msgid  Copy the name
 msgstr Copiază numele
+
+msgid  Copy the URL
+msgstr Copiază URL-ul
 
 msgid  Could not keep the phone's file in {path}
 msgstr Fișierul de pe telefon nu a putut fi păstrat în {path}

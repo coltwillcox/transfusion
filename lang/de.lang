@@ -250,6 +250,9 @@ msgstr Kommentar
 msgid  Content
 msgstr Inhalt
 
+msgid  Copied the address
+msgstr Adresse kopiert
+
 msgid  Copied the info hash
 msgstr Info-Hash kopiert
 
@@ -259,6 +262,12 @@ msgstr Magnet-Link kopiert
 msgid  Copied the name
 msgstr Name kopiert
 
+msgid  Copied the URL
+msgstr URL kopiert
+
+msgid  Copy the address
+msgstr Adresse kopieren
+
 msgid  Copy the info hash
 msgstr Info-Hash kopieren
 
@@ -267,6 +276,9 @@ msgstr Magnet-Link kopieren
 
 msgid  Copy the name
 msgstr Name kopieren
+
+msgid  Copy the URL
+msgstr URL kopieren
 
 msgid  Could not keep the phone's file in {path}
 msgstr Die Datei vom Telefon konnte nicht in {path} abgelegt werden

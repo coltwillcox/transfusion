@@ -250,6 +250,9 @@ msgstr Kommentar
 msgid  Content
 msgstr Innehåll
 
+msgid  Copied the address
+msgstr Kopierade adressen
+
 msgid  Copied the info hash
 msgstr Kopierade info-hashen
 
@@ -259,6 +262,12 @@ msgstr Kopierade magnetlänken
 msgid  Copied the name
 msgstr Kopierade namnet
 
+msgid  Copied the URL
+msgstr Kopierade URL:en
+
+msgid  Copy the address
+msgstr Kopiera adressen
+
 msgid  Copy the info hash
 msgstr Kopiera info-hashen
 
@@ -267,6 +276,9 @@ msgstr Kopiera magnetlänken
 
 msgid  Copy the name
 msgstr Kopiera namnet
+
+msgid  Copy the URL
+msgstr Kopiera URL:en
 
 msgid  Could not keep the phone's file in {path}
 msgstr Kunde inte spara filen från telefonen i {path}

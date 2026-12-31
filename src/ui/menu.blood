@@ -219,6 +219,56 @@ pub fn App.untag(mut app: App) {
     app.say(app.tf("Took the tag {name} off {torrents}", [("name", tag.clone()), ("torrents", app.count_text(ids.len()))]), false)
 }
 
+/// The Content tab's menu for the file under the cursor: its priority.
+pub fn App.file_menu(app: App) -> Vec<MenuItem> {
+    let files = app.files()
+    let now = if app.file_cursor < files.len() { priority_rank(files[app.file_cursor].priority) } else { 4 }
+    let out: Vec<MenuItem> = []
+    let keys = ["prio-skip", "prio-low", "prio-normal", "prio-high"]
+    for k in 0..4 { out.push(MenuItem { label: PRIORITIES[k].label(), act: .Key(keys[k].clone()), checked: .Some(now == k) }) }
+    out
+}
+
+/// The menu of the details tab under (`x`, `y`), opened there; false if
+/// there is nothing to offer.
+pub fn App.detail_menu(mut app: App, x: u64, y: u64) -> bool {
+    let d = app.snap.detail ?? return false
+    let ra = app.detail_rows
+    if app.tab == .Content {
+        let ca = app.content_area
+        if !ca.contains(x, y) || y == ca.y { return false }
+        let i = y - ca.y - 1 + app.content_offset
+        if i >= app.files().len() { return false }
+        app.file_cursor = i
+        app.open_menu(fit(app.files()[i].path, 40), app.file_menu(), x, y + 1)
+        return true
+    }
+    if !ra.contains(x, y) || y == ra.y { return false }
+    let i = y - ra.y - 1
+    app.menu_target = i
+    if app.tab == .Trackers && i < d.trackers.len() {
+        app.open_menu(d.trackers[i].url, [item("Copy the URL", "", "copy-tracker")], x, y + 1)
+        return true
+    }
+    if app.tab == .Peers && i < d.peers.len() {
+        app.open_menu(d.peers[i].address, [item("Copy the address", "", "copy-peer")], x, y + 1)
+        return true
+    }
+    false
+}
+
+/// Copy the tracker or peer the details menu was opened on.
+pub fn App.copy_detail(mut app: App, peer: bool) {
+    let d = app.snap.detail ?? return
+    let i = app.menu_target
+    if peer {
+        if i < d.peers.len() { app.clip = d.peers[i].address.clone(); app.say(app.t("Copied the address"), false) }
+    } else if i < d.trackers.len() {
+        app.clip = d.trackers[i].url.clone()
+        app.say(app.t("Copied the URL"), false)
+    }
+}
+
 // ---------------------------------------------------------------- clipboard
 
 /// The OSC 52 sequence that asks the terminal to put `text` on the

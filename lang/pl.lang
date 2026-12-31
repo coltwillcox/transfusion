@@ -250,6 +250,9 @@ msgstr Komentarz
 msgid  Content
 msgstr Zawartość
 
+msgid  Copied the address
+msgstr Skopiowano adres
+
 msgid  Copied the info hash
 msgstr Skopiowano info hash
 
@@ -259,6 +262,12 @@ msgstr Skopiowano link magnet
 msgid  Copied the name
 msgstr Skopiowano nazwę
 
+msgid  Copied the URL
+msgstr Skopiowano URL
+
+msgid  Copy the address
+msgstr Kopiuj adres
+
 msgid  Copy the info hash
 msgstr Kopiuj info hash
 
@@ -267,6 +276,9 @@ msgstr Kopiuj link magnet
 
 msgid  Copy the name
 msgstr Kopiuj nazwę
+
+msgid  Copy the URL
+msgstr Kopiuj URL
 
 msgid  Could not keep the phone's file in {path}
 msgstr Nie udało się zapisać pliku z telefonu w {path}

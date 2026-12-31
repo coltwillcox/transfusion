@@ -250,6 +250,9 @@ msgstr Megjegyzés
 msgid  Content
 msgstr Tartalom
 
+msgid  Copied the address
+msgstr Cím másolva
+
 msgid  Copied the info hash
 msgstr Info hash másolva
 
@@ -259,6 +262,12 @@ msgstr Magnet hivatkozás másolva
 msgid  Copied the name
 msgstr Név másolva
 
+msgid  Copied the URL
+msgstr URL másolva
+
+msgid  Copy the address
+msgstr Cím másolása
+
 msgid  Copy the info hash
 msgstr Info hash másolása
 
@@ -267,6 +276,9 @@ msgstr Magnet hivatkozás másolása
 
 msgid  Copy the name
 msgstr Név másolása
+
+msgid  Copy the URL
+msgstr URL másolása
 
 msgid  Could not keep the phone's file in {path}
 msgstr A telefon fájlját nem sikerült ide menteni: {path}

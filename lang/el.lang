@@ -250,6 +250,9 @@ msgstr Σχόλιο
 msgid  Content
 msgstr Περιεχόμενο
 
+msgid  Copied the address
+msgstr Αντιγράφηκε η διεύθυνση
+
 msgid  Copied the info hash
 msgstr Αντιγράφηκε το info hash
 
@@ -259,6 +262,12 @@ msgstr Αντιγράφηκε ο σύνδεσμος magnet
 msgid  Copied the name
 msgstr Αντιγράφηκε το όνομα
 
+msgid  Copied the URL
+msgstr Αντιγράφηκε το URL
+
+msgid  Copy the address
+msgstr Αντιγραφή της διεύθυνσης
+
 msgid  Copy the info hash
 msgstr Αντιγραφή του info hash
 
@@ -267,6 +276,9 @@ msgstr Αντιγραφή του συνδέσμου magnet
 
 msgid  Copy the name
 msgstr Αντιγραφή του ονόματος
+
+msgid  Copy the URL
+msgstr Αντιγραφή του URL
 
 msgid  Could not keep the phone's file in {path}
 msgstr Το αρχείο του τηλεφώνου δεν αποθηκεύτηκε στο {path}
