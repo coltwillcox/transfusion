@@ -35,3 +35,11 @@ test "unregistering takes our lines out of mimeapps.list and leaves the rest" {
     assert without_ours("a=b") == "a=b"
     assert without_ours("") == ""
 }
+
+test "the program finds its own path, whole and there" {
+    provide { std.sys.Host, std.sys.FsSys } {
+        let p = own_path()
+        assert p != ""
+        assert std.sys.Fs.exists(p)?
+    }
+}
