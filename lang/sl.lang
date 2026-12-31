@@ -16,6 +16,9 @@ msgstr ... in še {count}
 msgid  A category needs a name
 msgstr Kategorija potrebuje ime
 
+msgid  A feed's address starts with http:// or https://
+msgstr Naslov vira se začne s http:// ali https://
+
 msgid  A magnet link or info hash
 msgstr Magnetna povezava ali info hash
 
@@ -39,6 +42,9 @@ msgstr Dodaj torrent
 
 msgid  Add a torrent (or just paste a magnet)
 msgstr Dodaj torrent (ali samo prilepi magnet)
+
+msgid  Add feed
+msgstr Dodaj vir
 
 msgid  Add on ice (paused)
 msgstr Dodaj na led (ustavljen)
@@ -325,6 +331,12 @@ msgstr Vsak dan
 msgid  F2  a  paste
 msgstr F2  a  prilepi
 
+msgid  Feed address
+msgstr Naslov vira
+
+msgid  Feeds
+msgstr Viri
+
 msgid  Fetching metadata
 msgstr Pridobivanje metapodatkov
 
@@ -435,6 +447,9 @@ msgstr Filter IP
 
 msgid  IP Filter
 msgstr Filter IP
+
+msgid  Items
+msgstr Elementi
 
 msgid  Key hints
 msgstr Namigi tipk
@@ -553,6 +568,9 @@ msgstr Naslednje polje
 msgid  Next: {award} at {bytes} donated
 msgstr Naslednje: {award} pri {bytes} darovanih
 
+msgid  No feeds yet
+msgstr Še ni virov
+
 msgid  No folders or .torrent files here
 msgstr Tu ni map ne datotek .torrent
 
@@ -601,6 +619,9 @@ msgstr Ni stika
 msgid  Not loaded
 msgstr Ni naložen
 
+msgid  Not read: {why}
+msgstr Ni prebrano: {why}
+
 msgid  Not saved: fix or remove
 msgstr Ni shranjeno: popravite ali odstranite
 
@@ -618,6 +639,9 @@ msgstr Nič
 
 msgid  Nothing here
 msgstr Tu ni ničesar
+
+msgid  Nothing in this feed yet
+msgstr V tem viru še ni ničesar
 
 msgid  Nothing selected
 msgstr Nič ni izbrano
@@ -727,6 +751,9 @@ msgstr POST
 msgid  Preallocate files
 msgstr Vnaprej zasedi prostor
 
+msgid  Press a to add a feed's address
+msgstr Pritisnite a, da dodate naslov vira
+
 msgid  Press Del to enter Setup, any other key to skip
 msgstr Del za nastavitve, katera koli druga tipka za preskok
 
@@ -748,6 +775,9 @@ msgstr Zasebno: le njegovi sledilniki, brez DHT in izmenjave peerov
 msgid  Progress
 msgstr Napredek
 
+msgid  Published
+msgstr Objavljeno
+
 msgid  Queued
 msgstr V vrsti
 
@@ -766,6 +796,12 @@ msgstr Zapreti Transfusion?
 msgid  Ratio
 msgstr Razm.
 
+msgid  Reading the feed...
+msgstr Branje vira...
+
+msgid  Reading the feeds again
+msgstr Ponovno branje virov
+
 msgid  Received
 msgstr Prejeto
 
@@ -774,6 +810,9 @@ msgstr Preveri
 
 msgid  Recheck (blood test)
 msgstr Ponovno preveri (krvni test)
+
+msgid  Refresh
+msgstr Osveži
 
 msgid  Remove
 msgstr Odstrani
@@ -796,6 +835,9 @@ msgstr Odstrani z datotekami
 msgid  Removed the category {name}
 msgstr Kategorija {name} odstranjena
 
+msgid  Removed the feed {name}
+msgstr Odstranjen vir {name}
+
 msgid  Removed {torrents}
 msgstr Odstranjeno: {torrents}
 
@@ -813,6 +855,12 @@ msgstr Nadaljevano: {torrents}
 
 msgid  Reverse the sort
 msgstr Obrni razvrščanje
+
+msgid  RSS Feeds
+msgstr Viri RSS
+
+msgid  RSS feeds: read them and download from them
+msgstr Viri RSS: berite jih in prenašajte iz njih
 
 msgid  Run
 msgstr Zaženi
@@ -993,6 +1041,9 @@ msgstr Tema: {name}
 
 msgid  There is a category {name} already
 msgstr Kategorija {name} že obstaja
+
+msgid  There is that feed already
+msgstr Ta vir že obstaja
 
 msgid  This help
 msgstr Ta pomoč

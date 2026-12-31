@@ -1,0 +1,232 @@
+namespace transfusion.ui
+
+// The RSS dialog (R): the feeds on the left, the chosen feed's items on the
+// right. Enter on an item opens the Add dialog with its link. The feeds
+// are kept in config.toml; the engine reads them every half hour.
+
+pub fn App.open_rss(mut app: App) {
+    app.dialog = .Rss
+    app.rss_adding = app.feeds.len() == 0
+    app.rss_input = ""
+    app.rss_focus = 0
+    if app.rss_feed >= app.feeds.len() { app.rss_feed = 0 }
+}
+
+/// The chosen feed as last read; a blank row until the engine has one.
+pub fn App.rss_row(app: App) -> transfusion.model.FeedRow {
+    if app.rss_feed >= app.feeds.len() { return transfusion.model.FeedRow { url: "" } }
+    let url = app.feeds[app.rss_feed].clone()
+    for f in app.snap.feeds { if f.url == url { return f.clone() } }
+    transfusion.model.FeedRow { url }
+}
+
+pub fn App.rss_key(mut app: App, k: str) {
+    if app.rss_adding {
+        match k {
+            "Esc" => { app.rss_adding = false; app.rss_input = "" }
+            "Enter" => app.add_feed(),
+            "Backspace" => app.rss_input = drop_last(app.rss_input),
+            "C-U" => app.rss_input = "",
+            _ => if printable(k) { app.rss_input.push(k) },
+        }
+        return
+    }
+    let items = app.rss_row().items.len()
+    match k {
+        "Esc" | "q" | "R" => app.dialog = .None,
+        "Tab" | "BackTab" | "Left" | "Right" | "h" | "l" => app.rss_focus = 1 - app.rss_focus,
+        "a" | "Ins" => { app.rss_adding = true; app.rss_input = "" }
+        "Del" | "d" | "F8" => if app.rss_focus == 0 { app.remove_feed() },
+        "F5" | "r" => { app.outbox.push(.RefreshFeeds); app.say(app.t("Reading the feeds again"), false) }
+        "Enter" => if app.rss_focus == 0 { if items > 0 { app.rss_focus = 1; app.rss_item = 0 } } else { app.rss_download() },
+        "Down" | "j" => app.rss_move(1),
+        "Up" | "k" => app.rss_move(-1),
+        "PgDn" => app.rss_move(10),
+        "PgUp" => app.rss_move(-10),
+        "End" | "G" => app.rss_move(1_000_000),
+        "Home" | "g" => app.rss_move(-1_000_000),
+        _ => {}
+    }
+}
+
+priv fn step(at: u64, delta: i64, n: u64) -> u64 {
+    if n == 0 { return 0 }
+    let to = at.to_i64() + delta
+    if to < 0 { 0 } else if to.to_u64() >= n { n - 1 } else { to.to_u64() }
+}
+
+pub fn App.rss_move(mut app: App, delta: i64) {
+    if app.rss_focus == 0 {
+        let was = app.rss_feed
+        app.rss_feed = step(app.rss_feed, delta, app.feeds.len())
+        if app.rss_feed != was { app.rss_item = 0; app.rss_offset = 0 }
+    } else {
+        app.rss_item = step(app.rss_item, delta, app.rss_row().items.len())
+    }
+}
+
+/// Enter on an item: the Add dialog, with its link.
+pub fn App.rss_download(mut app: App) {
+    let row = app.rss_row()
+    if app.rss_item >= row.items.len() { return }
+    app.open_add(row.items[app.rss_item].url)
+}
+
+pub fn App.add_feed(mut app: App) {
+    let url = std.text.trim(app.rss_input)
+    if url == "" { app.rss_adding = false; return }
+    let lower = std.text.ascii_lower_str(url)
+    if !lower.starts_with("http://") && !lower.starts_with("https://") { app.say(app.t("A feed's address starts with http:// or https://"), true); return }
+    if app.feeds.contains(url) { app.say(app.t("There is that feed already"), true); return }
+    app.feeds.push(url)
+    app.rss_feed = app.feeds.len() - 1
+    app.rss_item = 0
+    app.rss_offset = 0
+    app.rss_adding = false
+    app.rss_input = ""
+    app.outbox.push(.SetFeeds(app.feeds.clone()))
+}
+
+pub fn App.remove_feed(mut app: App) {
+    if app.rss_feed >= app.feeds.len() { return }
+    let gone = app.feeds[app.rss_feed].clone()
+    let kept: Vec<str> = []
+    for k in 0..app.feeds.len() { if k != app.rss_feed { kept.push(app.feeds[k].clone()) } }
+    app.feeds = kept
+    app.say(app.tf("Removed the feed {name}", [("name", gone)]), false)
+    if app.rss_feed >= app.feeds.len() && app.rss_feed > 0 { app.rss_feed = app.rss_feed - 1 }
+    app.rss_item = 0
+    app.rss_offset = 0
+    app.outbox.push(.SetFeeds(app.feeds.clone()))
+}
+
+pub fn App.rss_paste(mut app: App, text: str) {
+    if !app.rss_adding { app.rss_adding = true; app.rss_input = "" }
+    app.rss_input.push(text)
+}
+
+pub fn App.rss_mouse(mut app: App, button: u64, x: u64, y: u64) -> batatui.Action {
+    if button == 64 || button == 65 {
+        if app.rss_feeds_area.contains(x, y) { app.rss_focus = 0 } else if app.rss_items_area.contains(x, y) { app.rss_focus = 1 }
+        app.rss_move(if button == 64 { -3 } else { 3 })
+        return .Redraw
+    }
+    if button != 0 { return .Continue }
+    let fa = app.rss_feeds_area
+    let ia = app.rss_items_area
+    if fa.contains(x, y) {
+        app.rss_focus = 0
+        let i = y - fa.y
+        if i < app.feeds.len() && i != app.rss_feed { app.rss_feed = i; app.rss_item = 0; app.rss_offset = 0 }
+    } else if ia.contains(x, y) {
+        app.rss_focus = 1
+        let i = y - ia.y + app.rss_offset
+        if i < app.rss_row().items.len() {
+            // A second click on the chosen item downloads it.
+            if i == app.rss_item { app.rss_download() } else { app.rss_item = i }
+        }
+    } else if !app.rss_area.contains(x, y) {
+        app.dialog = .None
+    }
+    .Redraw
+}
+
+// ---------------------------------------------------------------- drawing
+
+pub const RSS_SIZE_W: u64 = 10
+pub const RSS_DATE_W: u64 = 17
+
+pub fn App.draw_rss(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
+    let box = centered(area, 124, 32)
+    app.rss_area = box
+    app.rss_feeds_area = batatui.Rect {}
+    app.rss_items_area = batatui.Rect {}
+    let inner = app.dialog_box(mut f, "RSS Feeds", box)
+    if inner.h < 8 || inner.w < 40 { return }
+    let left_w = std.num.min(36, inner.w / 3)
+    let list_h = inner.h - 3
+    // Feeds.
+    let head = batatui.Style { fg: app.p.info, add: batatui.BOLD }
+    f.render_widget(batatui.span(app.t("Feeds"), if app.rss_focus == 0 { bold(app.p.highlight) } else { head }), batatui.rect(inner.x, inner.y, left_w, 1))
+    let fa = batatui.rect(inner.x, inner.y + 1, left_w - 1, list_h - 1)
+    app.rss_feeds_area = fa
+    if app.feeds.len() == 0 { f.render_widget(app.muted_line("No feeds yet"), fa) }
+    for k in 0..std.num.min(app.feeds.len(), fa.h) {
+        let url = app.feeds[k].clone()
+        let row = transfusion.model.FeedRow { url: url.clone() }
+        for r in app.snap.feeds { if r.url == url { row = r.clone() } }
+        let mark = if row.updating { "⟳ " } else if row.error != "" { "✗ " } else { "  " }
+        let name = if row.title != "" { row.title.clone() } else { url.clone() }
+        let count = if row.items.len() > 0 { " ${row.items.len()}" } else { "" }
+        let chosen = k == app.rss_feed
+        let style = if chosen && app.rss_focus == 0 { batatui.Style { fg: app.p.bg, bg: app.p.highlight, add: batatui.BOLD } } else if chosen { batatui.Style { fg: app.p.text, bg: app.p.surface, add: batatui.BOLD } } else { batatui.fg(app.p.text) }
+        let room = batatui.sub(fa.w, 2 + batatui.width(count))
+        let y = batatui.rect(fa.x, fa.y + k, fa.w, 1)
+        f.buffer.paint(y, style)
+        f.render_widget(batatui.rich([
+            batatui.span(mark, if row.error != "" && !chosen { batatui.fg(app.p.error) } else { style }),
+            batatui.span(pad_right(fit(name, room), room), style),
+            batatui.span(count, if chosen { style } else { batatui.fg(app.p.muted) }),
+        ]), y)
+    }
+    // A line between.
+    for r in 0..list_h { f.render_widget(batatui.span("│", batatui.fg(app.p.border)), batatui.rect(inner.x + left_w - 1, inner.y + r, 1, 1)) }
+    // Items.
+    let rx = inner.x + left_w + 1
+    let rw = batatui.sub(inner.w, left_w + 1)
+    let name_w = batatui.sub(rw, RSS_SIZE_W + RSS_DATE_W + 3)
+    f.render_widget(batatui.rich([
+        batatui.span(pad_right(app.t("Name"), name_w + 1), if app.rss_focus == 1 { bold(app.p.highlight) } else { head }),
+        batatui.span(pad_left(app.t("Size"), RSS_SIZE_W), head),
+        batatui.span(" ${pad_right(app.t("Published"), RSS_DATE_W)}", head),
+    ]), batatui.rect(rx, inner.y, rw, 1))
+    let row = app.rss_row()
+    let ia = batatui.rect(rx, inner.y + 1, rw, list_h - 1)
+    let top = ia.y
+    if row.error != "" {
+        f.render_widget(batatui.span(fit(app.tf("Not read: {why}", [("why", row.error.clone())]), rw), batatui.fg(app.p.error)), batatui.rect(rx, top, rw, 1))
+        ia = batatui.rect(rx, top + 1, rw, batatui.sub(ia.h, 1))
+    }
+    app.rss_items_area = ia
+    if row.items.len() == 0 {
+        f.render_widget(app.muted_line(if app.feeds.len() == 0 { "Press a to add a feed's address" } else if row.updating || row.title == "" && row.error == "" { "Reading the feed..." } else { "Nothing in this feed yet" }), ia)
+    }
+    // Keep the chosen item in view.
+    if app.rss_item < app.rss_offset { app.rss_offset = app.rss_item }
+    if ia.h > 0 && app.rss_item >= app.rss_offset + ia.h { app.rss_offset = app.rss_item + 1 - ia.h }
+    for k in 0..ia.h {
+        let i = app.rss_offset + k
+        if i >= row.items.len() { break }
+        let it = row.items[i].clone()
+        let chosen = i == app.rss_item
+        let style = if chosen && app.rss_focus == 1 { batatui.Style { fg: app.p.bg, bg: app.p.highlight, add: batatui.BOLD } } else if chosen { batatui.Style { fg: app.p.text, bg: app.p.surface, add: batatui.BOLD } } else { batatui.fg(app.p.text) }
+        let y = batatui.rect(rx, ia.y + k, rw, 1)
+        f.buffer.paint(y, style)
+        let muted = if chosen { style } else { batatui.fg(app.p.muted) }
+        f.render_widget(batatui.rich([
+            batatui.span(pad_right(fit(if it.title != "" { it.title.clone() } else { it.url.clone() }, name_w), name_w + 1), style),
+            batatui.span(pad_left(if it.size > 0 { bytes(it.size) } else { "" }, RSS_SIZE_W), muted),
+            batatui.span(" ${pad_right(fit(transfusion.rss.short_date(it.date), RSS_DATE_W), RSS_DATE_W)}", muted),
+        ]), y)
+    }
+    // The field to add a feed, or the chosen item's link.
+    let field = inner.row(inner.h - 2)
+    if app.rss_adding {
+        let label = app.t("Feed address")
+        let at = batatui.width(label) + 2
+        f.render_widget(batatui.span(label, bold(app.p.highlight)), field)
+        app.input(mut f, batatui.rect(field.x + at, field.y, batatui.sub(field.w, at), 1), app.rss_input, "", true)
+    } else if app.rss_focus == 1 && app.rss_item < row.items.len() {
+        f.render_widget(batatui.span(fit_tail(row.items[app.rss_item].url, field.w), batatui.fg(app.p.muted)), field)
+    } else if row.url != "" {
+        f.render_widget(batatui.span(fit_tail(row.url, field.w), batatui.fg(app.p.muted)), field)
+    }
+    let keys = if app.rss_adding {
+        app.keys_line(["Enter", "Add feed", "Esc", "Cancel"])
+    } else if app.rss_focus == 0 {
+        app.keys_line(["a", "Add feed", "Del", "Remove", "F5", "Refresh", "Tab", "Items", "Esc", "Close"])
+    } else {
+        app.keys_line(["Enter", "Download", "a", "Add feed", "F5", "Refresh", "Tab", "Feeds", "Esc", "Close"])
+    }
+    f.render_widget(keys, inner.row(inner.h - 1))
+}

@@ -16,6 +16,9 @@ msgstr ... en nog {count}
 msgid  A category needs a name
 msgstr Een categorie heeft een naam nodig
 
+msgid  A feed's address starts with http:// or https://
+msgstr Het adres van een feed begint met http:// of https://
+
 msgid  A magnet link or info hash
 msgstr Een magnetlink of info-hash
 
@@ -39,6 +42,9 @@ msgstr Een torrent toevoegen
 
 msgid  Add a torrent (or just paste a magnet)
 msgstr Een torrent toevoegen (of gewoon een magnet plakken)
+
+msgid  Add feed
+msgstr Feed toevoegen
 
 msgid  Add on ice (paused)
 msgstr Op ijs toevoegen (gepauzeerd)
@@ -323,6 +329,12 @@ msgstr Elke dag
 msgid  F2  a  paste
 msgstr F2  a  plakken
 
+msgid  Feed address
+msgstr Feedadres
+
+msgid  Feeds
+msgstr Feeds
+
 msgid  Fetching metadata
 msgstr Metadata ophalen
 
@@ -433,6 +445,9 @@ msgstr IP-filter
 
 msgid  IP Filter
 msgstr IP-filter
+
+msgid  Items
+msgstr Items
 
 msgid  Key hints
 msgstr Toetstips
@@ -551,6 +566,9 @@ msgstr Volgend veld
 msgid  Next: {award} at {bytes} donated
 msgstr Volgende: {award} bij {bytes} gedoneerd
 
+msgid  No feeds yet
+msgstr Nog geen feeds
+
 msgid  No folders or .torrent files here
 msgstr Geen mappen of .torrent-bestanden hier
 
@@ -599,6 +617,9 @@ msgstr Niet benaderd
 msgid  Not loaded
 msgstr Niet geladen
 
+msgid  Not read: {why}
+msgstr Niet gelezen: {why}
+
 msgid  Not saved: fix or remove
 msgstr Niet opgeslagen: verbeter of verwijder
 
@@ -616,6 +637,9 @@ msgstr Niets
 
 msgid  Nothing here
 msgstr Hier is niets
+
+msgid  Nothing in this feed yet
+msgstr Nog niets in deze feed
 
 msgid  Nothing selected
 msgstr Niets geselecteerd
@@ -725,6 +749,9 @@ msgstr POST
 msgid  Preallocate files
 msgstr Bestanden vooraf toewijzen
 
+msgid  Press a to add a feed's address
+msgstr Druk op a om het adres van een feed toe te voegen
+
 msgid  Press Del to enter Setup, any other key to skip
 msgstr Del voor Setup, een andere toets om over te slaan
 
@@ -746,6 +773,9 @@ msgstr Privé: alleen de eigen trackers, geen DHT of peeruitwisseling
 msgid  Progress
 msgstr Voortgang
 
+msgid  Published
+msgstr Gepubliceerd
+
 msgid  Queued
 msgstr In wachtrij
 
@@ -764,6 +794,12 @@ msgstr Transfusion afsluiten?
 msgid  Ratio
 msgstr Ratio
 
+msgid  Reading the feed...
+msgstr Feed wordt gelezen...
+
+msgid  Reading the feeds again
+msgstr Feeds worden opnieuw gelezen
+
 msgid  Received
 msgstr Ontvangen
 
@@ -772,6 +808,9 @@ msgstr Controleren
 
 msgid  Recheck (blood test)
 msgstr Opnieuw controleren (bloedtest)
+
+msgid  Refresh
+msgstr Vernieuwen
 
 msgid  Remove
 msgstr Verwijderen
@@ -792,6 +831,9 @@ msgstr Verwijderen met bestanden
 msgid  Removed the category {name}
 msgstr Categorie {name} verwijderd
 
+msgid  Removed the feed {name}
+msgstr Feed {name} verwijderd
+
 msgid  Removed {torrents}
 msgstr Verwijderd: {torrents}
 
@@ -809,6 +851,12 @@ msgstr Hervat: {torrents}
 
 msgid  Reverse the sort
 msgstr Sortering omkeren
+
+msgid  RSS Feeds
+msgstr RSS-feeds
+
+msgid  RSS feeds: read them and download from them
+msgstr RSS-feeds: lees ze en download eruit
 
 msgid  Run
 msgstr Uitvoeren
@@ -989,6 +1037,9 @@ msgstr Thema: {name}
 
 msgid  There is a category {name} already
 msgstr Er is al een categorie {name}
+
+msgid  There is that feed already
+msgstr Die feed is er al
 
 msgid  This help
 msgstr Deze hulp

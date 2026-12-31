@@ -16,6 +16,9 @@ msgstr ... и още {count}
 msgid  A category needs a name
 msgstr Категорията трябва да има име
 
+msgid  A feed's address starts with http:// or https://
+msgstr Адресът на емисия започва с http:// или https://
+
 msgid  A magnet link or info hash
 msgstr Магнитна връзка или инфо хеш
 
@@ -39,6 +42,9 @@ msgstr Добави торент
 
 msgid  Add a torrent (or just paste a magnet)
 msgstr Добави торент (или просто постави магнит)
+
+msgid  Add feed
+msgstr Добави емисия
 
 msgid  Add on ice (paused)
 msgstr Добави на лед (на пауза)
@@ -323,6 +329,12 @@ msgstr Всеки ден
 msgid  F2  a  paste
 msgstr F2  a  постави
 
+msgid  Feed address
+msgstr Адрес на емисия
+
+msgid  Feeds
+msgstr Емисии
+
 msgid  Fetching metadata
 msgstr Изтегля метаданни
 
@@ -433,6 +445,9 @@ msgstr IP филтър
 
 msgid  IP Filter
 msgstr IP филтър
+
+msgid  Items
+msgstr Елементи
 
 msgid  Key hints
 msgstr Подсказки
@@ -551,6 +566,9 @@ msgstr Следващо поле
 msgid  Next: {award} at {bytes} donated
 msgstr Следваща: {award} при {bytes} дарени
 
+msgid  No feeds yet
+msgstr Все още няма емисии
+
 msgid  No folders or .torrent files here
 msgstr Тук няма папки или .torrent файлове
 
@@ -599,6 +617,9 @@ msgstr Без връзка
 msgid  Not loaded
 msgstr Не е зареден
 
+msgid  Not read: {why}
+msgstr Не е прочетена: {why}
+
 msgid  Not saved: fix or remove
 msgstr Не е запазено: поправете или премахнете
 
@@ -616,6 +637,9 @@ msgstr Нищо
 
 msgid  Nothing here
 msgstr Тук няма нищо
+
+msgid  Nothing in this feed yet
+msgstr Все още няма нищо в тази емисия
 
 msgid  Nothing selected
 msgstr Нищо не е избрано
@@ -725,6 +749,9 @@ msgstr POST
 msgid  Preallocate files
 msgstr Предварително заемане на място
 
+msgid  Press a to add a feed's address
+msgstr Натиснете a, за да добавите адрес на емисия
+
 msgid  Press Del to enter Setup, any other key to skip
 msgstr Del за Setup, друг клавиш за пропускане
 
@@ -746,6 +773,9 @@ msgstr Частен: само неговите тракери, без DHT и о�
 msgid  Progress
 msgstr Напредък
 
+msgid  Published
+msgstr Публикувано
+
 msgid  Queued
 msgstr В опашка
 
@@ -764,6 +794,12 @@ msgstr Изход от Transfusion?
 msgid  Ratio
 msgstr Съотн.
 
+msgid  Reading the feed...
+msgstr Емисията се чете...
+
+msgid  Reading the feeds again
+msgstr Емисиите се четат отново
+
 msgid  Received
 msgstr Получено
 
@@ -772,6 +808,9 @@ msgstr Провери
 
 msgid  Recheck (blood test)
 msgstr Провери отново (кръвен тест)
+
+msgid  Refresh
+msgstr Опресни
 
 msgid  Remove
 msgstr Премахни
@@ -792,6 +831,9 @@ msgstr Премахни с файловете
 msgid  Removed the category {name}
 msgstr Категорията {name} е премахната
 
+msgid  Removed the feed {name}
+msgstr Премахната е емисията {name}
+
 msgid  Removed {torrents}
 msgstr Премахнато: {torrents}
 
@@ -809,6 +851,12 @@ msgstr Продължено: {torrents}
 
 msgid  Reverse the sort
 msgstr Обърни подредбата
+
+msgid  RSS Feeds
+msgstr RSS емисии
+
+msgid  RSS feeds: read them and download from them
+msgstr RSS емисии: четете ги и изтегляйте от тях
 
 msgid  Run
 msgstr Изпълни
@@ -989,6 +1037,9 @@ msgstr Тема: {name}
 
 msgid  There is a category {name} already
 msgstr Вече има категория {name}
+
+msgid  There is that feed already
+msgstr Тази емисия вече съществува
 
 msgid  This help
 msgstr Тази помощ

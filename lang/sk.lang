@@ -16,6 +16,9 @@ msgstr ... a ďalších {count}
 msgid  A category needs a name
 msgstr Kategória potrebuje názov
 
+msgid  A feed's address starts with http:// or https://
+msgstr Adresa kanála začína http:// alebo https://
+
 msgid  A magnet link or info hash
 msgstr Magnet odkaz alebo info hash
 
@@ -39,6 +42,9 @@ msgstr Pridať torrent
 
 msgid  Add a torrent (or just paste a magnet)
 msgstr Pridať torrent (alebo len vložiť magnet)
+
+msgid  Add feed
+msgstr Pridať kanál
 
 msgid  Add on ice (paused)
 msgstr Pridať k ľadu (pozastavený)
@@ -324,6 +330,12 @@ msgstr Každý deň
 msgid  F2  a  paste
 msgstr F2  a  vložiť
 
+msgid  Feed address
+msgstr Adresa kanála
+
+msgid  Feeds
+msgstr Kanály
+
 msgid  Fetching metadata
 msgstr Získavanie metadát
 
@@ -434,6 +446,9 @@ msgstr IP filter
 
 msgid  IP Filter
 msgstr IP filter
+
+msgid  Items
+msgstr Položky
 
 msgid  Key hints
 msgstr Pomoc klávesov
@@ -552,6 +567,9 @@ msgstr Ďalšie pole
 msgid  Next: {award} at {bytes} donated
 msgstr Ďalšie: {award} pri {bytes} darovaných
 
+msgid  No feeds yet
+msgstr Zatiaľ žiadne kanály
+
 msgid  No folders or .torrent files here
 msgstr Nie sú tu priečinky ani súbory .torrent
 
@@ -600,6 +618,9 @@ msgstr Nekontaktované
 msgid  Not loaded
 msgstr Nenačítaný
 
+msgid  Not read: {why}
+msgstr Neprečítané: {why}
+
 msgid  Not saved: fix or remove
 msgstr Neuložené: opravte alebo odoberte
 
@@ -617,6 +638,9 @@ msgstr Nič
 
 msgid  Nothing here
 msgstr Nič tu nie je
+
+msgid  Nothing in this feed yet
+msgstr V tomto kanáli zatiaľ nič nie je
 
 msgid  Nothing selected
 msgstr Nič nevybraté
@@ -726,6 +750,9 @@ msgstr POST
 msgid  Preallocate files
 msgstr Vopred alokovať súbory
 
+msgid  Press a to add a feed's address
+msgstr Stlačte a na pridanie adresy kanála
+
 msgid  Press Del to enter Setup, any other key to skip
 msgstr Del pre Setup, iný kláves na preskočenie
 
@@ -747,6 +774,9 @@ msgstr Súkromný: iba jeho trackery, bez DHT a výmeny peerov
 msgid  Progress
 msgstr Priebeh
 
+msgid  Published
+msgstr Zverejnené
+
 msgid  Queued
 msgstr Vo fronte
 
@@ -765,6 +795,12 @@ msgstr Ukončiť Transfusion?
 msgid  Ratio
 msgstr Pomer
 
+msgid  Reading the feed...
+msgstr Číta sa kanál...
+
+msgid  Reading the feeds again
+msgstr Kanály sa čítajú znova
+
 msgid  Received
 msgstr Prijaté
 
@@ -773,6 +809,9 @@ msgstr Overiť
 
 msgid  Recheck (blood test)
 msgstr Znova overiť (krvný test)
+
+msgid  Refresh
+msgstr Obnoviť
 
 msgid  Remove
 msgstr Odobrať
@@ -794,6 +833,9 @@ msgstr Odobrať so súbormi
 msgid  Removed the category {name}
 msgstr Kategória {name} odstránená
 
+msgid  Removed the feed {name}
+msgstr Kanál {name} odstránený
+
 msgid  Removed {torrents}
 msgstr Odobraté: {torrents}
 
@@ -811,6 +853,12 @@ msgstr Pokračuje: {torrents}
 
 msgid  Reverse the sort
 msgstr Obrátiť triedenie
+
+msgid  RSS Feeds
+msgstr Kanály RSS
+
+msgid  RSS feeds: read them and download from them
+msgstr Kanály RSS: čítajte ich a sťahujte z nich
 
 msgid  Run
 msgstr Spustiť
@@ -991,6 +1039,9 @@ msgstr Motív: {name}
 
 msgid  There is a category {name} already
 msgstr Kategória {name} už existuje
+
+msgid  There is that feed already
+msgstr Tento kanál už existuje
 
 msgid  This help
 msgstr Tento pomocník

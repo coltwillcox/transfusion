@@ -16,6 +16,9 @@ msgstr ... und {count} weitere
 msgid  A category needs a name
 msgstr Eine Kategorie braucht einen Namen
 
+msgid  A feed's address starts with http:// or https://
+msgstr Die Adresse eines Feeds beginnt mit http:// oder https://
+
 msgid  A magnet link or info hash
 msgstr Ein Magnet-Link oder Info-Hash
 
@@ -39,6 +42,9 @@ msgstr Torrent hinzufügen
 
 msgid  Add a torrent (or just paste a magnet)
 msgstr Torrent hinzufügen (oder einfach einen Magnet einfügen)
+
+msgid  Add feed
+msgstr Feed hinzufügen
 
 msgid  Add on ice (paused)
 msgstr Auf Eis hinzufügen (pausiert)
@@ -323,6 +329,12 @@ msgstr Jeden Tag
 msgid  F2  a  paste
 msgstr F2  a  einfügen
 
+msgid  Feed address
+msgstr Feed-Adresse
+
+msgid  Feeds
+msgstr Feeds
+
 msgid  Fetching metadata
 msgstr Lade Metadaten
 
@@ -433,6 +445,9 @@ msgstr IP-Filter
 
 msgid  IP Filter
 msgstr IP-Filter
+
+msgid  Items
+msgstr Einträge
 
 msgid  Key hints
 msgstr Tastenhinweise
@@ -551,6 +566,9 @@ msgstr Nächstes Feld
 msgid  Next: {award} at {bytes} donated
 msgstr Nächste: {award} bei {bytes} gespendet
 
+msgid  No feeds yet
+msgstr Noch keine Feeds
+
 msgid  No folders or .torrent files here
 msgstr Hier gibt es keine Ordner oder .torrent-Dateien
 
@@ -599,6 +617,9 @@ msgstr Nicht kontaktiert
 msgid  Not loaded
 msgstr Nicht geladen
 
+msgid  Not read: {why}
+msgstr Nicht gelesen: {why}
+
 msgid  Not saved: fix or remove
 msgstr Nicht gespeichert: korrigieren oder entfernen
 
@@ -616,6 +637,9 @@ msgstr Nichts
 
 msgid  Nothing here
 msgstr Hier ist nichts
+
+msgid  Nothing in this feed yet
+msgstr Noch nichts in diesem Feed
 
 msgid  Nothing selected
 msgstr Nichts ausgewählt
@@ -725,6 +749,9 @@ msgstr POST
 msgid  Preallocate files
 msgstr Dateien vorab belegen
 
+msgid  Press a to add a feed's address
+msgstr a drücken, um die Adresse eines Feeds hinzuzufügen
+
 msgid  Press Del to enter Setup, any other key to skip
 msgstr Del für Setup, eine andere Taste zum Überspringen
 
@@ -746,6 +773,9 @@ msgstr Privat: nur eigene Tracker, kein DHT oder Peer-Austausch
 msgid  Progress
 msgstr Fortschritt
 
+msgid  Published
+msgstr Veröffentlicht
+
 msgid  Queued
 msgstr Wartet
 
@@ -764,6 +794,12 @@ msgstr Transfusion beenden?
 msgid  Ratio
 msgstr Ratio
 
+msgid  Reading the feed...
+msgstr Feed wird gelesen...
+
+msgid  Reading the feeds again
+msgstr Feeds werden neu gelesen
+
 msgid  Received
 msgstr Erhalten
 
@@ -772,6 +808,9 @@ msgstr Prüfen
 
 msgid  Recheck (blood test)
 msgstr Neu prüfen (Bluttest)
+
+msgid  Refresh
+msgstr Aktualisieren
 
 msgid  Remove
 msgstr Entfernen
@@ -792,6 +831,9 @@ msgstr Mit Dateien entfernen
 msgid  Removed the category {name}
 msgstr Kategorie {name} entfernt
 
+msgid  Removed the feed {name}
+msgstr Feed {name} entfernt
+
 msgid  Removed {torrents}
 msgstr Entfernt: {torrents}
 
@@ -809,6 +851,12 @@ msgstr Fortgesetzt: {torrents}
 
 msgid  Reverse the sort
 msgstr Sortierung umkehren
+
+msgid  RSS Feeds
+msgstr RSS-Feeds
+
+msgid  RSS feeds: read them and download from them
+msgstr RSS-Feeds: lesen und daraus herunterladen
 
 msgid  Run
 msgstr Ausführen
@@ -989,6 +1037,9 @@ msgstr Thema: {name}
 
 msgid  There is a category {name} already
 msgstr Die Kategorie {name} gibt es schon
+
+msgid  There is that feed already
+msgstr Diesen Feed gibt es schon
 
 msgid  This help
 msgstr Diese Hilfe

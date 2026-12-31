@@ -16,6 +16,9 @@ msgstr ... και {count} ακόμη
 msgid  A category needs a name
 msgstr Μια κατηγορία χρειάζεται όνομα
 
+msgid  A feed's address starts with http:// or https://
+msgstr Η διεύθυνση μιας ροής αρχίζει με http:// ή https://
+
 msgid  A magnet link or info hash
 msgstr Ένας σύνδεσμος magnet ή info hash
 
@@ -39,6 +42,9 @@ msgstr Προσθήκη torrent
 
 msgid  Add a torrent (or just paste a magnet)
 msgstr Προσθήκη torrent (ή απλώς επικόλληση ενός magnet)
+
+msgid  Add feed
+msgstr Προσθήκη ροής
 
 msgid  Add on ice (paused)
 msgstr Προσθήκη στον πάγο (σε παύση)
@@ -323,6 +329,12 @@ msgstr Κάθε μέρα
 msgid  F2  a  paste
 msgstr F2  a  επικόλληση
 
+msgid  Feed address
+msgstr Διεύθυνση ροής
+
+msgid  Feeds
+msgstr Ροές
+
 msgid  Fetching metadata
 msgstr Λήψη μεταδεδομένων
 
@@ -433,6 +445,9 @@ msgstr Φίλτρο IP
 
 msgid  IP Filter
 msgstr Φίλτρο IP
+
+msgid  Items
+msgstr Στοιχεία
 
 msgid  Key hints
 msgstr Υποδείξεις
@@ -551,6 +566,9 @@ msgstr Επόμενο πεδίο
 msgid  Next: {award} at {bytes} donated
 msgstr Επόμενο: {award} στα {bytes} δωρεάς
 
+msgid  No feeds yet
+msgstr Καμία ροή ακόμα
+
 msgid  No folders or .torrent files here
 msgstr Κανένας φάκελος ή αρχείο .torrent εδώ
 
@@ -599,6 +617,9 @@ msgstr Χωρίς επαφή
 msgid  Not loaded
 msgstr Δεν φορτώθηκε
 
+msgid  Not read: {why}
+msgstr Δεν διαβάστηκε: {why}
+
 msgid  Not saved: fix or remove
 msgstr Δεν αποθηκεύτηκε: διορθώστε ή αφαιρέστε
 
@@ -616,6 +637,9 @@ msgstr Τίποτα
 
 msgid  Nothing here
 msgstr Δεν υπάρχει τίποτα εδώ
+
+msgid  Nothing in this feed yet
+msgstr Τίποτα σε αυτή τη ροή ακόμα
 
 msgid  Nothing selected
 msgstr Τίποτα επιλεγμένο
@@ -725,6 +749,9 @@ msgstr POST
 msgid  Preallocate files
 msgstr Προκράτηση χώρου αρχείων
 
+msgid  Press a to add a feed's address
+msgstr Πατήστε a για να προσθέσετε τη διεύθυνση μιας ροής
+
 msgid  Press Del to enter Setup, any other key to skip
 msgstr Del για Setup, άλλο πλήκτρο για παράλειψη
 
@@ -746,6 +773,9 @@ msgstr Ιδιωτικό: μόνο οι δικοί του trackers, χωρίς DH
 msgid  Progress
 msgstr Πρόοδος
 
+msgid  Published
+msgstr Δημοσίευση
+
 msgid  Queued
 msgstr Σε αναμονή
 
@@ -764,6 +794,12 @@ msgstr Έξοδος από το Transfusion;
 msgid  Ratio
 msgstr Λόγος
 
+msgid  Reading the feed...
+msgstr Ανάγνωση της ροής...
+
+msgid  Reading the feeds again
+msgstr Νέα ανάγνωση των ροών
+
 msgid  Received
 msgstr Ελήφθη
 
@@ -772,6 +808,9 @@ msgstr Έλεγχος
 
 msgid  Recheck (blood test)
 msgstr Επανέλεγχος (εξέταση αίματος)
+
+msgid  Refresh
+msgstr Ανανέωση
 
 msgid  Remove
 msgstr Αφαίρεση
@@ -792,6 +831,9 @@ msgstr Αφαίρεση με τα αρχεία
 msgid  Removed the category {name}
 msgstr Η κατηγορία {name} αφαιρέθηκε
 
+msgid  Removed the feed {name}
+msgstr Αφαιρέθηκε η ροή {name}
+
 msgid  Removed {torrents}
 msgstr Αφαιρέθηκε: {torrents}
 
@@ -809,6 +851,12 @@ msgstr Συνεχίστηκε: {torrents}
 
 msgid  Reverse the sort
 msgstr Αντιστροφή ταξινόμησης
+
+msgid  RSS Feeds
+msgstr Ροές RSS
+
+msgid  RSS feeds: read them and download from them
+msgstr Ροές RSS: διαβάστε τες και κατεβάστε από αυτές
 
 msgid  Run
 msgstr Εκτέλεση
@@ -989,6 +1037,9 @@ msgstr Θέμα: {name}
 
 msgid  There is a category {name} already
 msgstr Η κατηγορία {name} υπάρχει ήδη
+
+msgid  There is that feed already
+msgstr Αυτή η ροή υπάρχει ήδη
 
 msgid  This help
 msgstr Αυτή η βοήθεια

@@ -181,3 +181,11 @@ test "categories are kept with their folders, names quoted, in the order made" {
     let bad = decode("[categories]\nx = 3\n")
     assert bad.problems == ["categories.x must be a folder, as text"]
 }
+
+test "the RSS feeds round-trip, and a bad list is reported" {
+    let s = Settings { feeds: ["https://a.example/rss", "https://b.example/feed?x=\"1\""] }
+    assert decode(encode(s)).settings.feeds == s.feeds
+    assert encode(Settings {}).contains("[rss]\n") && encode(Settings {}).contains("feeds = []\n")
+    assert decode("[rss]\nfeeds = [1]\n").problems == ["rss.feeds must be a list of addresses"]
+    assert decode("rss = 3\n").problems == ["rss must be a table"]
+}

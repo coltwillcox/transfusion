@@ -54,6 +54,7 @@ pub fn App.settings(app: App) -> transfusion.config.Settings {
         run_when_done: app.automation.run.clone(),
         watch_folder: app.automation.watch.clone(),
         preallocate: app.preallocate,
+        feeds: app.feeds.clone(),
     }
 }
 
@@ -107,6 +108,8 @@ pub fn App.apply_settings(mut app: App, s: transfusion.config.Settings) -> Vec<s
     app.outbox.push(.SetQueueing(app.queueing))
     app.preallocate = s.preallocate
     app.outbox.push(.SetPreallocate(app.preallocate))
+    app.feeds = s.feeds.clone()
+    if app.feeds.len() > 0 { app.outbox.push(.SetFeeds(app.feeds.clone())) }
     let days: u64 = 0
     for i in 0..transfusion.model.SCHEDULE_DAY_KEYS.len() { if transfusion.model.SCHEDULE_DAY_KEYS[i] == s.schedule_days { days = i } }
     app.schedule = transfusion.model.Schedule {

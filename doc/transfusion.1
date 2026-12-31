@@ -179,6 +179,15 @@ finishes, and a folder whose
 .I .torrent
 files are added.
 .TP
+.B R
+RSS feeds: the feeds on the left and the chosen one's items on the right,
+with their size and date. a adds a feed's address, Del removes the chosen
+feed, F5 reads them all again, Tab switches between the lists, and Enter
+on an item opens the Add dialog with its magnet or
+.I .torrent
+link. A feed is read when added and every half hour after; one that
+fails says why and is tried again after five minutes.
+.TP
 .B F9
 Speed limits, normal and alternative, and their schedule.
 .TP
@@ -298,7 +307,10 @@ when it is turned on, and are hung up on when they dial in. Under
 (off by default, or F11's Preallocate files row) gives a torrent's files
 their full size once it is checked, before their pieces come, skipped
 files left out; on Linux the space is reserved, so a full disk shows at
-once as the torrent's error rather than partway through.
+once as the torrent's error rather than partway through. Under
+.BR [rss] ,
+.B feeds
+lists the RSS and Atom feeds' addresses that R reads.
 Rewritten when they change, once no dialog is open (in the demo, on
 quit), so edits made by hand while it runs are lost at the next change.
 A key it does not know is dropped; a value it cannot use is reported and

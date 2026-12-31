@@ -16,6 +16,9 @@ msgstr ... și încă {count}
 msgid  A category needs a name
 msgstr O categorie are nevoie de un nume
 
+msgid  A feed's address starts with http:// or https://
+msgstr Adresa unui flux începe cu http:// sau https://
+
 msgid  A magnet link or info hash
 msgstr Un link magnet sau un info hash
 
@@ -39,6 +42,9 @@ msgstr Adaugă un torrent
 
 msgid  Add a torrent (or just paste a magnet)
 msgstr Adaugă un torrent (sau lipește doar un magnet)
+
+msgid  Add feed
+msgstr Adaugă flux
 
 msgid  Add on ice (paused)
 msgstr Adaugă la gheață (în pauză)
@@ -324,6 +330,12 @@ msgstr În fiecare zi
 msgid  F2  a  paste
 msgstr F2  a  lipește
 
+msgid  Feed address
+msgstr Adresa fluxului
+
+msgid  Feeds
+msgstr Fluxuri
+
 msgid  Fetching metadata
 msgstr Obține metadate
 
@@ -434,6 +446,9 @@ msgstr Filtru IP
 
 msgid  IP Filter
 msgstr Filtru IP
+
+msgid  Items
+msgstr Elemente
 
 msgid  Key hints
 msgstr Indicii taste
@@ -552,6 +567,9 @@ msgstr Câmpul următor
 msgid  Next: {award} at {bytes} donated
 msgstr Următoarea: {award} la {bytes} donați
 
+msgid  No feeds yet
+msgstr Încă nu sunt fluxuri
+
 msgid  No folders or .torrent files here
 msgstr Niciun dosar sau fișier .torrent aici
 
@@ -600,6 +618,9 @@ msgstr Necontactat
 msgid  Not loaded
 msgstr Neîncărcat
 
+msgid  Not read: {why}
+msgstr Necitit: {why}
+
 msgid  Not saved: fix or remove
 msgstr Nesalvat: corectați sau eliminați
 
@@ -617,6 +638,9 @@ msgstr Nimic
 
 msgid  Nothing here
 msgstr Nu e nimic aici
+
+msgid  Nothing in this feed yet
+msgstr Încă nimic în acest flux
 
 msgid  Nothing selected
 msgstr Nimic selectat
@@ -726,6 +750,9 @@ msgstr POST
 msgid  Preallocate files
 msgstr Prealocă fișierele
 
+msgid  Press a to add a feed's address
+msgstr Apăsați a pentru a adăuga adresa unui flux
+
 msgid  Press Del to enter Setup, any other key to skip
 msgstr Del pentru Setup, altă tastă pentru a sări
 
@@ -747,6 +774,9 @@ msgstr Privat: doar trackerele sale, fără DHT sau schimb de parteneri
 msgid  Progress
 msgstr Progres
 
+msgid  Published
+msgstr Publicat
+
 msgid  Queued
 msgstr În coadă
 
@@ -765,6 +795,12 @@ msgstr Ieși din Transfusion?
 msgid  Ratio
 msgstr Raport
 
+msgid  Reading the feed...
+msgstr Se citește fluxul...
+
+msgid  Reading the feeds again
+msgstr Se recitesc fluxurile
+
 msgid  Received
 msgstr Primit
 
@@ -773,6 +809,9 @@ msgstr Verifică
 
 msgid  Recheck (blood test)
 msgstr Reverifică (analiză de sânge)
+
+msgid  Refresh
+msgstr Reîmprospătează
 
 msgid  Remove
 msgstr Elimină
@@ -794,6 +833,9 @@ msgstr Elimină cu fișierele
 msgid  Removed the category {name}
 msgstr Categoria {name} a fost eliminată
 
+msgid  Removed the feed {name}
+msgstr Fluxul {name} a fost eliminat
+
 msgid  Removed {torrents}
 msgstr Eliminat: {torrents}
 
@@ -811,6 +853,12 @@ msgstr Reluat: {torrents}
 
 msgid  Reverse the sort
 msgstr Inversează sortarea
+
+msgid  RSS Feeds
+msgstr Fluxuri RSS
+
+msgid  RSS feeds: read them and download from them
+msgstr Fluxuri RSS: citiți-le și descărcați din ele
 
 msgid  Run
 msgstr Rulează
@@ -991,6 +1039,9 @@ msgstr Temă: {name}
 
 msgid  There is a category {name} already
 msgstr Există deja categoria {name}
+
+msgid  There is that feed already
+msgstr Fluxul acesta există deja
 
 msgid  This help
 msgstr Acest ajutor

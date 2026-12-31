@@ -16,6 +16,9 @@ msgstr ... i još {count}
 msgid  A category needs a name
 msgstr Kategorija treba ime
 
+msgid  A feed's address starts with http:// or https://
+msgstr Adresa izvora počinje s http:// ili https://
+
 msgid  A magnet link or info hash
 msgstr Magnet poveznica ili info hash
 
@@ -39,6 +42,9 @@ msgstr Dodaj torrent
 
 msgid  Add a torrent (or just paste a magnet)
 msgstr Dodaj torrent (ili samo zalijepi magnet)
+
+msgid  Add feed
+msgstr Dodaj izvor
 
 msgid  Add on ice (paused)
 msgstr Dodaj na led (pauziran)
@@ -324,6 +330,12 @@ msgstr Svaki dan
 msgid  F2  a  paste
 msgstr F2  a  zalijepi
 
+msgid  Feed address
+msgstr Adresa izvora
+
+msgid  Feeds
+msgstr Izvori
+
 msgid  Fetching metadata
 msgstr Dohvaća metapodatke
 
@@ -434,6 +446,9 @@ msgstr IP filtar
 
 msgid  IP Filter
 msgstr IP filtar
+
+msgid  Items
+msgstr Stavke
 
 msgid  Key hints
 msgstr Tipke
@@ -552,6 +567,9 @@ msgstr Sljedeće polje
 msgid  Next: {award} at {bytes} donated
 msgstr Sljedeća: {award} na {bytes} darovano
 
+msgid  No feeds yet
+msgstr Još nema izvora
+
 msgid  No folders or .torrent files here
 msgstr Ovdje nema mapa ni .torrent datoteka
 
@@ -600,6 +618,9 @@ msgstr Nije kontaktiran
 msgid  Not loaded
 msgstr Nije učitan
 
+msgid  Not read: {why}
+msgstr Nije pročitan: {why}
+
 msgid  Not saved: fix or remove
 msgstr Ne sprema se: ispravite ili uklonite
 
@@ -617,6 +638,9 @@ msgstr Ništa
 
 msgid  Nothing here
 msgstr Ovdje nema ničega
+
+msgid  Nothing in this feed yet
+msgstr U ovom izvoru još nema ničega
 
 msgid  Nothing selected
 msgstr Ništa nije odabrano
@@ -726,6 +750,9 @@ msgstr POST
 msgid  Preallocate files
 msgstr Unaprijed zauzmi prostor
 
+msgid  Press a to add a feed's address
+msgstr Pritisnite a za dodavanje adrese izvora
+
 msgid  Press Del to enter Setup, any other key to skip
 msgstr Del za postavke, bilo koja druga tipka za preskok
 
@@ -747,6 +774,9 @@ msgstr Privatno: samo njegovi trackeri, bez DHT-a i razmjene peerova
 msgid  Progress
 msgstr Napredak
 
+msgid  Published
+msgstr Objavljeno
+
 msgid  Queued
 msgstr U redu
 
@@ -765,6 +795,12 @@ msgstr Izaći iz Transfusiona?
 msgid  Ratio
 msgstr Omjer
 
+msgid  Reading the feed...
+msgstr Čitanje izvora...
+
+msgid  Reading the feeds again
+msgstr Ponovno čitanje izvora
+
 msgid  Received
 msgstr Primljeno
 
@@ -773,6 +809,9 @@ msgstr Provjeri
 
 msgid  Recheck (blood test)
 msgstr Ponovna provjera (krvna slika)
+
+msgid  Refresh
+msgstr Osvježi
 
 msgid  Remove
 msgstr Ukloni
@@ -794,6 +833,9 @@ msgstr Ukloni s datotekama
 msgid  Removed the category {name}
 msgstr Kategorija {name} uklonjena
 
+msgid  Removed the feed {name}
+msgstr Uklonjen izvor {name}
+
 msgid  Removed {torrents}
 msgstr Uklonjeno: {torrents}
 
@@ -811,6 +853,12 @@ msgstr Nastavljeno: {torrents}
 
 msgid  Reverse the sort
 msgstr Obrni razvrstavanje
+
+msgid  RSS Feeds
+msgstr RSS izvori
+
+msgid  RSS feeds: read them and download from them
+msgstr RSS izvori: čitajte ih i preuzimajte iz njih
 
 msgid  Run
 msgstr Pokreni
@@ -991,6 +1039,9 @@ msgstr Tema: {name}
 
 msgid  There is a category {name} already
 msgstr Kategorija {name} već postoji
+
+msgid  There is that feed already
+msgstr Taj izvor već postoji
 
 msgid  This help
 msgstr Ova pomoć

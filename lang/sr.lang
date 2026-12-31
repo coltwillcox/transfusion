@@ -17,6 +17,9 @@ msgstr ... i još {count}
 msgid  A category needs a name
 msgstr Kategorija mora imati ime
 
+msgid  A feed's address starts with http:// or https://
+msgstr Adresa fida počinje sa http:// ili https://
+
 msgid  A magnet link or info hash
 msgstr Magnet link ili info heš
 
@@ -40,6 +43,9 @@ msgstr Dodaj torent
 
 msgid  Add a torrent (or just paste a magnet)
 msgstr Dodaj torent (ili samo nalepi magnet)
+
+msgid  Add feed
+msgstr Dodaj fid
 
 msgid  Add on ice (paused)
 msgstr Dodaj na led (pauziran)
@@ -325,6 +331,12 @@ msgstr Svaki dan
 msgid  F2  a  paste
 msgstr F2  a  nalepi
 
+msgid  Feed address
+msgstr Adresa fida
+
+msgid  Feeds
+msgstr Fidovi
+
 msgid  Fetching metadata
 msgstr Preuzima metapodatke
 
@@ -435,6 +447,9 @@ msgstr IP filter
 
 msgid  IP Filter
 msgstr IP filter
+
+msgid  Items
+msgstr Stavke
 
 msgid  Key hints
 msgstr Tasteri
@@ -553,6 +568,9 @@ msgstr Sledeće polje
 msgid  Next: {award} at {bytes} donated
 msgstr Sledeća: {award} na {bytes} donirano
 
+msgid  No feeds yet
+msgstr Još nema fidova
+
 msgid  No folders or .torrent files here
 msgstr Ovde nema fascikli ni .torrent fajlova
 
@@ -601,6 +619,9 @@ msgstr Nije kontaktiran
 msgid  Not loaded
 msgstr Nije učitan
 
+msgid  Not read: {why}
+msgstr Nije pročitan: {why}
+
 msgid  Not saved: fix or remove
 msgstr Ne čuva se: ispravite ili uklonite
 
@@ -618,6 +639,9 @@ msgstr Ništa
 
 msgid  Nothing here
 msgstr Ovde nema ničega
+
+msgid  Nothing in this feed yet
+msgstr U ovom fidu još nema ničega
 
 msgid  Nothing selected
 msgstr Ništa nije izabrano
@@ -727,6 +751,9 @@ msgstr POST
 msgid  Preallocate files
 msgstr Unapred zauzmi prostor
 
+msgid  Press a to add a feed's address
+msgstr Pritisnite a da dodate adresu fida
+
 msgid  Press Del to enter Setup, any other key to skip
 msgstr Del za Setup, bilo koji drugi taster za preskok
 
@@ -748,6 +775,9 @@ msgstr Privatan: samo njegovi trekeri, bez DHT-a i razmene peerova
 msgid  Progress
 msgstr Napredak
 
+msgid  Published
+msgstr Objavljeno
+
 msgid  Queued
 msgstr U redu
 
@@ -766,6 +796,12 @@ msgstr Izaći iz Transfusiona?
 msgid  Ratio
 msgstr Odnos
 
+msgid  Reading the feed...
+msgstr Čitam fid...
+
+msgid  Reading the feeds again
+msgstr Ponovo čitam fidove
+
 msgid  Received
 msgstr Primljeno
 
@@ -774,6 +810,9 @@ msgstr Proveri
 
 msgid  Recheck (blood test)
 msgstr Ponovna provera (analiza krvi)
+
+msgid  Refresh
+msgstr Osveži
 
 msgid  Remove
 msgstr Ukloni
@@ -795,6 +834,9 @@ msgstr Ukloni sa datotekama
 msgid  Removed the category {name}
 msgstr Kategorija {name} je uklonjena
 
+msgid  Removed the feed {name}
+msgstr Uklonjen fid {name}
+
 msgid  Removed {torrents}
 msgstr Uklonjeno: {torrents}
 
@@ -812,6 +854,12 @@ msgstr Nastavljeno: {torrents}
 
 msgid  Reverse the sort
 msgstr Obrni sortiranje
+
+msgid  RSS Feeds
+msgstr RSS fidovi
+
+msgid  RSS feeds: read them and download from them
+msgstr RSS fidovi: čitajte ih i preuzimajte iz njih
 
 msgid  Run
 msgstr Pokreni
@@ -992,6 +1040,9 @@ msgstr Tema: {name}
 
 msgid  There is a category {name} already
 msgstr Kategorija {name} već postoji
+
+msgid  There is that feed already
+msgstr Taj fid već postoji
 
 msgid  This help
 msgstr Ova pomoć

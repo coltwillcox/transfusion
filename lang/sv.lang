@@ -16,6 +16,9 @@ msgstr ... och {count} till
 msgid  A category needs a name
 msgstr En kategori behöver ett namn
 
+msgid  A feed's address starts with http:// or https://
+msgstr Ett flödes adress börjar med http:// eller https://
+
 msgid  A magnet link or info hash
 msgstr En magnetlänk eller info-hash
 
@@ -39,6 +42,9 @@ msgstr Lägg till en torrent
 
 msgid  Add a torrent (or just paste a magnet)
 msgstr Lägg till en torrent (eller klistra in en magnet)
+
+msgid  Add feed
+msgstr Lägg till flöde
 
 msgid  Add on ice (paused)
 msgstr Lägg till på is (pausad)
@@ -323,6 +329,12 @@ msgstr Varje dag
 msgid  F2  a  paste
 msgstr F2  a  klistra in
 
+msgid  Feed address
+msgstr Flödesadress
+
+msgid  Feeds
+msgstr Flöden
+
 msgid  Fetching metadata
 msgstr Hämtar metadata
 
@@ -433,6 +445,9 @@ msgstr IP-filter
 
 msgid  IP Filter
 msgstr IP-filter
+
+msgid  Items
+msgstr Objekt
 
 msgid  Key hints
 msgstr Tangenttips
@@ -551,6 +566,9 @@ msgstr Nästa fält
 msgid  Next: {award} at {bytes} donated
 msgstr Nästa: {award} vid {bytes} givet
 
+msgid  No feeds yet
+msgstr Inga flöden än
+
 msgid  No folders or .torrent files here
 msgstr Inga mappar eller .torrent-filer här
 
@@ -599,6 +617,9 @@ msgstr Inte kontaktad
 msgid  Not loaded
 msgstr Inte inläst
 
+msgid  Not read: {why}
+msgstr Inte läst: {why}
+
 msgid  Not saved: fix or remove
 msgstr Inte sparat: rätta eller ta bort
 
@@ -616,6 +637,9 @@ msgstr Ingenting
 
 msgid  Nothing here
 msgstr Ingenting här
+
+msgid  Nothing in this feed yet
+msgstr Inget i det här flödet än
 
 msgid  Nothing selected
 msgstr Inget valt
@@ -725,6 +749,9 @@ msgstr POST
 msgid  Preallocate files
 msgstr Förallokera filer
 
+msgid  Press a to add a feed's address
+msgstr Tryck a för att lägga till ett flödes adress
+
 msgid  Press Del to enter Setup, any other key to skip
 msgstr Del för Setup, annan tangent för att hoppa över
 
@@ -746,6 +773,9 @@ msgstr Privat: bara egna trackers, ingen DHT eller peer-utbyte
 msgid  Progress
 msgstr Förlopp
 
+msgid  Published
+msgstr Publicerad
+
 msgid  Queued
 msgstr I kö
 
@@ -764,6 +794,12 @@ msgstr Avsluta Transfusion?
 msgid  Ratio
 msgstr Kvot
 
+msgid  Reading the feed...
+msgstr Läser flödet...
+
+msgid  Reading the feeds again
+msgstr Läser flödena igen
+
 msgid  Received
 msgstr Mottaget
 
@@ -772,6 +808,9 @@ msgstr Kontrollera
 
 msgid  Recheck (blood test)
 msgstr Kontrollera igen (blodprov)
+
+msgid  Refresh
+msgstr Uppdatera
 
 msgid  Remove
 msgstr Ta bort
@@ -792,6 +831,9 @@ msgstr Ta bort med filer
 msgid  Removed the category {name}
 msgstr Tog bort kategorin {name}
 
+msgid  Removed the feed {name}
+msgstr Tog bort flödet {name}
+
 msgid  Removed {torrents}
 msgstr Tog bort {torrents}
 
@@ -809,6 +851,12 @@ msgstr Återupptog {torrents}
 
 msgid  Reverse the sort
 msgstr Vänd sorteringen
+
+msgid  RSS Feeds
+msgstr RSS-flöden
+
+msgid  RSS feeds: read them and download from them
+msgstr RSS-flöden: läs dem och ladda ner från dem
 
 msgid  Run
 msgstr Kör
@@ -989,6 +1037,9 @@ msgstr Tema: {name}
 
 msgid  There is a category {name} already
 msgstr Kategorin {name} finns redan
+
+msgid  There is that feed already
+msgstr Det flödet finns redan
 
 msgid  This help
 msgstr Den här hjälpen

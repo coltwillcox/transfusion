@@ -16,6 +16,9 @@ msgstr ... og {count} mere
 msgid  A category needs a name
 msgstr En kategori skal have et navn
 
+msgid  A feed's address starts with http:// or https://
+msgstr Et feeds adresse begynder med http:// eller https://
+
 msgid  A magnet link or info hash
 msgstr Et magnetlink eller info-hash
 
@@ -39,6 +42,9 @@ msgstr Tilføj en torrent
 
 msgid  Add a torrent (or just paste a magnet)
 msgstr Tilføj en torrent (eller indsæt bare et magnet)
+
+msgid  Add feed
+msgstr Tilføj feed
 
 msgid  Add on ice (paused)
 msgstr Tilføj på is (sat på pause)
@@ -323,6 +329,12 @@ msgstr Hver dag
 msgid  F2  a  paste
 msgstr F2  a  indsæt
 
+msgid  Feed address
+msgstr Feedadresse
+
+msgid  Feeds
+msgstr Feeds
+
 msgid  Fetching metadata
 msgstr Henter metadata
 
@@ -433,6 +445,9 @@ msgstr IP-filter
 
 msgid  IP Filter
 msgstr IP-filter
+
+msgid  Items
+msgstr Elementer
 
 msgid  Key hints
 msgstr Tastetip
@@ -551,6 +566,9 @@ msgstr Næste felt
 msgid  Next: {award} at {bytes} donated
 msgstr Næste: {award} ved {bytes} givet
 
+msgid  No feeds yet
+msgstr Ingen feeds endnu
+
 msgid  No folders or .torrent files here
 msgstr Ingen mapper eller .torrent-filer her
 
@@ -599,6 +617,9 @@ msgstr Ikke kontaktet
 msgid  Not loaded
 msgstr Ikke indlæst
 
+msgid  Not read: {why}
+msgstr Ikke læst: {why}
+
 msgid  Not saved: fix or remove
 msgstr Ikke gemt: ret eller fjern
 
@@ -616,6 +637,9 @@ msgstr Intet
 
 msgid  Nothing here
 msgstr Intet her
+
+msgid  Nothing in this feed yet
+msgstr Intet i dette feed endnu
 
 msgid  Nothing selected
 msgstr Intet valgt
@@ -725,6 +749,9 @@ msgstr POST
 msgid  Preallocate files
 msgstr Forhåndsallokér filer
 
+msgid  Press a to add a feed's address
+msgstr Tryk a for at tilføje et feeds adresse
+
 msgid  Press Del to enter Setup, any other key to skip
 msgstr Del for opsætning, en anden tast for at springe over
 
@@ -746,6 +773,9 @@ msgstr Privat: kun egne trackere, ingen DHT eller peer-udveksling
 msgid  Progress
 msgstr Fremskridt
 
+msgid  Published
+msgstr Udgivet
+
 msgid  Queued
 msgstr I kø
 
@@ -764,6 +794,12 @@ msgstr Afslut Transfusion?
 msgid  Ratio
 msgstr Ratio
 
+msgid  Reading the feed...
+msgstr Læser feedet...
+
+msgid  Reading the feeds again
+msgstr Læser feeds igen
+
 msgid  Received
 msgstr Modtaget
 
@@ -772,6 +808,9 @@ msgstr Kontrollér
 
 msgid  Recheck (blood test)
 msgstr Kontrollér igen (blodprøve)
+
+msgid  Refresh
+msgstr Opdater
 
 msgid  Remove
 msgstr Fjern
@@ -792,6 +831,9 @@ msgstr Fjern med filer
 msgid  Removed the category {name}
 msgstr Fjernede kategorien {name}
 
+msgid  Removed the feed {name}
+msgstr Fjernede feedet {name}
+
 msgid  Removed {torrents}
 msgstr Fjernede {torrents}
 
@@ -809,6 +851,12 @@ msgstr Genoptog {torrents}
 
 msgid  Reverse the sort
 msgstr Vend sorteringen
+
+msgid  RSS Feeds
+msgstr RSS-feeds
+
+msgid  RSS feeds: read them and download from them
+msgstr RSS-feeds: læs dem og download fra dem
 
 msgid  Run
 msgstr Kør
@@ -989,6 +1037,9 @@ msgstr Tema: {name}
 
 msgid  There is a category {name} already
 msgstr Kategorien {name} findes allerede
+
+msgid  There is that feed already
+msgstr Det feed findes allerede
 
 msgid  This help
 msgstr Denne hjælp

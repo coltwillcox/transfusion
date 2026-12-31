@@ -16,6 +16,9 @@ msgstr ... és még {count}
 msgid  A category needs a name
 msgstr A kategóriának kell egy név
 
+msgid  A feed's address starts with http:// or https://
+msgstr A hírcsatorna címe http:// vagy https:// kezdetű
+
 msgid  A magnet link or info hash
 msgstr Egy magnet link vagy info hash
 
@@ -39,6 +42,9 @@ msgstr Torrent hozzáadása
 
 msgid  Add a torrent (or just paste a magnet)
 msgstr Torrent hozzáadása (vagy egy magnet beillesztése)
+
+msgid  Add feed
+msgstr Hírcsatorna hozzáadása
 
 msgid  Add on ice (paused)
 msgstr Hozzáadás jégre (szüneteltetve)
@@ -323,6 +329,12 @@ msgstr Minden nap
 msgid  F2  a  paste
 msgstr F2  a  beillesztés
 
+msgid  Feed address
+msgstr Hírcsatorna címe
+
+msgid  Feeds
+msgstr Hírcsatornák
+
 msgid  Fetching metadata
 msgstr Metaadatok lekérése
 
@@ -433,6 +445,9 @@ msgstr IP-szűrő
 
 msgid  IP Filter
 msgstr IP-szűrő
+
+msgid  Items
+msgstr Elemek
 
 msgid  Key hints
 msgstr Billentyűtippek
@@ -551,6 +566,9 @@ msgstr Következő mező
 msgid  Next: {award} at {bytes} donated
 msgstr Következő: {award} {bytes} adománynál
 
+msgid  No feeds yet
+msgstr Még nincs hírcsatorna
+
 msgid  No folders or .torrent files here
 msgstr Itt nincs mappa és .torrent fájl
 
@@ -599,6 +617,9 @@ msgstr Nem keresett
 msgid  Not loaded
 msgstr Nincs betöltve
 
+msgid  Not read: {why}
+msgstr Nem olvasható: {why}
+
 msgid  Not saved: fix or remove
 msgstr Nincs mentve: javítsa vagy törölje
 
@@ -616,6 +637,9 @@ msgstr Semmi
 
 msgid  Nothing here
 msgstr Itt nincs semmi
+
+msgid  Nothing in this feed yet
+msgstr Ebben a hírcsatornában még nincs semmi
 
 msgid  Nothing selected
 msgstr Nincs kijelölés
@@ -725,6 +749,9 @@ msgstr POST
 msgid  Preallocate files
 msgstr Hely előre lefoglalása
 
+msgid  Press a to add a feed's address
+msgstr Nyomja meg az a gombot egy hírcsatorna címének hozzáadásához
+
 msgid  Press Del to enter Setup, any other key to skip
 msgstr Del: Setup, bármely más billentyű: kihagyás
 
@@ -746,6 +773,9 @@ msgstr Privát: csak a saját trackerei, se DHT, se partnercsere
 msgid  Progress
 msgstr Folyamat
 
+msgid  Published
+msgstr Közzétéve
+
 msgid  Queued
 msgstr Sorban
 
@@ -764,6 +794,12 @@ msgstr Kilépsz a Transfusionből?
 msgid  Ratio
 msgstr Arány
 
+msgid  Reading the feed...
+msgstr Hírcsatorna olvasása...
+
+msgid  Reading the feeds again
+msgstr Hírcsatornák újraolvasása
+
 msgid  Received
 msgstr Kapott
 
@@ -772,6 +808,9 @@ msgstr Ellenőrzés
 
 msgid  Recheck (blood test)
 msgstr Újraellenőrzés (vérvizsgálat)
+
+msgid  Refresh
+msgstr Frissítés
 
 msgid  Remove
 msgstr Eltávolítás
@@ -792,6 +831,9 @@ msgstr Eltávolítás a fájlokkal
 msgid  Removed the category {name}
 msgstr A(z) {name} kategória eltávolítva
 
+msgid  Removed the feed {name}
+msgstr {name} hírcsatorna eltávolítva
+
 msgid  Removed {torrents}
 msgstr Eltávolítva: {torrents}
 
@@ -809,6 +851,12 @@ msgstr Folytatva: {torrents}
 
 msgid  Reverse the sort
 msgstr Rendezés megfordítása
+
+msgid  RSS Feeds
+msgstr RSS-hírcsatornák
+
+msgid  RSS feeds: read them and download from them
+msgstr RSS-hírcsatornák: olvasás és letöltés belőlük
 
 msgid  Run
 msgstr Futtatás
@@ -989,6 +1037,9 @@ msgstr Téma: {name}
 
 msgid  There is a category {name} already
 msgstr Már van {name} kategória
+
+msgid  There is that feed already
+msgstr Ez a hírcsatorna már megvan
 
 msgid  This help
 msgstr Ez a súgó

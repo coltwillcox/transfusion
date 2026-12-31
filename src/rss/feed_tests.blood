@@ -1,0 +1,67 @@
+namespace transfusion.rss
+
+test "RSS 2.0: enclosures, magnets, CDATA, entities and sizes" {
+    let f = parse("<?xml version=\"1.0\"?>
+<rss version=\"2.0\" xmlns:torrent=\"http://xmlns.ezrss.it/0.1/\"><channel>
+  <title>Linux ISOs &amp; more</title>
+  <link>https://example.org/</link>
+  <item>
+    <title><![CDATA[Debian 13.2 <amd64>]]></title>
+    <link>https://example.org/page/1</link>
+    <guid isPermaLink=\"false\">deb-13.2</guid>
+    <pubDate>Mon, 28 Dec 2026 10:00:00 GMT</pubDate>
+    <enclosure url=\"https://example.org/get?id=1&amp;k=2\" length=\"790626304\" type=\"application/x-bittorrent\"/>
+  </item>
+  <item>
+    <title>Fedora &#8211; 43 &#x2013; Workstation</title>
+    <torrent:magnetURI><![CDATA[magnet:?xt=urn:btih:abc&dn=fedora]]></torrent:magnetURI>
+    <torrent:contentLength>2254857830</torrent:contentLength>
+    <link>https://example.org/page/2</link>
+  </item>
+  <item><title>No link at all</title></item>
+  <item><title>Only a link</title><link>https://example.org/files/arch.torrent</link></item>
+</channel></rss>")?
+    assert f.title == "Linux ISOs & more"
+    assert f.items.len() == 3
+    let a = f.items[0]
+    assert a.title == "Debian 13.2 <amd64>" && a.url == "https://example.org/get?id=1&k=2" && a.guid == "deb-13.2"
+    assert a.size == 790626304 && a.date == "Mon, 28 Dec 2026 10:00:00 GMT"
+    let b = f.items[1]
+    assert b.title == "Fedora \u{2013} 43 \u{2013} Workstation" && b.url == "magnet:?xt=urn:btih:abc&dn=fedora" && b.size == 2254857830
+    // No guid: its link tells it apart.
+    assert b.guid == b.url
+    assert f.items[2].url == "https://example.org/files/arch.torrent"
+}
+
+test "Atom and RSS 1.0, and what is not a feed" {
+    let f = parse("<feed xmlns=\"http://www.w3.org/2005/Atom\"><title type=\"text\">Atom &lt;feed&gt;</title>
+  <entry><title>One</title><id>urn:1</id><updated>2026-12-30T08:00:00Z</updated>
+    <link rel=\"alternate\" href=\"https://example.org/1\"/>
+    <link rel=\"enclosure\" type=\"application/x-bittorrent\" href=\"https://example.org/1.torrent\" length=\"5\"/></entry>
+  <entry><title>Two</title><link href='https://example.org/2.torrent'/></entry>
+</feed>")?
+    assert f.title == "Atom <feed>" && f.items.len() == 2
+    assert f.items[0].url == "https://example.org/1.torrent" && f.items[0].guid == "urn:1" && f.items[0].date == "2026-12-30T08:00:00Z"
+    assert f.items[1].url == "https://example.org/2.torrent"
+    let rdf = parse("<rdf:RDF><channel><title>Old</title></channel><item><title>x</title><link>magnet:?xt=urn:btih:1</link></item></rdf:RDF>")?
+    assert rdf.title == "Old" && rdf.items.len() == 1 && rdf.items[0].url == "magnet:?xt=urn:btih:1"
+    let not = try { let _ = parse("<html><body>Not found</body></html>")?; "" } catch { RssError { msg } => msg }
+    assert not == "not an RSS or Atom feed"
+    // A tag that only starts the same is not the one asked for.
+    let near = parse("<rss><channel><item><titles>no</titles><title>yes</title><linkage>no</linkage><link>magnet:?x</link></item></channel></rss>")?
+    assert near.items[0].title == "yes" && near.items[0].url == "magnet:?x"
+}
+
+test "entities: named, numeric, and ones left as written" {
+    assert decode("a &amp; b &lt;c&gt; &quot;d&quot; &apos;e&apos;") == "a & b <c> \"d\" 'e'"
+    assert decode("&#233;t&#xE9;") == "\u{e9}t\u{e9}"
+    assert decode("AT&T &nbsp; &#0; &#xD800; &") == "AT&T &nbsp; &#0; &#xD800; &"
+    assert text_of("  <b>bold</b> text ") == "bold text"
+}
+
+test "published dates, shorter" {
+    assert short_date("Mon, 28 Dec 2026 10:00:00 GMT") == "28 Dec 2026 10:00"
+    assert short_date(" 2026-12-30T08:00:00Z ") == "2026-12-30 08:00"
+    assert short_date("yesterday") == "yesterday"
+    assert short_date("Mon, 28 Dec 2026") == "28 Dec 2026"
+}

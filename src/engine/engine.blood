@@ -35,6 +35,9 @@ pub const RETRY_NS: u64 = 120_000_000_000
 /// comes, then every half hour, running or not.
 pub const SCRAPE_FIRST_NS: u64 = 10_000_000_000
 pub const SCRAPE_NS: u64 = 1_800_000_000_000
+/// RSS feeds are read again every half hour; one that failed, sooner.
+pub const FEED_NS: u64 = 1_800_000_000_000
+pub const FEED_RETRY_NS: u64 = 300_000_000_000
 
 /// An announce for a worker to make.
 pub struct Job {
@@ -53,6 +56,8 @@ pub struct Job {
     pub making: transfusion.meta.Making = transfusion.meta.Making {},
     /// A scrape of the tracker at `url` for `req.info_hash`.
     pub scrape: bool = false,
+    /// A read of the RSS feed at `url`.
+    pub feed: bool = false,
     /// A web seed's piece: `url` is the seed's, `spans` what to fetch.
     pub seed: bool = false,
     pub piece: u64 = 0,
@@ -72,6 +77,9 @@ pub struct Answer {
     /// A scrape's answer: the counts, unless `error` says why not.
     pub scrape: bool = false,
     pub counts: transfusion.tracker.Scrape = transfusion.tracker.Scrape {},
+    /// An RSS feed's read: the feed, unless `error` says why not.
+    pub feed: bool = false,
+    pub got: transfusion.rss.Feed = transfusion.rss.Feed {},
     /// A web seed's piece, and its bytes; `lasting` when the server said
     /// the file is not there or not for us.
     pub seed: bool = false,
@@ -89,6 +97,15 @@ pub fn worker(jobs: std.sync.Channel<Job>, answers: std.sync.Channel<Answer>)
         let event = job.req.event
         if job.seed {
             let _ = answers.send(fetch_seed_piece(job))
+            continue
+        }
+        if job.feed {
+            let a = try {
+                Answer { torrent: 0, url: job.url.clone(), event, resp: transfusion.tracker.Response {}, error: "", feed: true, got: fetch_feed(job.url)? }
+            } catch {
+                transfusion.rss.RssError { msg } => Answer { torrent: 0, url: job.url.clone(), event, resp: transfusion.tracker.Response {}, error: msg, feed: true },
+            }
+            let _ = answers.send(a)
             continue
         }
         if job.scrape {
@@ -133,6 +150,20 @@ pub fn worker(jobs: std.sync.Channel<Job>, answers: std.sync.Channel<Answer>)
         }
         let _ = answers.send(a)
     }
+}
+
+/// The RSS feed at `url`, fetched and read.
+pub fn fetch_feed(url: str) -> transfusion.rss.Feed needs { http.Client } fails { transfusion.rss.RssError } {
+    let lower = std.text.ascii_lower_str(url)
+    if !lower.starts_with("http://") && !lower.starts_with("https://") { fail transfusion.rss.RssError { msg: "a feed's address starts with http:// or https://" } }
+    let req = http.ClientRequest.get(url)
+        .with_timeout(http.ClientTimeout { connect_ms: 10_000, total_ms: 30_000 })
+        .with_max_response_bytes(4 << 20)
+    let resp = http.Client.execute(req) catch {
+        e => fail transfusion.rss.RssError { msg: transfusion.tracker.unreachable_text(e.describe()) },
+    }
+    if resp.status != 200 { fail transfusion.rss.RssError { msg: "HTTP ${resp.status}" } }
+    transfusion.rss.parse(std.text.from_utf8_lossy(resp.body))?
 }
 
 /// A web seed's piece, as `job` asks for it.
@@ -292,6 +323,17 @@ pub const DHT_FETCHING_NS: u64 = 300_000_000_000
 pub const DHT_SEEDING_NS: u64 = 1_800_000_000_000
 /// How often the DHT's nodes are written down.
 pub const DHT_SAVE_NS: u64 = 120_000_000_000
+
+/// An RSS feed: what it said last, and when to read it again.
+pub struct FeedState {
+    pub url: str,
+    pub title: str = "",
+    pub items: Vec<transfusion.rss.Item> = [],
+    pub error: str = "",
+    /// When to read it next (0: at once), and a read under way.
+    pub next_ns: u64 = 0,
+    pub busy: bool = false,
+}
 
 pub struct Tracker {
     pub url: str,
@@ -517,6 +559,8 @@ pub struct Engine {
     pub encrypt: bool = true,
     pub allow_plain: bool = true,
     pub queueing: transfusion.model.Queueing = transfusion.model.Queueing {},
+    /// The RSS feeds, as last read, and when each is read next.
+    pub feeds: Vec<FeedState> = [],
     /// Give a torrent's files their full size once it is checked.
     pub preallocate: bool = false,
     pub schedule: transfusion.model.Schedule = transfusion.model.Schedule {},
@@ -1196,6 +1240,8 @@ pub fn Engine.apply(mut e: Engine, cmd: transfusion.model.Command, jobs: std.syn
         .SetIpFilter { on, path } => e.set_ip_filter(on, path),
         .SetQueueing(q) => e.queueing = q,
         .SetPreallocate(on) => e.preallocate = on,
+        .SetFeeds(urls) => e.set_feeds(urls),
+        .RefreshFeeds => for k in 0..e.feeds.len() { e.feeds[k].next_ns = 0 },
         .SetSchedule(s) => {
             e.schedule = s
             e.sched_inside = .None
@@ -1421,6 +1467,10 @@ priv fn Engine.take_answers(mut e: Engine, answers: std.sync.Channel<Answer>, jo
             e.scrape_answer(a, now)
             continue
         }
+        if a.feed {
+            e.feed_answer(a, now)
+            continue
+        }
         if a.torrent == 0 && a.url == PORTMAP {
             e.port_mapped = .Some(a.error == "")
             e.port_note = a.resp.warning.clone()
@@ -1601,6 +1651,50 @@ pub fn Engine.scrape_answer(mut e: Engine, a: Answer, now: u64) {
     }
 }
 
+/// The RSS feeds from now on: those kept keep what they said; new ones are
+/// read at once.
+pub fn Engine.set_feeds(mut e: Engine, urls: Vec<str>) {
+    let next: Vec<FeedState> = []
+    for u in urls {
+        let url = std.text.trim(u)
+        if url == "" { continue }
+        let known = false
+        for f in next { if f.url == url { known = true } }
+        if known { continue }
+        let kept: Option<FeedState> = .None
+        for f in e.feeds { if f.url == url { kept = .Some(f.clone()) } }
+        next.push(kept ?? FeedState { url })
+    }
+    e.feeds = next
+}
+
+/// Read the feeds that are due, on the workers.
+pub fn Engine.feeds_due(mut e: Engine, jobs: std.sync.Channel<Job>, now: u64) {
+    for k in 0..e.feeds.len() {
+        if e.feeds[k].busy || now < e.feeds[k].next_ns { continue }
+        let _ = jobs.send(Job { torrent: 0, url: e.feeds[k].url.clone(), req: transfusion.tracker.Request { info_hash: [0u8; 20], peer_id: e.peer_id, port: 0u16, left: 0 }, feed: true })
+        e.feeds[k].busy = true
+    }
+}
+
+/// A feed was read: its items, or why not (the last items stay).
+pub fn Engine.feed_answer(mut e: Engine, a: Answer, now: u64) {
+    for k in 0..e.feeds.len() {
+        if e.feeds[k].url != a.url { continue }
+        e.feeds[k].busy = false
+        if a.error != "" {
+            e.feeds[k].error = a.error.clone()
+            e.feeds[k].next_ns = now + FEED_RETRY_NS
+            return
+        }
+        e.feeds[k].error = ""
+        e.feeds[k].title = a.got.title.clone()
+        e.feeds[k].items = a.got.items.clone()
+        e.feeds[k].next_ns = now + FEED_NS
+        return
+    }
+}
+
 /// Is any torrent moving data or checking? The loop waits less then.
 pub fn Engine.busy(e: Engine) -> bool {
     if e.seed_jobs > 0 { return true }
@@ -1658,6 +1752,7 @@ pub fn Engine.tick(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync
     let wait = if running == 0 { 0 } else { 8_000_000 / running }
     let (down_share, up_share) = e.allowances(running)
     let scrape_now = std.sys.Clock.now()
+    e.feeds_due(jobs, scrape_now)
     for k in 0..e.items.len() {
         if e.items[k].error != "" { continue }
         e.scrape_due(k, jobs, scrape_now)
@@ -2150,5 +2245,7 @@ pub fn Engine.snapshot(e: Engine) -> transfusion.model.Snapshot {
     if e.watch is .Some((id, tab)) {
         if e.find(id) is .Some(k) { detail = .Some(e.detail(e.items[k], tab)) }
     }
-    transfusion.model.Snapshot { rows, totals, detail }
+    let feeds: Vec<transfusion.model.FeedRow> = []
+    for f in e.feeds { feeds.push(transfusion.model.FeedRow { url: f.url.clone(), title: f.title.clone(), items: f.items.clone(), error: f.error.clone(), updating: f.busy }) }
+    transfusion.model.Snapshot { rows, totals, detail, feeds }
 }

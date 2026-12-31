@@ -16,6 +16,9 @@ msgstr ... ve {count} tane daha
 msgid  A category needs a name
 msgstr Kategorinin bir adı olmalı
 
+msgid  A feed's address starts with http:// or https://
+msgstr Bir beslemenin adresi http:// veya https:// ile başlar
+
 msgid  A magnet link or info hash
 msgstr Magnet bağlantısı veya bilgi karması
 
@@ -39,6 +42,9 @@ msgstr Torrent ekle
 
 msgid  Add a torrent (or just paste a magnet)
 msgstr Torrent ekle (ya da bir magnet yapıştır)
+
+msgid  Add feed
+msgstr Besleme ekle
 
 msgid  Add on ice (paused)
 msgstr Buzda ekle (duraklatılmış)
@@ -323,6 +329,12 @@ msgstr Her gün
 msgid  F2  a  paste
 msgstr F2  a  yapıştır
 
+msgid  Feed address
+msgstr Besleme adresi
+
+msgid  Feeds
+msgstr Beslemeler
+
 msgid  Fetching metadata
 msgstr Üst veri alınıyor
 
@@ -433,6 +445,9 @@ msgstr IP filtresi
 
 msgid  IP Filter
 msgstr IP Filtresi
+
+msgid  Items
+msgstr Öğeler
 
 msgid  Key hints
 msgstr Tuş ipuçları
@@ -551,6 +566,9 @@ msgstr Sonraki alan
 msgid  Next: {award} at {bytes} donated
 msgstr Sonraki: {bytes} bağışta {award}
 
+msgid  No feeds yet
+msgstr Henüz besleme yok
+
 msgid  No folders or .torrent files here
 msgstr Burada klasör ya da .torrent dosyası yok
 
@@ -599,6 +617,9 @@ msgstr Bağlanılmadı
 msgid  Not loaded
 msgstr Yüklenmedi
 
+msgid  Not read: {why}
+msgstr Okunamadı: {why}
+
 msgid  Not saved: fix or remove
 msgstr Kaydedilmedi: düzeltin veya kaldırın
 
@@ -616,6 +637,9 @@ msgstr Hiçbir şey
 
 msgid  Nothing here
 msgstr Burada bir şey yok
+
+msgid  Nothing in this feed yet
+msgstr Bu beslemede henüz bir şey yok
 
 msgid  Nothing selected
 msgstr Hiçbir şey seçilmedi
@@ -725,6 +749,9 @@ msgstr POST
 msgid  Preallocate files
 msgstr Dosyalara önceden yer ayır
 
+msgid  Press a to add a feed's address
+msgstr Besleme adresi eklemek için a tuşuna basın
+
 msgid  Press Del to enter Setup, any other key to skip
 msgstr Kurulum için Del, geçmek için başka bir tuş
 
@@ -746,6 +773,9 @@ msgstr Özel: yalnızca kendi izleyicileri, DHT ya da eş değişimi yok
 msgid  Progress
 msgstr İlerleme
 
+msgid  Published
+msgstr Yayınlanma
+
 msgid  Queued
 msgstr Kuyrukta
 
@@ -764,6 +794,12 @@ msgstr Transfusion'dan çıkılsın mı?
 msgid  Ratio
 msgstr Oran
 
+msgid  Reading the feed...
+msgstr Besleme okunuyor...
+
+msgid  Reading the feeds again
+msgstr Beslemeler yeniden okunuyor
+
 msgid  Received
 msgstr Alınan
 
@@ -772,6 +808,9 @@ msgstr Denetle
 
 msgid  Recheck (blood test)
 msgstr Yeniden denetle (kan testi)
+
+msgid  Refresh
+msgstr Yenile
 
 msgid  Remove
 msgstr Kaldır
@@ -792,6 +831,9 @@ msgstr Dosyalarla kaldır
 msgid  Removed the category {name}
 msgstr {name} kategorisi kaldırıldı
 
+msgid  Removed the feed {name}
+msgstr {name} beslemesi kaldırıldı
+
 msgid  Removed {torrents}
 msgstr Kaldırıldı: {torrents}
 
@@ -809,6 +851,12 @@ msgstr Sürdürüldü: {torrents}
 
 msgid  Reverse the sort
 msgstr Sıralamayı ters çevir
+
+msgid  RSS Feeds
+msgstr RSS Beslemeleri
+
+msgid  RSS feeds: read them and download from them
+msgstr RSS beslemeleri: okuyun ve onlardan indirin
 
 msgid  Run
 msgstr Çalıştır
@@ -989,6 +1037,9 @@ msgstr Tema: {name}
 
 msgid  There is a category {name} already
 msgstr {name} kategorisi zaten var
+
+msgid  There is that feed already
+msgstr Bu besleme zaten var
 
 msgid  This help
 msgstr Bu yardım

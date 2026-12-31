@@ -1587,3 +1587,42 @@ test "what a phone sends opens the Add dialog, for Enter here" {
     let s = screen(mut r, 150, 42)
     assert s.contains("No network address a phone could reach") && !s.contains("▀")
 }
+
+test "R: add a feed, see its items, download one, remove it; kept in the settings" {
+    let r = transfusion.Runner.new()
+    press(mut r, ["R"])
+    // With no feeds, it opens on the address field.
+    assert r.app.dialog == .Rss && r.app.rss_adding
+    assert screen(mut r, 150, 42).contains("No feeds yet")
+    press(mut r, ["f", "t", "p", "\r"])
+    assert r.app.feeds.len() == 0 && r.app.notice == "A feed's address starts with http:// or https://"
+    press(mut r, ["\x15"])
+    let _ = r.handle(.Paste("https://releases.example.org/rss"))
+    press(mut r, ["\r"])
+    assert r.app.feeds == ["https://releases.example.org/rss"] && !r.app.rss_adding
+    assert r.app.settings().feeds == r.app.feeds
+    let s = screen(mut r, 150, 42)
+    assert s.contains("releases.example.org: new rel") && s.contains("Published") && s.contains(r.app.rss_row().items[0].title)
+    // The same one again is refused.
+    press(mut r, ["a"])
+    let _ = r.handle(.Paste("https://releases.example.org/rss"))
+    press(mut r, ["\r"])
+    assert r.app.feeds.len() == 1 && r.app.notice == "There is that feed already"
+    press(mut r, ["\x1b"])
+    // Enter goes to the items, Down picks the second, Enter opens Add with it.
+    press(mut r, ["\r", "j"])
+    assert r.app.rss_focus == 1 && r.app.rss_item == 1
+    let want = r.app.rss_row().items[1].url.clone()
+    press(mut r, ["\r"])
+    assert r.app.dialog == .Add && r.app.add_source == want
+    // A feed that fails says why.
+    press(mut r, ["\x1b", "R", "a"])
+    let _ = r.handle(.Paste("https://gone.example.org/rss"))
+    press(mut r, ["\r"])
+    assert screen(mut r, 150, 42).contains("Not read: HTTP 404")
+    // Del removes the chosen feed.
+    press(mut r, ["\x1b[3~"])
+    assert r.app.feeds == ["https://releases.example.org/rss"] && r.app.rss_feed == 0
+    press(mut r, ["\x1b"])
+    assert r.app.dialog == .None
+}

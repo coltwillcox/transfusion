@@ -11,7 +11,7 @@ pub enum Focus { Sidebar, List, Details }
 pub enum Section { Status, Category, Tag, Tracker }
 
 @derive(Copy, Eq)
-pub enum DialogKind { None, Add, Remove, Help, Limits, Palette, Options, Columns, Donor, Automation, Browse, Quit, TorrentLimits, Create, IpFilter, Tags, EditCategory, Intake }
+pub enum DialogKind { None, Add, Remove, Help, Limits, Palette, Options, Columns, Donor, Automation, Browse, Quit, TorrentLimits, Create, IpFilter, Tags, EditCategory, Intake, Rss }
 
 /// Status filters. As in qBittorrent they overlap: Full bag counts every
 /// complete torrent, so it includes Donating.
@@ -106,6 +106,19 @@ pub struct App {
     pub intake_error: str = "",
     pub intake_qr: Option<transfusion.net.Qr> = .None,
     pub intake_left_ms: u64 = 0,
+    /// RSS: the feeds' addresses (kept in config.toml), which list has
+    /// focus (0 feeds, 1 items), the chosen feed and item, the items'
+    /// scroll, and a feed's address being typed.
+    pub feeds: Vec<str> = [],
+    pub rss_focus: u64 = 0,
+    pub rss_feed: u64 = 0,
+    pub rss_item: u64 = 0,
+    pub rss_offset: u64 = 0,
+    pub rss_adding: bool = false,
+    pub rss_input: str = "",
+    pub rss_area: batatui.Rect = batatui.Rect {},
+    pub rss_feeds_area: batatui.Rect = batatui.Rect {},
+    pub rss_items_area: batatui.Rect = batatui.Rect {},
     pub post_ms: u64 = 0,
     /// The IP block list's path ("" for none) and whether it is used.
     pub ip_filter: str = "",
@@ -698,6 +711,7 @@ pub fn App.key(mut app: App, raw: str) -> batatui.Action {
         .Tags => { app.tags_key(k); return .Redraw }
         .EditCategory => { app.edit_category_key(k); return .Redraw }
         .Intake => { app.intake_key(k); return .Redraw }
+        .Rss => { app.rss_key(k); return .Redraw }
         .Automation => { app.automation_key(k); return .Redraw }
         .Browse => { app.browse_key(k); return .Redraw }
         // q or F10 again, y or Enter quits; anything else stays.
@@ -745,6 +759,7 @@ pub fn App.key(mut app: App, raw: str) -> batatui.Action {
         "F1" | "?" => app.dialog = .Help,
         "F2" | "a" => app.open_add(""),
         "A-Q" => app.open_intake(),
+        "R" => app.open_rss(),
         "F3" | "C-O" => app.open_browse(false),
         "C-N" => { app.dialog = .Create }
         "F4" | "p" => app.act("pause"),
@@ -1597,7 +1612,7 @@ pub struct PaletteItem {
 }
 
 /// Label, the key shown, and the key replayed.
-pub const PALETTE_COMMANDS: [str; 93] = [
+pub const PALETTE_COMMANDS: [str; 96] = [
     "Add a torrent", "F2", "F2",
     "Open a .torrent file from a folder", "F3", "F3",
     "Create a torrent from a file or folder", "Ctrl+N", "C-N",
@@ -1619,6 +1634,7 @@ pub const PALETTE_COMMANDS: [str; 93] = [
     "Category and tags of the selected torrents", "e", "e",
     "Automation: move when done, watch folder, command", "F7", "F7",
     "Phone link: send a torrent from a phone", "Alt+Shift+Q", "A-Q",
+    "RSS feeds: read them and download from them", "R", "R",
     "Options", "F11", "F11",
     "Columns", "v", "v",
     "Donor card: lifetime totals, awards, high scores", "b", "b",
@@ -1993,6 +2009,8 @@ pub fn App.paste(mut app: App, text: str) -> batatui.Action {
         if app.filter_field == 0 { app.filter_input.push(t) }
     } else if app.dialog == .Create {
         if make_input(app.make_field) is .Some(i) { app.make_inputs[i].push(t) }
+    } else if app.dialog == .Rss {
+        app.rss_paste(t)
     } else if app.dialog == .Palette {
         app.palette_query.push(t)
         app.palette_cursor = 0
@@ -2012,6 +2030,7 @@ pub fn App.mouse(mut app: App, button: u64, x: u64, y: u64, released: bool) -> b
     if app.dialog == .Options { return app.options_mouse(button, x, y) }
     if app.dialog == .Browse { return app.browse_mouse(button, x, y) }
     if app.dialog == .Columns { return app.columns_mouse(button, x, y) }
+    if app.dialog == .Rss { return app.rss_mouse(button, x, y) }
     if app.dialog != .None {
         if app.dialog == .Help { app.dialog = .None; return .Redraw }
         return .Continue

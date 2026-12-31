@@ -55,6 +55,8 @@ pub struct Settings {
     pub watch_folder: str = "",
     /// Give a torrent's files their full size before their pieces come.
     pub preallocate: bool = false,
+    /// RSS feeds to read, by URL.
+    pub feeds: Vec<str> = [],
     /// In the order made; names are unique.
     pub categories: Vec<Category> = [],
 }
@@ -174,6 +176,22 @@ pub fn decode(text: str) -> Loaded {
             if read_bool_in(q, "downloads", "preallocate", mut out.problems) is .Some(v) { out.settings.preallocate = v }
         } else {
             out.problems.push("downloads must be a table")
+        }
+    }
+    if doc.get("rss") is .Some(q) {
+        if q is .Table { .. } {
+            match q.get("feeds") {
+                .Some(.Array { items }) => {
+                    let ok = true
+                    let urls: Vec<str> = []
+                    for x in items { match x { .Str { v } => urls.push(v.clone()), _ => ok = false } }
+                    if ok { out.settings.feeds = urls } else { out.problems.push("rss.feeds must be a list of addresses") }
+                },
+                .Some(_) => out.problems.push("rss.feeds must be a list of addresses"),
+                .None => {},
+            }
+        } else {
+            out.problems.push("rss must be a table")
         }
     }
     if doc.get("categories") is .Some(q) {
@@ -362,6 +380,9 @@ pub fn encode(s: Settings) -> str {
     out.push("# Give a torrent's files their full size once it is checked, before\n")
     out.push("# their pieces come: the space is taken at once, and on Linux reserved.\n")
     out.push("preallocate = ${s.preallocate}\n\n")
+    out.push("[rss]\n")
+    out.push("# The RSS feeds R lists, by address; each is read every half hour.\n")
+    out.push("feeds = ${quote_list(s.feeds)}\n\n")
     out.push("[automation]\n")
     out.push("# F7. Where a finished download moves; \"\" leaves it where it is.\n")
     out.push("move_done_to = ${quote(s.move_done_to)}\n")

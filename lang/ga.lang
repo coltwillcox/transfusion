@@ -16,6 +16,9 @@ msgstr ... agus {count} eile
 msgid  A category needs a name
 msgstr Tá ainm de dhíth ar chatagóir
 
+msgid  A feed's address starts with http:// or https://
+msgstr Tosaíonn seoladh fotha le http:// nó https://
+
 msgid  A magnet link or info hash
 msgstr Nasc magnet nó info hash
 
@@ -39,6 +42,9 @@ msgstr Cuir torrent leis
 
 msgid  Add a torrent (or just paste a magnet)
 msgstr Cuir torrent leis (nó greamaigh maighnéad)
+
+msgid  Add feed
+msgstr Cuir fotha leis
 
 msgid  Add on ice (paused)
 msgstr Cuir leis ar oighear (ar sos)
@@ -326,6 +332,12 @@ msgstr Gach lá
 msgid  F2  a  paste
 msgstr F2  a  greamaigh
 
+msgid  Feed address
+msgstr Seoladh an fhotha
+
+msgid  Feeds
+msgstr Fothaí
+
 msgid  Fetching metadata
 msgstr Meiteashonraí á bhfáil
 
@@ -436,6 +448,9 @@ msgstr Scagaire IP
 
 msgid  IP Filter
 msgstr Scagaire IP
+
+msgid  Items
+msgstr Míreanna
 
 msgid  Key hints
 msgstr Leideanna eochrach
@@ -554,6 +569,9 @@ msgstr An chéad réimse eile
 msgid  Next: {award} at {bytes} donated
 msgstr Ar aghaidh: {award} ag {bytes} deonaithe
 
+msgid  No feeds yet
+msgstr Gan fothaí fós
+
 msgid  No folders or .torrent files here
 msgstr Níl fillteán ná comhad .torrent anseo
 
@@ -602,6 +620,9 @@ msgstr Gan teagmháil
 msgid  Not loaded
 msgstr Gan lódáil
 
+msgid  Not read: {why}
+msgstr Gan léamh: {why}
+
 msgid  Not saved: fix or remove
 msgstr Gan sábháil: ceartaigh nó bain
 
@@ -619,6 +640,9 @@ msgstr Faic
 
 msgid  Nothing here
 msgstr Níl aon rud anseo
+
+msgid  Nothing in this feed yet
+msgstr Níl aon rud san fhotha seo fós
 
 msgid  Nothing selected
 msgstr Faic roghnaithe
@@ -728,6 +752,9 @@ msgstr POST
 msgid  Preallocate files
 msgstr Réamhleithdháil comhaid
 
+msgid  Press a to add a feed's address
+msgstr Brúigh a chun seoladh fotha a chur leis
+
 msgid  Press Del to enter Setup, any other key to skip
 msgstr Del le dul isteach i Setup, eochair eile le scipeáil
 
@@ -749,6 +776,9 @@ msgstr Príobháideach: a rianairí féin amháin, gan DHT ná malartú piaraí
 msgid  Progress
 msgstr Dul chun cinn
 
+msgid  Published
+msgstr Foilsithe
+
 msgid  Queued
 msgstr Sa scuaine
 
@@ -767,6 +797,12 @@ msgstr Scoir de Transfusion?
 msgid  Ratio
 msgstr Cóimh.
 
+msgid  Reading the feed...
+msgstr Ag léamh an fhotha...
+
+msgid  Reading the feeds again
+msgstr Ag léamh na bhfothaí arís
+
 msgid  Received
 msgstr Faighte
 
@@ -775,6 +811,9 @@ msgstr Seiceáil
 
 msgid  Recheck (blood test)
 msgstr Athsheiceáil (tástáil fola)
+
+msgid  Refresh
+msgstr Athnuaigh
 
 msgid  Remove
 msgstr Bain
@@ -798,6 +837,9 @@ msgstr Bain leis na comhaid
 msgid  Removed the category {name}
 msgstr Baineadh an chatagóir {name}
 
+msgid  Removed the feed {name}
+msgstr Baineadh an fotha {name}
+
 msgid  Removed {torrents}
 msgstr Bainte: {torrents}
 
@@ -815,6 +857,12 @@ msgstr Ar aghaidh arís: {torrents}
 
 msgid  Reverse the sort
 msgstr Aisiompaigh an tsórtáil
+
+msgid  RSS Feeds
+msgstr Fothaí RSS
+
+msgid  RSS feeds: read them and download from them
+msgstr Fothaí RSS: léigh iad agus íoslódáil uathu
 
 msgid  Run
 msgstr Rith
@@ -995,6 +1043,9 @@ msgstr Téama: {name}
 
 msgid  There is a category {name} already
 msgstr Tá catagóir {name} ann cheana
+
+msgid  There is that feed already
+msgstr Tá an fotha sin ann cheana
 
 msgid  This help
 msgstr An chabhair seo

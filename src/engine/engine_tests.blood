@@ -1372,3 +1372,62 @@ test "scrapes: asked shortly after a torrent comes, paused or not, then each hal
     }
     }
 }
+
+test "RSS feeds: read when given, again each half hour, sooner after a failure" {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc } {
+        let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
+        defer std.sync.Channel.release(move jobs)
+        let e = engine()
+        e.set_feeds(["https://a.example/rss", " ", "https://b.example/rss", "https://a.example/rss"])
+        assert e.feeds.len() == 2 && e.feeds[1].url == "https://b.example/rss"
+        let boot: u64 = 1_000_000_000
+        e.feeds_due(jobs, boot)
+        let out: Vec<Job> = []
+        let _ = jobs.drain(mut out)
+        assert out.len() == 2 && out[0].feed && out[0].url == "https://a.example/rss"
+        // One read at a time.
+        e.feeds_due(jobs, boot + 1)
+        assert jobs.len() == 0
+        let item = transfusion.rss.Item { title: "Sintel", url: "magnet:?xt=urn:btih:1", guid: "1" }
+        e.feed_answer(Answer { torrent: 0, url: "https://a.example/rss", event: .Regular, resp: transfusion.tracker.Response {}, error: "", feed: true, got: transfusion.rss.Feed { title: "A", items: [item] } }, boot + 2)
+        e.feed_answer(Answer { torrent: 0, url: "https://b.example/rss", event: .Regular, resp: transfusion.tracker.Response {}, error: "HTTP 404", feed: true }, boot + 2)
+        let s = e.snapshot()
+        assert s.feeds.len() == 2 && s.feeds[0].title == "A" && s.feeds[0].items.len() == 1 && !s.feeds[0].updating
+        assert s.feeds[1].error == "HTTP 404" && s.feeds[1].items.len() == 0
+        // The failed one is tried again after five minutes, the other after thirty.
+        e.feeds_due(jobs, boot + 2 + FEED_RETRY_NS)
+        out = []
+        let _ = jobs.drain(mut out)
+        assert out.len() == 1 && out[0].url == "https://b.example/rss"
+        e.feeds_due(jobs, boot + 2 + FEED_NS)
+        out = []
+        let _ = jobs.drain(mut out)
+        assert out.len() == 1 && out[0].url == "https://a.example/rss"
+        // A failure keeps what the feed said before.
+        e.feed_answer(Answer { torrent: 0, url: "https://a.example/rss", event: .Regular, resp: transfusion.tracker.Response {}, error: "timed out", feed: true }, boot + 3 + FEED_NS)
+        assert e.feeds[0].items.len() == 1 && e.feeds[0].error == "timed out"
+        // A list without b drops it; a kept feed keeps its items; refresh asks again.
+        e.set_feeds(["https://a.example/rss"])
+        assert e.feeds.len() == 1 && e.feeds[0].items.len() == 1
+        e.apply(.RefreshFeeds, jobs)
+        e.feed_answer(Answer { torrent: 0, url: "https://a.example/rss", event: .Regular, resp: transfusion.tracker.Response {}, error: "", feed: true, got: transfusion.rss.Feed { title: "A" } }, boot + 4 + FEED_NS)
+        e.apply(.RefreshFeeds, jobs)
+        e.feeds_due(jobs, boot + 5 + FEED_NS)
+        assert jobs.len() == 1
+    }
+}
+
+test "a feed fetched over a stubbed client" {
+    provide { http.Client.Stub(.empty()) } {
+        http.ClientStubCtrl.on_get("/rss", 200, "<rss><channel><title>T</title><item><title>X</title><link>magnet:?xt=urn:btih:1</link></item></channel></rss>")
+        let f = fetch_feed("https://f.example/rss")?
+        assert f.title == "T" && f.items.len() == 1
+        http.ClientStubCtrl.on_get("/gone", 404, "nope")
+        let gone = try { let _ = fetch_feed("https://f.example/gone")?; "" } catch { transfusion.rss.RssError { msg } => msg }
+        assert gone == "HTTP 404"
+        let page = try { let _ = fetch_feed("https://f.example/page")?; "" } catch { transfusion.rss.RssError { msg } => msg }
+        assert page != ""
+        let ftp = try { let _ = fetch_feed("ftp://f.example/rss")?; "" } catch { transfusion.rss.RssError { msg } => msg }
+        assert ftp == "a feed's address starts with http:// or https://"
+    }
+}

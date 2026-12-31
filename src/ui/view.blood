@@ -139,6 +139,7 @@ pub fn App.draw(mut app: App, mut f: batatui.Frame) {
         .Tags => app.draw_tags(mut f, area),
         .EditCategory => app.draw_edit_category(mut f, area),
         .Intake => app.draw_intake(mut f, area),
+        .Rss => app.draw_rss(mut f, area),
         .Quit => app.draw_quit(mut f, area),
         .Help => app.draw_help(mut f, area),
         .Limits => app.draw_limits(mut f, area),
@@ -836,7 +837,7 @@ pub fn App.draw_remove(app: App, mut f: batatui.Frame, area: batatui.Rect) {
     f.render_widget(app.keys_line(["Enter", "Remove", "Tab", "Toggle files", "Esc", "Cancel"]), inner.row(inner.h - 1))
 }
 
-pub const HELP_KEYS: [str; 60] = [
+pub const HELP_KEYS: [str; 62] = [
     "Ctrl+P", "Commands: every action, filter, tab and sort",
     "F2  a  paste", "Add a torrent (or just paste a magnet)",
     "F3  Ctrl+O", "Open a .torrent file from a folder",
@@ -851,6 +852,7 @@ pub const HELP_KEYS: [str; 60] = [
     "Tab  Shift+Tab", "Switch between filters, transfers and details",
     "Ctrl+S  /", "Find by name; Enter keeps it, Esc clears",
     "F7", "Automation: move when done, watch folder, command",
+    "R", "RSS feeds: read them and download from them",
     "F9", "Speed limits (normal and alternative)",
     "L", "Speed limits for the selected torrents",
     "e  right-click category", "Category and tags; on a category: edit it",
@@ -1238,5 +1240,6 @@ pub fn App.draw_help(app: App, mut f: batatui.Frame, area: batatui.Rect) {
         if k >= inner.h { break }
         f.render_widget(batatui.rich([batatui.span(pad_right(app.t(HELP_KEYS[2 * k]), keys + 2), bold(app.p.accent)), batatui.plain(app.t(HELP_KEYS[2 * k + 1]))]), inner.row(k))
     }
-    if inner.h > n + 1 { f.render_widget(app.muted_line("Any key closes this"), inner.row(inner.h - 1)) }
+    // A blank line above it when there is room.
+    if inner.h > n { f.render_widget(app.muted_line("Any key closes this"), inner.row(inner.h - 1)) }
 }

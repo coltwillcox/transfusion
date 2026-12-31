@@ -16,6 +16,9 @@ msgstr ... e altri {count}
 msgid  A category needs a name
 msgstr Una categoria ha bisogno di un nome
 
+msgid  A feed's address starts with http:// or https://
+msgstr L'indirizzo di un feed inizia con http:// o https://
+
 msgid  A magnet link or info hash
 msgstr Un link magnet o un info hash
 
@@ -39,6 +42,9 @@ msgstr Aggiungi un torrent
 
 msgid  Add a torrent (or just paste a magnet)
 msgstr Aggiungi un torrent (o incolla un magnet)
+
+msgid  Add feed
+msgstr Aggiungi feed
 
 msgid  Add on ice (paused)
 msgstr Aggiungi in ghiaccio (in pausa)
@@ -323,6 +329,12 @@ msgstr Ogni giorno
 msgid  F2  a  paste
 msgstr F2  a  incolla
 
+msgid  Feed address
+msgstr Indirizzo del feed
+
+msgid  Feeds
+msgstr Feed
+
 msgid  Fetching metadata
 msgstr Recupero metadati
 
@@ -433,6 +445,9 @@ msgstr Filtro IP
 
 msgid  IP Filter
 msgstr Filtro IP
+
+msgid  Items
+msgstr Elementi
 
 msgid  Key hints
 msgstr Suggerimenti
@@ -551,6 +566,9 @@ msgstr Campo successivo
 msgid  Next: {award} at {bytes} donated
 msgstr Prossimo: {award} a {bytes} donati
 
+msgid  No feeds yet
+msgstr Ancora nessun feed
+
 msgid  No folders or .torrent files here
 msgstr Nessuna cartella né file .torrent qui
 
@@ -599,6 +617,9 @@ msgstr Non contattato
 msgid  Not loaded
 msgstr Non caricato
 
+msgid  Not read: {why}
+msgstr Non letto: {why}
+
 msgid  Not saved: fix or remove
 msgstr Non salvato: correggi o rimuovi
 
@@ -616,6 +637,9 @@ msgstr Niente
 
 msgid  Nothing here
 msgstr Qui non c'è niente
+
+msgid  Nothing in this feed yet
+msgstr Ancora niente in questo feed
 
 msgid  Nothing selected
 msgstr Niente selezionato
@@ -725,6 +749,9 @@ msgstr POST
 msgid  Preallocate files
 msgstr Prealloca i file
 
+msgid  Press a to add a feed's address
+msgstr Premi a per aggiungere l'indirizzo di un feed
+
 msgid  Press Del to enter Setup, any other key to skip
 msgstr Del per il Setup, un altro tasto per saltare
 
@@ -746,6 +773,9 @@ msgstr Privato: solo i suoi tracker, niente DHT né scambio di peer
 msgid  Progress
 msgstr Avanzamento
 
+msgid  Published
+msgstr Pubblicato
+
 msgid  Queued
 msgstr In coda
 
@@ -764,6 +794,12 @@ msgstr Uscire da Transfusion?
 msgid  Ratio
 msgstr Rapp.
 
+msgid  Reading the feed...
+msgstr Lettura del feed...
+
+msgid  Reading the feeds again
+msgstr Rilettura dei feed
+
 msgid  Received
 msgstr Ricevuto
 
@@ -772,6 +808,9 @@ msgstr Verifica
 
 msgid  Recheck (blood test)
 msgstr Verifica di nuovo (analisi)
+
+msgid  Refresh
+msgstr Aggiorna
 
 msgid  Remove
 msgstr Rimuovi
@@ -792,6 +831,9 @@ msgstr Rimuovi con i file
 msgid  Removed the category {name}
 msgstr Categoria {name} rimossa
 
+msgid  Removed the feed {name}
+msgstr Feed {name} rimosso
+
 msgid  Removed {torrents}
 msgstr Rimosso: {torrents}
 
@@ -809,6 +851,12 @@ msgstr Ripreso: {torrents}
 
 msgid  Reverse the sort
 msgstr Inverti l'ordinamento
+
+msgid  RSS Feeds
+msgstr Feed RSS
+
+msgid  RSS feeds: read them and download from them
+msgstr Feed RSS: leggili e scarica da essi
 
 msgid  Run
 msgstr Esegui
@@ -989,6 +1037,9 @@ msgstr Tema: {name}
 
 msgid  There is a category {name} already
 msgstr La categoria {name} esiste già
+
+msgid  There is that feed already
+msgstr Quel feed c'è già
 
 msgid  This help
 msgstr Questo aiuto

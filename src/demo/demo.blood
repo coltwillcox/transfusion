@@ -55,6 +55,8 @@ pub struct Demo {
     making_size: u64 = 0,
     notice: str = "",
     notices: u64 = 0,
+    /// The RSS feeds asked for: each gets pretend items.
+    feeds: Vec<str> = [],
     notice_ok: bool = false,
     /// A pretend IP filter: on or not, and when it was turned on.
     filter_on: bool = false,
@@ -243,6 +245,8 @@ pub fn Demo.apply(mut d: Demo, cmd: transfusion.model.Command) {
         },
         .SetQueueing(_) => {},
         .SetPreallocate(_) => {},
+        .SetFeeds(urls) => d.feeds = urls.clone(),
+        .RefreshFeeds => {},
         .SetSchedule(_) => {},
         .SetAutomation(_) => {},
         .SetIpFilter { on, path } => {
@@ -555,6 +559,32 @@ pub fn Demo.detail(d: Demo, t: Fake, tab: transfusion.model.Tab) -> transfusion.
     out
 }
 
+/// What the demo pretends the feed at `url` says: open films and Linux
+/// releases, as magnets with made-up info-hashes; an address with "gone"
+/// in it fails.
+pub const DEMO_FEED_ITEMS: [str; 8] = [
+    "Debian 13.3 netinst (amd64)", "Fedora 43 Workstation Live", "Ubuntu 26.04.1 Desktop", "Arch Linux 2027.01.01",
+    "Sintel (2010) 4K", "Cosmos Laundromat (2015) 1080p", "Spring (2019) 1080p", "Elephants Dream (2006) 1080p",
+]
+
+priv fn demo_feed(url: str, at: u64) -> transfusion.model.FeedRow {
+    if url.contains("gone") { return transfusion.model.FeedRow { url: url.clone(), error: "HTTP 404" } }
+    let host = transfusion.net.parse_url(url) ?? transfusion.net.Url { scheme: "", host: url.clone(), port: 0u16, path: "" }
+    let items: Vec<transfusion.rss.Item> = []
+    // A different few, in a different order, for each feed.
+    let seed = transfusion.demo.mix(url.len() + host.host.len() * 31)
+    for k in 0..6u64 {
+        let n = (seed + k * 3) % DEMO_FEED_ITEMS.len()
+        let hash = transfusion.meta.hex(std.crypto.sha1(std.bytes.of_str("$url $n")))
+        let name = DEMO_FEED_ITEMS[n].clone()
+        items.push(transfusion.rss.Item {
+            title: name.clone(), url: "magnet:?xt=urn:btih:$hash&dn=${name.replace(" ", "+")}", guid: hash.clone(),
+            date: "Thu, ${31 - k} Dec 2026 ${if (9 + k * 2) % 24 < 10 { "0" } else { "" }}${(9 + k * 2) % 24}:00:00 GMT", size: (700 + (seed >> (k * 4)) % 3900) * MIB,
+        })
+    }
+    transfusion.model.FeedRow { url: url.clone(), title: "${host.host}: new releases", items, updating: at % 30000 < 600 }
+}
+
 pub fn Demo.snapshot(d: Demo) -> transfusion.model.Snapshot {
     let rows: Vec<transfusion.model.Row> = []
     let totals = transfusion.model.Totals {
@@ -578,7 +608,9 @@ pub fn Demo.snapshot(d: Demo) -> transfusion.model.Snapshot {
     if d.watch is .Some(w) {
         if d.find(w.0) is .Some(i) { detail = .Some(d.detail(d.torrents[i], w.1)) }
     }
-    transfusion.model.Snapshot { rows, totals, detail }
+    let feeds: Vec<transfusion.model.FeedRow> = []
+    for u in d.feeds { feeds.push(demo_feed(u, d.clock_ms)) }
+    transfusion.model.Snapshot { rows, totals, detail, feeds }
 }
 
 // ---------------------------------------------------------------- folders

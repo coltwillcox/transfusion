@@ -1,0 +1,272 @@
+namespace transfusion.rss
+
+// RSS 2.0, RSS 1.0 and Atom feeds, read leniently: what a torrent site's
+// feed needs, not a full XML parser (std has none). Each item gives a
+// title and the link to fetch: a magnet, a .torrent URL from an enclosure,
+// or the item's own link.
+
+/// The most items kept from one feed.
+pub const MAX_ITEMS: u64 = 200
+
+pub struct Item {
+    pub title: str = "",
+    /// A magnet link or a .torrent URL: what the Add dialog takes.
+    pub url: str = "",
+    /// What tells this item from the others over time: its guid or id, else
+    /// its link.
+    pub guid: str = "",
+    /// When it was published, as the feed writes it.
+    pub date: str = "",
+    /// Its size in bytes, if the feed says.
+    pub size: u64 = 0,
+}
+
+pub struct Feed {
+    pub title: str = "",
+    pub items: Vec<Item> = [],
+}
+
+pub struct RssError { pub msg: str }
+
+/// The feed in `text`.
+pub fn parse(text: str) -> Feed fails { RssError } {
+    let is_feed = has_tag(text, "rss") || has_tag(text, "feed") || has_tag(text, "rdf:RDF") || has_tag(text, "channel")
+    if !is_feed { fail RssError { msg: "not an RSS or Atom feed" } }
+    let out = Feed {}
+    let items = blocks(text, "item")
+    let atom = items.len() == 0
+    if atom { items = blocks(text, "entry") }
+    // The feed's own title: the first one before any item.
+    let first = std.text.find_sub_in(text, 0, text.len(), if atom { "<entry" } else { "<item" }) ?? text.len()
+    if inner(text[0..first], "title") is .Some(t) { out.title = text_of(t) }
+    for b in items {
+        if out.items.len() >= MAX_ITEMS { break }
+        let it = item_of(b)
+        if it.url != "" { out.items.push(it) }
+    }
+    out
+}
+
+priv fn item_of(b: str) -> Item {
+    let it = Item {}
+    if inner(b, "title") is .Some(t) { it.title = text_of(t) }
+    it.url = link_of(b)
+    for tag in ["guid", "id"] {
+        if it.guid == "" { if inner(b, tag) is .Some(g) { it.guid = text_of(g) } }
+    }
+    if it.guid == "" { it.guid = it.url.clone() }
+    for tag in ["pubDate", "published", "updated", "dc:date"] {
+        if it.date == "" { if inner(b, tag) is .Some(d) { it.date = text_of(d) } }
+    }
+    let size = attr(b, "enclosure", "length") ?? ""
+    for tag in ["torrent:contentLength", "contentLength", "size"] {
+        if size == "" { if inner(b, tag) is .Some(s) { size = text_of(s) } }
+    }
+    it.size = std.text.parse_u64(std.text.trim(size)) ?? 0
+    it
+}
+
+/// The best link in item `b`: a magnet, then a .torrent enclosure, then
+/// any link at all.
+priv fn link_of(b: str) -> str {
+    for tag in ["torrent:magnetURI", "magnetURI"] {
+        if inner(b, tag) is .Some(m) {
+            let v = text_of(m)
+            if v != "" { return v }
+        }
+    }
+    if attr(b, "enclosure", "url") is .Some(u) { return decode(u) }
+    // Atom: a link marked as the enclosure first, then any link.
+    let links = start_tags(b, "link")
+    for l in links { if attr_in(l, "rel") == .Some("enclosure") { if attr_in(l, "href") is .Some(h) { return decode(h) } } }
+    // RSS: <link>…</link>; Atom: <link href="…"/>.
+    if inner(b, "link") is .Some(t) {
+        let v = text_of(t)
+        if v != "" { return v }
+    }
+    for l in links { if attr_in(l, "href") is .Some(h) { return decode(h) } }
+    // Some feeds keep the magnet in the guid.
+    if inner(b, "guid") is .Some(g) {
+        let v = text_of(g)
+        if v.starts_with("magnet:") { return v }
+    }
+    ""
+}
+
+/// A published date, shorter: RFC 822 "Mon, 28 Dec 2026 10:00:00 GMT"
+/// as "28 Dec 2026 10:00", ISO "2026-12-30T08:00:00Z" as
+/// "2026-12-30 08:00"; anything else as it is.
+pub fn short_date(d: str) -> str {
+    let s = std.text.trim(d)
+    if s.len() >= 16 && s.byte(4) == 0x2d && s.byte(10) == 0x54 { return "${s[0..10]} ${s[11..16]}" }
+    let comma = std.text.find_sub_in(s, 0, s.len(), ", ") ?? return s.clone()
+    let rest = s[comma + 2..s.len()].clone()
+    // "28 Dec 2026 10:00:00 GMT": keep through the minutes.
+    let colon = std.text.find_sub_in(rest, 0, rest.len(), ":") ?? return rest
+    if colon + 3 <= rest.len() { return rest[0..colon + 3].clone() }
+    rest
+}
+
+// ---------------------------------------------------------------- scanning
+
+/// Where `<tag` starts as a whole tag name in `s`, from `from`.
+priv fn tag_at(s: str, from: u64, tag: str) -> Option<u64> {
+    let at = from
+    loop {
+        let i = std.text.find_sub_in(s, at, s.len(), "<$tag") ?? return .None
+        let after = i + 1 + tag.len()
+        if after >= s.len() { return .None }
+        let c = s.byte(after)
+        if c == 0x3e || c == 0x2f || c == 0x20 || c == 0x09 || c == 0x0a || c == 0x0d { return .Some(i) }
+        at = after
+    }
+}
+
+priv fn has_tag(s: str, tag: str) -> bool { tag_at(s, 0, tag) is .Some(_) }
+
+/// The insides of every `<tag …>…</tag>` in `s`, in order.
+priv fn blocks(s: str, tag: str) -> Vec<str> {
+    let out: Vec<str> = []
+    let at: u64 = 0
+    loop {
+        let i = tag_at(s, at, tag) ?? return out
+        let open_end = std.text.find_sub_in(s, i, s.len(), ">") ?? return out
+        let close = std.text.find_sub_in(s, open_end, s.len(), "</$tag>") ?? return out
+        out.push(s[open_end + 1..close].clone())
+        at = close + tag.len() + 3
+    }
+}
+
+/// The inside of the first `<tag …>…</tag>` in `s`; "" for `<tag/>`.
+priv fn inner(s: str, tag: str) -> Option<str> {
+    let i = tag_at(s, 0, tag) ?? return .None
+    let open_end = std.text.find_sub_in(s, i, s.len(), ">") ?? return .None
+    if open_end > 0 && s.byte(open_end - 1) == 0x2f { return .Some("") }
+    // CDATA may hold "</": skip over it to find the close.
+    let from = open_end + 1
+    if s[from..s.len()].starts_with("<![CDATA[") {
+        let cend = std.text.find_sub_in(s, from, s.len(), "]]>") ?? return .None
+        from = cend + 3
+    }
+    let close = std.text.find_sub_in(s, from, s.len(), "</$tag>") ?? return .None
+    .Some(s[open_end + 1..close].clone())
+}
+
+/// Every start tag `<tag …>` in `s`, as written (attributes and all).
+priv fn start_tags(s: str, tag: str) -> Vec<str> {
+    let out: Vec<str> = []
+    let at: u64 = 0
+    loop {
+        let i = tag_at(s, at, tag) ?? return out
+        let end = std.text.find_sub_in(s, i, s.len(), ">") ?? return out
+        out.push(s[i..end + 1].clone())
+        at = end + 1
+    }
+}
+
+/// Attribute `name` of the first `<tag …>` in `s`, still escaped.
+priv fn attr(s: str, tag: str, name: str) -> Option<str> {
+    let tags = start_tags(s, tag)
+    if tags.len() == 0 { return .None }
+    attr_in(tags[0], name)
+}
+
+/// Attribute `name` in the start tag `t`, in double or single quotes.
+priv fn attr_in(t: str, name: str) -> Option<str> {
+    let at: u64 = 0
+    loop {
+        let i = std.text.find_sub_in(t, at, t.len(), "$name=") ?? return .None
+        // A whole attribute name: after a space, not inside another name.
+        let whole = i > 0 && (t.byte(i - 1) == 0x20 || t.byte(i - 1) == 0x09 || t.byte(i - 1) == 0x0a || t.byte(i - 1) == 0x0d)
+        let q = i + name.len() + 1
+        if whole && q < t.len() && (t.byte(q) == 0x22 || t.byte(q) == 0x27) {
+            let quote = if t.byte(q) == 0x22 { "\"" } else { "'" }
+            let end = std.text.find_sub_in(t, q + 1, t.len(), quote) ?? return .None
+            return .Some(t[q + 1..end].clone())
+        }
+        at = i + name.len() + 1
+    }
+}
+
+// ---------------------------------------------------------------- text
+
+/// An element's text: CDATA as it is, else with entities decoded; tags
+/// inside dropped; trimmed.
+pub fn text_of(raw: str) -> str {
+    let t = std.text.trim(raw)
+    if t.starts_with("<![CDATA[") && t.ends_with("]]>") { return std.text.trim(t[9..t.len() - 3]) }
+    std.text.trim(decode(strip_tags(t)))
+}
+
+priv fn strip_tags(s: str) -> str {
+    let out = ""
+    let at: u64 = 0
+    loop {
+        let i = std.text.find_sub_in(s, at, s.len(), "<") ?? {
+            out.push(s[at..s.len()])
+            return out
+        }
+        out.push(s[at..i])
+        let end = std.text.find_sub_in(s, i, s.len(), ">") ?? return out
+        at = end + 1
+    }
+}
+
+/// XML's five named entities and numeric ones; anything else as written.
+pub fn decode(s: str) -> str {
+    let out = ""
+    let at: u64 = 0
+    loop {
+        let i = std.text.find_sub_in(s, at, s.len(), "&") ?? {
+            out.push(s[at..s.len()])
+            return out
+        }
+        out.push(s[at..i])
+        let semi = std.text.find_sub_in(s, i, std.num.min(s.len(), i + 12), ";") ?? {
+            out.push("&")
+            at = i + 1
+            continue
+        }
+        let name = s[i + 1..semi].clone()
+        let done = true
+        match name {
+            "amp" => out.push("&"),
+            "lt" => out.push("<"),
+            "gt" => out.push(">"),
+            "quot" => out.push("\""),
+            "apos" => out.push("'"),
+            _ => {
+                let code: Option<u64> = if name.starts_with("#x") || name.starts_with("#X") {
+                    digits_of(name[2..name.len()], 16)
+                } else if name.starts_with("#") {
+                    digits_of(name[1..name.len()], 10)
+                } else {
+                    .None
+                }
+                match code {
+                    .Some(v) => {
+                        let c: Option<std.text.Char> = if v > 0 && v < 1114112 { std.text.Char.check(v.to_u32()) } else { .None }
+                        match c {
+                            .Some(ch) => std.text.push_char(mut out, ch),
+                            .None => done = false,
+                        }
+                    },
+                    .None => done = false,
+                }
+            },
+        }
+        if done { at = semi + 1 } else { out.push("&"); at = i + 1 }
+    }
+}
+
+/// A number in base 10 or 16, of at most seven digits.
+priv fn digits_of(s: str, base: u64) -> Option<u64> {
+    if s.len() == 0 || s.len() > 7 { return .None }
+    let v: u64 = 0
+    for i in 0..s.len() {
+        let c = s.byte(i).to_u64()
+        let d = if c >= 0x30 && c <= 0x39 { c - 0x30 } else if base == 16 && c >= 0x61 && c <= 0x66 { c - 0x57 } else if base == 16 && c >= 0x41 && c <= 0x46 { c - 0x37 } else { return .None }
+        v = v * base + d
+    }
+    .Some(v)
+}
