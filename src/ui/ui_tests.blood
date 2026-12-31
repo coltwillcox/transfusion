@@ -1058,17 +1058,16 @@ test "the interface in Serbian, chosen in Options and kept in the settings" {
     assert r.app.l.code == "sr-cyrl"
 }
 
-test "progress shows as blood bags, or as plain bars when Options says so" {
+test "progress shows as plain bars, or as blood bags when Options says so" {
     let r = transfusion.Runner.new()
-    assert r.app.blood_bags
-    let bags = screen(mut r, 140, 36)
-    // The selected row (archlinux, the first) gets a bag too.
-    assert bags.contains("╾▕") && line_with(bags, "archlinux").contains("╾▕")
-    r.app.change_option(2, 1)
     assert !r.app.blood_bags && r.app.option_value(2) == "Plain bars"
     let bars = screen(mut r, 140, 36)
     assert !bars.contains("▕") && !bars.contains("╾")
-    assert !r.app.settings().blood_bags
+    r.app.change_option(2, 1)
+    assert r.app.blood_bags && r.app.option_value(2) == "Blood bags" && r.app.settings().blood_bags
+    let bags = screen(mut r, 140, 36)
+    // The selected row (archlinux, the first) gets a bag too.
+    assert bags.contains("╾▕") && line_with(bags, "archlinux").contains("╾▕")
 }
 
 /// The first line of `screen` holding `part`; "" when none does.
@@ -2200,12 +2199,12 @@ test "F11 marks changed rows, shows the default, and r or R twice puts them back
     press(mut r, ["\x1b[23~"])
     let s = screen(mut r, 150, 42)
     assert !r.app.options_changed() && !s.contains("●") && !s.contains("Reset")
-    // Plain bars: the row is marked, its default shown, r offered.
+    // Blood bags: the row is marked, its default shown, r offered.
     r.app.change_option(2, 1)
     r.app.options_cursor = 2
     let t = screen(mut r, 150, 42)
     assert r.app.option_changed(2) && !r.app.option_changed(3)
-    assert t.contains("●Progress") && t.contains("Default: Blood bags") && t.contains("r Reset") && t.contains("R Reset all")
+    assert t.contains("●Progress") && t.contains("Default: Plain bars") && t.contains("r Reset") && t.contains("R Reset all")
     // On a default row: R still offered, r not, no default line.
     r.app.change_option(QUEUE_ROW + 1, 1)
     press(mut r, ["\x1b[B"])
@@ -2213,7 +2212,7 @@ test "F11 marks changed rows, shows the default, and r or R twice puts them back
     assert !u.contains("r Reset ") && u.contains("R Reset all") && !u.contains("Default:")
     // r on a default row does nothing; on a changed one resets it.
     press(mut r, ["r", "\x1b[A", "r"])
-    assert r.app.blood_bags && !r.app.option_changed(2) && r.app.option_changed(QUEUE_ROW + 1)
+    assert !r.app.blood_bags && !r.app.option_changed(2) && r.app.option_changed(QUEUE_ROW + 1)
     // The theme, and its default shown by name.
     r.app.change_option(0, 1)
     r.app.options_cursor = 0

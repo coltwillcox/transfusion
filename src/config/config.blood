@@ -15,7 +15,7 @@ pub struct Settings {
     /// Keep the terminal's own background instead of the theme's.
     pub terminal_background: bool = false,
     /// Progress as blood bags; plain bars when false.
-    pub blood_bags: bool = true,
+    pub blood_bags: bool = false,
     pub key_hints: bool = true,
     /// The toolbar: "on" (with labels), "icons" or "off".
     pub toolbar: str = "on",

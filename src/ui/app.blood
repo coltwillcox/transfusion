@@ -88,7 +88,7 @@ pub struct App {
     pub theme: u64 = DEFAULT_THEME,
     pub paint_bg: bool = true,
     /// Progress as blood bags (a gradient in a bag with a tube) or plain bars.
-    pub blood_bags: bool = true,
+    pub blood_bags: bool = false,
     pub show_hints: bool = true,
     pub confirm_remove: bool = true,
     /// Torrents' files get their full size once checked (the engine's).

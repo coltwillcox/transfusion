@@ -126,11 +126,11 @@ test "the language setting round-trips, and an unknown one is reported" {
 }
 
 test "the progress style round-trips, and an unknown one is reported" {
-    assert decode(encode(Settings { blood_bags: false })).settings.blood_bags == false
-    assert decode(encode(Settings {})).settings.blood_bags
-    assert encode(Settings {}).contains("progress = \"bag\"\n")
+    assert decode(encode(Settings { blood_bags: true })).settings.blood_bags
+    assert !decode(encode(Settings {})).settings.blood_bags
+    assert encode(Settings {}).contains("progress = \"bar\"\n")
     let l = decode("[ui]\nprogress = \"donut\"\n")
-    assert l.settings.blood_bags && l.problems == ["ui.progress must be \"bag\" or \"bar\""]
+    assert !l.settings.blood_bags && l.problems == ["ui.progress must be \"bag\" or \"bar\""]
 }
 
 test "the automation settings round-trip, and a wrong one is reported" {
