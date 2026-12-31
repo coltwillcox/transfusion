@@ -8,6 +8,8 @@ All notable changes to Transfusion will be documented in this file.
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-31
+
 ### ✨ Added
 - 🔗 **`transfusion register`** - makes Transfusion what opens magnet links and .torrent files, so clicking one in a browser starts it (in a terminal) or hands the link to the one running; `unregister` undoes it. On Linux a desktop entry made the default with `xdg-mime`, and its lines taken back out of `mimeapps.list` on undo; on Windows keys under `HKEY_CURRENT_USER`. macOS hands links only to an app, which Transfusion is not yet, so there it says so. The release build checks both on Linux and Windows
 - 📨 **Links go to the Transfusion already running** - `transfusion LINK` while one runs hands the link (or a .torrent file, its path made whole) to it, which opens it in the Add dialog once its main screen is free and rings the terminal's bell; over 127.0.0.1 with a random token in `transfusion.port`, readable by its user alone. The demo runs on the real client's loop now, so it takes them too. The release build checks it on Linux, macOS and Windows
@@ -228,7 +230,8 @@ Released again, with no changes to the program.
 - 📄 **`transfusion info`** describes a .torrent file, and **`transfusion check`** hashes its data on every core and says what is there
 - 📦 **Release binaries** for Linux, macOS and Windows, built when a tag is pushed
 
-[Unreleased]: https://github.com/coltwillcox/transfusion/compare/v0.10.0...HEAD
+[Unreleased]: https://github.com/coltwillcox/transfusion/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/coltwillcox/transfusion/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/coltwillcox/transfusion/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/coltwillcox/transfusion/compare/v0.8.4...v0.9.0
 [0.8.4]: https://github.com/coltwillcox/transfusion/compare/v0.8.3...v0.8.4
