@@ -2428,3 +2428,29 @@ test "hover on a sidebar filter lights it without choosing it; a click still cho
     let _ = r.handle(.Mouse { button: 0, x: sa.x + 2, y: sa.y + k, released: false })
     assert r.app.side_cursor == k && r.app.status_filter != filter
 }
+
+test "Add's Save to can be browsed for; the source and the rest are kept; ^O elsewhere still opens a .torrent" {
+    let r = transfusion.Runner.new()
+    press(mut r, ["\x1b[12~"])
+    let _ = r.handle(.Paste("magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567"))
+    press(mut r, ["\t", "\t"])
+    assert r.app.dialog == .Add && r.app.add_field == 2
+    for c in ["/", "h", "o", "m", "e", "/", "a", "d", "a", "/", "D", "o", "w", "n", "l", "o", "a", "d", "s"] { press(mut r, [c.clone()]) }
+    press(mut r, ["\x0f"])
+    // From the folder typed (the real browser climbs to the nearest there
+    // is; the demo's made-up one does not).
+    assert r.app.dialog == .Browse && r.app.pick_dir && r.app.pick_save && r.app.browse.dir == "/home/ada/Downloads"
+    assert screen(mut r, 150, 42).contains("Choose a Folder")
+    for i in 0..r.app.browse_view().len() { if r.app.browse.entries[r.app.browse_view()[i]].name == "isos" { r.app.browse_cursor = i } }
+    press(mut r, ["\r", " "])
+    assert r.app.dialog == .Add && r.app.add_path == "/home/ada/Downloads/isos" && r.app.add_field == 2
+    assert r.app.add_source.starts_with("magnet:?xt=urn:btih:0123")
+    // Esc goes back to Add without a change.
+    press(mut r, ["\x0f", "\x1b"])
+    assert r.app.dialog == .Add && r.app.add_path == "/home/ada/Downloads/isos"
+    // On the source, ^O opens a .torrent file, as before.
+    press(mut r, ["\t", "\t"])
+    assert r.app.add_field == 0
+    press(mut r, ["\x0f"])
+    assert r.app.dialog == .Browse && !r.app.pick_dir && !r.app.pick_save && r.app.browse_from_add
+}

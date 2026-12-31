@@ -261,6 +261,8 @@ pub struct App {
     /// Picking a folder for the Automation field being edited: only folders
     /// show, and Space chooses one.
     pub pick_dir: bool = false,
+    /// With `pick_dir`: the folder is for the Add dialog's Save to instead.
+    pub pick_save: bool = false,
     /// The IP Filter dialog: the path typed, whether to use it, the field.
     pub filter_input: str = "",
     pub filter_use: bool = true,
@@ -907,7 +909,11 @@ pub fn App.add_key(mut app: App, k: str) {
         "BackTab" => app.add_field = (app.add_field + 3) % 4,
         "Down" => if app.add_field == 1 { app.set_add_category(app.next_category(app.add_category, 1)) },
         "Up" => if app.add_field == 1 { app.set_add_category(app.next_category(app.add_category, -1)) },
-        "C-O" => app.open_browse(true),
+        // On Save to, a folder for it; elsewhere a .torrent file to add.
+        "C-O" => if app.add_field == 2 {
+            app.pick_folder(app.add_path.clone())
+            app.pick_save = true
+        } else { app.open_browse(true) },
         "Enter" => {
             let category = std.text.trim(app.add_category)
             if category != "" && !transfusion.config.has_category(app.categories, category) { app.keep_category(category, std.text.trim(app.add_path)) }
@@ -1155,6 +1161,7 @@ pub fn App.open_browse(mut app: App, from_add: bool) {
     app.browse_from_add = from_add
     app.browse_pick = false
     app.pick_dir = false
+    app.pick_save = false
     app.browse_filter = ""
     app.browse_marked = []
     app.browse_cursor = 0
@@ -1265,6 +1272,13 @@ pub fn App.pick_folder(mut app: App, typed: str) {
 /// IP filter with a list, or Automation with a folder.
 pub fn App.pick(mut app: App, path: str) {
     app.browse_pick = false
+    if app.pick_dir && app.pick_save {
+        app.pick_dir = false
+        app.pick_save = false
+        app.add_path = path.clone()
+        app.dialog = .Add
+        return
+    }
     if app.pick_dir {
         app.pick_dir = false
         app.auto_inputs[app.auto_field] = path.clone()
@@ -1363,7 +1377,7 @@ pub fn App.browse_key(mut app: App, k: str) {
         "Esc" => {
             // A wider filter keeps the cursor where it was.
             if app.browse_filter != "" { app.browse_filter = ""; app.browse_hold(held) }
-            else { app.dialog = if app.browse_from_add { .Add } else if app.pick_list { .IpFilter } else if app.pick_dir { .Automation } else if app.browse_pick { .Create } else { .None } }
+            else { app.dialog = if app.browse_from_add || app.pick_save { .Add } else if app.pick_list { .IpFilter } else if app.pick_dir { .Automation } else if app.browse_pick { .Create } else { .None } }
         }
         "Up" => app.browse_move(-1),
         "Down" => app.browse_move(1),

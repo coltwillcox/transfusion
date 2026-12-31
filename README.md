@@ -115,7 +115,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 - **File priorities** from the Content tab: skip, low, normal, high
 
 ### 💉 Dialogs
-- **Add** a magnet, info hash, .torrent file or a .torrent's http(s) URL (fetched on the worker tasks, up to 10 MiB; one that fails is an error row saying why) - or just paste a magnet or URL anywhere
+- **Add** a magnet, info hash, .torrent file or a .torrent's http(s) URL (fetched on the worker tasks, up to 10 MiB; one that fails is an error row saying why) - or just paste a magnet or URL anywhere; Ctrl+O on its Save to field browses for the folder
 - **Remove**, with or without the files
 - **Speed limits** (F9), normal and alternative, switched with `t`, and per torrent (`L`)
 - **Command palette** (Ctrl+P): every action, filter, tab, sort and theme, found by typing; the line under the pointer lights up
@@ -188,7 +188,7 @@ F1 lists them all inside Transfusion.
 | `F1` / `?` | Help |
 | `Ctrl+P` | Command palette |
 | `F2` / `a` / paste | Add a torrent |
-| `F3` / `Ctrl+O` | Open a .torrent file from a folder (also `Ctrl+O` in Add) |
+| `F3` / `Ctrl+O` | Open a .torrent file from a folder (also `Ctrl+O` in Add; on its Save to field, a folder for it) |
 | `Ctrl+N` | Create a torrent from a file or folder |
 | `Alt+Shift+Q` | Phone link: send a torrent from a phone |
 | `R` | RSS feeds: read them and download from them |
