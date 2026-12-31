@@ -781,7 +781,14 @@ pub fn App.key(mut app: App, raw: str) -> batatui.Action {
         "A-Q" => app.open_intake(),
         "R" => app.open_rss(),
         "rss-rules" => app.open_rules(),
-        "Menu" => if list { app.open_row_menu_here() },
+        "Menu" => if list { app.open_row_menu_here() } else if app.side_item() is .Some(it) {
+            let y = app.sidebar_area.y + batatui.sub(app.side_cursor, app.side_offset)
+            app.open_menu(app.t(it.label), app.side_menu(it), app.sidebar_area.x + 2, y + 1)
+        },
+        "pause-shown" => app.act_on_shown(false),
+        "resume-shown" => app.act_on_shown(true),
+        "untag" => app.untag(),
+        "cat-remove" => if app.side_category() is .Some(c) { app.edit_cat = c; app.remove_category() },
         "copy-name" => app.copy_out("name"),
         "copy-magnet" => app.copy_out("magnet"),
         "copy-hash" => app.copy_out("hash"),
@@ -2078,17 +2085,16 @@ pub fn App.mouse(mut app: App, button: u64, x: u64, y: u64, released: bool) -> b
         if app.sidebar_area.contains(x, y) { app.move_side(delta) } else { app.move_list(delta) }
         return .Redraw
     }
-    // A right click on a category in the sidebar edits it.
+    // A right click on a filter chooses it and opens its menu.
     if button == 2 && app.sidebar_area.contains(x, y) {
         let items = app.side_items()
         let i = y - app.sidebar_area.y + app.side_offset
-        if i < items.len() && items[i].section == .Category && items[i].value is .Some(c) && c != "" {
-            app.side_cursor = i
-            app.focus = .Sidebar
-            app.open_edit_category(c)
-            return .Redraw
-        }
-        return .Continue
+        if i >= items.len() || items[i].heading { return .Continue }
+        app.side_cursor = i
+        app.focus = .Sidebar
+        app.choose(items[i].clone())
+        app.open_menu(app.t(items[i].label), app.side_menu(items[i].clone()), x, y + 1)
+        return .Redraw
     }
     // A right click on the list's header picks columns, as in qBittorrent.
     if button == 2 && app.table_area.contains(x, y) && y == app.table_area.y { app.open_columns(); return .Redraw }

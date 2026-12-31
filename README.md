@@ -96,7 +96,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 
 ### 🗂️ The ward
 - **Sidebar filters** by status, category, tag and tracker, combined as in qBittorrent, with counts
-- **Categories and tags** (`e`): a category has a folder of its own, which the Add dialog fills in when one is chosen (↑↓, or typed new), and which a torrent's files can move to when it changes category; tags are free words, any number each, given and taken away across marked torrents. A category in the sidebar is renamed, given a folder or removed with `e` or a right-click; categories are kept in `config.toml`, a torrent's own in `session.txt`
+- **Categories and tags** (`e`): a category has a folder of its own, which the Add dialog fills in when one is chosen (↑↓, or typed new), and which a torrent's files can move to when it changes category; tags are free words, any number each, given and taken away across marked torrents. A category in the sidebar is renamed, given a folder or removed with `e` or its right-click menu; categories are kept in `config.toml`, a torrent's own in `session.txt`
 - **Transfer list** sorted by any column, by key or header click; columns drop as the window narrows, the name never
 - **Blood bag progress**: each torrent fills an IV bag in eighths of a cell; while it downloads, the blood runs dark to arterial red in Transfusion, magenta to cyan in the neon themes. F11 swaps them for plain bars
 - **Donor card** (`b`): everything given and taken since the first run, kept between runs; awards at 1, 10, 50, 100, 500 and 1024 GiB donated, as for blood donors, with a bag filling toward the next; the best speeds as arcade high scores
@@ -105,7 +105,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 - **RSS download rules** (e in the RSS dialog): a feed item whose title a rule takes is added by itself, once (remembered across runs in `rss-taken.txt`), with the rule's category, folder and start-paused box. Must contain and Must not contain are words in any case: spaces mean all of them, `|` means either side, and an empty Must contain takes everything. The dialog shows what each rule takes from the feeds now; at most ten items a read are added, and rules are kept as `[[rss.rules]]`
 - **Phone link** (Alt+Shift+Q): a QR code of a one-time address on the local network, where a phone's browser sends a magnet link or a .torrent file (up to 10 MiB) to the Add dialog, to be confirmed with Enter at the computer; nothing listens until asked, and it stops after one, after five minutes, or when the dialog closes
 - **Columns** shown, hidden and reordered with `v` or a right-click on the header
-- **Context menus**: a right-click on a transfer (or the Menu key, or Shift+F10) opens its menu: resume, pause, recheck, remove, category and tags, limits, sequential, first and last pieces and super seeding (ticked when on), its queue place, and copying its name, magnet link or info hash (OSC 52, so it works over SSH where the terminal allows it); each entry does what its key does. A marked row keeps the marks, so the menu acts on all of them
+- **Context menus**: a right-click on a transfer (or the Menu key, or Shift+F10) opens its menu: resume, pause, recheck, remove, category and tags, limits, sequential, first and last pieces and super seeding (ticked when on), its queue place, and copying its name, magnet link or info hash (OSC 52, so it works over SSH where the terminal allows it); each entry does what its key does. A marked row keeps the marks, so the menu acts on all of them. A right-click on a sidebar filter chooses it and offers to pause or resume everything it shows; a category's menu edits or removes it, a tag's takes it off its torrents
 - **Marks** with Space or Insert, so pause, resume, recheck and remove act on many at once; Ctrl+A marks all
 - **Find by name** with Ctrl+S or `/`
 
@@ -195,7 +195,7 @@ F1 lists them all inside Transfusion.
 | `F7` | Automation: move when done, watch folder, command |
 | `F9` / `t` | Speed limits / alternative limits on or off |
 | `L` / `l` | Speed limits of their own for the selected torrents |
-| `e` / `E` | Category and tags of the selected torrents; on a category in the sidebar (or a right-click on it), edit or remove it |
+| `e` / `E` | Category and tags of the selected torrents; on a category in the sidebar (or from its right-click menu), edit or remove it |
 | `F11` | Options |
 | `v` / `V` | Columns |
 | `Menu` / `Shift+F10` / right-click | The selected transfer's menu |

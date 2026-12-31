@@ -347,6 +347,9 @@ msgstr Rediger
 msgid  Edit Category
 msgstr Rediger kategori
 
+msgid  Edit the category
+msgstr Rediger kategorien
+
 msgid  Enabled
 msgstr Slået til
 
@@ -701,6 +704,9 @@ msgstr Intet i dette feed endnu
 msgid  Nothing selected
 msgstr Intet valgt
 
+msgid  Nothing shown
+msgstr Intet vises
+
 msgid  Off
 msgstr Fra
 
@@ -757,6 +763,9 @@ msgstr Pause
 
 msgid  Pause (on ice)
 msgstr Pause (på is)
+
+msgid  Pause all shown
+msgstr Sæt alle viste på pause
 
 msgid  Paused
 msgstr På pause
@@ -881,6 +890,9 @@ msgstr Fjern
 msgid  Remove (D or Shift+Del: with files)
 msgstr Fjern (D eller Shift+Del: med filer)
 
+msgid  Remove the category
+msgstr Fjern kategorien
+
 msgid  Remove this torrent from the list?
 msgstr[one]   Fjern denne torrent fra listen?
 msgstr[other] Fjern disse {count} torrents fra listen?
@@ -911,6 +923,9 @@ msgstr Nulstil
 
 msgid  Resume
 msgstr Genoptag
+
+msgid  Resume all shown
+msgstr Genoptag alle viste
 
 msgid  Resumed {torrents}
 msgstr Genoptog {torrents}
@@ -1089,6 +1104,9 @@ msgstr Mærke: {name}
 msgid  Tags
 msgstr Mærker
 
+msgid  Take the tag off its torrents
+msgstr Fjern mærket fra dets torrents
+
 msgid  Terminal's own
 msgstr Terminalens egen
 
@@ -1142,6 +1160,9 @@ msgstr Filer til/fra
 
 msgid  Too big for a .torrent file
 msgstr For stor til en .torrent-fil
+
+msgid  Took the tag {name} off {torrents}
+msgstr Fjernede mærket {name} fra {torrents}
 
 msgid  Torrent Speed Limits
 msgstr Hastighedsgrænser for torrent

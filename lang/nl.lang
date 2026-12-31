@@ -347,6 +347,9 @@ msgstr Bewerken
 msgid  Edit Category
 msgstr Categorie bewerken
 
+msgid  Edit the category
+msgstr Categorie bewerken
+
 msgid  Enabled
 msgstr Aan
 
@@ -701,6 +704,9 @@ msgstr Nog niets in deze feed
 msgid  Nothing selected
 msgstr Niets geselecteerd
 
+msgid  Nothing shown
+msgstr Niets getoond
+
 msgid  Off
 msgstr Uit
 
@@ -757,6 +763,9 @@ msgstr Pauzeren
 
 msgid  Pause (on ice)
 msgstr Pauzeren (op ijs)
+
+msgid  Pause all shown
+msgstr Alle getoonde pauzeren
 
 msgid  Paused
 msgstr Gepauzeerd
@@ -881,6 +890,9 @@ msgstr Verwijderen
 msgid  Remove (D or Shift+Del: with files)
 msgstr Verwijderen (D of Shift+Del: met bestanden)
 
+msgid  Remove the category
+msgstr Categorie verwijderen
+
 msgid  Remove this torrent from the list?
 msgstr[one]   Deze torrent uit de lijst verwijderen?
 msgstr[other] Deze {count} torrents uit de lijst verwijderen?
@@ -911,6 +923,9 @@ msgstr Herstellen
 
 msgid  Resume
 msgstr Hervatten
+
+msgid  Resume all shown
+msgstr Alle getoonde hervatten
 
 msgid  Resumed {torrents}
 msgstr Hervat: {torrents}
@@ -1089,6 +1104,9 @@ msgstr Label: {name}
 msgid  Tags
 msgstr Labels
 
+msgid  Take the tag off its torrents
+msgstr Label van zijn torrents halen
+
 msgid  Terminal's own
 msgstr Van de terminal
 
@@ -1142,6 +1160,9 @@ msgstr Bestanden aan/uit
 
 msgid  Too big for a .torrent file
 msgstr Te groot voor een .torrent-bestand
+
+msgid  Took the tag {name} off {torrents}
+msgstr Label {name} gehaald van: {torrents}
 
 msgid  Torrent Speed Limits
 msgstr Snelheidslimieten van torrent

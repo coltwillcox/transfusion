@@ -347,6 +347,9 @@ msgstr Redigera
 msgid  Edit Category
 msgstr Redigera kategori
 
+msgid  Edit the category
+msgstr Redigera kategorin
+
 msgid  Enabled
 msgstr Aktiverad
 
@@ -701,6 +704,9 @@ msgstr Inget i det här flödet än
 msgid  Nothing selected
 msgstr Inget valt
 
+msgid  Nothing shown
+msgstr Inget visas
+
 msgid  Off
 msgstr Av
 
@@ -757,6 +763,9 @@ msgstr Pausa
 
 msgid  Pause (on ice)
 msgstr Pausa (på is)
+
+msgid  Pause all shown
+msgstr Pausa alla som visas
 
 msgid  Paused
 msgstr Pausad
@@ -881,6 +890,9 @@ msgstr Ta bort
 msgid  Remove (D or Shift+Del: with files)
 msgstr Ta bort (D eller Shift+Del: med filer)
 
+msgid  Remove the category
+msgstr Ta bort kategorin
+
 msgid  Remove this torrent from the list?
 msgstr[one]   Ta bort den här torrenten från listan?
 msgstr[other] Ta bort de här {count} torrenterna från listan?
@@ -911,6 +923,9 @@ msgstr Återställ
 
 msgid  Resume
 msgstr Återuppta
+
+msgid  Resume all shown
+msgstr Återuppta alla som visas
 
 msgid  Resumed {torrents}
 msgstr Återupptog {torrents}
@@ -1089,6 +1104,9 @@ msgstr Tagg: {name}
 msgid  Tags
 msgstr Taggar
 
+msgid  Take the tag off its torrents
+msgstr Ta bort taggen från dess torrenter
+
 msgid  Terminal's own
 msgstr Terminalens egen
 
@@ -1142,6 +1160,9 @@ msgstr Filer på/av
 
 msgid  Too big for a .torrent file
 msgstr För stor för en .torrent-fil
+
+msgid  Took the tag {name} off {torrents}
+msgstr Tog bort taggen {name} från {torrents}
 
 msgid  Torrent Speed Limits
 msgstr Hastighetsgränser för torrent

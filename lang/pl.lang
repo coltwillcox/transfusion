@@ -348,6 +348,9 @@ msgstr Edytuj
 msgid  Edit Category
 msgstr Edytuj kategorię
 
+msgid  Edit the category
+msgstr Edytuj kategorię
+
 msgid  Enabled
 msgstr Włączona
 
@@ -702,6 +705,9 @@ msgstr W tym kanale jeszcze nic nie ma
 msgid  Nothing selected
 msgstr Nic nie zaznaczono
 
+msgid  Nothing shown
+msgstr Nic nie jest pokazane
+
 msgid  Off
 msgstr Wył.
 
@@ -758,6 +764,9 @@ msgstr Wstrzymaj
 
 msgid  Pause (on ice)
 msgstr Wstrzymaj (na lód)
+
+msgid  Pause all shown
+msgstr Wstrzymaj wszystkie pokazane
 
 msgid  Paused
 msgstr Wstrzymany
@@ -882,6 +891,9 @@ msgstr Usuń
 msgid  Remove (D or Shift+Del: with files)
 msgstr Usuń (D lub Shift+Del: z plikami)
 
+msgid  Remove the category
+msgstr Usuń kategorię
+
 msgid  Remove this torrent from the list?
 msgstr[one]   Usunąć ten torrent z listy?
 msgstr[few]   Usunąć te {count} torrenty z listy?
@@ -913,6 +925,9 @@ msgstr Przywróć
 
 msgid  Resume
 msgstr Wznów
+
+msgid  Resume all shown
+msgstr Wznów wszystkie pokazane
 
 msgid  Resumed {torrents}
 msgstr Wznowiono: {torrents}
@@ -1091,6 +1106,9 @@ msgstr Tag: {name}
 msgid  Tags
 msgstr Tagi
 
+msgid  Take the tag off its torrents
+msgstr Zdejmij etykietę z jej torrentów
+
 msgid  Terminal's own
 msgstr Z terminala
 
@@ -1144,6 +1162,9 @@ msgstr Pliki tak/nie
 
 msgid  Too big for a .torrent file
 msgstr Za duży na plik .torrent
+
+msgid  Took the tag {name} off {torrents}
+msgstr Zdjęto etykietę {name} z: {torrents}
 
 msgid  Torrent Speed Limits
 msgstr Limity prędkości torrenta

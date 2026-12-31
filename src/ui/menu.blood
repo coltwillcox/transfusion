@@ -164,6 +164,61 @@ pub fn App.row_menu(app: App) -> Vec<MenuItem> {
     out
 }
 
+/// The sidebar's menu, for the filter `it` (already chosen): every filter
+/// pauses or resumes what it shows; a category is edited or removed, a
+/// tag taken off its torrents.
+pub fn App.side_menu(app: App, it: SideItem) -> Vec<MenuItem> {
+    let out: Vec<MenuItem> = [
+        item("Resume all shown", "", "resume-shown"),
+        item("Pause all shown", "", "pause-shown"),
+    ]
+    let named = it.value is .Some(v) && v != ""
+    if it.section == .Category && named {
+        out.push(separator())
+        out.push(item("Edit the category", "e", "e"))
+        out.push(item("Remove the category", "", "cat-remove"))
+    }
+    if it.section == .Tag && named {
+        out.push(separator())
+        out.push(item("Take the tag off its torrents", "", "untag"))
+    }
+    out
+}
+
+/// The sidebar item under the cursor, if it is a filter (not a heading).
+pub fn App.side_item(app: App) -> Option<SideItem> {
+    let items = app.side_items()
+    if app.side_cursor >= items.len() || items[app.side_cursor].heading { return .None }
+    .Some(items[app.side_cursor].clone())
+}
+
+/// Pause or resume every torrent the list shows now.
+pub fn App.act_on_shown(mut app: App, resume: bool) {
+    let ids: Vec<u64> = []
+    for i in app.view() { ids.push(app.snap.rows[i].id) }
+    if ids.len() == 0 { app.say("Nothing shown", true); return }
+    if resume {
+        app.outbox.push(.Resume(ids.clone()))
+        app.say(app.with_count("Resumed {torrents}", ids.len()), false)
+    } else {
+        app.outbox.push(.Pause(ids.clone()))
+        app.say(app.with_count("On ice: {torrents}", ids.len()), false)
+    }
+}
+
+/// Take the chosen sidebar tag off every torrent that has it.
+pub fn App.untag(mut app: App) {
+    let it = app.side_item() ?? return
+    if it.section != .Tag { return }
+    let tag = it.value ?? return
+    if tag == "" { return }
+    let ids: Vec<u64> = []
+    for r in app.snap.rows { if r.tags.contains(tag) { ids.push(r.id) } }
+    if ids.len() > 0 { app.outbox.push(.SetTags { ids: ids.clone(), add: [], remove: [tag.clone()] }) }
+    if app.tag is .Some(t) && t == tag { app.tag = .None }
+    app.say(app.tf("Took the tag {name} off {torrents}", [("name", tag.clone()), ("torrents", app.count_text(ids.len()))]), false)
+}
+
 // ---------------------------------------------------------------- clipboard
 
 /// The OSC 52 sequence that asks the terminal to put `text` on the

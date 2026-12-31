@@ -348,6 +348,9 @@ msgstr Upravit
 msgid  Edit Category
 msgstr Upravit kategorii
 
+msgid  Edit the category
+msgstr Upravit kategorii
+
 msgid  Enabled
 msgstr Zapnuto
 
@@ -702,6 +705,9 @@ msgstr V tomto kanálu zatím nic není
 msgid  Nothing selected
 msgstr Nic nevybráno
 
+msgid  Nothing shown
+msgstr Nic se nezobrazuje
+
 msgid  Off
 msgstr Vyp.
 
@@ -758,6 +764,9 @@ msgstr Pozastavit
 
 msgid  Pause (on ice)
 msgstr Pozastavit (k ledu)
+
+msgid  Pause all shown
+msgstr Pozastavit všechny zobrazené
 
 msgid  Paused
 msgstr Pozastaveno
@@ -882,6 +891,9 @@ msgstr Odebrat
 msgid  Remove (D or Shift+Del: with files)
 msgstr Odebrat (D nebo Shift+Del: se soubory)
 
+msgid  Remove the category
+msgstr Odebrat kategorii
+
 msgid  Remove this torrent from the list?
 msgstr[one]   Odebrat tento torrent ze seznamu?
 msgstr[few]   Odebrat tyto {count} torrenty ze seznamu?
@@ -913,6 +925,9 @@ msgstr Obnovit
 
 msgid  Resume
 msgstr Pokračovat
+
+msgid  Resume all shown
+msgstr Pokračovat ve všech zobrazených
 
 msgid  Resumed {torrents}
 msgstr Pokračuje: {torrents}
@@ -1091,6 +1106,9 @@ msgstr Štítek: {name}
 msgid  Tags
 msgstr Štítky
 
+msgid  Take the tag off its torrents
+msgstr Odebrat štítek z jeho torrentů
+
 msgid  Terminal's own
 msgstr Z terminálu
 
@@ -1144,6 +1162,9 @@ msgstr Soubory ano/ne
 
 msgid  Too big for a .torrent file
 msgstr Příliš velké na soubor .torrent
+
+msgid  Took the tag {name} off {torrents}
+msgstr Štítek {name} odebrán z: {torrents}
 
 msgid  Torrent Speed Limits
 msgstr Limity rychlosti torrentu

@@ -347,6 +347,9 @@ msgstr Szerkesztés
 msgid  Edit Category
 msgstr Kategória szerkesztése
 
+msgid  Edit the category
+msgstr Kategória szerkesztése
+
 msgid  Enabled
 msgstr Bekapcsolva
 
@@ -701,6 +704,9 @@ msgstr Ebben a hírcsatornában még nincs semmi
 msgid  Nothing selected
 msgstr Nincs kijelölés
 
+msgid  Nothing shown
+msgstr Nincs mit mutatni
+
 msgid  Off
 msgstr Ki
 
@@ -757,6 +763,9 @@ msgstr Szünet
 
 msgid  Pause (on ice)
 msgstr Szünet (jégre)
+
+msgid  Pause all shown
+msgstr Minden látható szüneteltetése
 
 msgid  Paused
 msgstr Szüneteltetve
@@ -881,6 +890,9 @@ msgstr Eltávolítás
 msgid  Remove (D or Shift+Del: with files)
 msgstr Eltávolítás (D vagy Shift+Del: a fájlokkal)
 
+msgid  Remove the category
+msgstr Kategória eltávolítása
+
 msgid  Remove this torrent from the list?
 msgstr[one]   Eltávolítja ezt a torrentet a listáról?
 msgstr[other] Eltávolítja ezt a(z) {count} torrentet a listáról?
@@ -911,6 +923,9 @@ msgstr Visszaállítás
 
 msgid  Resume
 msgstr Folytatás
+
+msgid  Resume all shown
+msgstr Minden látható folytatása
 
 msgid  Resumed {torrents}
 msgstr Folytatva: {torrents}
@@ -1089,6 +1104,9 @@ msgstr Címke: {name}
 msgid  Tags
 msgstr Címkék
 
+msgid  Take the tag off its torrents
+msgstr Címke levétele a torrentjeiről
+
 msgid  Terminal's own
 msgstr A terminálé
 
@@ -1142,6 +1160,9 @@ msgstr Fájlok be/ki
 
 msgid  Too big for a .torrent file
 msgstr Túl nagy egy .torrent fájlhoz
+
+msgid  Took the tag {name} off {torrents}
+msgstr {name} címke levéve: {torrents}
 
 msgid  Torrent Speed Limits
 msgstr Torrent sebességkorlátai

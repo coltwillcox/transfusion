@@ -347,6 +347,9 @@ msgstr Επεξεργασία
 msgid  Edit Category
 msgstr Επεξεργασία κατηγορίας
 
+msgid  Edit the category
+msgstr Επεξεργασία της κατηγορίας
+
 msgid  Enabled
 msgstr Ενεργός
 
@@ -701,6 +704,9 @@ msgstr Τίποτα σε αυτή τη ροή ακόμα
 msgid  Nothing selected
 msgstr Τίποτα επιλεγμένο
 
+msgid  Nothing shown
+msgstr Τίποτα δεν εμφανίζεται
+
 msgid  Off
 msgstr Όχι
 
@@ -757,6 +763,9 @@ msgstr Παύση
 
 msgid  Pause (on ice)
 msgstr Παύση (στον πάγο)
+
+msgid  Pause all shown
+msgstr Παύση όλων όσων εμφανίζονται
 
 msgid  Paused
 msgstr Σε παύση
@@ -881,6 +890,9 @@ msgstr Αφαίρεση
 msgid  Remove (D or Shift+Del: with files)
 msgstr Αφαίρεση (D ή Shift+Del: με τα αρχεία)
 
+msgid  Remove the category
+msgstr Αφαίρεση της κατηγορίας
+
 msgid  Remove this torrent from the list?
 msgstr[one]   Αφαίρεση αυτού του torrent από τη λίστα;
 msgstr[other] Αφαίρεση αυτών των {count} torrent από τη λίστα;
@@ -911,6 +923,9 @@ msgstr Επαναφορά
 
 msgid  Resume
 msgstr Συνέχεια
+
+msgid  Resume all shown
+msgstr Συνέχιση όλων όσων εμφανίζονται
 
 msgid  Resumed {torrents}
 msgstr Συνεχίστηκε: {torrents}
@@ -1089,6 +1104,9 @@ msgstr Ετικέτα: {name}
 msgid  Tags
 msgstr Ετικέτες
 
+msgid  Take the tag off its torrents
+msgstr Αφαίρεση της ετικέτας από τα torrent της
+
 msgid  Terminal's own
 msgstr Του τερματικού
 
@@ -1142,6 +1160,9 @@ msgstr Αρχεία ναι/όχι
 
 msgid  Too big for a .torrent file
 msgstr Πολύ μεγάλο για αρχείο .torrent
+
+msgid  Took the tag {name} off {torrents}
+msgstr Η ετικέτα {name} αφαιρέθηκε από: {torrents}
 
 msgid  Torrent Speed Limits
 msgstr Όρια ταχύτητας torrent

@@ -347,6 +347,9 @@ msgstr Düzenle
 msgid  Edit Category
 msgstr Kategoriyi Düzenle
 
+msgid  Edit the category
+msgstr Kategoriyi düzenle
+
 msgid  Enabled
 msgstr Etkin
 
@@ -701,6 +704,9 @@ msgstr Bu beslemede henüz bir şey yok
 msgid  Nothing selected
 msgstr Hiçbir şey seçilmedi
 
+msgid  Nothing shown
+msgstr Gösterilen bir şey yok
+
 msgid  Off
 msgstr Kapalı
 
@@ -757,6 +763,9 @@ msgstr Duraklat
 
 msgid  Pause (on ice)
 msgstr Duraklat (buza)
+
+msgid  Pause all shown
+msgstr Gösterilenlerin hepsini duraklat
 
 msgid  Paused
 msgstr Duraklatıldı
@@ -881,6 +890,9 @@ msgstr Kaldır
 msgid  Remove (D or Shift+Del: with files)
 msgstr Kaldır (D veya Shift+Del: dosyalarla)
 
+msgid  Remove the category
+msgstr Kategoriyi kaldır
+
 msgid  Remove this torrent from the list?
 msgstr[one]   Bu torrent listeden kaldırılsın mı?
 msgstr[other] Bu {count} torrent listeden kaldırılsın mı?
@@ -911,6 +923,9 @@ msgstr Sıfırla
 
 msgid  Resume
 msgstr Sürdür
+
+msgid  Resume all shown
+msgstr Gösterilenlerin hepsini sürdür
 
 msgid  Resumed {torrents}
 msgstr Sürdürüldü: {torrents}
@@ -1089,6 +1104,9 @@ msgstr Etiket: {name}
 msgid  Tags
 msgstr Etiketler
 
+msgid  Take the tag off its torrents
+msgstr Etiketi torrentlerinden kaldır
+
 msgid  Terminal's own
 msgstr Terminalinki
 
@@ -1142,6 +1160,9 @@ msgstr Dosyalar açık/kapalı
 
 msgid  Too big for a .torrent file
 msgstr Bir .torrent dosyası için çok büyük
+
+msgid  Took the tag {name} off {torrents}
+msgstr {name} etiketi kaldırıldı: {torrents}
 
 msgid  Torrent Speed Limits
 msgstr Torrent Hız Sınırları

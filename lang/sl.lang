@@ -349,6 +349,9 @@ msgstr Uredi
 msgid  Edit Category
 msgstr Uredi kategorijo
 
+msgid  Edit the category
+msgstr Uredi kategorijo
+
 msgid  Enabled
 msgstr Vključeno
 
@@ -703,6 +706,9 @@ msgstr V tem viru še ni ničesar
 msgid  Nothing selected
 msgstr Nič ni izbrano
 
+msgid  Nothing shown
+msgstr Nič ni prikazano
+
 msgid  Off
 msgstr Izklop
 
@@ -759,6 +765,9 @@ msgstr Ustavi
 
 msgid  Pause (on ice)
 msgstr Ustavi (na led)
+
+msgid  Pause all shown
+msgstr Ustavi vse prikazane
 
 msgid  Paused
 msgstr Ustavljen
@@ -883,6 +892,9 @@ msgstr Odstrani
 msgid  Remove (D or Shift+Del: with files)
 msgstr Odstrani (D ali Shift+Del: z datotekami)
 
+msgid  Remove the category
+msgstr Odstrani kategorijo
+
 msgid  Remove this torrent from the list?
 msgstr[one]   Odstranim {count} torrent s seznama?
 msgstr[two]   Odstranim {count} torrenta s seznama?
@@ -915,6 +927,9 @@ msgstr Ponastavi
 
 msgid  Resume
 msgstr Nadaljuj
+
+msgid  Resume all shown
+msgstr Nadaljuj vse prikazane
 
 msgid  Resumed {torrents}
 msgstr Nadaljevano: {torrents}
@@ -1093,6 +1108,9 @@ msgstr Oznaka: {name}
 msgid  Tags
 msgstr Oznake
 
+msgid  Take the tag off its torrents
+msgstr Odstrani oznako z njenih torrentov
+
 msgid  Terminal's own
 msgstr Od terminala
 
@@ -1146,6 +1164,9 @@ msgstr Datoteke da/ne
 
 msgid  Too big for a .torrent file
 msgstr Preveliko za datoteko .torrent
+
+msgid  Took the tag {name} off {torrents}
+msgstr Oznaka {name} odstranjena z: {torrents}
 
 msgid  Torrent Speed Limits
 msgstr Omejitve hitrosti torrenta

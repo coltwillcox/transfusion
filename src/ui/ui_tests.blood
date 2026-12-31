@@ -1718,3 +1718,45 @@ test "the row menu copies the name, a magnet link or the info hash, by OSC 52" {
     press(mut r, [" ", "\x1b[B", " ", "\x1b[29~"])
     assert !r.app.menu_items[n - 1].enabled
 }
+
+/// Where sidebar item `label` (in `section`) is drawn, after a frame.
+priv fn side_row(r: transfusion.Runner, section: transfusion.ui.Section, label: str) -> u64 {
+    let items = r.app.side_items()
+    for i in 0..items.len() { if items[i].section == section && !items[i].heading && items[i].label == label { return r.app.sidebar_area.y + i - r.app.side_offset } }
+    0
+}
+
+test "right-click on a filter: chosen, then pause or resume all it shows; a category edited or removed, a tag taken off" {
+    let r = transfusion.Runner.new()
+    let _ = frame_of(mut r, 150, 50)
+    let sa = r.app.sidebar_area
+    // A status filter: only pause and resume what it shows.
+    let _ = r.handle(.Mouse { button: 2, x: sa.x + 3, y: side_row(r, .Status, "Transfusing"), released: false })
+    assert r.app.dialog == .Menu && r.app.menu_title == "Transfusing" && r.app.status_filter == 1 && r.app.menu_items.len() == 2
+    let shown = r.app.view().len()
+    press(mut r, ["\x1b[B", "\r"])
+    assert r.app.notice == "On ice: $shown torrents"
+    // A category: edit and remove too.
+    let _ = frame_of(mut r, 150, 50)
+    let _ = r.handle(.Mouse { button: 2, x: sa.x + 3, y: side_row(r, .Category, "movies"), released: false })
+    assert r.app.menu_title == "movies" && r.app.category == .Some("movies") && r.app.menu_items[3].label == "Edit the category"
+    press(mut r, ["e", "\r"])
+    assert r.app.dialog == .EditCategory && r.app.edit_cat == "movies"
+    press(mut r, ["\x1b", "\x1b[29~"])
+    assert r.app.dialog == .Menu
+    press(mut r, ["\x1b[F", "\r"])
+    assert r.app.notice == "Removed the category movies" && r.app.category == .None
+    // A tag: taken off every torrent that has it.
+    let _ = frame_of(mut r, 150, 50)
+    let _ = r.handle(.Mouse { button: 2, x: sa.x + 3, y: side_row(r, .Tag, "iso"), released: false })
+    assert r.app.menu_title == "iso"
+    press(mut r, ["\x1b[F", "\r"])
+    assert r.app.notice == "Took the tag iso off 1 torrent" && r.app.tag == .None
+    let still: u64 = 0
+    for row in r.app.snap.rows { if row.tags.contains("iso") { still += 1 } }
+    assert still == 0
+    // A heading has no menu.
+    let _ = frame_of(mut r, 150, 50)
+    let _ = r.handle(.Mouse { button: 2, x: sa.x + 3, y: sa.y, released: false })
+    assert r.app.dialog == .None
+}

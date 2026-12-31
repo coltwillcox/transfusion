@@ -348,6 +348,9 @@ msgstr Editează
 msgid  Edit Category
 msgstr Editează categoria
 
+msgid  Edit the category
+msgstr Editează categoria
+
 msgid  Enabled
 msgstr Activă
 
@@ -702,6 +705,9 @@ msgstr Încă nimic în acest flux
 msgid  Nothing selected
 msgstr Nimic selectat
 
+msgid  Nothing shown
+msgstr Nu se arată nimic
+
 msgid  Off
 msgstr Oprit
 
@@ -758,6 +764,9 @@ msgstr Pauză
 
 msgid  Pause (on ice)
 msgstr Pauză (la gheață)
+
+msgid  Pause all shown
+msgstr Pune pe pauză tot ce se arată
 
 msgid  Paused
 msgstr În pauză
@@ -882,6 +891,9 @@ msgstr Elimină
 msgid  Remove (D or Shift+Del: with files)
 msgstr Elimină (D sau Shift+Del: cu fișierele)
 
+msgid  Remove the category
+msgstr Elimină categoria
+
 msgid  Remove this torrent from the list?
 msgstr[one]   Eliminați acest torrent din listă?
 msgstr[few]   Eliminați aceste {count} torrente din listă?
@@ -913,6 +925,9 @@ msgstr Resetează
 
 msgid  Resume
 msgstr Reia
+
+msgid  Resume all shown
+msgstr Reia tot ce se arată
 
 msgid  Resumed {torrents}
 msgstr Reluat: {torrents}
@@ -1091,6 +1106,9 @@ msgstr Etichetă: {name}
 msgid  Tags
 msgstr Etichete
 
+msgid  Take the tag off its torrents
+msgstr Scoate eticheta de pe torrentele ei
+
 msgid  Terminal's own
 msgstr Al terminalului
 
@@ -1144,6 +1162,9 @@ msgstr Fișiere da/nu
 
 msgid  Too big for a .torrent file
 msgstr Prea mare pentru un fișier .torrent
+
+msgid  Took the tag {name} off {torrents}
+msgstr Eticheta {name} scoasă de pe: {torrents}
 
 msgid  Torrent Speed Limits
 msgstr Limite de viteză ale torrentului

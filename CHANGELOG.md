@@ -9,6 +9,7 @@ All notable changes to Transfusion will be documented in this file.
 ## [Unreleased]
 
 ### ✨ Added
+- 🗂️ **Sidebar menus** - a right-click on a filter (or the Menu key in the sidebar) chooses it and offers to pause or resume every torrent it shows. A category's menu also edits or removes it (a right-click used to open Edit Category at once); a tag's takes the tag off every torrent that has it
 - 📋 **Copy to the clipboard** - the row menu and the command palette copy the selected torrent's name, a magnet link (its info hash and name) or its info hash. The terminal is asked by OSC 52, so it works over SSH too; a terminal that does not allow it ignores it, which Transfusion cannot see
 - 🖱️ **Context menus** - a right-click on a transfer opens its menu where the click was: resume, pause, recheck, remove and remove with files, category and tags, speed limits, sequential download, first and last pieces first and super seeding (ticked when on, super seeding only for a whole torrent), and its queue place. The Menu key and Shift+F10 open it at the selected row. Each entry runs what its key does; a right-click on a marked row keeps the marks, another row clears them. In the menu, ↑↓ and Enter choose, a letter jumps to the entry it starts, the wheel moves, and Esc or a click outside closes it (a right-click outside opens that one's menu instead)
 
