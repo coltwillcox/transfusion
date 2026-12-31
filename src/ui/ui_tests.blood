@@ -1847,3 +1847,30 @@ test "the toolbar: buttons in the title row that run their keys; icons only when
     let _ = r.handle(.Mouse { button: 0, x: 30, y: 0, released: false })
     assert r.app.dialog == .None
 }
+
+test "a click on a status bar hint runs its key" {
+    let r = transfusion.Runner.new()
+    let _ = frame_of(mut r, 200, 40)
+    assert r.app.status_y == 39 && r.app.hint_spots.len() > 5
+    assert r.app.hint_spots[0].key == "F1" && r.app.hint_spots[3].key == "F4"
+    let help = r.app.hint_spots[0].clone()
+    let _ = r.handle(.Mouse { button: 0, x: help.x + help.w - 1, y: 39, released: false })
+    assert r.app.dialog == .Help
+    press(mut r, ["x"])
+    // Ctrl+P's hint opens the palette; the gap after a hint does nothing.
+    for s in r.app.hint_spots.clone() {
+        if s.key == "C-P" {
+            let _ = r.handle(.Mouse { button: 0, x: s.x, y: 39, released: false })
+            assert r.app.dialog == .Palette
+        }
+    }
+    press(mut r, ["\x1b"])
+    let pause = r.app.hint_spots[3].clone()
+    let _ = r.handle(.Mouse { button: 0, x: pause.x + pause.w + 1, y: 39, released: false })
+    assert r.app.dialog == .None && r.app.notice == ""
+    // A notice in their place: no hints to click.
+    let _ = r.handle(.Mouse { button: 0, x: pause.x, y: 39, released: false })
+    assert r.app.notice == "On ice: 1 torrent"
+    let _ = frame_of(mut r, 200, 40)
+    assert r.app.hint_spots.len() == 0
+}

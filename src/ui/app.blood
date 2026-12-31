@@ -142,6 +142,9 @@ pub struct App {
     pub detail_rows: batatui.Rect = batatui.Rect {},
     /// Where the toolbar's buttons were drawn, in the title row.
     pub tool_spots: Vec<ToolSpot> = [],
+    /// Where the status bar's key hints were drawn, and the row.
+    pub hint_spots: Vec<ToolSpot> = [],
+    pub status_y: u64 = 0,
     pub post_ms: u64 = 0,
     /// The IP block list's path ("" for none) and whether it is used.
     pub ip_filter: str = "",
@@ -2103,6 +2106,13 @@ pub fn App.mouse(mut app: App, button: u64, x: u64, y: u64, released: bool) -> b
     // A toolbar button, in the title row.
     if button == 0 && y == 0 {
         if app.toolbar_click(x) is .Some(a) { return a }
+        return .Continue
+    }
+    // A key hint in the status bar.
+    if button == 0 && y == app.status_y && app.hint_spots.len() > 0 {
+        for s in app.hint_spots {
+            if x >= s.x && x < s.x + s.w { return app.run_act(.Key(s.key.clone())) }
+        }
         return .Continue
     }
     if button == 64 || button == 65 {
