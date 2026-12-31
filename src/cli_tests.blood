@@ -207,3 +207,23 @@ test "--hold-lock takes seconds; it is not in the usage" {
     assert command_of(["--hold-lock", "soon"]) is .Wrong { .. }
     assert !USAGE.contains("hold-lock")
 }
+
+test "a link or a .torrent file alone opens the interface with it; a path is made whole" {
+    assert command_of(["magnet:?xt=urn:btih:abc"]) is .Open { what } && what == "magnet:?xt=urn:btih:abc"
+    assert command_of(["https://example.org/a.torrent"]) is .Open { .. }
+    assert command_of(["Some.Torrent"]) is .Open { .. }
+    assert command_of(["notes.txt"]) is .Wrong { .. }
+    assert command_of(["a.torrent", "b.torrent"]) is .Wrong { .. }
+    // Commands keep their meaning even with a .torrent after them.
+    assert command_of(["info", "a.torrent"]) is .Info { .. }
+    assert whole_path("magnet:?xt=urn:btih:abc", "/home/ada") == "magnet:?xt=urn:btih:abc"
+    assert whole_path("HTTPS://x.org/a.torrent", "/home/ada") == "HTTPS://x.org/a.torrent"
+    assert whole_path("/srv/a.torrent", "/home/ada") == "/srv/a.torrent"
+    assert whole_path("C:\\t\\a.torrent", "/home/ada") == "C:\\t\\a.torrent"
+    if std.path.host_flavor() is .Posix {
+        assert whole_path("a.torrent", "/home/ada") == "/home/ada/a.torrent"
+        assert whole_path("../b/a.torrent", "/home/ada/dl") == "/home/ada/b/a.torrent"
+    }
+    assert whole_path("a.torrent", "") == "a.torrent"
+    assert USAGE.contains("LINK | FILE.torrent")
+}

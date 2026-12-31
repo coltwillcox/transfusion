@@ -6,6 +6,9 @@ transfusion \- a synthwave BitTorrent client for the terminal
 .B transfusion
 .br
 .B transfusion
+.IR LINK " | " FILE.torrent
+.br
+.B transfusion
 .I command
 .RI [ arguments ]
 .SH DESCRIPTION
@@ -40,6 +43,14 @@ a paused one
 and one in error a
 .BR Hemorrhage .
 .SH COMMANDS
+.TP
+.IR LINK " | " FILE.torrent
+Open the interface with a magnet link, the web address of a
+.I .torrent
+file, or a
+.I .torrent
+file in the Add dialog. A relative path is taken from the folder
+Transfusion was started in.
 .TP
 .BI info " FILE.torrent"
 Describe a torrent: name, info\-hash, size and pieces, whether it is

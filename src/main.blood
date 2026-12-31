@@ -380,7 +380,7 @@ pub fn take_lock() -> Locking needs { std.sys.Fs, std.sys.Env } {
 
 /// The interface: the demo engine for screenshots (TRANSFUSION_DEMO_WARMUP)
 /// and TRANSFUSION_DEMO, the real one otherwise.
-priv fn run_ui() needs { std.sys.Host, std.sys.FsSys, std.os.Libc, batatui.WinConsoleSys, std.sys.Dns, http.Client, std.tasks.Tasks } fails { std.sys.IoError } {
+priv fn run_ui(open: str) needs { std.sys.Host, std.sys.FsSys, std.os.Libc, batatui.WinConsoleSys, std.sys.Dns, http.Client, std.tasks.Tasks } fails { std.sys.IoError } {
     let warm = warm_up_seconds()
     let demo = warm > 0 || std.sys.Env.var("TRANSFUSION_DEMO") is .Some(_)
     if demo {
@@ -388,6 +388,7 @@ priv fn run_ui() needs { std.sys.Host, std.sys.FsSys, std.os.Libc, batatui.WinCo
         r.warm_up(warm)
         let file = r.load_settings()
         if r.app.post_screen { r.app.start_post() }
+        if open != "" { r.app.open_add(open) }
         let before = transfusion.config.encode(r.app.settings())
         // On the way out, even when the terminal fails.
         defer { save_settings(file, before, r.app.settings()) }
@@ -411,14 +412,17 @@ priv fn run_ui() needs { std.sys.Host, std.sys.FsSys, std.os.Libc, batatui.WinCo
     let r = Runner.live(move engine)
     let file = r.load_settings()
     if r.app.post_screen { r.app.start_post() }
+    if open != "" { r.app.open_add(open) }
     let before = transfusion.config.encode(r.app.settings())
     run_live(mut r, file, before)?
 }
 
 pub fn main() fails { std.sys.IoError } {
     provide { std.sys.Host, std.sys.FsSys, std.os.Libc, batatui.WinConsoleSys } {
+        let open = ""
         match command_of(std.os.args()) {
             .Ui => {},
+            .Open { what } => open = whole_path(what, std.sys.cwd() ?? ""),
             .HoldLock { seconds } => {
                 match take_lock() {
                     .Got(l) => {
@@ -493,7 +497,7 @@ pub fn main() fails { std.sys.IoError } {
             },
         }
         let out: Result<(), std.sys.IoError> = try {
-            provide { transfusion.tracker.Ipv4First, http.ClientFetch(transfusion.tracker.fetch_config()), std.tasks.PoolTasks } { run_ui()? }
+            provide { transfusion.tracker.Ipv4First, http.ClientFetch(transfusion.tracker.fetch_config()), std.tasks.PoolTasks } { run_ui(open)? }
             .Ok(())
         } catch { e => .Err(e) }
         match move lock { .Some(l) => std.sys.Fs.Lock.release(move l), .None => {} }

@@ -8,6 +8,9 @@ All notable changes to Transfusion will be documented in this file.
 
 ## [Unreleased]
 
+### ✨ Added
+- 🧲 **Open a link from the command line** - `transfusion magnet:?...`, `transfusion https://.../x.torrent` or `transfusion x.torrent` opens the interface with it in the Add dialog; a relative path is made whole against the folder it was started in
+
 ## [0.10.0] - 2026-12-31
 
 ### ✨ Added

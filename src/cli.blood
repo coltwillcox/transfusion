@@ -5,6 +5,9 @@ namespace transfusion
 
 pub enum Command {
     Ui,
+    /// The interface, with the Add dialog filled in with a magnet link, a
+    /// .torrent file or its web address.
+    Open { what: str },
     /// Take the one-instance lock and hold it `seconds`, as the interface
     /// would; for CI to check that a second one is turned away. Not in the
     /// usage text.
@@ -30,6 +33,8 @@ pub enum Command {
 pub const USAGE: str = "usage: transfusion [command]
 
   (none)              open the interface
+  LINK | FILE.torrent open the interface with a magnet link, a .torrent
+                      file's address or a .torrent file in the Add dialog
   info FILE.torrent   describe a torrent: name, info-hash, pieces, files, trackers
   check FILE.torrent DIR
                       check which pieces of it are in DIR, the folder it is
@@ -56,12 +61,31 @@ pub const USAGE: str = "usage: transfusion [command]
   -h, --help          print this
 "
 
+/// Whether `s` is something to add: a magnet link, a .torrent file's web
+/// address, or a .torrent file.
+pub fn is_link(s: str) -> bool {
+    let l = std.text.ascii_lower_str(s)
+    l.starts_with("magnet:") || l.starts_with("http://") || l.starts_with("https://") || l.ends_with(".torrent")
+}
+
+/// `path` made whole against `cwd`, so another process (one already
+/// running) finds it; links and whole paths are kept as they are.
+pub fn whole_path(path: str, cwd: str) -> str {
+    let l = std.text.ascii_lower_str(path)
+    if l.starts_with("magnet:") || l.starts_with("http://") || l.starts_with("https://") { return path.clone() }
+    let whole = path.starts_with("/") || path.starts_with("\\") || path.starts_with("~")
+        || (path.len() >= 3 && path.byte(1) == 58 && (path.byte(2) == 92 || path.byte(2) == 47))
+    if whole || cwd == "" { return path.clone() }
+    std.path.normalize_in(std.path.host_flavor(), std.path.join_in(std.path.host_flavor(), cwd, path))
+}
+
 /// What `args` (without the program's name) ask for.
 pub fn command_of(args: Vec<str>) -> Command {
     if args.len() == 0 { return .Ui }
     let first = args[0].clone()
     if first == "-V" || first == "--version" { return .Version }
     if first == "-h" || first == "--help" || first == "help" { return .Help }
+    if args.len() == 1 && is_link(first) { return .Open { what: first } }
     if first == "--hold-lock" {
         if args.len() != 2 { return .Wrong { msg: "--hold-lock takes a number of seconds" } }
         let n = std.num.parse_u64(args[1]) catch {

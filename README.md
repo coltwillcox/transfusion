@@ -152,6 +152,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 - **Preallocation** (off until F11's Preallocate files row turns it on): a torrent's files get their full size once it is checked, before their pieces come, skipped files left out; on Linux the space is reserved (`posix_fallocate`), so a full disk is the torrent's error at once, not partway through; elsewhere the files are extended. Kept as `[downloads]` in `config.toml`
 - **File priorities** in the Content tab: skipped files are never fetched and do not count toward size or progress, high ones come first; kept between runs
 - **Automation** (F7): a finished download moves to another folder (a rename, or a copy to another drive), then a command of yours runs, with `%N` its name, `%F` its file or folder, `%D` that folder, `%I` the info-hash and `%Z` the size, passed safely to `sh -c` (or `cmd /c`); and a watched folder's .torrent files are added, then renamed `.torrent.added`. Moves and commands run on the worker tasks, so a slow copy never freezes the interface. Ctrl+O on either folder browses for it
+- **`transfusion LINK`** or **`transfusion FILE.torrent`** - opens the interface with a magnet link, a .torrent file's address or a .torrent file in the Add dialog (a relative path is taken from the folder it was started in)
 - **`transfusion info FILE.torrent`** - name, info-hash, size and pieces, privacy, trackers by tier, web seeds and files
 - **`transfusion create PATH`** - a new `.torrent` of a file or folder: trackers (`-t`, one tier each; none makes it DHT only), web seeds (`-w`), a comment (`-c`), private (`-p`), the piece size (`-s` KiB, else about 1500 pieces); it is read back and described when written
 - **`transfusion check FILE.torrent DIR`** - the Blood test: which pieces are already in `DIR`, file by file, hashed on every core; exits 0 if all are there, 3 if some are missing
@@ -254,7 +255,7 @@ blood lint                                  # check the style
 | `src/peer/` | The peer wire: handshake, messages, bitfields, client names, meeting a peer |
 | `src/dht/` | The DHT: its messages, the routing table, and the node that answers queries and looks up peers |
 | `src/download/` | The swarm: the piece picker, the session that downloads from and seeds to many peers in one loop, and web seeds |
-| `src/cli.blood` | The command line: `info`, `check`, `get`, `announce`, `peers`, `create`, `--help`, `--version` |
+| `src/cli.blood` | The command line: a link or .torrent file to open, `info`, `check`, `get`, `announce`, `peers`, `create`, `--help`, `--version` |
 | `spikes/` | Phase 0 experiments: network, disk, hashing, HTTP |
 | `vendor/batatui/` | Batatui, vendored with a Windows console fix, Alt keys and hover ([VENDORED.md](vendor/batatui/VENDORED.md)) |
 | `images/` | The screenshots, and the icon: `icon.svg` and `icon-small.svg`, made into the Windows `transfusion.ico` by `tools/icon.sh` |
