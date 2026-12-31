@@ -15,7 +15,7 @@
 
 💜 *A qBittorrent-style BitTorrent client for the terminal, drawn in Blood* 💜
 
-**Version 0.9.0** ▀▄▀▄ *First Draw Edition*
+**Version 0.10.0** ▀▄▀▄ *First Draw Edition*
 
 </div>
 
@@ -240,7 +240,7 @@ blood lint                                  # check the style
 | `src/model/` | The contract between interface and engine: snapshots in, commands out |
 | `src/engine/` | The engine behind the interface: torrents, rechecks, downloads, tracker workers, kept between runs |
 | `src/demo/` | The demo engine: seven pretend torrents for screenshots and a look around |
-| `src/ui/` | The interface: state, keys, drawing, themes |
+| `src/ui/` | The interface: state, keys, drawing, themes, menus, the toolbar and the status bar |
 | `src/config/` | Settings in `config.toml`, in each platform's folder |
 | `src/i18n/` | Languages: the lookup, plural forms, the locale; `langs.blood` is generated from `lang/` |
 | `lang/` | Translations in fm84's `.lang` format; `sr-cyrl.lang` is made from `sr.lang` by `tools/lang.py` |
@@ -250,13 +250,13 @@ blood lint                                  # check the style
 | `src/net/` | Network groundwork: message framing, socket calls with deadlines, sockets for the event loop, addresses, DNS, port mapping, the IP filter, local peer discovery, the phone link's QR codes and page |
 | `src/platform/` | The only calls to the libc layer (`std.os`) beyond socket handles, each for what `std.sys` does not offer yet: the address of a peer that dialed in, sharing the local-peers port, and reserving disk space (`posix_fallocate`) |
 | `src/tracker/` | Trackers: HTTP and UDP announces and scrapes, compact peer lists |
-| `src/rss/` | RSS and Atom feeds: a lenient reader of their items and links |
+| `src/rss/` | RSS and Atom feeds: a lenient reader of their items and links, and the download rules |
 | `src/peer/` | The peer wire: handshake, messages, bitfields, client names, meeting a peer |
 | `src/dht/` | The DHT: its messages, the routing table, and the node that answers queries and looks up peers |
 | `src/download/` | The swarm: the piece picker, the session that downloads from and seeds to many peers in one loop, and web seeds |
 | `src/cli.blood` | The command line: `info`, `check`, `get`, `announce`, `peers`, `create`, `--help`, `--version` |
 | `spikes/` | Phase 0 experiments: network, disk, hashing, HTTP |
-| `vendor/batatui/` | Batatui, vendored with a Windows console fix and Alt keys ([VENDORED.md](vendor/batatui/VENDORED.md)) |
+| `vendor/batatui/` | Batatui, vendored with a Windows console fix, Alt keys and hover ([VENDORED.md](vendor/batatui/VENDORED.md)) |
 | `images/` | The screenshots, and the icon: `icon.svg` and `icon-small.svg`, made into the Windows `transfusion.ico` by `tools/icon.sh` |
 
 ---

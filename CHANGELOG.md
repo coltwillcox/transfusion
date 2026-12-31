@@ -8,6 +8,8 @@ All notable changes to Transfusion will be documented in this file.
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-31
+
 ### ✨ Added
 - 🔒 **One at a time** - a second Transfusion for the same settings folder, from any terminal, now says one is already running and exits with status 1, instead of sharing the first one's torrents, files and `config.toml`. It is an operating-system lock on `transfusion.lock`, let go however Transfusion ends, so a crash leaves nothing behind; the demo takes it too, as it saves `config.toml`. The release build checks it on Linux, macOS and Windows with two real processes
 - 📋 **Status bar items** - F11's new Status bar row opens a checklist of what the status bar shows on its right: port, DHT, download speed, downloaded, upload speed and uploaded, all on by default; a direction with only its total shows "↓ 193 MiB". The ALT LIMITS badge always shows. Kept as `status_bar = [...]` under `[ui]` in `config.toml`. The demo listens on port 6881, forwarded by its pretend router a few seconds in, so the Port item shows there too
@@ -221,7 +223,8 @@ Released again, with no changes to the program.
 - 📄 **`transfusion info`** describes a .torrent file, and **`transfusion check`** hashes its data on every core and says what is there
 - 📦 **Release binaries** for Linux, macOS and Windows, built when a tag is pushed
 
-[Unreleased]: https://github.com/coltwillcox/transfusion/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/coltwillcox/transfusion/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/coltwillcox/transfusion/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/coltwillcox/transfusion/compare/v0.8.4...v0.9.0
 [0.8.4]: https://github.com/coltwillcox/transfusion/compare/v0.8.3...v0.8.4
 [0.8.3]: https://github.com/coltwillcox/transfusion/compare/v0.8.2...v0.8.3
