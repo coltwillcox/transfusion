@@ -317,6 +317,9 @@ msgstr Направи торент
 msgid  Days
 msgstr Дани
 
+msgid  Default: {value}
+msgstr Подразумевано: {value}
+
 msgid  Delete
 msgstr Обриши
 
@@ -775,6 +778,9 @@ msgstr Отвори торент
 msgid  Options
 msgstr Опције
 
+msgid  Options reset
+msgstr Опције су враћене
+
 msgid  Options: theme, background, hints, removing
 msgstr Опције: тема, позадина, тастери, уклањање
 
@@ -867,6 +873,9 @@ msgstr Del за Сетуп, било који други тастер за пр�
 
 msgid  Press Enter to choose a list
 msgstr Притисните Enter да изаберете листу
+
+msgid  Press R again to reset all options
+msgstr Притисните R поново да вратите све опције
 
 msgid  Previous / next details tab
 msgstr Претходна / следећа картица детаља
@@ -962,6 +971,9 @@ msgstr Уклоњено са датотекама: {torrents}
 
 msgid  Reset
 msgstr Врати
+
+msgid  Reset all
+msgstr Врати све
 
 msgid  Resume
 msgstr Настави

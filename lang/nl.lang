@@ -316,6 +316,9 @@ msgstr Torrent maken
 msgid  Days
 msgstr Dagen
 
+msgid  Default: {value}
+msgstr Standaard: {value}
+
 msgid  Delete
 msgstr Verwijderen
 
@@ -773,6 +776,9 @@ msgstr Torrent openen
 msgid  Options
 msgstr Opties
 
+msgid  Options reset
+msgstr Opties hersteld
+
 msgid  Options: theme, background, hints, removing
 msgstr Opties: thema, achtergrond, tips, verwijderen
 
@@ -865,6 +871,9 @@ msgstr Del voor Setup, een andere toets om over te slaan
 
 msgid  Press Enter to choose a list
 msgstr Druk op Enter om een lijst te kiezen
+
+msgid  Press R again to reset all options
+msgstr Druk nogmaals op R om alle opties te herstellen
 
 msgid  Previous / next details tab
 msgstr Vorig / volgend detailtabblad
@@ -959,6 +968,9 @@ msgstr Verwijderd met bestanden: {torrents}
 
 msgid  Reset
 msgstr Herstellen
+
+msgid  Reset all
+msgstr Alles herstellen
 
 msgid  Resume
 msgstr Hervatten

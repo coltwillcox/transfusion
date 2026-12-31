@@ -316,6 +316,9 @@ msgstr Opret torrent
 msgid  Days
 msgstr Dage
 
+msgid  Default: {value}
+msgstr Standard: {value}
+
 msgid  Delete
 msgstr Slet
 
@@ -773,6 +776,9 @@ msgstr Åbn torrent
 msgid  Options
 msgstr Indstillinger
 
+msgid  Options reset
+msgstr Indstillingerne er nulstillet
+
 msgid  Options: theme, background, hints, removing
 msgstr Indstillinger: tema, baggrund, tip, fjernelse
 
@@ -865,6 +871,9 @@ msgstr Del for opsætning, en anden tast for at springe over
 
 msgid  Press Enter to choose a list
 msgstr Tryk Enter for at vælge en liste
+
+msgid  Press R again to reset all options
+msgstr Tryk R igen for at nulstille alle indstillinger
 
 msgid  Previous / next details tab
 msgstr Forrige / næste detaljefane
@@ -959,6 +968,9 @@ msgstr Fjernede {torrents} med filer
 
 msgid  Reset
 msgstr Nulstil
+
+msgid  Reset all
+msgstr Nulstil alle
 
 msgid  Resume
 msgstr Genoptag

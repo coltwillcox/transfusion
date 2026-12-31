@@ -9,6 +9,7 @@ All notable changes to Transfusion will be documented in this file.
 ## [Unreleased]
 
 ### ✨ Added
+- ● **Changed options marked** - in F11 a dot marks each row that differs from an untouched `config.toml`, and the cursor row's default shows under the list ("Default: Blood bags"); `r` puts that row back and `R`, pressed twice, puts them all back, both also as footer buttons shown when there is something to reset
 - 📁 **Browse in Automation** - Ctrl+O (or a click on ^O Browse) on F7's move-to or watched folder opens a browser of folders only; Space chooses one, or the folder shown when it has none. The command field has no Browse, being a command line, not a path
 - ✏️ **Clickable fields** - a click on a dialog's input field (Add, Create Torrent, speed limits and their schedule, a torrent's limits, categories and tags, the IP filter, Automation, an RSS rule) focuses it, as Tab would; in the rules list it starts editing that field
 - 🔘 **Dialog buttons** - the keys at the foot of every dialog (Enter Add, Tab Next, Esc Cancel and the rest) are buttons: a click does what the key does, and the one under the pointer lights up. Ones that are not a single key, such as ↑↓ Move, stay text

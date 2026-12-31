@@ -316,6 +316,9 @@ msgstr Creează torrent
 msgid  Days
 msgstr Zile
 
+msgid  Default: {value}
+msgstr Implicit: {value}
+
 msgid  Delete
 msgstr Șterge
 
@@ -774,6 +777,9 @@ msgstr Deschide torrent
 msgid  Options
 msgstr Opțiuni
 
+msgid  Options reset
+msgstr Opțiunile au fost resetate
+
 msgid  Options: theme, background, hints, removing
 msgstr Opțiuni: temă, fundal, indicii, eliminare
 
@@ -866,6 +872,9 @@ msgstr Del pentru Setup, altă tastă pentru a sări
 
 msgid  Press Enter to choose a list
 msgstr Apăsați Enter pentru a alege o listă
+
+msgid  Press R again to reset all options
+msgstr Apăsați din nou R pentru a reseta toate opțiunile
 
 msgid  Previous / next details tab
 msgstr Fila de detalii anterioară / următoare
@@ -961,6 +970,9 @@ msgstr Eliminat cu fișierele: {torrents}
 
 msgid  Reset
 msgstr Resetează
+
+msgid  Reset all
+msgstr Resetează tot
 
 msgid  Resume
 msgstr Reia

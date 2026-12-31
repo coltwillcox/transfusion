@@ -316,6 +316,9 @@ msgstr Torrent Oluştur
 msgid  Days
 msgstr Günler
 
+msgid  Default: {value}
+msgstr Varsayılan: {value}
+
 msgid  Delete
 msgstr Sil
 
@@ -773,6 +776,9 @@ msgstr Torrent Aç
 msgid  Options
 msgstr Seçenekler
 
+msgid  Options reset
+msgstr Seçenekler sıfırlandı
+
 msgid  Options: theme, background, hints, removing
 msgstr Seçenekler: tema, arka plan, ipuçları, kaldırma
 
@@ -865,6 +871,9 @@ msgstr Kurulum için Del, geçmek için başka bir tuş
 
 msgid  Press Enter to choose a list
 msgstr Liste seçmek için Enter'a basın
+
+msgid  Press R again to reset all options
+msgstr Tüm seçenekleri sıfırlamak için R'ye yeniden basın
 
 msgid  Previous / next details tab
 msgstr Önceki / sonraki ayrıntı sekmesi
@@ -959,6 +968,9 @@ msgstr Dosyalarla kaldırıldı: {torrents}
 
 msgid  Reset
 msgstr Sıfırla
+
+msgid  Reset all
+msgstr Tümünü sıfırla
 
 msgid  Resume
 msgstr Sürdür

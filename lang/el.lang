@@ -316,6 +316,9 @@ msgstr Δημιουργία torrent
 msgid  Days
 msgstr Ημέρες
 
+msgid  Default: {value}
+msgstr Προεπιλογή: {value}
+
 msgid  Delete
 msgstr Διαγραφή
 
@@ -773,6 +776,9 @@ msgstr Άνοιγμα torrent
 msgid  Options
 msgstr Επιλογές
 
+msgid  Options reset
+msgstr Οι επιλογές επανήλθαν
+
 msgid  Options: theme, background, hints, removing
 msgstr Επιλογές: θέμα, φόντο, υποδείξεις, αφαίρεση
 
@@ -865,6 +871,9 @@ msgstr Del για Setup, άλλο πλήκτρο για παράλειψη
 
 msgid  Press Enter to choose a list
 msgstr Πατήστε Enter για να επιλέξετε λίστα
+
+msgid  Press R again to reset all options
+msgstr Πατήστε ξανά R για επαναφορά όλων των επιλογών
 
 msgid  Previous / next details tab
 msgstr Προηγούμενη / επόμενη καρτέλα λεπτομερειών
@@ -959,6 +968,9 @@ msgstr Αφαιρέθηκε με τα αρχεία: {torrents}
 
 msgid  Reset
 msgstr Επαναφορά
+
+msgid  Reset all
+msgstr Επαναφορά όλων
 
 msgid  Resume
 msgstr Συνέχεια

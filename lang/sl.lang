@@ -316,6 +316,9 @@ msgstr Ustvari torrent
 msgid  Days
 msgstr Dnevi
 
+msgid  Default: {value}
+msgstr Privzeto: {value}
+
 msgid  Delete
 msgstr Izbriši
 
@@ -775,6 +778,9 @@ msgstr Odpri torrent
 msgid  Options
 msgstr Možnosti
 
+msgid  Options reset
+msgstr Možnosti so ponastavljene
+
 msgid  Options: theme, background, hints, removing
 msgstr Možnosti: tema, ozadje, namigi, odstranjevanje
 
@@ -867,6 +873,9 @@ msgstr Del za nastavitve, katera koli druga tipka za preskok
 
 msgid  Press Enter to choose a list
 msgstr Pritisnite Enter, da izberete seznam
+
+msgid  Press R again to reset all options
+msgstr Znova pritisnite R, da ponastavite vse možnosti
 
 msgid  Previous / next details tab
 msgstr Prejšnji / naslednji zavihek podrobnosti
@@ -963,6 +972,9 @@ msgstr Odstranjeno z datotekami: {torrents}
 
 msgid  Reset
 msgstr Ponastavi
+
+msgid  Reset all
+msgstr Ponastavi vse
 
 msgid  Resume
 msgstr Nadaljuj

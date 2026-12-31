@@ -316,6 +316,9 @@ msgstr Vytvoriť torrent
 msgid  Days
 msgstr Dni
 
+msgid  Default: {value}
+msgstr Predvolené: {value}
+
 msgid  Delete
 msgstr Odstrániť
 
@@ -774,6 +777,9 @@ msgstr Otvoriť torrent
 msgid  Options
 msgstr Možnosti
 
+msgid  Options reset
+msgstr Možnosti obnovené
+
 msgid  Options: theme, background, hints, removing
 msgstr Možnosti: motív, pozadie, pomoc, odoberanie
 
@@ -866,6 +872,9 @@ msgstr Del pre Setup, iný kláves na preskočenie
 
 msgid  Press Enter to choose a list
 msgstr Stlačte Enter a vyberte zoznam
+
+msgid  Press R again to reset all options
+msgstr Stlačte znova R na obnovenie všetkých možností
 
 msgid  Previous / next details tab
 msgstr Predchádzajúca / ďalšia karta podrobností
@@ -961,6 +970,9 @@ msgstr Odobraté so súbormi: {torrents}
 
 msgid  Reset
 msgstr Obnoviť
+
+msgid  Reset all
+msgstr Obnoviť všetko
 
 msgid  Resume
 msgstr Pokračovať

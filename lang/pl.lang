@@ -316,6 +316,9 @@ msgstr Utwórz torrent
 msgid  Days
 msgstr Dni
 
+msgid  Default: {value}
+msgstr Domyślnie: {value}
+
 msgid  Delete
 msgstr Usuń
 
@@ -774,6 +777,9 @@ msgstr Otwórz torrent
 msgid  Options
 msgstr Opcje
 
+msgid  Options reset
+msgstr Opcje przywrócone
+
 msgid  Options: theme, background, hints, removing
 msgstr Opcje: motyw, tło, podpowiedzi, usuwanie
 
@@ -866,6 +872,9 @@ msgstr Del, by wejść do Setup, inny klawisz, by pominąć
 
 msgid  Press Enter to choose a list
 msgstr Naciśnij Enter, aby wybrać listę
+
+msgid  Press R again to reset all options
+msgstr Naciśnij ponownie R, aby przywrócić wszystkie opcje
 
 msgid  Previous / next details tab
 msgstr Poprzednia / następna karta szczegółów
@@ -961,6 +970,9 @@ msgstr Usunięto z plikami: {torrents}
 
 msgid  Reset
 msgstr Przywróć
+
+msgid  Reset all
+msgstr Przywróć wszystko
 
 msgid  Resume
 msgstr Wznów

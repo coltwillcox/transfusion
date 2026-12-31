@@ -316,6 +316,9 @@ msgstr Cruthaigh Torrent
 msgid  Days
 msgstr Laethanta
 
+msgid  Default: {value}
+msgstr Réamhshocrú: {value}
+
 msgid  Delete
 msgstr Scrios
 
@@ -776,6 +779,9 @@ msgstr Oscail Torrent
 msgid  Options
 msgstr Roghanna
 
+msgid  Options reset
+msgstr Athshocraíodh na roghanna
+
 msgid  Options: theme, background, hints, removing
 msgstr Roghanna: téama, cúlra, leideanna, baint
 
@@ -868,6 +874,9 @@ msgstr Del le dul isteach i Setup, eochair eile le scipeáil
 
 msgid  Press Enter to choose a list
 msgstr Brúigh Enter chun liosta a roghnú
+
+msgid  Press R again to reset all options
+msgstr Brúigh R arís chun na roghanna go léir a athshocrú
 
 msgid  Previous / next details tab
 msgstr An cluaisín sonraí roimhe / ina dhiaidh
@@ -965,6 +974,9 @@ msgstr Bainte leis na comhaid: {torrents}
 
 msgid  Reset
 msgstr Athshocraigh
+
+msgid  Reset all
+msgstr Athshocraigh iad go léir
 
 msgid  Resume
 msgstr Lean ar aghaidh

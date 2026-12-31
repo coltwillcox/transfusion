@@ -186,6 +186,8 @@ pub struct App {
     pub edit_path: str = "",
     pub edit_field: u64 = 0,
     pub options_cursor: u64 = 0,
+    /// R was pressed once in F11: a second R resets every option.
+    pub reset_armed: bool = false,
     pub options_area: batatui.Rect = batatui.Rect {},
     /// Where the settings go, or why they do not, for the Options dialog:
     /// the words, then the file (shown cut from the left when long).
@@ -852,7 +854,7 @@ pub fn App.key(mut app: App, raw: str) -> batatui.Action {
         "e" | "E" => if !list && app.side_category() is .Some(c) { app.open_edit_category(c) } else { app.open_tags() },
         "F7" => app.open_automation(),
         "C-P" => app.open_palette(),
-        "F11" => { app.options_cursor = 0; app.dialog = .Options },
+        "F11" => { app.options_cursor = 0; app.reset_armed = false; app.dialog = .Options },
         "v" | "V" => app.open_columns(),
         "b" => app.dialog = .Donor,
         "C-A" => { app.marked = []; for i in app.view() { app.marked.push(app.snap.rows[i].id) } },
@@ -2031,9 +2033,87 @@ pub fn App.change_option(mut app: App, k: u64, step: i64) {
     if k >= QUEUE_ROW && k <= ACTIVE_ROW { app.outbox.push(.SetQueueing(app.queueing)) }
 }
 
+/// Whether option row `k` differs from what an untouched config.toml gives.
+pub fn App.option_changed(app: App, k: u64) -> bool {
+    let s = app.settings()
+    let d = transfusion.config.Settings {}
+    match k {
+        0 => s.theme != d.theme,
+        1 => s.terminal_background != d.terminal_background,
+        2 => s.blood_bags != d.blood_bags,
+        3 => s.key_hints != d.key_hints,
+        4 => s.toolbar != d.toolbar,
+        5 => s.post_screen != d.post_screen,
+        6 => s.confirm_remove != d.confirm_remove,
+        7 => s.confirm_quit != d.confirm_quit,
+        // A list chosen, used or not; without one it is as it was.
+        8 => std.text.trim(s.ip_filter) != "",
+        9 => s.language != d.language,
+        10 => s.queueing != d.queueing,
+        11 => s.max_downloads != d.max_downloads,
+        12 => s.max_uploads != d.max_uploads,
+        13 => s.max_active != d.max_active,
+        _ => s.preallocate != d.preallocate,
+    }
+}
+
+/// Whether any option row differs from its default.
+pub fn App.options_changed(app: App) -> bool {
+    for k in 0..OPTION_ROWS { if app.option_changed(k) { return true } }
+    false
+}
+
+/// Put option row `k` back to its default, telling the engine as a change
+/// would.
+pub fn App.reset_option(mut app: App, k: u64) {
+    let d = transfusion.config.Settings {}
+    match k {
+        0 => for i in 0..THEME_KEYS.len() { if THEME_KEYS[i] == d.theme { app.set_theme(i) } },
+        1 => app.paint_bg = !d.terminal_background,
+        2 => app.blood_bags = d.blood_bags,
+        3 => app.show_hints = d.key_hints,
+        4 => app.toolbar_mode = 0,
+        5 => app.post_screen = d.post_screen,
+        6 => app.confirm_remove = d.confirm_remove,
+        7 => app.confirm_quit = d.confirm_quit,
+        8 => {
+            app.ip_filter = d.ip_filter.clone()
+            app.ip_filter_on = d.ip_filter_on
+            app.outbox.push(.SetIpFilter { on: false, path: "" })
+        },
+        9 => app.set_language(d.language),
+        10 => app.queueing.on = d.queueing,
+        11 => app.queueing.downloads = d.max_downloads,
+        12 => app.queueing.uploads = d.max_uploads,
+        13 => app.queueing.active = d.max_active,
+        _ => {
+            app.preallocate = d.preallocate
+            app.outbox.push(.SetPreallocate(app.preallocate))
+        },
+    }
+    if k >= QUEUE_ROW && k <= ACTIVE_ROW { app.outbox.push(.SetQueueing(app.queueing)) }
+}
+
+/// Option row `k`'s default, as the row would show it.
+pub fn App.default_text(app: App, k: u64) -> str {
+    let back = app.clone()
+    back.reset_option(k)
+    back.option_value(k)
+}
+
 pub fn App.options_key(mut app: App, k: str) {
     let c = app.options_cursor
+    // R twice resets them all; any other key calls it off.
+    let armed = app.reset_armed
+    app.reset_armed = false
     match k {
+        "r" => if app.option_changed(c) { app.reset_option(c) },
+        "R" => if app.options_changed() {
+            if armed {
+                for i in 0..OPTION_ROWS { if app.option_changed(i) { app.reset_option(i) } }
+                app.say("Options reset", false)
+            } else { app.reset_armed = true }
+        },
         "Esc" | "F11" | "q" => app.dialog = .None,
         "Down" | "j" | "Tab" => app.options_cursor = (c + 1) % OPTION_ROWS,
         "Up" | "k" | "BackTab" => app.options_cursor = (c + OPTION_ROWS - 1) % OPTION_ROWS,

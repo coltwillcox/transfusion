@@ -2194,3 +2194,46 @@ test "a click on a dialog's input field focuses it, and typing goes there" {
     let _ = frame_of(mut r, 150, 42)
     assert r.app.dialog == .None && r.app.field_spots.len() == 0
 }
+
+test "F11 marks changed rows, shows the default, and r or R twice puts them back" {
+    let r = transfusion.Runner.new()
+    press(mut r, ["\x1b[23~"])
+    let s = screen(mut r, 150, 42)
+    assert !r.app.options_changed() && !s.contains("●") && !s.contains("Reset")
+    // Plain bars: the row is marked, its default shown, r offered.
+    r.app.change_option(2, 1)
+    r.app.options_cursor = 2
+    let t = screen(mut r, 150, 42)
+    assert r.app.option_changed(2) && !r.app.option_changed(3)
+    assert t.contains("●Progress") && t.contains("Default: Blood bags") && t.contains("r Reset") && t.contains("R Reset all")
+    // On a default row: R still offered, r not, no default line.
+    r.app.change_option(QUEUE_ROW + 1, 1)
+    press(mut r, ["\x1b[B"])
+    let u = screen(mut r, 150, 42)
+    assert !u.contains("r Reset ") && u.contains("R Reset all") && !u.contains("Default:")
+    // r on a default row does nothing; on a changed one resets it.
+    press(mut r, ["r", "\x1b[A", "r"])
+    assert r.app.blood_bags && !r.app.option_changed(2) && r.app.option_changed(QUEUE_ROW + 1)
+    // The theme, and its default shown by name.
+    r.app.change_option(0, 1)
+    r.app.options_cursor = 0
+    assert screen(mut r, 150, 42).contains("Default: Synthwave")
+    // R asks once; another key calls it off; R twice resets all.
+    press(mut r, ["R"])
+    assert r.app.reset_armed && screen(mut r, 150, 42).contains("Press R again to reset all options")
+    press(mut r, ["\x1b[B"])
+    assert !r.app.reset_armed && r.app.options_changed()
+    press(mut r, ["R", "R"])
+    assert !r.app.options_changed() && r.app.notice == "Options reset"
+    assert r.app.settings().max_downloads == 3 && r.app.settings().theme == "synthwave"
+    // The footer keys are buttons: a click on R Reset all twice does it too.
+    r.app.change_option(5, 1)
+    let _ = frame_of(mut r, 150, 42)
+    for _ in 0..2 {
+        for s in r.app.key_spots.clone() {
+            if s.key == "R" { let _ = r.handle(.Mouse { button: 0, x: s.x, y: r.app.keys_y, released: false }) }
+        }
+        let _ = frame_of(mut r, 150, 42)
+    }
+    assert !r.app.post_screen && !r.app.options_changed()
+}

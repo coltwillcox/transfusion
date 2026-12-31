@@ -316,6 +316,9 @@ msgstr Torrent létrehozása
 msgid  Days
 msgstr Napok
 
+msgid  Default: {value}
+msgstr Alapértelmezés: {value}
+
 msgid  Delete
 msgstr Törlés
 
@@ -773,6 +776,9 @@ msgstr Torrent megnyitása
 msgid  Options
 msgstr Beállítások
 
+msgid  Options reset
+msgstr Beállítások visszaállítva
+
 msgid  Options: theme, background, hints, removing
 msgstr Beállítások: téma, háttér, tippek, eltávolítás
 
@@ -865,6 +871,9 @@ msgstr Del: Setup, bármely más billentyű: kihagyás
 
 msgid  Press Enter to choose a list
 msgstr Nyomj Entert egy lista választásához
+
+msgid  Press R again to reset all options
+msgstr Nyomja meg újra az R-t az összes beállítás visszaállításához
 
 msgid  Previous / next details tab
 msgstr Előző / következő részletlap
@@ -959,6 +968,9 @@ msgstr Eltávolítva a fájlokkal: {torrents}
 
 msgid  Reset
 msgstr Visszaállítás
+
+msgid  Reset all
+msgstr Összes visszaállítása
 
 msgid  Resume
 msgstr Folytatás
