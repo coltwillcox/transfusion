@@ -148,7 +148,7 @@ pub fn App.draw(mut app: App, mut f: batatui.Frame) {
             // A picker over a dialog: the dialog under it, its spots
             // dropped, as the menu takes every click.
             if app.menu_back != .None {
-                if app.menu_back == .Tags { app.draw_tags(mut f, area) } else { app.draw_add(mut f, area) }
+                if app.menu_back == .Tags { app.draw_tags(mut f, area) } else if app.menu_back == .RssRules { app.draw_rules(mut f, area) } else { app.draw_add(mut f, area) }
                 app.field_spots = []
                 app.key_spots = []
             }

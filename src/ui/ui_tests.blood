@@ -2693,3 +2693,25 @@ test "a category's folder, e's folder and an RSS rule's save path can be browsed
     press(mut r, ["\t", "\x0f"])
     assert r.app.dialog == .RssRules
 }
+
+test "an RSS rule's category: ^O lists them under the field, the one chosen goes back to the rule" {
+    let r = transfusion.Runner.new()
+    press(mut r, ["R"])
+    let _ = r.handle(.Paste("https://releases.example.org/rss"))
+    press(mut r, ["\r", "e", "a", "\r", "\r"])
+    for _ in 0..3 { press(mut r, ["\t"]) }
+    assert r.app.dialog == .RssRules && r.app.rule_focus == 1 && r.app.rule_field == 3
+    assert screen(mut r, 150, 42).contains("^O Choose")
+    press(mut r, ["\x0f"])
+    // Under the field, None ticked as it is empty.
+    assert r.app.dialog == .Menu && r.app.menu_back == .RssRules && r.app.menu_y == r.app.category_area.y + 1
+    assert r.app.menu_items[0].checked == .Some(true)
+    let s = screen(mut r, 150, 42)
+    assert s.contains("Must contain")
+    for k in 0..r.app.menu_items.len() { if r.app.menu_items[k].act is .PickCategory(n) && n == "movies" { r.app.menu_cursor = k } }
+    press(mut r, ["\r"])
+    assert r.app.dialog == .RssRules && r.app.rule_focus == 1 && r.app.rule_field == 3 && r.app.rules[r.app.rule_cursor].category == "movies"
+    // Esc: back, unchanged; the save path is left alone.
+    press(mut r, ["\x0f", "\x1b"])
+    assert r.app.dialog == .RssRules && r.app.rules[r.app.rule_cursor].category == "movies" && r.app.rules[r.app.rule_cursor].save_path == ""
+}

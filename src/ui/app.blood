@@ -1943,7 +1943,7 @@ pub fn App.run_act(mut app: App, act: PaletteAct) -> batatui.Action {
         .Theme(t) => app.set_theme(t),
         .Column(c) => app.toggle_column(c),
         // The category picker's choice, for the dialog it went back to.
-        .PickCategory(name) => if app.dialog == .Tags { app.set_cat_input(name); app.tag_field = 0 } else { app.set_add_category(name); app.add_field = 1 },
+        .PickCategory(name) => if app.dialog == .Tags { app.set_cat_input(name); app.tag_field = 0 } else if app.dialog == .RssRules { app.set_rule_text(3, name); app.rule_field = 3 } else { app.set_add_category(name); app.add_field = 1 },
     }
     .Redraw
 }
