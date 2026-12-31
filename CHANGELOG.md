@@ -8,6 +8,8 @@ All notable changes to Transfusion will be documented in this file.
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-31
+
 ### ✨ Added
 - 🩸 **An icon for the Linux desktop entry** - `transfusion register` also puts the icon (images/icon.svg, kept in the program) in the user's `icons/hicolor/scalable/apps`, and the entry names it, so "Open with" lists and app menus show it; `unregister` takes it away. A test keeps the two copies the same
 
@@ -257,7 +259,8 @@ Released again, with no changes to the program.
 - 📄 **`transfusion info`** describes a .torrent file, and **`transfusion check`** hashes its data on every core and says what is there
 - 📦 **Release binaries** for Linux, macOS and Windows, built when a tag is pushed
 
-[Unreleased]: https://github.com/coltwillcox/transfusion/compare/v0.13.0...HEAD
+[Unreleased]: https://github.com/coltwillcox/transfusion/compare/v0.14.0...HEAD
+[0.14.0]: https://github.com/coltwillcox/transfusion/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/coltwillcox/transfusion/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/coltwillcox/transfusion/compare/v0.11.1...v0.12.0
 [0.11.1]: https://github.com/coltwillcox/transfusion/compare/v0.11.0...v0.11.1
