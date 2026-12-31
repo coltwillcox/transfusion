@@ -8,6 +8,8 @@ All notable changes to Transfusion will be documented in this file.
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-31
+
 ### ✨ Added
 - 🍎 **Transfusion.app on macOS** - the macOS download has an app beside the plain binary, as macOS hands clicked magnet links and opened .torrent files only to an app: a small Swift launcher runs Transfusion with the link in a Terminal window, or hands it to the one running (`--hand-off`, hidden). With the icon, ad-hoc signed. The release build checks it through macOS itself: Launch Services takes the app, `open` gives it a magnet link and a .torrent file, and both reach the Transfusion running. The release workflow can also be run by hand, to build and check everything without a release
 - 🔗 **`transfusion register` on macOS** - finds Transfusion.app (around the program, through a link on PATH too, or in /Applications or ~/Applications), tells Launch Services about it, and has its launcher ask macOS to make it the default for magnet links and .torrent files; `unregister` has macOS forget it
@@ -239,7 +241,8 @@ Released again, with no changes to the program.
 - 📄 **`transfusion info`** describes a .torrent file, and **`transfusion check`** hashes its data on every core and says what is there
 - 📦 **Release binaries** for Linux, macOS and Windows, built when a tag is pushed
 
-[Unreleased]: https://github.com/coltwillcox/transfusion/compare/v0.11.1...HEAD
+[Unreleased]: https://github.com/coltwillcox/transfusion/compare/v0.12.0...HEAD
+[0.12.0]: https://github.com/coltwillcox/transfusion/compare/v0.11.1...v0.12.0
 [0.11.1]: https://github.com/coltwillcox/transfusion/compare/v0.11.0...v0.11.1
 [0.11.0]: https://github.com/coltwillcox/transfusion/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/coltwillcox/transfusion/compare/v0.9.0...v0.10.0

@@ -15,8 +15,9 @@ license, this file, the changelog and the man page:
 | Windows x86_64 | `transfusion-vX.Y.Z-x86_64-pc-windows-msvc.zip` |
 
 The Linux builds need glibc 2.39 or newer (Ubuntu 24.04, Debian 13, Fedora 40
-and their kin). The macOS Intel build is cross-compiled and not tested on an
-Intel Mac.
+and their kin). The macOS Intel build, and its Transfusion.app, are
+cross-compiled and not tested on an Intel Mac. Both macOS downloads need
+macOS 12 or newer for Transfusion.app.
 
 ## Linux and macOS
 
