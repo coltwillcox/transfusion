@@ -581,6 +581,9 @@ msgstr Φόρτωση…
 msgid  Low
 msgstr Χαμηλή
 
+msgid  Made the category {name}
+msgstr Δημιουργήθηκε η κατηγορία {name}
+
 msgid  Magnet link, URL, info hash or .torrent file:
 msgstr Σύνδεσμος magnet, URL, info hash ή αρχείο .torrent:
 
@@ -655,6 +658,12 @@ msgstr Όνομα
 
 msgid  Name the file or folder to share
 msgstr Δώστε το αρχείο ή τον φάκελο προς διαμοιρασμό
+
+msgid  New category
+msgstr Νέα κατηγορία
+
+msgid  New Category
+msgstr Νέα κατηγορία
 
 msgid  New rule
 msgstr Νέος κανόνας

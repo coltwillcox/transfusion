@@ -114,8 +114,9 @@ pub fn App.draw_menu(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
         hint_w = std.num.max(hint_w, batatui.width(it.hint))
     }
     let title = fit(app.menu_title, 40)
-    // "│ ✓ label   hint │"
-    let w = std.num.min(std.num.max(4 + label_w + (if hint_w > 0 { hint_w + 3 } else { 0 }) + 2, batatui.width(title) + 6), area.w)
+    // "│ ✓ label   hint │": a row is " ✓ ", the label and a space, the hint
+    // and a space; without hints, that last space still.
+    let w = std.num.min(std.num.max(4 + label_w + (if hint_w > 0 { hint_w + 3 } else { 1 }) + 2, batatui.width(title) + 6), area.w)
     let h = std.num.min(app.menu_items.len() + 2, area.h)
     let x = if app.menu_x + w > area.x + area.w { batatui.sub(area.x + area.w, w) } else { app.menu_x }
     let y = if app.menu_y + h > area.y + area.h { batatui.sub(area.y + area.h, h) } else { app.menu_y }
@@ -192,10 +193,13 @@ pub fn App.side_menu(app: App, it: SideItem) -> Vec<MenuItem> {
         item("Pause all shown", "", "pause-shown"),
     ]
     let named = it.value is .Some(v) && v != ""
-    if it.section == .Category && named {
+    if it.section == .Category {
         out.push(separator())
-        out.push(item("Edit the category", "e", "e"))
-        out.push(item("Remove the category", "", "cat-remove"))
+        if named {
+            out.push(item("Edit the category", "e", "e"))
+            out.push(item("Remove the category", "", "cat-remove"))
+        }
+        out.push(item("New category", "", "cat-new"))
     }
     if it.section == .Tag && named {
         out.push(separator())

@@ -584,6 +584,9 @@ msgstr Á lódáil…
 msgid  Low
 msgstr Íseal
 
+msgid  Made the category {name}
+msgstr Cruthaíodh an chatagóir {name}
+
 msgid  Magnet link, URL, info hash or .torrent file:
 msgstr Nasc maighnéid, URL, info hash nó comhad .torrent:
 
@@ -658,6 +661,12 @@ msgstr Ainm
 
 msgid  Name the file or folder to share
 msgstr Ainmnigh an comhad nó an fillteán le roinnt
+
+msgid  New category
+msgstr Catagóir nua
+
+msgid  New Category
+msgstr Catagóir Nua
 
 msgid  New rule
 msgstr Riail nua

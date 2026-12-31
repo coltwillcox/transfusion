@@ -582,6 +582,9 @@ msgstr Načítava sa…
 msgid  Low
 msgstr Nízka
 
+msgid  Made the category {name}
+msgstr Kategória {name} bola vytvorená
+
 msgid  Magnet link, URL, info hash or .torrent file:
 msgstr Magnet odkaz, URL, info hash alebo súbor .torrent:
 
@@ -656,6 +659,12 @@ msgstr Názov
 
 msgid  Name the file or folder to share
 msgstr Zadajte súbor alebo priečinok na zdieľanie
+
+msgid  New category
+msgstr Nová kategória
+
+msgid  New Category
+msgstr Nová kategória
 
 msgid  New rule
 msgstr Nové pravidlo

@@ -583,6 +583,9 @@ msgstr Učitava se…
 msgid  Low
 msgstr Nizak
 
+msgid  Made the category {name}
+msgstr Kategorija {name} je napravljena
+
 msgid  Magnet link, URL, info hash or .torrent file:
 msgstr Magnet link, URL, info heš ili .torrent datoteka:
 
@@ -657,6 +660,12 @@ msgstr Ime
 
 msgid  Name the file or folder to share
 msgstr Navedite fajl ili fasciklu za deljenje
+
+msgid  New category
+msgstr Nova kategorija
+
+msgid  New Category
+msgstr Nova kategorija
 
 msgid  New rule
 msgstr Novo pravilo

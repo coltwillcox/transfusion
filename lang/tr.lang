@@ -581,6 +581,9 @@ msgstr Yükleniyor…
 msgid  Low
 msgstr Düşük
 
+msgid  Made the category {name}
+msgstr {name} kategorisi oluşturuldu
+
 msgid  Magnet link, URL, info hash or .torrent file:
 msgstr Magnet bağlantısı, URL, bilgi özeti veya .torrent dosyası:
 
@@ -655,6 +658,12 @@ msgstr Ad
 
 msgid  Name the file or folder to share
 msgstr Paylaşılacak dosya ya da klasörü yazın
+
+msgid  New category
+msgstr Yeni kategori
+
+msgid  New Category
+msgstr Yeni Kategori
 
 msgid  New rule
 msgstr Yeni kural

@@ -581,6 +581,9 @@ msgstr Caricamento…
 msgid  Low
 msgstr Bassa
 
+msgid  Made the category {name}
+msgstr Categoria {name} creata
+
 msgid  Magnet link, URL, info hash or .torrent file:
 msgstr Link magnet, URL, info hash o file .torrent:
 
@@ -655,6 +658,12 @@ msgstr Nome
 
 msgid  Name the file or folder to share
 msgstr Indica il file o la cartella da condividere
+
+msgid  New category
+msgstr Nuova categoria
+
+msgid  New Category
+msgstr Nuova categoria
 
 msgid  New rule
 msgstr Nuova regola

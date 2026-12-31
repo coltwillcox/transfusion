@@ -581,6 +581,9 @@ msgstr Betöltés…
 msgid  Low
 msgstr Alacsony
 
+msgid  Made the category {name}
+msgstr {name} kategória létrehozva
+
 msgid  Magnet link, URL, info hash or .torrent file:
 msgstr Magnet hivatkozás, URL, info hash vagy .torrent fájl:
 
@@ -655,6 +658,12 @@ msgstr Név
 
 msgid  Name the file or folder to share
 msgstr Add meg a megosztandó fájlt vagy mappát
+
+msgid  New category
+msgstr Új kategória
+
+msgid  New Category
+msgstr Új kategória
 
 msgid  New rule
 msgstr Új szabály

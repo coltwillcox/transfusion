@@ -831,7 +831,8 @@ pub fn App.draw_tags(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
 }
 
 pub fn App.draw_edit_category(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
-    let inner = app.dialog_box(mut f, "Edit Category", centered(area, 72, 10))
+    let new = app.edit_cat == ""
+    let inner = app.dialog_box(mut f, if new { "New Category" } else { "Edit Category" }, centered(area, 72, 10))
     if inner.h < 7 { return }
     let at = std.num.max(batatui.width(app.t("Name")), batatui.width(app.t("Folder"))) + 2
     for k in 0..2 {
@@ -840,9 +841,13 @@ pub fn App.draw_edit_category(mut app: App, mut f: batatui.Frame, area: batatui.
         app.label_spot(batatui.rect(y.x, y.y, at, 1), k, false)
         app.input_field(mut f, batatui.rect(y.x + at, y.y, batatui.sub(y.w, at), 1), if k == 0 { app.edit_name } else { app.edit_path }, if k == 0 { "" } else { "The default folder" }, app.edit_field == k, k)
     }
-    let n = app.in_category(app.edit_cat).len()
-    f.render_widget(app.muted_line(app.with_count("{torrents} in it; their files stay where they are", n)), inner.row(3))
-    app.keys_row(mut f, ["Enter", "Save", "F8", "Remove", "Tab", "Next", "Esc", "Cancel"], inner.row(inner.h - 1))
+    if !new {
+        let n = app.in_category(app.edit_cat).len()
+        f.render_widget(app.muted_line(app.with_count("{torrents} in it; their files stay where they are", n)), inner.row(3))
+    }
+    // A new one has nothing to remove.
+    let keys: Vec<str> = if new { ["Enter", "Save", "Tab", "Next", "Esc", "Cancel"] } else { ["Enter", "Save", "F8", "Remove", "Tab", "Next", "Esc", "Cancel"] }
+    app.keys_row(mut f, keys, inner.row(inner.h - 1))
 }
 
 pub fn App.draw_filter(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {

@@ -581,6 +581,9 @@ msgstr Се вчитува…
 msgid  Low
 msgstr Низок
 
+msgid  Made the category {name}
+msgstr Категоријата {name} е направена
+
 msgid  Magnet link, URL, info hash or .torrent file:
 msgstr Магнет врска, URL, info хаш или .torrent датотека:
 
@@ -655,6 +658,12 @@ msgstr Име
 
 msgid  Name the file or folder to share
 msgstr Наведете ја датотеката или папката за споделување
+
+msgid  New category
+msgstr Нова категорија
+
+msgid  New Category
+msgstr Нова категорија
 
 msgid  New rule
 msgstr Ново правило

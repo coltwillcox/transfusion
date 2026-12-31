@@ -1747,7 +1747,8 @@ test "right-click on a filter: chosen, then pause or resume all it shows; a cate
     assert r.app.dialog == .EditCategory && r.app.edit_cat == "movies"
     press(mut r, ["\x1b", "\x1b[29~"])
     assert r.app.dialog == .Menu
-    press(mut r, ["\x1b[F", "\r"])
+    // Remove is just above New category, the last.
+    press(mut r, ["\x1b[F", "\x1b[A", "\r"])
     assert r.app.notice == "Removed the category movies" && r.app.category == .None
     // A tag: taken off every torrent that has it.
     let _ = frame_of(mut r, 150, 50)
@@ -2544,4 +2545,80 @@ test "e's category picker: ^O on Category lists them, the torrents' one ticked; 
     assert r.app.cat_mixed
     press(mut r, ["\x0f"])
     for m in r.app.menu_items { assert m.checked != .Some(true) }
+}
+
+test "a new category, empty, from a category's menu, the Categories heading or the palette" {
+    let r = transfusion.Runner.new()
+    let _ = frame_of(mut r, 150, 42)
+    let items = r.app.side_items()
+    let head: u64 = 0
+    let linux: u64 = 0
+    for k in 0..items.len() {
+        if items[k].heading && items[k].section == .Category { head = k }
+        if items[k].section == .Category && items[k].value is .Some(c) && c == "linux" { linux = k }
+    }
+    assert head > 0 && linux > head
+    let sa = r.app.sidebar_area
+    // A category's menu has it after Edit and Remove.
+    let _ = r.handle(.Mouse { button: 2, x: sa.x + 2, y: sa.y + linux, released: false })
+    let last = r.app.menu_items[r.app.menu_items.len() - 1].clone()
+    assert r.app.dialog == .Menu && last.label == "New category"
+    press(mut r, ["\x1b"])
+    // The heading: only it, and nothing chosen.
+    let chosen = r.app.category.clone()
+    let _ = r.handle(.Mouse { button: 2, x: sa.x + 2, y: sa.y + head, released: false })
+    assert r.app.dialog == .Menu && r.app.menu_items.len() == 1 && r.app.category == chosen
+    let uncategorized = r.app.in_category("").len()
+    press(mut r, ["\r"])
+    assert r.app.dialog == .EditCategory && r.app.edit_cat == "" && r.app.edit_name == ""
+    let s = screen(mut r, 150, 42)
+    assert s.contains("┌ New Category ") && !s.contains("in it;")
+    // Its footer: no F8.
+    let foot = false
+    for l in s.split("\n") { if l.contains("Enter Save") { foot = true; assert !l.contains("F8") } }
+    assert foot
+    // F8 does nothing here; an empty name is refused; a taken one too.
+    press(mut r, ["F8"])
+    assert r.app.dialog == .EditCategory
+    press(mut r, ["\r"])
+    assert r.app.dialog == .EditCategory && r.app.notice == "A category needs a name"
+    type_in(mut r, "linux")
+    press(mut r, ["\r"])
+    assert r.app.dialog == .EditCategory && r.app.notice == "There is a category linux already"
+    press(mut r, ["\x15"])
+    type_in(mut r, "films")
+    press(mut r, ["\t"])
+    type_in(mut r, "/srv/films")
+    press(mut r, ["\r"])
+    let _ = r.handle(.Tick)
+    // Made, empty: no torrent moved into it, the uncategorized stay so.
+    assert r.app.dialog == .None && r.app.notice == "Made the category films"
+    assert transfusion.config.has_category(r.app.categories, "films") && r.app.category_path("films") == "/srv/films"
+    assert r.app.in_category("films").len() == 0 && r.app.in_category("").len() == uncategorized
+    let listed = false
+    for it in r.app.side_items() { if it.value is .Some(c) && c == "films" { listed = true } }
+    assert listed
+    // From the palette too.
+    press(mut r, ["\x10"])
+    type_in(mut r, "new category")
+    press(mut r, ["\r"])
+    assert r.app.dialog == .EditCategory && r.app.edit_cat == ""
+    press(mut r, ["\x1b"])
+    // Editing one still shows F8 and its count.
+    r.app.open_edit_category("linux")
+    let t = screen(mut r, 150, 42)
+    assert t.contains("┌ Edit Category ") && t.contains("F8 Remove") && t.contains("in it;")
+}
+
+test "a menu without key hints shows its longest label whole" {
+    let r = transfusion.Runner.new()
+    r.app.open_menu("X", [transfusion.ui.item("New category", "", "cat-new"), transfusion.ui.item("Somewhat longer entry", "", "")], 10, 5)
+    let f = frame_of(mut r, 150, 42)
+    let a = r.app.menu_area
+    let rows = ""
+    for y in a.y..a.y + a.h {
+        for x in a.x..a.x + a.w { rows.push(f.buffer.cells[f.buffer.index(x, y)].symbol) }
+        rows.push("\n")
+    }
+    assert rows.contains("New category") && rows.contains("Somewhat longer entry") && !rows.contains("…")
 }

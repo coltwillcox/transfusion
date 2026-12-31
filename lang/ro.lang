@@ -582,6 +582,9 @@ msgstr Se încarcă…
 msgid  Low
 msgstr Mică
 
+msgid  Made the category {name}
+msgstr Categoria {name} a fost creată
+
 msgid  Magnet link, URL, info hash or .torrent file:
 msgstr Link magnet, URL, info hash sau fișier .torrent:
 
@@ -656,6 +659,12 @@ msgstr Nume
 
 msgid  Name the file or folder to share
 msgstr Indicați fișierul sau dosarul de partajat
+
+msgid  New category
+msgstr Categorie nouă
+
+msgid  New Category
+msgstr Categorie nouă
 
 msgid  New rule
 msgstr Regulă nouă

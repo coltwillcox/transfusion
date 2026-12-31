@@ -842,6 +842,7 @@ pub fn App.key(mut app: App, raw: str) -> batatui.Action {
         "resume-shown" => app.act_on_shown(true),
         "untag" => app.untag(),
         "cat-remove" => if app.side_category() is .Some(c) { app.edit_cat = c; app.remove_category() },
+        "cat-new" => app.open_edit_category(""),
         "copy-tracker" => app.copy_detail(false),
         "reannounce" => app.reannounce(false),
         "reannounce-tracker" => app.reannounce(true),
@@ -1135,7 +1136,8 @@ pub fn App.edit_category_key(mut app: App, k: str) {
         "Esc" => app.dialog = .None,
         "Tab" | "BackTab" | "Down" | "Up" => app.edit_field = 1 - app.edit_field,
         "Enter" => app.save_category(),
-        "F8" | "Del" => app.remove_category(),
+        // A new one has nothing to remove yet.
+        "F8" | "Del" => if app.edit_cat != "" { app.remove_category() },
         "Backspace" => if app.edit_field == 0 { app.edit_name = drop_last(app.edit_name) } else { app.edit_path = drop_last(app.edit_path) },
         "C-U" => if app.edit_field == 0 { app.edit_name = "" } else { app.edit_path = "" },
         _ => if printable(k) || k == " " { if app.edit_field == 0 { app.edit_name.push(k) } else { app.edit_path.push(k) } },
@@ -1143,12 +1145,16 @@ pub fn App.edit_category_key(mut app: App, k: str) {
 }
 
 /// Enter in Edit Category: a new name and folder. Its torrents follow a
-/// rename; their files stay where they are.
+/// rename; their files stay where they are. Opened for a new one (no old
+/// name), it only makes it.
 pub fn App.save_category(mut app: App) {
     let old = app.edit_cat.clone()
     let name = std.text.trim(app.edit_name)
     if name == "" { app.say("A category needs a name", true); return }
-    if name != old && transfusion.config.has_category(app.categories, name) { app.say(app.tf("There is a category {name} already", [("name", name)]), true); return }
+    // A new one is refused for a name in use at all, made or only named
+    // by torrents.
+    let taken = transfusion.config.has_category(app.categories, name) || (old == "" && app.category_names().contains(name))
+    if name != old && taken { app.say(app.tf("There is a category {name} already", [("name", name)]), true); return }
     let path = std.text.trim(app.edit_path)
     let found = false
     for k in 0..app.categories.len() {
@@ -1158,7 +1164,9 @@ pub fn App.save_category(mut app: App) {
         }
     }
     if !found { app.categories.push(transfusion.config.Category { name: name.clone(), path }) }
-    if name != old {
+    if old == "" { app.say(app.tf("Made the category {name}", [("name", name.clone())]), false) }
+    // The uncategorized are not a category to rename.
+    if name != old && old != "" {
         let ids = app.in_category(old)
         if ids.len() > 0 { app.outbox.push(.SetCategory { ids, category: name.clone(), move_to: "" }) }
         if app.category is .Some(c) && c == old { app.category = .Some(name) }
@@ -1775,7 +1783,7 @@ pub struct PaletteItem {
 }
 
 /// Label, the key shown, and the key replayed.
-pub const PALETTE_COMMANDS: [str; 111] = [
+pub const PALETTE_COMMANDS: [str; 114] = [
     "Add a torrent", "F2", "F2",
     "Open a .torrent file from a folder", "F3", "F3",
     "Create a torrent from a file or folder", "Ctrl+N", "C-N",
@@ -1799,6 +1807,7 @@ pub const PALETTE_COMMANDS: [str; 111] = [
     "Speed limits", "F9", "F9",
     "Speed limits for the selected torrents", "L", "L",
     "Category and tags of the selected torrents", "e", "e",
+    "New category", "", "cat-new",
     "Automation: move when done, watch folder, command", "F7", "F7",
     "Phone link: send a torrent from a phone", "Alt+Shift+Q", "A-Q",
     "RSS feeds: read them and download from them", "R", "R",
@@ -2462,7 +2471,13 @@ priv fn App.mouse_at(mut app: App, button: u64, x: u64, y: u64, released: bool) 
     if button == 2 && app.sidebar_area.contains(x, y) {
         let items = app.side_items()
         let i = y - app.sidebar_area.y + app.side_offset
-        if i >= items.len() || items[i].heading { return .Continue }
+        if i >= items.len() { return .Continue }
+        // The Categories heading: only a new one, nothing chosen.
+        if items[i].heading && items[i].section == .Category {
+            app.open_menu(app.t(items[i].label), [transfusion.ui.item("New category", "", "cat-new")], x, y + 1)
+            return .Redraw
+        }
+        if items[i].heading { return .Continue }
         app.side_cursor = i
         app.focus = .Sidebar
         app.choose(items[i].clone())

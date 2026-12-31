@@ -581,6 +581,9 @@ msgstr Indlæser…
 msgid  Low
 msgstr Lav
 
+msgid  Made the category {name}
+msgstr Kategorien {name} er oprettet
+
 msgid  Magnet link, URL, info hash or .torrent file:
 msgstr Magnetlink, URL, info-hash eller .torrent-fil:
 
@@ -655,6 +658,12 @@ msgstr Navn
 
 msgid  Name the file or folder to share
 msgstr Angiv filen eller mappen, der skal deles
+
+msgid  New category
+msgstr Ny kategori
+
+msgid  New Category
+msgstr Ny kategori
 
 msgid  New rule
 msgstr Ny regel

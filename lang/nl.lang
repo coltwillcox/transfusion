@@ -581,6 +581,9 @@ msgstr Laden…
 msgid  Low
 msgstr Laag
 
+msgid  Made the category {name}
+msgstr Categorie {name} gemaakt
+
 msgid  Magnet link, URL, info hash or .torrent file:
 msgstr Magnetlink, URL, info-hash of .torrent-bestand:
 
@@ -655,6 +658,12 @@ msgstr Naam
 
 msgid  Name the file or folder to share
 msgstr Geef het bestand of de map om te delen
+
+msgid  New category
+msgstr Nieuwe categorie
+
+msgid  New Category
+msgstr Nieuwe categorie
 
 msgid  New rule
 msgstr Nieuwe regel
