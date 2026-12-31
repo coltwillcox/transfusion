@@ -411,8 +411,10 @@ test "the limits dialog sets limits, and t toggles the alternative ones" {
     let _ = r.handle(.Tick)
     assert r.app.snap.totals.down_rate <= 256 * 1024
     let s2 = screen(mut r, 140, 36)
-    assert s2.contains("ALT LIMITS")
-    assert s2.contains("[256.00 KiB/s]")
+    // The badge sits in the status bar, by the speeds it holds back.
+    let last = s2[std.text.find(s2, "\n") ?? 0..s2.len()].clone()
+    assert line_with(s2, "ALT LIMITS").contains("[256.00 KiB/s]") && !line_with(s2, "TRANSFUSION").contains("ALT LIMITS")
+    assert s2.contains("[256.00 KiB/s]") && last.contains("ALT LIMITS")
     press(mut r, ["t"])
     assert !r.app.snap.totals.alt_speed
     assert screen(mut r, 140, 36).contains("Alternative limits off")
@@ -1822,7 +1824,7 @@ test "the toolbar: buttons in the title row that run their keys; icons only when
     let f = frame_of(mut r, 160, 40)
     let top = f.buffer.plain()
     let line = top[0..std.text.find(top, "\n") ?? top.len()].clone()
-    assert line.contains(" + Add ") && line.contains(" ‖ Pause ") && line.contains(" ≋ RSS ") && line.contains("↓ ")
+    assert line.contains(" + Add ") && line.contains(" ‖ Pause ") && line.contains(" ≋ RSS ") && !line.contains("↓ ")
     assert r.app.tool_spots.len() == 8
     // A click on Pause pauses the selected torrent.
     let pause = r.app.tool_spots[2].clone()
@@ -1840,7 +1842,9 @@ test "the toolbar: buttons in the title row that run their keys; icons only when
     let n = frame_of(mut r, 100, 30).buffer.plain()
     assert r.app.tool_spots.len() == 8 && !n[0..std.text.find(n, "\n") ?? n.len()].contains("Pause")
     let _ = frame_of(mut r, 70, 30)
-    assert r.app.tool_spots.len() < 8
+    assert r.app.tool_spots.len() == 8
+    let _ = frame_of(mut r, 50, 30)
+    assert r.app.tool_spots.len() < 8 && r.app.tool_spots.len() > 0
     // A click in a dialog's time goes to the dialog, not the toolbar.
     press(mut r, ["\x1b[P"])
     let _ = r.handle(.Mouse { button: 0, x: 30, y: 0, released: false })
@@ -2258,4 +2262,17 @@ test "F11's Corners row: square by default, rounded on every panel, dialog and m
     // Reset puts it back.
     r.app.reset_option(CORNERS_ROW)
     assert !r.app.rounded && screen(mut r, 150, 42).contains("┌ Filters ")
+}
+
+test "the speeds are in the status bar only; labels fit from 105 columns, icons from 60" {
+    let r = transfusion.Runner.new()
+    let _ = frame_of(mut r, 104, 30)
+    let at_104 = r.app.tool_spots.len()
+    let s = screen(mut r, 106, 30)
+    let top = s[0..std.text.find(s, "\n") ?? s.len()].clone()
+    assert !top.contains("↓") && !top.contains("B/s") && top.contains("Pause")
+    assert line_with(s, "DHT").contains("↓ ")
+    assert at_104 == 8
+    let _ = frame_of(mut r, 60, 30)
+    assert r.app.tool_spots.len() == 8
 }

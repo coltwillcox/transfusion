@@ -166,20 +166,9 @@ pub fn App.draw_title(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
     ])
     let left_w = left.width()
     f.render_widget(left, area)
-    let t = app.snap.totals
-    let spans: Vec<batatui.Span> = []
-    if t.alt_speed { spans.push(batatui.span(" ${app.t("ALT LIMITS")} ", batatui.Style { fg: app.p.bg, bg: app.p.emphasis, add: batatui.BOLD })); spans.push(batatui.plain("  ")) }
-    spans.push(batatui.span("↓ ", batatui.fg(app.p.info)))
-    spans.push(batatui.plain(speed_or_zero(t.down_rate)))
-    spans.push(batatui.span("  ↑ ", batatui.fg(app.p.highlight)))
-    spans.push(batatui.plain(speed_or_zero(t.up_rate)))
-    spans.push(batatui.plain(" "))
-    let speeds = line_at(spans, .Right)
-    let show_speeds = speeds.width() + 22 < area.w
-    if show_speeds { f.render_widget(speeds, area) }
-    // The toolbar, in what is left between them.
+    // The toolbar, in the rest of the row; the speeds are in the status bar.
     app.tool_spots = []
-    let used = left_w + 1 + (if show_speeds { speeds.width() + 2 } else { 0 })
+    let used = left_w + 2
     if used >= area.w { return }
     for (text, style, spot) in app.toolbar(area.x + left_w + 1, area.w - used) {
         f.render_widget(batatui.span(text, style), batatui.rect(spot.x, area.y, spot.w, 1))
@@ -613,7 +602,10 @@ pub fn App.draw_status(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
     let dht = match t.dht_nodes { .Some(n) => app.tn("DHT: {count} node", "DHT: {count} nodes", n, []), .None => app.t("DHT: off") }
     let p: Vec<(str, str)> = [("port", "${t.port}")]
     let port = if t.port == 0 { "" } else { match t.port_mapped { .Some(true) => app.tf("Port {port} open", p), .Some(false) => app.tf("Port {port} not mapped", p), .None => app.tf("Port {port}", p) } }
+    let alt = if t.alt_speed { " ${app.t("ALT LIMITS")} " } else { "" }
     let right = line_at([
+        batatui.span(alt, batatui.Style { fg: app.p.bg, bg: app.p.emphasis, add: batatui.BOLD }),
+        batatui.span(if alt == "" { "" } else { " " }, batatui.fg(app.p.border)),
         batatui.span(port, batatui.fg(match t.port_mapped { .Some(true) => app.p.ok, _ => app.p.muted })),
         batatui.span(if port == "" { "" } else { " │ " }, batatui.fg(app.p.border)),
         batatui.span(dht, batatui.fg(app.p.muted)),
