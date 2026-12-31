@@ -8,6 +8,8 @@ All notable changes to Transfusion will be documented in this file.
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-31
+
 ### ✨ Added
 - 📁 **New category** - an empty category, with a name and a folder, from any category's right-click menu, a right-click on the Categories heading, or the palette; it opens the category dialog empty (titled New Category, no Remove). A name in use, made or only named by torrents, is refused
 - ☑️ **Clickable checkboxes, choices and labels** - a click on a dialog's checkbox (Add on ice, Private, Seed it when made, Also delete the files, Use it, the speed limits' two, a rule's Enabled and Add on ice) ticks it and a click on a ◂ choice ▸ (Create's piece size, the schedule's days) steps it, each as Space does; a click on a field's label focuses the field, as one on the field does
@@ -252,7 +254,8 @@ Released again, with no changes to the program.
 - 📄 **`transfusion info`** describes a .torrent file, and **`transfusion check`** hashes its data on every core and says what is there
 - 📦 **Release binaries** for Linux, macOS and Windows, built when a tag is pushed
 
-[Unreleased]: https://github.com/coltwillcox/transfusion/compare/v0.12.0...HEAD
+[Unreleased]: https://github.com/coltwillcox/transfusion/compare/v0.13.0...HEAD
+[0.13.0]: https://github.com/coltwillcox/transfusion/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/coltwillcox/transfusion/compare/v0.11.1...v0.12.0
 [0.11.1]: https://github.com/coltwillcox/transfusion/compare/v0.11.0...v0.11.1
 [0.11.0]: https://github.com/coltwillcox/transfusion/compare/v0.10.0...v0.11.0
