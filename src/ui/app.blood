@@ -2297,6 +2297,13 @@ pub fn App.bar_spot(app: App, x: u64, y: u64) -> str {
     if app.show_details && app.tabs_area.contains(x, y) {
         if app.tab_at(x) is .Some(k) { return "tab:$k" }
     }
+    // A filter in the sidebar: lit, not chosen, until clicked.
+    let sa = app.sidebar_area
+    if sa.contains(x, y) {
+        let items = app.side_items()
+        let i = y - sa.y + app.side_offset
+        if i < items.len() && !items[i].heading { return "side:$i" }
+    }
     ""
 }
 

@@ -2400,3 +2400,31 @@ test "a click ticks a checkbox, steps a choice, and a label focuses its field" {
     click(mut r, spot_of(r, 8, true))
     assert r.app.limits_field == 8 && r.app.sched_days != days
 }
+
+test "hover on a sidebar filter lights it without choosing it; a click still chooses" {
+    let r = transfusion.Runner.new()
+    let _ = frame_of(mut r, 200, 40)
+    let sel = r.app.p.selection
+    let sa = r.app.sidebar_area
+    let items = r.app.side_items()
+    // The first filter after the chosen one (All).
+    let filter = r.app.status_filter
+    let cursor = r.app.side_cursor
+    let k: u64 = 0
+    for i in cursor + 1..items.len() { if !items[i].heading && k == 0 { k = i } }
+    assert k > cursor
+    assert r.handle(.Mouse { button: 35, x: sa.x + 2, y: sa.y + k, released: false }) == .Redraw
+    assert r.app.bar_hover == "side:$k"
+    // Lit, but nothing chosen and the cursor where it was.
+    assert r.app.status_filter == filter && r.app.side_cursor == cursor
+    let f = frame_of(mut r, 200, 40)
+    assert style_at(f, sa.x + 2, sa.y + k).bg == sel && style_at(f, sa.x + 2, sa.y + cursor).bg != sel
+    // A heading lights nothing.
+    let head: u64 = 0
+    for i in 0..items.len() { if items[i].heading && head == 0 && i > 0 { head = i } }
+    let _ = r.handle(.Mouse { button: 35, x: sa.x + 2, y: sa.y + head, released: false })
+    assert r.app.bar_hover == ""
+    // A click chooses it, as before.
+    let _ = r.handle(.Mouse { button: 0, x: sa.x + 2, y: sa.y + k, released: false })
+    assert r.app.side_cursor == k && r.app.status_filter != filter
+}
