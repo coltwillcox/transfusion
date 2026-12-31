@@ -573,7 +573,7 @@ test "F11 options change in place: the theme repaints at once" {
 
 test "options keep the terminal background, hide hints and skip the remove question" {
     let r = transfusion.Runner.new()
-    press(mut r, ["\x1b[23~", "j", " ", "j", "j", "j", "\r", "j", "j", "j", "l"])
+    press(mut r, ["\x1b[23~", "j", " ", "j", "j", "j", "\r", "j", "j", "j", "j", "l"])
     assert !r.app.paint_bg
     assert !r.app.show_hints
     assert !r.app.confirm_remove
@@ -1226,8 +1226,8 @@ test "quitting asks first, unless Options says not to, and that is kept" {
     assert r.handle(.Key("Q")) == batatui.Action.Quit
     // Off in Options: q quits at once.
     r.app.dialog = .None
-    r.app.change_option(8, 1)
-    assert !r.app.confirm_quit && r.app.option_value(8) == "Quit at once"
+    r.app.change_option(9, 1)
+    assert !r.app.confirm_quit && r.app.option_value(9) == "Quit at once"
     assert r.handle(.Key("q")) == batatui.Action.Quit
     assert !r.app.settings().confirm_quit
     let app = transfusion.ui.App.new()
@@ -2275,4 +2275,48 @@ test "the speeds are in the status bar only; labels fit from 105 columns, icons 
     assert at_104 == 8
     let _ = frame_of(mut r, 60, 30)
     assert r.app.tool_spots.len() == 8
+}
+
+test "F11's Status bar row opens a checklist of what the status bar shows; all of it by default" {
+    let r = transfusion.Runner.new()
+    assert r.app.option_value(STATUS_ROW) == "Everything" && !r.app.option_changed(STATUS_ROW)
+    let s = screen(mut r, 160, 40)
+    let bar = line_with(s, "DHT")
+    assert bar.contains("DHT: ") && bar.contains("↓ ") && bar.contains(") │ ↑ ")
+    // Enter on the row opens it over F11.
+    press(mut r, ["\x1b[23~"])
+    r.app.options_cursor = STATUS_ROW
+    press(mut r, ["\r"])
+    assert r.app.dialog == .StatusBar
+    let t = screen(mut r, 160, 40)
+    assert t.contains("┌ Status Bar ") && t.contains("[x] Download speed") && t.contains("Space Show")
+    // Off with DHT (Space) and Downloaded (a click).
+    press(mut r, ["\x1b[B", " "])
+    let a = r.app.status_area
+    let _ = r.handle(.Mouse { button: 0, x: a.x + 3, y: a.y + 3, released: false })
+    assert r.app.status_keys() == ["port", "down", "up", "uploaded"]
+    // Esc goes back to F11, which sums it up and marks the row.
+    press(mut r, ["\x1b"])
+    assert r.app.dialog == .Options && r.app.option_value(STATUS_ROW) == "4 of 6" && r.app.option_changed(STATUS_ROW)
+    press(mut r, ["\x1b"])
+    let full = screen(mut r, 160, 40)
+    let u = full[std.text.rfind(std.text.trim_end(full), "\n") ?? 0..full.len()].clone()
+    assert !u.contains("DHT") && u.contains("↓ ") && !u.contains("B) │") && u.contains("B/s │ ↑ ") && u.contains(" (")
+    // Nothing: the hints take the whole row; the badge still shows.
+    r.app.status_shown = Vec.filled(6, false)
+    assert r.app.option_value(STATUS_ROW) == "Nothing"
+    press(mut r, ["t"])
+    let v = screen(mut r, 160, 40)
+    let last = v[std.text.rfind(std.text.trim_end(v), "\n") ?? 0..v.len()].clone()
+    assert last.contains("ALT LIMITS") && !last.contains("B/s") && !last.contains("DHT")
+    press(mut r, ["t"])
+    // Kept in the settings, read back; an unknown item is reported.
+    r.app.status_shown = [true, false, true, false, true, false]
+    assert r.app.settings().status_bar == ["port", "down", "up"]
+    let back = transfusion.Runner.new()
+    let problems = back.app.apply_settings(transfusion.config.Settings { status_bar: ["up", "weather"] })
+    assert back.app.status_keys() == ["up"] && problems == ["no status bar item \"weather\""]
+    // Reset in F11 brings everything back.
+    r.app.reset_option(STATUS_ROW)
+    assert r.app.option_value(STATUS_ROW) == "Everything"
 }

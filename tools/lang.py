@@ -85,11 +85,11 @@ def generate():
 # Where the interface's English is: calls that translate what they get, and
 # the lists of labels. `--ids` prints it all; `--check` also fails when
 # a language's file lacks any of it.
-SOURCES = ["src/ui/view.blood", "src/ui/app.blood", "src/ui/settings.blood", "src/ui/post.blood", "src/ui/intake.blood", "src/ui/rss.blood", "src/ui/menu.blood", "src/ui/toolbar.blood", "src/model/model.blood"]
+SOURCES = ["src/ui/view.blood", "src/ui/app.blood", "src/ui/settings.blood", "src/ui/post.blood", "src/ui/intake.blood", "src/ui/rss.blood", "src/ui/menu.blood", "src/ui/toolbar.blood", "src/ui/statusbar.blood", "src/model/model.blood"]
 CALLS = re.compile(r"\b(?:app\.(?:t|tf|tn|say|muted_line|field|checkbox|panel|dialog_box|field_label|limits_label)|small_table)\(")
 LISTS = {"STATUS_FILTERS": 1, "COLUMNS": 1, "OPTION_LABELS": 1, "BADGE_NAMES": 1, "HINTS": 2, "HELP_KEYS": 2,
          "PALETTE_COMMANDS": 3, "SCHEDULE_DAYS": 1, "LIMIT_LABELS": 1,
-         "AUTO_LABELS": 1, "AUTO_EMPTY": 1, "AUTO_NOTES": 1, "MAKE_LABELS": 1, "TAG_LABELS": 1, "RULE_LABELS": 1, "TOOL_BUTTONS": 3, "TOOLBAR_MODES": 1}
+         "AUTO_LABELS": 1, "AUTO_EMPTY": 1, "AUTO_NOTES": 1, "MAKE_LABELS": 1, "TAG_LABELS": 1, "RULE_LABELS": 1, "TOOL_BUTTONS": 3, "TOOLBAR_MODES": 1, "STATUS_ITEMS": 1}
 LITERAL = re.compile(r'"((?:[^"\\]|\\.)*)"')
 
 

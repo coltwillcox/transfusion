@@ -329,6 +329,9 @@ msgstr Obriši
 msgid  Details: {tab}
 msgstr Detalji: {tab}
 
+msgid  DHT
+msgstr DHT
+
 msgid  DHT: off
 msgstr DHT: isključen
 
@@ -367,6 +370,9 @@ msgstr Preuzimanje
 msgid  Download Rules
 msgstr Pravila preuzimanja
 
+msgid  Download speed
+msgstr Brzina preuzimanja
+
 msgid  Downloaded
 msgstr Preuzeto
 
@@ -402,6 +408,9 @@ msgstr Sve nagrade osvojene. Legendarno.
 
 msgid  Every day
 msgstr Svaki dan
+
+msgid  Everything
+msgstr Sve
 
 msgid  F2  a  paste
 msgstr F2  a  nalepi
@@ -850,6 +859,9 @@ msgstr Test plazme:
 msgid  Platinum
 msgstr Platina
 
+msgid  Port
+msgstr Port
+
 msgid  Port {port}
 msgstr Port {port}
 
@@ -1137,6 +1149,12 @@ msgstr Početni ekran
 msgid  Status
 msgstr Status
 
+msgid  Status Bar
+msgstr Statusna traka
+
+msgid  Status bar
+msgstr Statusna traka
+
 msgid  Status: {name}
 msgstr Status: {name}
 
@@ -1293,6 +1311,12 @@ msgstr Ažurira se
 msgid  Upload
 msgstr Slanje
 
+msgid  Upload speed
+msgstr Brzina slanja
+
+msgid  Uploaded
+msgstr Poslato
+
 msgid  URL
 msgstr URL
 
@@ -1377,6 +1401,9 @@ msgstr Opsega: {ranges}, blokirano: {blocked}
 
 msgid  {seeds} donors, {peers} connected
 msgstr {seeds} donora, {peers} povezano
+
+msgid  {shown} of {all}
+msgstr {shown} od {all}
 
 msgid  {size} received
 msgstr primljeno {size}

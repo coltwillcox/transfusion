@@ -21,6 +21,8 @@ pub struct Settings {
     pub key_hints: bool = true,
     /// The toolbar: "on" (with labels), "icons" or "off".
     pub toolbar: str = "on",
+    /// What the status bar shows on its right, in any order.
+    pub status_bar: Vec<str> = ["port", "dht", "down", "downloaded", "up", "uploaded"],
     /// "auto" (the environment's) or a language's code.
     pub language: str = "auto",
     /// Ask before removing torrents; removing their files always asks.
@@ -260,6 +262,7 @@ pub fn decode(text: str) -> Loaded {
         else { out.problems.push("ui.corners must be \"square\" or \"rounded\"") }
     }
     if read_bool(ui, "key_hints", mut out.problems) is .Some(v) { out.settings.key_hints = v }
+    if read_strs(ui, "status_bar", mut out.problems) is .Some(v) { out.settings.status_bar = v }
     if read_str(ui, "toolbar", mut out.problems) is .Some(v) {
         if v == "on" || v == "icons" || v == "off" { out.settings.toolbar = v } else { out.problems.push("ui.toolbar must be \"on\", \"icons\" or \"off\"") }
     }
@@ -370,6 +373,8 @@ pub fn encode(s: Settings) -> str {
     out.push("# \"square\" or \"rounded\" corners on panels and dialogs.\n")
     out.push("corners = ${if s.rounded_corners { "\"rounded\"" } else { "\"square\"" }}\n")
     out.push("key_hints = ${s.key_hints}\n")
+    out.push("# The status bar's right side: any of port, dht, down, downloaded, up, uploaded.\n")
+    out.push("status_bar = ${quote_list(s.status_bar)}\n")
     out.push("# The title row's buttons: \"on\" with labels, \"icons\" only, or \"off\".\n")
     out.push("toolbar = ${quote(s.toolbar)}\n")
     out.push("# \"auto\" follows LANGUAGE, LC_ALL, LC_MESSAGES and LANG; or ${std.text.join(transfusion.i18n.CODES.to_vec(), ", ")}.\n")

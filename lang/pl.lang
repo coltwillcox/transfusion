@@ -328,6 +328,9 @@ msgstr Usuń
 msgid  Details: {tab}
 msgstr Szczegóły: {tab}
 
+msgid  DHT
+msgstr DHT
+
 msgid  DHT: off
 msgstr DHT: wyłączone
 
@@ -366,6 +369,9 @@ msgstr Pobieranie
 msgid  Download Rules
 msgstr Reguły pobierania
 
+msgid  Download speed
+msgstr Prędkość pobierania
+
 msgid  Downloaded
 msgstr Pobrano
 
@@ -401,6 +407,9 @@ msgstr Wszystkie odznaki zdobyte. Legenda.
 
 msgid  Every day
 msgstr Codziennie
+
+msgid  Everything
+msgstr Wszystko
 
 msgid  F2  a  paste
 msgstr F2  a  wklej
@@ -849,6 +858,9 @@ msgstr Test osocza:
 msgid  Platinum
 msgstr Platyna
 
+msgid  Port
+msgstr Port
+
 msgid  Port {port}
 msgstr Port {port}
 
@@ -1136,6 +1148,12 @@ msgstr Ekran startowy
 msgid  Status
 msgstr Stan
 
+msgid  Status Bar
+msgstr Pasek stanu
+
+msgid  Status bar
+msgstr Pasek stanu
+
 msgid  Status: {name}
 msgstr Stan: {name}
 
@@ -1292,6 +1310,12 @@ msgstr Aktualizacja
 msgid  Upload
 msgstr Wysyłanie
 
+msgid  Upload speed
+msgstr Prędkość wysyłania
+
+msgid  Uploaded
+msgstr Wysłano
+
 msgid  URL
 msgstr URL
 
@@ -1376,6 +1400,9 @@ msgstr Zakresy: {ranges}, zablokowane: {blocked}
 
 msgid  {seeds} donors, {peers} connected
 msgstr dawców: {seeds}, połączonych: {peers}
+
+msgid  {shown} of {all}
+msgstr {shown} z {all}
 
 msgid  {size} received
 msgstr odebrano {size}

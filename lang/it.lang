@@ -328,6 +328,9 @@ msgstr Elimina
 msgid  Details: {tab}
 msgstr Dettagli: {tab}
 
+msgid  DHT
+msgstr DHT
+
 msgid  DHT: off
 msgstr DHT: spenta
 
@@ -365,6 +368,9 @@ msgstr Download
 msgid  Download Rules
 msgstr Regole di download
 
+msgid  Download speed
+msgstr Velocità di download
+
 msgid  Downloaded
 msgstr Scaricato
 
@@ -400,6 +406,9 @@ msgstr Tutti i premi ottenuti. Leggendario.
 
 msgid  Every day
 msgstr Ogni giorno
+
+msgid  Everything
+msgstr Tutto
 
 msgid  F2  a  paste
 msgstr F2  a  incolla
@@ -848,6 +857,9 @@ msgstr Test del plasma:
 msgid  Platinum
 msgstr Platino
 
+msgid  Port
+msgstr Porta
+
 msgid  Port {port}
 msgstr Porta {port}
 
@@ -1134,6 +1146,12 @@ msgstr Schermata d'avvio
 msgid  Status
 msgstr Stato
 
+msgid  Status Bar
+msgstr Barra di stato
+
+msgid  Status bar
+msgstr Barra di stato
+
 msgid  Status: {name}
 msgstr Stato: {name}
 
@@ -1290,6 +1308,12 @@ msgstr Aggiornamento
 msgid  Upload
 msgstr Upload
 
+msgid  Upload speed
+msgstr Velocità di upload
+
+msgid  Uploaded
+msgstr Inviato
+
 msgid  URL
 msgstr URL
 
@@ -1372,6 +1396,9 @@ msgstr {ranges} intervalli, bloccati: {blocked}
 
 msgid  {seeds} donors, {peers} connected
 msgstr {seeds} donatori, {peers} connessi
+
+msgid  {shown} of {all}
+msgstr {shown} di {all}
 
 msgid  {size} received
 msgstr {size} ricevuti

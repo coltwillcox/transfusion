@@ -328,6 +328,9 @@ msgstr Sil
 msgid  Details: {tab}
 msgstr Ayrıntılar: {tab}
 
+msgid  DHT
+msgstr DHT
+
 msgid  DHT: off
 msgstr DHT: kapalı
 
@@ -365,6 +368,9 @@ msgstr İndirme
 msgid  Download Rules
 msgstr İndirme Kuralları
 
+msgid  Download speed
+msgstr İndirme hızı
+
 msgid  Downloaded
 msgstr İndirilen
 
@@ -400,6 +406,9 @@ msgstr Tüm ödüller kazanıldı. Efsane.
 
 msgid  Every day
 msgstr Her gün
+
+msgid  Everything
+msgstr Her şey
 
 msgid  F2  a  paste
 msgstr F2  a  yapıştır
@@ -848,6 +857,9 @@ msgstr Plazma testi:
 msgid  Platinum
 msgstr Platin
 
+msgid  Port
+msgstr Bağlantı noktası
+
 msgid  Port {port}
 msgstr Bağlantı noktası {port}
 
@@ -1134,6 +1146,12 @@ msgstr Açılış ekranı
 msgid  Status
 msgstr Durum
 
+msgid  Status Bar
+msgstr Durum Çubuğu
+
+msgid  Status bar
+msgstr Durum çubuğu
+
 msgid  Status: {name}
 msgstr Durum: {name}
 
@@ -1290,6 +1308,12 @@ msgstr Güncelleniyor
 msgid  Upload
 msgstr Yükleme
 
+msgid  Upload speed
+msgstr Yükleme hızı
+
+msgid  Uploaded
+msgstr Yüklenen
+
 msgid  URL
 msgstr URL
 
@@ -1372,6 +1396,9 @@ msgstr {ranges} aralık, {blocked} engellendi
 
 msgid  {seeds} donors, {peers} connected
 msgstr {seeds} bağışçı, {peers} bağlı
+
+msgid  {shown} of {all}
+msgstr {shown} / {all}
 
 msgid  {size} received
 msgstr {size} alındı

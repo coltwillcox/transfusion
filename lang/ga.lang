@@ -328,6 +328,9 @@ msgstr Scrios
 msgid  Details: {tab}
 msgstr Sonraí: {tab}
 
+msgid  DHT
+msgstr DHT
+
 msgid  DHT: off
 msgstr DHT: as
 
@@ -368,6 +371,9 @@ msgstr Íoslódáil
 msgid  Download Rules
 msgstr Rialacha íoslódála
 
+msgid  Download speed
+msgstr Luas íoslódála
+
 msgid  Downloaded
 msgstr Íoslódáilte
 
@@ -403,6 +409,9 @@ msgstr Gach gradam bainte. Finscéalach.
 
 msgid  Every day
 msgstr Gach lá
+
+msgid  Everything
+msgstr Gach rud
 
 msgid  F2  a  paste
 msgstr F2  a  greamaigh
@@ -851,6 +860,9 @@ msgstr Tástáil plasma:
 msgid  Platinum
 msgstr Platanam
 
+msgid  Port
+msgstr Port
+
 msgid  Port {port}
 msgstr Port {port}
 
@@ -1140,6 +1152,12 @@ msgstr Scáileán tosaithe
 msgid  Status
 msgstr Stádas
 
+msgid  Status Bar
+msgstr Barra Stádais
+
+msgid  Status bar
+msgstr Barra stádais
+
 msgid  Status: {name}
 msgstr Stádas: {name}
 
@@ -1296,6 +1314,12 @@ msgstr Á nuashonrú
 msgid  Upload
 msgstr Uaslódáil
 
+msgid  Upload speed
+msgstr Luas uaslódála
+
+msgid  Uploaded
+msgstr Uaslódáilte
+
 msgid  URL
 msgstr URL
 
@@ -1384,6 +1408,9 @@ msgstr Raonta: {ranges}, coiscthe: {blocked}
 
 msgid  {seeds} donors, {peers} connected
 msgstr {seeds} deontóir, {peers} ceangailte
+
+msgid  {shown} of {all}
+msgstr {shown} as {all}
 
 msgid  {size} received
 msgstr {size} faighte

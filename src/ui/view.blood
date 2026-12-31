@@ -153,6 +153,7 @@ pub fn App.draw(mut app: App, mut f: batatui.Frame) {
         .Palette => app.draw_palette(mut f, area),
         .Options => app.draw_options(mut f, area),
         .Columns => app.draw_columns(mut f, area),
+        .StatusBar => { app.draw_options(mut f, area); app.draw_status_items(mut f, area) },
         .Donor => app.draw_donor(mut f, area),
         .None => {}
     }
@@ -598,22 +599,7 @@ pub fn hint_key(shown: str) -> str {
 pub fn App.draw_status(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
     app.hint_spots = []
     f.buffer.paint(area, batatui.Style { bg: app.p.surface })
-    let t = app.snap.totals
-    let dht = match t.dht_nodes { .Some(n) => app.tn("DHT: {count} node", "DHT: {count} nodes", n, []), .None => app.t("DHT: off") }
-    let p: Vec<(str, str)> = [("port", "${t.port}")]
-    let port = if t.port == 0 { "" } else { match t.port_mapped { .Some(true) => app.tf("Port {port} open", p), .Some(false) => app.tf("Port {port} not mapped", p), .None => app.tf("Port {port}", p) } }
-    let alt = if t.alt_speed { " ${app.t("ALT LIMITS")} " } else { "" }
-    let right = line_at([
-        batatui.span(alt, batatui.Style { fg: app.p.bg, bg: app.p.emphasis, add: batatui.BOLD }),
-        batatui.span(if alt == "" { "" } else { " " }, batatui.fg(app.p.border)),
-        batatui.span(port, batatui.fg(match t.port_mapped { .Some(true) => app.p.ok, _ => app.p.muted })),
-        batatui.span(if port == "" { "" } else { " │ " }, batatui.fg(app.p.border)),
-        batatui.span(dht, batatui.fg(app.p.muted)),
-        batatui.span(" │ ", batatui.fg(app.p.border)),
-        batatui.span("↓ ${speed_with_limit(t.down_rate, t.limits().0)} (${bytes(t.downloaded)})", batatui.fg(app.p.info)),
-        batatui.span(" │ ", batatui.fg(app.p.border)),
-        batatui.span("↑ ${speed_with_limit(t.up_rate, t.limits().1)} (${bytes(t.uploaded)}) ", batatui.fg(app.p.highlight)),
-    ], .Right)
+    let right = line_at(app.status_right(), .Right)
     let room = if right.width() + 2 < area.w { area.w - right.width() - 1 } else { area.w }
     if app.notice != "" {
         // A notice replaces the hints.
@@ -1177,7 +1163,7 @@ pub fn App.border_kind(app: App) -> batatui.BorderType { if app.rounded { .Round
 
 pub fn App.back(app: App) -> batatui.Color { if app.paint_bg { app.p.bg } else { .Reset } }
 
-pub const OPTION_LABELS: [str; 16] = ["Theme", "Background", "Progress", "Corners", "Key hints", "Toolbar", "Startup screen", "Before removing", "Before quitting", "IP filter", "Language", "Queueing", "Active downloads", "Active uploads", "Active torrents", "Preallocate files"]
+pub const OPTION_LABELS: [str; 17] = ["Theme", "Background", "Progress", "Corners", "Key hints", "Toolbar", "Status bar", "Startup screen", "Before removing", "Before quitting", "IP filter", "Language", "Queueing", "Active downloads", "Active uploads", "Active torrents", "Preallocate files"]
 
 pub fn App.draw_options(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
     // The labels' column, as wide as the language's longest needs.

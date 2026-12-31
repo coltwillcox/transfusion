@@ -328,6 +328,9 @@ msgstr Șterge
 msgid  Details: {tab}
 msgstr Detalii: {tab}
 
+msgid  DHT
+msgstr DHT
+
 msgid  DHT: off
 msgstr DHT: oprit
 
@@ -366,6 +369,9 @@ msgstr Descărcare
 msgid  Download Rules
 msgstr Reguli de descărcare
 
+msgid  Download speed
+msgstr Viteză de descărcare
+
 msgid  Downloaded
 msgstr Descărcat
 
@@ -401,6 +407,9 @@ msgstr Toate distincțiile câștigate. Legendar.
 
 msgid  Every day
 msgstr În fiecare zi
+
+msgid  Everything
+msgstr Tot
 
 msgid  F2  a  paste
 msgstr F2  a  lipește
@@ -849,6 +858,9 @@ msgstr Test de plasmă:
 msgid  Platinum
 msgstr Platină
 
+msgid  Port
+msgstr Port
+
 msgid  Port {port}
 msgstr Port {port}
 
@@ -1136,6 +1148,12 @@ msgstr Ecran de pornire
 msgid  Status
 msgstr Stare
 
+msgid  Status Bar
+msgstr Bară de stare
+
+msgid  Status bar
+msgstr Bară de stare
+
 msgid  Status: {name}
 msgstr Stare: {name}
 
@@ -1292,6 +1310,12 @@ msgstr Actualizare
 msgid  Upload
 msgstr Încărcare
 
+msgid  Upload speed
+msgstr Viteză de încărcare
+
+msgid  Uploaded
+msgstr Încărcat
+
 msgid  URL
 msgstr URL
 
@@ -1376,6 +1400,9 @@ msgstr {ranges} intervale, blocați: {blocked}
 
 msgid  {seeds} donors, {peers} connected
 msgstr {seeds} donatori, {peers} conectați
+
+msgid  {shown} of {all}
+msgstr {shown} din {all}
 
 msgid  {size} received
 msgstr {size} primiți

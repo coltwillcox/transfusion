@@ -31,6 +31,7 @@ pub fn App.settings(app: App) -> transfusion.config.Settings {
         rounded_corners: app.rounded,
         key_hints: app.show_hints,
         toolbar: TOOLBAR_KEYS[app.toolbar_mode].clone(),
+        status_bar: app.status_keys(),
         language: app.language.clone(),
         confirm_remove: app.confirm_remove,
         confirm_quit: app.confirm_quit,
@@ -79,6 +80,12 @@ pub fn App.apply_settings(mut app: App, s: transfusion.config.Settings) -> Vec<s
     app.rounded = s.rounded_corners
     app.show_hints = s.key_hints
     app.toolbar_mode = index_of_key(["on", "icons", "off"], s.toolbar) ?? 0
+    app.status_shown = Vec.filled(STATUS_KEYS.len(), false)
+    for name in s.status_bar {
+        let known = false
+        for k in 0..STATUS_KEYS.len() { if STATUS_KEYS[k] == name { app.status_shown[k] = true; known = true } }
+        if !known { problems.push("no status bar item \"$name\"") }
+    }
     app.set_language(s.language)
     app.confirm_remove = s.confirm_remove
     app.confirm_quit = s.confirm_quit

@@ -11,7 +11,7 @@ pub enum Focus { Sidebar, List, Details }
 pub enum Section { Status, Category, Tag, Tracker }
 
 @derive(Copy, Eq)
-pub enum DialogKind { None, Add, Remove, Help, Limits, Palette, Options, Columns, Donor, Automation, Browse, Quit, TorrentLimits, Create, IpFilter, Tags, EditCategory, Intake, Rss, RssRules, Menu }
+pub enum DialogKind { None, Add, Remove, Help, Limits, Palette, Options, Columns, Donor, Automation, Browse, Quit, TorrentLimits, Create, IpFilter, Tags, EditCategory, Intake, Rss, RssRules, Menu, StatusBar }
 
 /// Status filters. As in qBittorrent they overlap: Full bag counts every
 /// complete torrent, so it includes Donating.
@@ -149,6 +149,11 @@ pub struct App {
     pub detail_rows: batatui.Rect = batatui.Rect {},
     /// Where the toolbar's buttons were drawn, in the title row.
     pub tool_spots: Vec<ToolSpot> = [],
+    /// The status bar's items shown, in `STATUS_KEYS`' order; the checklist's
+    /// cursor and where its rows were drawn.
+    pub status_shown: Vec<bool> = [true, true, true, true, true, true],
+    pub status_cursor: u64 = 0,
+    pub status_area: batatui.Rect = batatui.Rect {},
     /// What on the main screen is under the pointer: "tool:F4" (a toolbar
     /// button), "hint:F1" (a status bar hint), "tab:2" (a details tab), or "".
     pub bar_hover: str = "",
@@ -778,6 +783,7 @@ pub fn App.key(mut app: App, raw: str) -> batatui.Action {
         .Palette => return app.palette_key(k),
         .Options => { app.options_key(k); return .Redraw }
         .Columns => { app.columns_key(k); return .Redraw }
+        .StatusBar => { app.status_key(k); return .Redraw }
         // Any key puts the card away.
         .Donor => { app.dialog = .None; return .Redraw }
         .None => {}
@@ -1928,20 +1934,22 @@ pub fn App.palette_mouse(mut app: App, button: u64, x: u64, y: u64) -> batatui.A
 
 // ---------------------------------------------------------------- options
 
-pub const OPTION_ROWS: u64 = 16
+pub const OPTION_ROWS: u64 = 17
 /// The startup screen's, the language's and the IP filter's option rows
 /// (Enter on the IP filter's opens its dialog).
-pub const POST_ROW: u64 = 6
-pub const LANGUAGE_ROW: u64 = 10
-pub const FILTER_ROW: u64 = 9
+pub const POST_ROW: u64 = 7
+pub const LANGUAGE_ROW: u64 = 11
+pub const FILTER_ROW: u64 = 10
 /// The toolbar's row: with labels, icons only, or hidden.
 pub const TOOLBAR_ROW: u64 = 5
+/// What the status bar shows: a checklist of its own.
+pub const STATUS_ROW: u64 = 6
 /// Rounded or square corners on every panel and dialog.
 pub const CORNERS_ROW: u64 = 3
 /// The first of the queue's option rows, and the last of them.
-pub const QUEUE_ROW: u64 = 11
-pub const ACTIVE_ROW: u64 = 14
-pub const PREALLOCATE_ROW: u64 = 15
+pub const QUEUE_ROW: u64 = 12
+pub const ACTIVE_ROW: u64 = 15
+pub const PREALLOCATE_ROW: u64 = 16
 
 pub fn App.set_theme(mut app: App, t: u64) {
     app.theme = t % THEMES.len()
@@ -1957,15 +1965,16 @@ pub fn App.option_value(app: App, k: u64) -> str {
         3 => app.t(if app.rounded { "Rounded" } else { "Square" }),
         4 => app.t(if app.show_hints { "Shown" } else { "Hidden" }),
         5 => app.t(TOOLBAR_MODES[app.toolbar_mode]),
-        6 => app.t(if app.post_screen { "POST" } else { "Off" }),
-        7 => app.t(if app.confirm_remove { "Ask" } else { "Only for files" }),
-        8 => app.t(if app.confirm_quit { "Ask" } else { "Quit at once" }),
-        9 => app.filter_text(),
-        10 => if app.language == "auto" { app.tf("Automatic ({language})", [("language", app.l.name.clone())]) } else { app.l.name.clone() },
-        11 => app.t(if app.queueing.on { "On" } else { "Off" }),
-        12 => app.count_or_none(app.queueing.downloads),
-        13 => app.count_or_none(app.queueing.uploads),
-        14 => app.count_or_none(app.queueing.active),
+        6 => app.status_summary(),
+        7 => app.t(if app.post_screen { "POST" } else { "Off" }),
+        8 => app.t(if app.confirm_remove { "Ask" } else { "Only for files" }),
+        9 => app.t(if app.confirm_quit { "Ask" } else { "Quit at once" }),
+        10 => app.filter_text(),
+        11 => if app.language == "auto" { app.tf("Automatic ({language})", [("language", app.l.name.clone())]) } else { app.l.name.clone() },
+        12 => app.t(if app.queueing.on { "On" } else { "Off" }),
+        13 => app.count_or_none(app.queueing.downloads),
+        14 => app.count_or_none(app.queueing.uploads),
+        15 => app.count_or_none(app.queueing.active),
         _ => app.t(if app.preallocate { "On" } else { "Off" }),
     }
 }
@@ -2012,25 +2021,26 @@ pub fn App.change_option(mut app: App, k: u64, step: i64) {
         2 => app.blood_bags = !app.blood_bags,
         3 => app.rounded = !app.rounded,
         4 => app.show_hints = !app.show_hints,
+        6 => app.open_status_items(),
         5 => app.toolbar_mode = if step < 0 { (app.toolbar_mode + 2) % 3 } else { (app.toolbar_mode + 1) % 3 },
-        6 => app.post_screen = !app.post_screen,
-        7 => app.confirm_remove = !app.confirm_remove,
-        8 => app.confirm_quit = !app.confirm_quit,
-        9 => {
+        7 => app.post_screen = !app.post_screen,
+        8 => app.confirm_remove = !app.confirm_remove,
+        9 => app.confirm_quit = !app.confirm_quit,
+        10 => {
             if std.text.trim(app.ip_filter) == "" { app.say("Press Enter to choose a list", true); return }
             app.ip_filter_on = !app.ip_filter_on
             app.outbox.push(.SetIpFilter { on: app.ip_filter_on, path: app.ip_filter.clone() })
         },
-        10 => {
+        11 => {
             let all = language_choices()
             let at: u64 = 0
             for i in 0..all.len() { if all[i] == app.language { at = i } }
             app.set_language(all[if step < 0 { (at + all.len() - 1) % all.len() } else { (at + 1) % all.len() }])
         },
-        11 => app.queueing.on = !app.queueing.on,
-        12 => app.queueing.downloads = step_count(app.queueing.downloads, step),
-        13 => app.queueing.uploads = step_count(app.queueing.uploads, step),
-        14 => app.queueing.active = step_count(app.queueing.active, step),
+        12 => app.queueing.on = !app.queueing.on,
+        13 => app.queueing.downloads = step_count(app.queueing.downloads, step),
+        14 => app.queueing.uploads = step_count(app.queueing.uploads, step),
+        15 => app.queueing.active = step_count(app.queueing.active, step),
         _ => {
             app.preallocate = !app.preallocate
             app.outbox.push(.SetPreallocate(app.preallocate))
@@ -2050,16 +2060,17 @@ pub fn App.option_changed(app: App, k: u64) -> bool {
         3 => s.rounded_corners != d.rounded_corners,
         4 => s.key_hints != d.key_hints,
         5 => s.toolbar != d.toolbar,
-        6 => s.post_screen != d.post_screen,
-        7 => s.confirm_remove != d.confirm_remove,
-        8 => s.confirm_quit != d.confirm_quit,
+        6 => s.status_bar != d.status_bar,
+        7 => s.post_screen != d.post_screen,
+        8 => s.confirm_remove != d.confirm_remove,
+        9 => s.confirm_quit != d.confirm_quit,
         // A list chosen, used or not; without one it is as it was.
-        9 => std.text.trim(s.ip_filter) != "",
-        10 => s.language != d.language,
-        11 => s.queueing != d.queueing,
-        12 => s.max_downloads != d.max_downloads,
-        13 => s.max_uploads != d.max_uploads,
-        14 => s.max_active != d.max_active,
+        10 => std.text.trim(s.ip_filter) != "",
+        11 => s.language != d.language,
+        12 => s.queueing != d.queueing,
+        13 => s.max_downloads != d.max_downloads,
+        14 => s.max_uploads != d.max_uploads,
+        15 => s.max_active != d.max_active,
         _ => s.preallocate != d.preallocate,
     }
 }
@@ -2081,19 +2092,20 @@ pub fn App.reset_option(mut app: App, k: u64) {
         3 => app.rounded = d.rounded_corners,
         4 => app.show_hints = d.key_hints,
         5 => app.toolbar_mode = 0,
-        6 => app.post_screen = d.post_screen,
-        7 => app.confirm_remove = d.confirm_remove,
-        8 => app.confirm_quit = d.confirm_quit,
-        9 => {
+        6 => app.status_shown = Vec.filled(STATUS_KEYS.len(), true),
+        7 => app.post_screen = d.post_screen,
+        8 => app.confirm_remove = d.confirm_remove,
+        9 => app.confirm_quit = d.confirm_quit,
+        10 => {
             app.ip_filter = d.ip_filter.clone()
             app.ip_filter_on = d.ip_filter_on
             app.outbox.push(.SetIpFilter { on: false, path: "" })
         },
-        10 => app.set_language(d.language),
-        11 => app.queueing.on = d.queueing,
-        12 => app.queueing.downloads = d.max_downloads,
-        13 => app.queueing.uploads = d.max_uploads,
-        14 => app.queueing.active = d.max_active,
+        11 => app.set_language(d.language),
+        12 => app.queueing.on = d.queueing,
+        13 => app.queueing.downloads = d.max_downloads,
+        14 => app.queueing.uploads = d.max_uploads,
+        15 => app.queueing.active = d.max_active,
         _ => {
             app.preallocate = d.preallocate
             app.outbox.push(.SetPreallocate(app.preallocate))
@@ -2357,6 +2369,7 @@ priv fn App.mouse_at(mut app: App, button: u64, x: u64, y: u64, released: bool) 
     if app.dialog == .Options { return app.options_mouse(button, x, y) }
     if app.dialog == .Browse { return app.browse_mouse(button, x, y) }
     if app.dialog == .Columns { return app.columns_mouse(button, x, y) }
+    if app.dialog == .StatusBar { return app.status_mouse(button, x, y) }
     if app.dialog == .Rss { return app.rss_mouse(button, x, y) }
     if app.dialog == .RssRules { return app.rules_mouse(button, x, y) }
     // Motion: on the main screen it lights a button, a hint or a tab; in

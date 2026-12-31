@@ -328,6 +328,9 @@ msgstr Изтрий
 msgid  Details: {tab}
 msgstr Подробности: {tab}
 
+msgid  DHT
+msgstr DHT
+
 msgid  DHT: off
 msgstr DHT: изключен
 
@@ -365,6 +368,9 @@ msgstr Изтегляне
 msgid  Download Rules
 msgstr Правила за изтегляне
 
+msgid  Download speed
+msgstr Скорост на изтегляне
+
 msgid  Downloaded
 msgstr Изтеглено
 
@@ -400,6 +406,9 @@ msgstr Всички награди спечелени. Легендарно.
 
 msgid  Every day
 msgstr Всеки ден
+
+msgid  Everything
+msgstr Всичко
 
 msgid  F2  a  paste
 msgstr F2  a  постави
@@ -848,6 +857,9 @@ msgstr Тест на плазмата:
 msgid  Platinum
 msgstr Платина
 
+msgid  Port
+msgstr Порт
+
 msgid  Port {port}
 msgstr Порт {port}
 
@@ -1134,6 +1146,12 @@ msgstr Начален екран
 msgid  Status
 msgstr Състояние
 
+msgid  Status Bar
+msgstr Лента на състоянието
+
+msgid  Status bar
+msgstr Лента на състоянието
+
 msgid  Status: {name}
 msgstr Състояние: {name}
 
@@ -1290,6 +1308,12 @@ msgstr Обновява
 msgid  Upload
 msgstr Качване
 
+msgid  Upload speed
+msgstr Скорост на качване
+
+msgid  Uploaded
+msgstr Качено
+
 msgid  URL
 msgstr URL
 
@@ -1372,6 +1396,9 @@ msgstr Диапазони: {ranges}, блокирани: {blocked}
 
 msgid  {seeds} donors, {peers} connected
 msgstr {seeds} дарители, {peers} свързани
+
+msgid  {shown} of {all}
+msgstr {shown} от {all}
 
 msgid  {size} received
 msgstr получени {size}

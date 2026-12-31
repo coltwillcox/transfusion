@@ -328,6 +328,9 @@ msgstr Slet
 msgid  Details: {tab}
 msgstr Detaljer: {tab}
 
+msgid  DHT
+msgstr DHT
+
 msgid  DHT: off
 msgstr DHT: fra
 
@@ -365,6 +368,9 @@ msgstr Download
 msgid  Download Rules
 msgstr Downloadregler
 
+msgid  Download speed
+msgstr Downloadhastighed
+
 msgid  Downloaded
 msgstr Downloadet
 
@@ -400,6 +406,9 @@ msgstr Alle udmærkelser opnået. Legendarisk.
 
 msgid  Every day
 msgstr Hver dag
+
+msgid  Everything
+msgstr Alt
 
 msgid  F2  a  paste
 msgstr F2  a  indsæt
@@ -848,6 +857,9 @@ msgstr Plasmatest:
 msgid  Platinum
 msgstr Platin
 
+msgid  Port
+msgstr Port
+
 msgid  Port {port}
 msgstr Port {port}
 
@@ -1134,6 +1146,12 @@ msgstr Startskærm
 msgid  Status
 msgstr Status
 
+msgid  Status Bar
+msgstr Statuslinje
+
+msgid  Status bar
+msgstr Statuslinje
+
 msgid  Status: {name}
 msgstr Status: {name}
 
@@ -1290,6 +1308,12 @@ msgstr Opdaterer
 msgid  Upload
 msgstr Upload
 
+msgid  Upload speed
+msgstr Uploadhastighed
+
+msgid  Uploaded
+msgstr Uploadet
+
 msgid  URL
 msgstr URL
 
@@ -1372,6 +1396,9 @@ msgstr {ranges} intervaller, {blocked} blokeret
 
 msgid  {seeds} donors, {peers} connected
 msgstr {seeds} donorer, {peers} forbundet
+
+msgid  {shown} of {all}
+msgstr {shown} af {all}
 
 msgid  {size} received
 msgstr {size} modtaget

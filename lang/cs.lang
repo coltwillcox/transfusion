@@ -328,6 +328,9 @@ msgstr Smazat
 msgid  Details: {tab}
 msgstr Podrobnosti: {tab}
 
+msgid  DHT
+msgstr DHT
+
 msgid  DHT: off
 msgstr DHT: vypnuto
 
@@ -366,6 +369,9 @@ msgstr Stahování
 msgid  Download Rules
 msgstr Pravidla stahování
 
+msgid  Download speed
+msgstr Rychlost stahování
+
 msgid  Downloaded
 msgstr Staženo
 
@@ -401,6 +407,9 @@ msgstr Všechna ocenění získána. Legendární.
 
 msgid  Every day
 msgstr Každý den
+
+msgid  Everything
+msgstr Vše
 
 msgid  F2  a  paste
 msgstr F2  a  vložit
@@ -849,6 +858,9 @@ msgstr Test plazmy:
 msgid  Platinum
 msgstr Platina
 
+msgid  Port
+msgstr Port
+
 msgid  Port {port}
 msgstr Port {port}
 
@@ -1136,6 +1148,12 @@ msgstr Úvodní obrazovka
 msgid  Status
 msgstr Stav
 
+msgid  Status Bar
+msgstr Stavový řádek
+
+msgid  Status bar
+msgstr Stavový řádek
+
 msgid  Status: {name}
 msgstr Stav: {name}
 
@@ -1292,6 +1310,12 @@ msgstr Aktualizace
 msgid  Upload
 msgstr Odesílání
 
+msgid  Upload speed
+msgstr Rychlost odesílání
+
+msgid  Uploaded
+msgstr Odesláno
+
 msgid  URL
 msgstr URL
 
@@ -1376,6 +1400,9 @@ msgstr Rozsahů: {ranges}, blokováno: {blocked}
 
 msgid  {seeds} donors, {peers} connected
 msgstr dárců: {seeds}, připojeno: {peers}
+
+msgid  {shown} of {all}
+msgstr {shown} z {all}
 
 msgid  {size} received
 msgstr přijato {size}
