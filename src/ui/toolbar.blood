@@ -26,6 +26,8 @@ pub struct ToolSpot {
     pub x: u64,
     pub w: u64,
     pub key: str,
+    /// The row it is on, for a dialog's keys on more than one line.
+    pub y: u64 = 0,
 }
 
 /// The buttons that fit in `room` cells from `x`: their text, style and

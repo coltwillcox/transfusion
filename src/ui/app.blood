@@ -160,6 +160,9 @@ pub struct App {
     pub rss_hover_list: u64 = 0,
     pub rss_hover_row: u64 = 0,
     pub rss_offset: u64 = 0,
+    /// The first feed and the first rule in view, when their lists are short.
+    pub feed_offset: u64 = 0,
+    pub rule_offset: u64 = 0,
     pub rss_adding: bool = false,
     pub rss_input: str = "",
     pub rss_area: batatui.Rect = batatui.Rect {},
@@ -243,6 +246,9 @@ pub struct App {
     pub options_area: batatui.Rect = batatui.Rect {},
     /// F11's section names, one a row, for clicks.
     pub sections_area: batatui.Rect = batatui.Rect {},
+    /// F11's sections as a strip over the rows, on a narrow screen: where
+    /// each name is, its key the section's number.
+    pub section_spots: Vec<ToolSpot> = [],
     /// Where the settings go, or why they do not, for the Options dialog:
     /// the words, then the file (shown cut from the left when long).
     pub config_note: str = "For this session only",
@@ -3077,6 +3083,13 @@ pub fn App.options_mouse(mut app: App, button: u64, x: u64, y: u64) -> batatui.A
     }
     if button != 0 { return .Continue }
     // A section's name: its first row.
+    for s in app.section_spots {
+        if y == s.y && x >= s.x && x < s.x + s.w {
+            if app.port_edit is .Some(_) { app.port_typed() }
+            app.options_cursor = section_rows(std.text.parse_u64(s.key) ?? 0)[0]
+            return .Redraw
+        }
+    }
     let sa = app.sections_area
     if sa.contains(x, y) {
         if y - sa.y < OPTION_SECTIONS.len() {
@@ -3290,8 +3303,8 @@ pub fn App.focus_field(mut app: App, at: u64) {
 
 /// A dialog's footer key at (x, y), if there is one.
 pub fn App.key_spot(app: App, x: u64, y: u64) -> str {
-    if app.dialog == .None || y != app.keys_y { return "" }
-    for s in app.key_spots { if x >= s.x && x < s.x + s.w { return s.key.clone() } }
+    if app.dialog == .None { return "" }
+    for s in app.key_spots { if y == s.y && x >= s.x && x < s.x + s.w { return s.key.clone() } }
     ""
 }
 

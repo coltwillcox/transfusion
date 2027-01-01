@@ -3494,3 +3494,61 @@ test "the layout: automatic stacks the filters, list and details on a screen tal
     r.app.reset_option(LAYOUT_ROW)
     assert r.app.layout == 0 && !r.app.option_changed(LAYOUT_ROW)
 }
+
+test "a dialog's keys too many for a narrow screen go on two lines, each a button where it is" {
+    let r = transfusion.Runner.new()
+    press(mut r, ["a"])
+    assert r.app.dialog == .Add
+    let s = screen(mut r, 56, 60)
+    // "Enter Add   ^O Browse   Tab Next field" over "Esc Cancel", whole.
+    assert s.contains("Tab Next field") && s.contains("Esc Cancel")
+    let esc = r.app.key_spots[r.app.key_spots.len() - 1].clone()
+    let enter = r.app.key_spots[0].clone()
+    assert esc.key == "Esc" && esc.y == r.app.keys_y && enter.key == "Enter" && enter.y == r.app.keys_y - 1
+    assert r.app.key_spot(enter.x, enter.y) == "Enter" && r.app.key_spot(enter.x, esc.y) == ""
+    let _ = r.handle(.Mouse { button: 0, x: esc.x, y: esc.y, released: false })
+    assert r.app.dialog == .None
+    // Wide: one line.
+    press(mut r, ["a"])
+    let _ = screen(mut r, 150, 42)
+    for k in r.app.key_spots { assert k.y == r.app.keys_y }
+}
+
+test "F11 on a narrow screen: the sections in a strip over the rows, a click on one opens it" {
+    let r = transfusion.Runner.new()
+    press(mut r, ["\x1b[23~"])
+    let s = screen(mut r, 56, 60)
+    assert r.app.sections_area.w == 0 && r.app.section_spots.len() > 2
+    // The rows take the width: the values whole.
+    assert s.contains("◂ Plain bars ▸") && r.app.options_area.y == r.app.section_spots[0].y + 2
+    let queue = r.app.section_spots[3].clone()
+    assert queue.key == "3"
+    let _ = r.handle(.Mouse { button: 0, x: queue.x + 1, y: queue.y, released: false })
+    assert section_of(r.app.options_cursor) == 3
+    // The last section, past the strip's end: the first ones give way.
+    r.app.options_cursor = section_rows(6)[0]
+    let s = screen(mut r, 56, 60)
+    assert s.contains("‹") && r.app.section_spots[r.app.section_spots.len() - 1].key == "6"
+    // Wide: the column again.
+    let _ = screen(mut r, 150, 42)
+    assert r.app.section_spots.len() == 0 && r.app.sections_area.h == OPTION_SECTIONS.len()
+}
+
+test "RSS on a narrow screen: the feeds over the items, and the chosen feed kept in view" {
+    let r = transfusion.Runner.new()
+    press(mut r, ["R"])
+    assert r.app.dialog == .Rss
+    for k in 0..12 { r.app.feeds.push("https://feed$k.example/rss") }
+    r.app.rss_feed = 11
+    let s = screen(mut r, 56, 60)
+    let fa = r.app.rss_feeds_area
+    let ia = r.app.rss_items_area
+    assert ia.y > fa.y + fa.h && ia.x == fa.x && fa.h < 12
+    assert s.contains("feed11.example") && !s.contains("feed0.example")
+    // A click maps to the feed drawn there.
+    let _ = r.handle(.Mouse { button: 0, x: fa.x + 3, y: fa.y, released: false })
+    assert r.app.rss_feed == r.app.feed_offset && r.app.feed_offset > 0
+    // Wide: side by side.
+    let _ = screen(mut r, 150, 42)
+    assert r.app.rss_items_area.x > r.app.rss_feeds_area.x + r.app.rss_feeds_area.w
+}

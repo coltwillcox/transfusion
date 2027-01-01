@@ -729,19 +729,47 @@ pub fn footer_key(shown: str) -> str {
 }
 
 /// A dialog's footer of keys, drawn in `row`; each key that is one key is
-/// a button there, kept in `key_spots`.
+/// a button there, kept in `key_spots`. Keys too many for the width go on
+/// lines above it, as many as they need, each centered.
 pub fn App.keys_row(mut app: App, mut f: batatui.Frame, pairs: Vec<str>, row: batatui.Rect) {
-    let line = app.keys_line(pairs.clone())
-    let x = row.x + batatui.sub(row.w, line.width()) / 2
+    let lines = app.key_lines(pairs, row.w)
+    let n = lines.len()
     app.keys_y = row.y
     app.key_spots = []
-    for k in 0..pairs.len() / 2 {
-        let w = batatui.width(pairs[2 * k]) + 1 + batatui.width(app.t(pairs[2 * k + 1]))
-        let key = footer_key(pairs[2 * k])
-        if key != "" && x + w <= row.x + row.w { app.key_spots.push(ToolSpot { x, w, key }) }
-        x = x + w + 3
+    for g in 0..n {
+        let part = lines[g].clone()
+        let y = batatui.sub(row.y, n - 1 - g)
+        let at = batatui.rect(row.x, y, row.w, 1)
+        if g + 1 < n { f.buffer.clear(at); f.buffer.paint(at, batatui.Style { fg: app.p.text, bg: app.back() }) }
+        let x = row.x + batatui.sub(row.w, app.keys_width(part.clone())) / 2
+        for k in 0..part.len() / 2 {
+            let w = batatui.width(part[2 * k]) + 1 + batatui.width(app.t(part[2 * k + 1]))
+            let key = footer_key(part[2 * k])
+            if key != "" && x + w <= row.x + row.w { app.key_spots.push(ToolSpot { x, w, key, y }) }
+            x = x + w + 3
+        }
+        f.render_widget(app.keys_line(part), at)
     }
-    f.render_widget(line, row)
+}
+
+/// `pairs` of keys and words, in lines that each fit in `w` cells (a pair
+/// wider than `w` alone on its line).
+pub fn App.key_lines(app: App, pairs: Vec<str>, w: u64) -> Vec<Vec<str>> {
+    let out: Vec<Vec<str>> = []
+    let line: Vec<str> = []
+    for k in 0..pairs.len() / 2 {
+        let pair: Vec<str> = [pairs[2 * k].clone(), pairs[2 * k + 1].clone()]
+        let longer = line.clone()
+        for p in pair.clone() { longer.push(p.clone()) }
+        if line.len() > 0 && app.keys_width(longer.clone()) > w {
+            out.push(line.clone())
+            line = pair
+        } else {
+            line = longer
+        }
+    }
+    if line.len() > 0 { out.push(line) }
+    out
 }
 
 /// How many cells `keys_line` takes for `pairs`, without its last gap.
@@ -1342,6 +1370,38 @@ pub fn App.back(app: App) -> batatui.Color { if app.paint_bg { app.p.bg } else {
 
 pub const OPTION_LABELS: [str; 40] = ["Theme", "Background", "Progress", "Corners", "Key hints", "Toolbar", "Status bar", "Startup screen", "Before removing", "Before quitting", "IP filter", "Language", "Queueing", "Active downloads", "Active uploads", "Active torrents", "Preallocate files", "uTP", "Listening port", "Network interface", "Encryption", "Port forwarding", "DHT", "Local peers", "Peers per torrent", "Default save folder", "Details panel", "Columns", "Speed limits", "Alternative limits", "Schedule", "Automation", "Added torrents", "Magnet links", "RSS feeds", "Peer exchange", "Stop seeding at ratio", "Stop seeding after", "When seeding stops", "Layout"]
 
+/// F11's sections in one row, the cursor's among them (those before it
+/// dropped, behind "‹", when they do not all fit), each a click away.
+pub fn App.draw_section_strip(mut app: App, mut f: batatui.Frame, row: batatui.Rect, sec: u64) {
+    let n = OPTION_SECTIONS.len()
+    let names: Vec<str> = []
+    for s in 0..n { names.push("${if app.section_changed(s) { "●" } else { "" }}${app.t(OPTION_SECTIONS[s])}") }
+    // The first shown: far enough on that the cursor's fits.
+    let first: u64 = 0
+    loop {
+        let w: u64 = if first > 0 { 2 } else { 0 }
+        for s in first..sec + 1 { w = w + batatui.width(names[s]) + 3 }
+        if w <= row.w || first == sec { break }
+        first += 1
+    }
+    let x = row.x
+    if first > 0 {
+        f.render_widget(batatui.span("‹ ", batatui.fg(app.p.muted)), batatui.rect(x, row.y, 2, 1))
+        x += 2
+    }
+    for s in first..n {
+        let w = batatui.width(names[s]) + 2
+        if x + w > row.x + row.w {
+            f.render_widget(batatui.span("›", batatui.fg(app.p.muted)), batatui.rect(row.x + row.w - 1, row.y, 1, 1))
+            break
+        }
+        let style = if s == sec { batatui.Style { fg: app.p.selected_text, bg: app.p.selection, add: batatui.BOLD } } else { batatui.fg(app.p.info) }
+        f.render_widget(batatui.span(" ${names[s]} ", style), batatui.rect(x, row.y, w, 1))
+        app.section_spots.push(ToolSpot { x, w, key: "$s", y: row.y })
+        x = x + w + 1
+    }
+}
+
 pub fn App.draw_options(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
     // The labels' column, as wide as the language's longest needs; the
     // sections' column beside it, as wide as their longest name.
@@ -1355,24 +1415,35 @@ pub fn App.draw_options(mut app: App, mut f: batatui.Frame, area: batatui.Rect) 
     let rows = section_rows(sec)
     // Wide enough for the longest footer, with both resets.
     let foot = app.keys_line(["↑↓", "Move", "Tab", "Section", "←→ Enter", "Change", "r", "Reset", "R", "Reset all", "Esc", "Close"]).width() + 4
-    let inner = app.dialog_box(mut f, "Options", centered(area, std.num.max(60 + lw - 18 + sw + 2, foot), page + 9))
+    // Too narrow for the sections beside the rows: they go in a strip over them.
+    let wide = std.num.max(60 + lw - 18 + sw + 2, foot)
+    let strip = batatui.sub(area.w, 4) < wide
+    let inner = app.dialog_box(mut f, "Options", centered(area, wide, if strip { page + 11 } else { page + 9 }))
     app.options_area = batatui.Rect {}
     app.sections_area = batatui.Rect {}
-    if inner.h < page + 2 || inner.w < sw + 32 { return }
-    // The sections: the cursor's marked, a dot on those changed.
-    app.sections_area = batatui.rect(inner.x, inner.y, sw, OPTION_SECTIONS.len())
-    for s in 0..OPTION_SECTIONS.len() {
-        let here = s == sec
-        let style = if here { bold(app.p.accent) } else { batatui.fg(app.p.text) }
-        f.render_widget(batatui.rich([
-            batatui.span(if app.section_changed(s) { "●" } else { " " }, bold(app.p.accent)),
-            batatui.span(pad_right(app.t(OPTION_SECTIONS[s]), sw - 2), style),
-            batatui.span(if here { "▸" } else { " " }, style),
-        ]), batatui.rect(inner.x, inner.y + s, sw, 1))
+    app.section_spots = []
+    if strip {
+        if inner.h < page + 4 || inner.w < lw + 12 { return }
+        app.draw_section_strip(mut f, inner.row(0), sec)
+        inner = batatui.rect(inner.x, inner.y + 2, inner.w, inner.h - 2)
+        sw = 0
+    } else {
+        if inner.h < page + 2 || inner.w < sw + 32 { return }
+        // The sections: the cursor's marked, a dot on those changed.
+        app.sections_area = batatui.rect(inner.x, inner.y, sw, OPTION_SECTIONS.len())
+        for s in 0..OPTION_SECTIONS.len() {
+            let here = s == sec
+            let style = if here { bold(app.p.accent) } else { batatui.fg(app.p.text) }
+            f.render_widget(batatui.rich([
+                batatui.span(if app.section_changed(s) { "●" } else { " " }, bold(app.p.accent)),
+                batatui.span(pad_right(app.t(OPTION_SECTIONS[s]), sw - 2), style),
+                batatui.span(if here { "▸" } else { " " }, style),
+            ]), batatui.rect(inner.x, inner.y + s, sw, 1))
+        }
+        for i in 0..page { f.render_widget(batatui.span("│", batatui.fg(app.p.border)), batatui.rect(inner.x + sw, inner.y + i, 1, 1)) }
     }
-    for i in 0..page { f.render_widget(batatui.span("│", batatui.fg(app.p.border)), batatui.rect(inner.x + sw, inner.y + i, 1, 1)) }
-    let rx = inner.x + sw + 2
-    let rw = inner.w - sw - 2
+    let rx = if strip { inner.x } else { inner.x + sw + 2 }
+    let rw = if strip { inner.w } else { inner.w - sw - 2 }
     app.options_area = batatui.rect(rx, inner.y, rw, rows.len())
     for i in 0..rows.len() {
         let k = rows[i]

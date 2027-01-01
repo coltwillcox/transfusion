@@ -26,11 +26,11 @@ pub fn App.rss_row(app: App) -> transfusion.model.FeedRow {
 pub fn App.rss_spot(app: App, x: u64, y: u64) -> (u64, u64) {
     if app.dialog == .RssRules {
         let la = app.rules_list_area
-        if la.contains(x, y) && y - la.y < app.rules.len() { return (3, y - la.y) }
+        if la.contains(x, y) && y - la.y + app.rule_offset < app.rules.len() { return (3, y - la.y + app.rule_offset) }
         return (0, 0)
     }
     let fa = app.rss_feeds_area
-    if fa.contains(x, y) && y - fa.y < app.feeds.len() { return (1, y - fa.y) }
+    if fa.contains(x, y) && y - fa.y + app.feed_offset < app.feeds.len() { return (1, y - fa.y + app.feed_offset) }
     let ia = app.rss_items_area
     if ia.contains(x, y) && y - ia.y + app.rss_offset < app.rss_row().items.len() { return (2, y - ia.y + app.rss_offset) }
     (0, 0)
@@ -148,7 +148,7 @@ pub fn App.rss_mouse(mut app: App, button: u64, x: u64, y: u64) -> batatui.Actio
     let ia = app.rss_items_area
     if fa.contains(x, y) {
         app.rss_focus = 0
-        let i = y - fa.y
+        let i = y - fa.y + app.feed_offset
         if i < app.feeds.len() && i != app.rss_feed { app.rss_feed = i; app.rss_item = 0; app.rss_offset = 0 }
     } else if ia.contains(x, y) {
         app.rss_focus = 1
@@ -167,6 +167,17 @@ pub fn App.rss_mouse(mut app: App, button: u64, x: u64, y: u64) -> batatui.Actio
 
 pub const RSS_SIZE_W: u64 = 10
 pub const RSS_DATE_W: u64 = 17
+/// Dialogs narrower inside than this stack their two lists.
+pub const RSS_STACK_W: u64 = 80
+
+/// The first row in view of a list `h` rows tall that starts at `offset`,
+/// moved as little as keeps row `at` in it.
+pub fn keep_in_view(offset: u64, at: u64, h: u64) -> u64 {
+    if h == 0 { return offset }
+    if at < offset { return at }
+    if at >= offset + h { return at + 1 - h }
+    offset
+}
 
 pub fn App.draw_rss(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
     let box = centered(area, 124, 32)
@@ -175,15 +186,21 @@ pub fn App.draw_rss(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
     app.rss_items_area = batatui.Rect {}
     let inner = app.dialog_box(mut f, "RSS Feeds", box)
     if inner.h < 8 || inner.w < 40 { return }
-    let left_w = std.num.min(36, inner.w / 3)
     let list_h = inner.h - 3
+    // Narrow: the feeds over the items, each as wide as the dialog.
+    let stack = inner.w < RSS_STACK_W && list_h >= 10
+    let left_w = if stack { inner.w + 1 } else { std.num.min(36, inner.w / 3) }
+    let feeds_h = if stack { std.num.max(3, (list_h - 2) / 3) } else { list_h - 1 }
     // Feeds.
     let head = batatui.Style { fg: app.p.info, add: batatui.BOLD }
     f.render_widget(batatui.span(app.t("Feeds"), if app.rss_focus == 0 { bold(app.p.highlight) } else { head }), batatui.rect(inner.x, inner.y, left_w, 1))
-    let fa = batatui.rect(inner.x, inner.y + 1, left_w - 1, list_h - 1)
+    let fa = batatui.rect(inner.x, inner.y + 1, left_w - 1, feeds_h)
     app.rss_feeds_area = fa
     if app.feeds.len() == 0 { f.render_widget(app.muted_line("No feeds yet"), fa) }
-    for k in 0..std.num.min(app.feeds.len(), fa.h) {
+    app.feed_offset = keep_in_view(app.feed_offset, app.rss_feed, fa.h)
+    for row_at in 0..fa.h {
+        let k = app.feed_offset + row_at
+        if k >= app.feeds.len() { break }
         let url = app.feeds[k].clone()
         let row = transfusion.model.FeedRow { url: url.clone() }
         for r in app.snap.feeds { if r.url == url { row = r.clone() } }
@@ -193,7 +210,7 @@ pub fn App.draw_rss(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
         let chosen = k == app.rss_feed
         let style = if chosen && app.rss_focus == 0 { batatui.Style { fg: app.p.bg, bg: app.p.highlight, add: batatui.BOLD } } else if chosen { batatui.Style { fg: app.p.text, bg: app.p.surface, add: batatui.BOLD } } else if app.hovered(1, k) { batatui.Style { fg: app.p.selected_text, bg: app.p.selection } } else { batatui.fg(app.p.text) }
         let room = batatui.sub(fa.w, 2 + batatui.width(count))
-        let y = batatui.rect(fa.x, fa.y + k, fa.w, 1)
+        let y = batatui.rect(fa.x, fa.y + row_at, fa.w, 1)
         f.buffer.paint(y, style)
         f.render_widget(batatui.rich([
             batatui.span(mark, if row.error != "" && !chosen { batatui.fg(app.p.error) } else { style }),
@@ -202,18 +219,23 @@ pub fn App.draw_rss(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
         ]), y)
     }
     // A line between.
-    for r in 0..list_h { f.render_widget(batatui.span("│", batatui.fg(app.p.border)), batatui.rect(inner.x + left_w - 1, inner.y + r, 1, 1)) }
+    if stack {
+        f.render_widget(batatui.span(batatui.repeat("─", inner.w), batatui.fg(app.p.border)), batatui.rect(inner.x, fa.y + fa.h, inner.w, 1))
+    } else {
+        for r in 0..list_h { f.render_widget(batatui.span("│", batatui.fg(app.p.border)), batatui.rect(inner.x + left_w - 1, inner.y + r, 1, 1)) }
+    }
     // Items.
-    let rx = inner.x + left_w + 1
-    let rw = batatui.sub(inner.w, left_w + 1)
+    let rx = if stack { inner.x } else { inner.x + left_w + 1 }
+    let rw = if stack { inner.w } else { batatui.sub(inner.w, left_w + 1) }
+    let ry = if stack { fa.y + fa.h + 1 } else { inner.y }
     let name_w = batatui.sub(rw, RSS_SIZE_W + RSS_DATE_W + 3)
     f.render_widget(batatui.rich([
         batatui.span(pad_right(app.t("Name"), name_w + 1), if app.rss_focus == 1 { bold(app.p.highlight) } else { head }),
         batatui.span(pad_left(app.t("Size"), RSS_SIZE_W), head),
         batatui.span(" ${pad_right(app.t("Published"), RSS_DATE_W)}", head),
-    ]), batatui.rect(rx, inner.y, rw, 1))
+    ]), batatui.rect(rx, ry, rw, 1))
     let row = app.rss_row()
-    let ia = batatui.rect(rx, inner.y + 1, rw, list_h - 1)
+    let ia = batatui.rect(rx, ry + 1, rw, batatui.sub(inner.y + list_h, ry + 1))
     let top = ia.y
     if row.error != "" {
         f.render_widget(batatui.span(fit(app.tf("Not read: {why}", [("why", row.error.clone())]), rw), batatui.fg(app.p.error)), batatui.rect(rx, top, rw, 1))
@@ -381,7 +403,7 @@ pub fn App.rules_mouse(mut app: App, button: u64, x: u64, y: u64) -> batatui.Act
     let la = app.rules_list_area
     if la.contains(x, y) {
         if app.rule_focus == 1 { app.leave_rule() }
-        let i = y - la.y
+        let i = y - la.y + app.rule_offset
         if i < app.rules.len() { app.rule_cursor = i }
     } else if !app.rss_area.contains(x, y) {
         if app.rule_focus == 1 { app.leave_rule() }
@@ -404,57 +426,69 @@ pub fn App.draw_rules(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
     app.rss_area = box
     app.rules_list_area = batatui.Rect {}
     let inner = app.dialog_box(mut f, "Download Rules", box)
-    if inner.h < 12 || inner.w < 50 { return }
-    let left_w = std.num.min(30, inner.w / 3)
+    if inner.h < 12 || inner.w < 40 { return }
     let list_h = inner.h - 2
+    // Narrow: the rules over the chosen one's fields, each as wide as the dialog.
+    let stack = inner.w < RSS_STACK_W && list_h >= 20
+    let left_w = if stack { inner.w + 1 } else { std.num.min(30, inner.w / 3) }
+    let rules_h = if stack { std.num.max(3, std.num.min(app.rules.len(), (list_h - 14) / 2)) } else { list_h - 1 }
     let head = batatui.Style { fg: app.p.info, add: batatui.BOLD }
     f.render_widget(batatui.span(app.t("Rules"), if app.rule_focus == 0 { bold(app.p.highlight) } else { head }), batatui.rect(inner.x, inner.y, left_w, 1))
-    let la = batatui.rect(inner.x, inner.y + 1, left_w - 1, list_h - 1)
+    let la = batatui.rect(inner.x, inner.y + 1, left_w - 1, rules_h)
     app.rules_list_area = la
     if app.rules.len() == 0 { f.render_widget(app.muted_line("No rules yet"), la) }
-    for k in 0..std.num.min(app.rules.len(), la.h) {
+    app.rule_offset = keep_in_view(app.rule_offset, app.rule_cursor, la.h)
+    for row_at in 0..la.h {
+        let k = app.rule_offset + row_at
+        if k >= app.rules.len() { break }
         let r = app.rules[k].clone()
         let chosen = k == app.rule_cursor
         let style = if chosen && app.rule_focus == 0 { batatui.Style { fg: app.p.bg, bg: app.p.highlight, add: batatui.BOLD } } else if chosen { batatui.Style { fg: app.p.text, bg: app.p.surface, add: batatui.BOLD } } else if app.hovered(3, k) { batatui.Style { fg: app.p.selected_text, bg: app.p.selection } } else { batatui.fg(if r.enabled { app.p.text } else { app.p.muted }) }
-        let y = batatui.rect(la.x, la.y + k, la.w, 1)
+        let y = batatui.rect(la.x, la.y + row_at, la.w, 1)
         f.buffer.paint(y, style)
         f.render_widget(batatui.span("${if r.enabled { "[x] " } else { "[ ] " }}${fit(r.name, batatui.sub(la.w, 4))}", style), y)
     }
-    for r in 0..list_h { f.render_widget(batatui.span("│", batatui.fg(app.p.border)), batatui.rect(inner.x + left_w - 1, inner.y + r, 1, 1)) }
-    let rx = inner.x + left_w + 1
-    let rw = batatui.sub(inner.w, left_w + 1)
+    if stack {
+        f.render_widget(batatui.span(batatui.repeat("─", inner.w), batatui.fg(app.p.border)), batatui.rect(inner.x, la.y + la.h, inner.w, 1))
+    } else {
+        for r in 0..list_h { f.render_widget(batatui.span("│", batatui.fg(app.p.border)), batatui.rect(inner.x + left_w - 1, inner.y + r, 1, 1)) }
+    }
+    let rx = if stack { inner.x } else { inner.x + left_w + 1 }
+    let rw = if stack { inner.w } else { batatui.sub(inner.w, left_w + 1) }
+    // The top of the chosen rule's fields.
+    let top = if stack { la.y + la.h + 1 } else { inner.y }
     if app.rule_cursor >= app.rules.len() {
-        f.render_widget(app.muted_line("Press a to add a rule"), batatui.rect(rx, inner.y + 1, rw, 1))
+        f.render_widget(app.muted_line("Press a to add a rule"), batatui.rect(rx, top + 1, rw, 1))
     } else {
         let r = app.rules[app.rule_cursor].clone()
         let at: u64 = 0
         for l in RULE_LABELS { at = std.num.max(at, batatui.width(app.t(l)) + 2) }
         let editing = app.rule_focus == 1
         for k in 0..5 {
-            let y = batatui.rect(rx, inner.y + k, rw, 1)
+            let y = batatui.rect(rx, top + k, rw, 1)
             f.render_widget(batatui.span(app.t(RULE_LABELS[k]), if editing && app.rule_field == k { bold(app.p.highlight) } else { batatui.fg(app.p.info) }), y)
             app.label_spot(batatui.rect(rx, y.y, at, 1), k, false)
             if k == 3 { app.category_area = batatui.rect(rx + at, y.y, batatui.sub(rw, at), 1) }
             app.input_field(mut f, batatui.rect(rx + at, y.y, batatui.sub(rw, at), 1), app.rule_text(k), if k == 4 { "The default folder" } else { "" }, editing && app.rule_field == k, k)
         }
-        app.check_field(mut f, r.enabled, "Enabled", editing && app.rule_field == 5, batatui.rect(rx, inner.y + 5, rw, 1), 5)
-        app.check_field(mut f, r.paused, "Add on ice (paused)", editing && app.rule_field == 6, batatui.rect(rx, inner.y + 6, rw, 1), 6)
-        f.render_widget(batatui.span(fit(app.t("Words in any case; spaces mean all of them, | means either side"), rw), batatui.fg(app.p.muted)), batatui.rect(rx, inner.y + 7, rw, 1))
+        app.check_field(mut f, r.enabled, "Enabled", editing && app.rule_field == 5, batatui.rect(rx, top + 5, rw, 1), 5)
+        app.check_field(mut f, r.paused, "Add on ice (paused)", editing && app.rule_field == 6, batatui.rect(rx, top + 6, rw, 1), 6)
+        f.render_widget(batatui.span(fit(app.t("Words in any case; spaces mean all of them, | means either side"), rw), batatui.fg(app.p.muted)), batatui.rect(rx, top + 7, rw, 1))
         // What it takes now.
         let takes = app.rule_takes(r)
         f.render_widget(batatui.rich([
             batatui.span(app.t("What it takes now"), head),
             batatui.span(" ${takes.len()}", batatui.fg(app.p.muted)),
-        ]), batatui.rect(rx, inner.y + 9, rw, 1))
-        let room = batatui.sub(list_h, 10)
-        if takes.len() == 0 { f.render_widget(batatui.span(app.t("Nothing in the feeds now"), batatui.fg(app.p.muted)), batatui.rect(rx, inner.y + 10, rw, 1)) }
+        ]), batatui.rect(rx, top + 9, rw, 1))
+        let room = batatui.sub(inner.y + list_h, top + 10)
+        if takes.len() == 0 { f.render_widget(batatui.span(app.t("Nothing in the feeds now"), batatui.fg(app.p.muted)), batatui.rect(rx, top + 10, rw, 1)) }
         for k in 0..std.num.min(takes.len(), room) {
             let (feed, title) = takes[k].clone()
             let tw = batatui.sub(rw, std.num.min(batatui.width(feed), rw / 3) + 2)
             f.render_widget(batatui.rich([
                 batatui.span(pad_right(fit(title, tw), tw + 2), batatui.fg(app.p.text)),
                 batatui.span(fit(feed, rw / 3), batatui.fg(app.p.muted)),
-            ]), batatui.rect(rx, inner.y + 10 + k, rw, 1))
+            ]), batatui.rect(rx, top + 10 + k, rw, 1))
         }
     }
     let keys: Vec<str> = if app.rule_focus == 1 && app.rule_field == 3 {
