@@ -1516,6 +1516,10 @@ pub fn Engine.apply(mut e: Engine, cmd: transfusion.model.Command, jobs: std.syn
                 if e.store != "" && e.items[k].t.size > 0 {
                     std.sys.Fs.remove(transfusion.meta.join_kept(e.store, "${transfusion.meta.hex(e.items[k].t.info_hash)}.torrent")) ?? ()
                 }
+                // A magnet still asking for its info is kept as its link.
+                if e.store != "" && e.items[k].magnet != "" {
+                    std.sys.Fs.remove(transfusion.meta.join_kept(e.store, "${transfusion.meta.hex(e.items[k].t.info_hash)}.magnet")) ?? ()
+                }
                 if with_files {
                     for f in 0..e.items[k].t.files.len() {
                         if e.items[k].t.files[f].pad { continue }

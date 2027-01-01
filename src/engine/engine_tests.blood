@@ -2343,3 +2343,20 @@ test "messages name a renamed torrent by the name the list shows" {
         }
     }
 }
+
+test "a magnet removed before its info came leaves no link behind in the store" {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc, std.tasks.PoolTasks } {
+        provide { std.sys.MemFs } {
+            let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
+            defer std.sync.Channel.release(move jobs)
+            let e = engine()
+            e.open_store("/store")
+            let hash = "dd8255ecdc7ca55fb0bbf81323d87062db1f6d1c"
+            e.apply(.Add { source: "magnet:?xt=urn:btih:$hash&dn=Bunny&tr=http%3A%2F%2F127.0.0.1%3A1%2Fannounce", save_path: "/dl", paused: false }, jobs)
+            assert std.sys.Fs.exists("/store/$hash.magnet")?
+            e.apply(.Remove { ids: [e.items[0].id], with_files: false }, jobs)
+            assert !std.sys.Fs.exists("/store/$hash.magnet")?
+            jobs.close()
+        }
+    }
+}

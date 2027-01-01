@@ -9,6 +9,7 @@ All notable changes to Transfusion will be documented in this file.
 ## [Unreleased]
 
 ### 🐛 Fixed
+- 🧲 **Removing a magnet before its files were known** - its link stayed behind in the settings folder's `torrents/`, one more file for each
 - 📋 **Pasting several lines** - trackers or web seeds pasted one to a line into Create Torrent went into the .torrent file as one address with line breaks in it; now they are a list, and a one-line field (a folder, a command, a link) takes the first line
 
 ## [0.19.1] - 2027-01-01
