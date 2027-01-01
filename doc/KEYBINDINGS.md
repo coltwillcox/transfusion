@@ -29,7 +29,7 @@ wheel included, and a right-click opens a menu where there is one.
 | `b` | Donor card |
 | `Ctrl+S` / `/` | Find by name |
 | `Space` / `Insert` | Mark rows; `Esc` clears |
-| `Tab` / `Shift+Tab` | Filters, transfers, details |
+| `Tab` / `Shift+Tab` | Filters, transfers, details (stacked, the filters drop down over the list; `Enter` or `Esc` puts them away) |
 | `↑` `↓` / `j` `k` | Move |
 | `←` `→` / `[` `]` | Details tabs |
 | `<` `>` / `r` | Sort by another column / reverse |

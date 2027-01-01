@@ -98,7 +98,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 - **The swarm**: HTTP and UDP trackers with scrape, the DHT, peer exchange, local peers, uTP, encryption, the Fast Extension, web seeds, BitTorrent v2 and hybrid torrents, IPv4 and IPv6
 - **qBittorrent's tools**: categories and tags, queueing and force start, set location, renaming, editing trackers, speed limits (alternative ones on a schedule, and per torrent), seeding limits, sequential download, super seeding, file priorities (chosen when adding, too), an IP filter, RSS feeds with download rules, moving when done, a watched folder, a command when done, creating torrents
 - **The network**: port mapping (NAT-PMP or UPnP), a listening port of your choice, and binding to one network interface (a VPN's) as a kill switch
-- **The interface**: sidebar filters, sortable columns, details tabs (General, Trackers, Peers, Content, Pieces, Vitals), a command palette, context menus, the mouse everywhere, Options (F11) in sections, settings kept in `config.toml`
+- **The interface**: sidebar filters, sortable columns, details tabs (General, Trackers, Peers, Content, Pieces, Vitals), a command palette, context menus, the mouse everywhere, a stacked layout for upright screens, Options (F11) in sections, settings kept in `config.toml`
 - **Theatrics**: blood bag progress, a heart monitor, a donor card, a POST screen, a phone link by QR code; 19 themes and 23 languages
 - **The command line**: `info`, `create`, `check`, `get`, `announce`, `peers`, `interfaces`, and `register` to open magnet links and .torrent files
 
