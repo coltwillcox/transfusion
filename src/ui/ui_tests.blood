@@ -3430,3 +3430,22 @@ test "a paste of several lines: trackers and web seeds one to a line become a li
     let _ = r.handle(.Paste("magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567\nmore"))
     assert r.app.add_source == "magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567"
 }
+
+test "a category renamed or removed: the RSS rules that add to it follow" {
+    let r = transfusion.Runner.new()
+    r.app.categories = [transfusion.config.Category { name: "TV", path: "" }]
+    r.app.rules = [
+        transfusion.rss.Rule { name: "shows", category: "TV" },
+        transfusion.rss.Rule { name: "other", category: "Films" },
+    ]
+    r.app.open_edit_category("TV")
+    r.app.edit_name = "Shows"
+    r.app.save_category()
+    assert r.app.rules[0].category == "Shows" && r.app.rules[1].category == "Films"
+    let sent = false
+    for c in r.app.outbox { if c is .SetRules(_) { sent = true } }
+    assert sent
+    r.app.open_edit_category("Shows")
+    r.app.remove_category()
+    assert r.app.rules[0].category == "" && r.app.rules[1].category == "Films"
+}

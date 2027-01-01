@@ -1491,9 +1491,20 @@ pub fn App.save_category(mut app: App) {
     if name != old && old != "" {
         let ids = app.in_category(old)
         if ids.len() > 0 { app.outbox.push(.SetCategory { ids, category: name.clone(), move_to: "" }) }
-        if app.category is .Some(c) && c == old { app.category = .Some(name) }
+        if app.category is .Some(c) && c == old { app.category = .Some(name.clone()) }
+        app.rules_to_category(old, name)
     }
     app.dialog = .None
+}
+
+/// The RSS rules adding to category `old` add to `name` from now on (""
+/// for none).
+pub fn App.rules_to_category(mut app: App, old: str, name: str) {
+    let changed = false
+    for k in 0..app.rules.len() {
+        if app.rules[k].category == old { app.rules[k].category = name.clone(); changed = true }
+    }
+    if changed { app.outbox.push(.SetRules(app.rules.clone())) }
 }
 
 /// F8 in Edit Category: gone, its torrents uncategorized (their files stay).
@@ -1505,6 +1516,7 @@ pub fn App.remove_category(mut app: App) {
     let ids = app.in_category(old)
     if ids.len() > 0 { app.outbox.push(.SetCategory { ids, category: "", move_to: "" }) }
     if app.category is .Some(c) && c == old { app.category = .None }
+    app.rules_to_category(old, "")
     app.say(app.tf("Removed the category {name}", [("name", old)]), false)
     app.dialog = .None
 }
