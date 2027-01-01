@@ -124,6 +124,9 @@ msgstr Kapcsolat
 msgid  Downloads
 msgstr Letöltések
 
+msgid  Encryption
+msgstr Titkosítás
+
 msgid  Format
 msgstr Formátum
 
@@ -617,6 +620,9 @@ msgstr Figyelő port
 msgid  Loading…
 msgstr Betöltés…
 
+msgid  Local peers
+msgstr Helyi partnerek
+
 msgid  Low
 msgstr Alacsony
 
@@ -893,6 +899,9 @@ msgstr CSÚCS FELTÖLTÉS
 msgid  Peers
 msgstr Partnerek
 
+msgid  Peers per torrent
+msgstr Partnerek torrentenként
+
 msgid  Phone Link
 msgstr Telefonos kapcsolat
 
@@ -911,6 +920,9 @@ msgstr Darabok
 msgid  Plain bars
 msgstr Egyszerű sávok
 
+msgid  Plain first
+msgstr Előbb titkosítatlanul
+
 msgid  Plasma Test:
 msgstr Plazmateszt:
 
@@ -919,6 +931,9 @@ msgstr Platina
 
 msgid  Port
 msgstr Port
+
+msgid  Port forwarding
+msgstr Porttovábbítás
 
 msgid  Port {port}
 msgstr Port {port}
@@ -940,6 +955,9 @@ msgstr POST
 
 msgid  Preallocate files
 msgstr Hely előre lefoglalása
+
+msgid  Prefer encrypted
+msgstr Titkosítás előnyben
 
 msgid  Press a to add a feed's address
 msgstr Nyomja meg az a gombot egy hírcsatorna címének hozzáadásához
@@ -1052,6 +1070,9 @@ msgstr Eltávolítva: {torrents}
 
 msgid  Removed {torrents} and their files
 msgstr Eltávolítva a fájlokkal: {torrents}
+
+msgid  Require encrypted
+msgstr Titkosítás kötelező
 
 msgid  Reset
 msgstr Visszaállítás

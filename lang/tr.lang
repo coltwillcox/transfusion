@@ -124,6 +124,9 @@ msgstr Bağlantı
 msgid  Downloads
 msgstr İndirmeler
 
+msgid  Encryption
+msgstr Şifreleme
+
 msgid  Format
 msgstr Biçim
 
@@ -617,6 +620,9 @@ msgstr Dinleme bağlantı noktası
 msgid  Loading…
 msgstr Yükleniyor…
 
+msgid  Local peers
+msgstr Yerel eşler
+
 msgid  Low
 msgstr Düşük
 
@@ -893,6 +899,9 @@ msgstr EN HIZLI YÜKLEME
 msgid  Peers
 msgstr Eşler
 
+msgid  Peers per torrent
+msgstr Torrent başına eş
+
 msgid  Phone Link
 msgstr Telefon Bağlantısı
 
@@ -911,6 +920,9 @@ msgstr Parçalar
 msgid  Plain bars
 msgstr Düz çubuklar
 
+msgid  Plain first
+msgstr Önce şifresiz
+
 msgid  Plasma Test:
 msgstr Plazma testi:
 
@@ -919,6 +931,9 @@ msgstr Platin
 
 msgid  Port
 msgstr Bağlantı noktası
+
+msgid  Port forwarding
+msgstr Bağlantı noktası yönlendirme
 
 msgid  Port {port}
 msgstr Bağlantı noktası {port}
@@ -940,6 +955,9 @@ msgstr POST
 
 msgid  Preallocate files
 msgstr Dosyalara önceden yer ayır
+
+msgid  Prefer encrypted
+msgstr Şifreliyi tercih et
 
 msgid  Press a to add a feed's address
 msgstr Besleme adresi eklemek için a tuşuna basın
@@ -1052,6 +1070,9 @@ msgstr Kaldırıldı: {torrents}
 
 msgid  Removed {torrents} and their files
 msgstr Dosyalarla kaldırıldı: {torrents}
+
+msgid  Require encrypted
+msgstr Şifreleme zorunlu
 
 msgid  Reset
 msgstr Sıfırla

@@ -596,7 +596,7 @@ test "options keep the terminal background, hide hints and skip the remove quest
     // Up from the top wraps to the last row (the last section's); Tab on
     // from there is the first section; a click changes a row; outside closes.
     press(mut r, ["\x1b[23~", "k"])
-    assert r.app.options_cursor == FILTER_ROW
+    assert r.app.options_cursor == LSD_ROW
     press(mut r, ["\t"])
     assert r.app.options_cursor == 0
     let _ = screen(mut r, 140, 36)
@@ -2778,7 +2778,7 @@ test "F11's port row: automatic, typed, stepped, taken, reset" {
     assert r.app.port == 6880
     // Moving off the row sets what was typed.
     press(mut r, ["4", "2", "\x1b[B"])
-    assert r.app.port == 42 && r.app.options_cursor == row + 1
+    assert r.app.port == 42 && r.app.options_cursor == transfusion.ui.PORTMAP_ROW
     // Taken: marked, said once.
     let s = r.app.snap.clone()
     s.totals.port = 0
@@ -2930,4 +2930,49 @@ priv fn option_pos(k: u64) -> u64 {
     let rows = section_rows(section_of(k))
     for i in 0..rows.len() { if rows[i] == k { return i } }
     0
+}
+
+test "F11's encryption, port forwarding, DHT, local peers and peers per torrent rows" {
+    let r = transfusion.Runner.new()
+    for k in [ENCRYPT_ROW, PORTMAP_ROW, DHT_ROW, LSD_ROW, PEERS_ROW] { assert !r.app.option_changed(k) }
+    assert section_of(ENCRYPT_ROW) == 5 && section_of(DHT_ROW) == 5 && section_of(PORTMAP_ROW) == 4 && section_of(PEERS_ROW) == 4
+    assert r.app.option_value(ENCRYPT_ROW) == "Prefer encrypted" && r.app.option_value(PEERS_ROW) == "40"
+    r.app.outbox.clear()
+    r.app.change_option(ENCRYPT_ROW, 1)
+    assert r.app.option_value(ENCRYPT_ROW) == "Require encrypted" && r.app.outbox[0] is .SetEncryption(1)
+    r.app.change_option(ENCRYPT_ROW, -1)
+    r.app.change_option(ENCRYPT_ROW, -1)
+    assert r.app.option_value(ENCRYPT_ROW) == "Plain first"
+    for k in [PORTMAP_ROW, DHT_ROW, LSD_ROW] { r.app.change_option(k, 1) }
+    assert !r.app.port_forwarding && !r.app.dht && !r.app.local_peers
+    let said: Vec<str> = []
+    for c in r.app.outbox {
+        if c is .SetPortForwarding(false) { said.push("pf") }
+        if c is .SetDht(false) { said.push("dht") }
+        if c is .SetLocalPeers(false) { said.push("lsd") }
+    }
+    assert said == ["pf", "dht", "lsd"]
+    // Peers per torrent: up and down the list, around; an odd one steps to its neighbor.
+    r.app.change_option(PEERS_ROW, 1)
+    assert r.app.max_peers == 50
+    r.app.max_peers = 200
+    r.app.change_option(PEERS_ROW, 1)
+    assert r.app.max_peers == 10
+    r.app.change_option(PEERS_ROW, -1)
+    assert r.app.max_peers == 200
+    r.app.max_peers = 45
+    r.app.change_option(PEERS_ROW, -1)
+    assert r.app.max_peers == 40
+    r.app.max_peers = 45
+    r.app.change_option(PEERS_ROW, 1)
+    assert r.app.max_peers == 50
+    let text = transfusion.config.encode(r.app.settings())
+    assert text.contains("encryption = \"plain\"\n") && text.contains("dht = false\n") && text.contains("max_peers = 50\n")
+    // Shown in their sections, and reset.
+    press(mut r, ["\x1b[23~"])
+    r.app.options_cursor = DHT_ROW
+    let t = screen(mut r, 150, 42)
+    assert t.contains("Encryption") && t.contains("Plain first") && t.contains("Local peers") && t.contains("●Privacy")
+    for k in [ENCRYPT_ROW, PORTMAP_ROW, DHT_ROW, LSD_ROW, PEERS_ROW] { r.app.reset_option(k) }
+    for k in [ENCRYPT_ROW, PORTMAP_ROW, DHT_ROW, LSD_ROW, PEERS_ROW] { assert !r.app.option_changed(k) }
 }

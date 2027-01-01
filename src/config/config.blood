@@ -9,6 +9,15 @@ namespace transfusion.config
 pub struct Category { pub name: str, pub path: str = "" }
 
 /// What Transfusion keeps between runs.
+/// The encryption choices, as config.toml spells them.
+pub const ENCRYPTIONS: [str; 3] = ["prefer", "require", "plain"]
+
+/// Where `name` is in `ENCRYPTIONS`.
+pub fn encryption_index(name: str) -> Option<u64> {
+    for i in 0..ENCRYPTIONS.len() { if ENCRYPTIONS[i] == name { return .Some(i) } }
+    .None
+}
+
 pub struct Settings {
     /// A theme's key: its name in lowercase, spaces as dashes.
     pub theme: str = "synthwave",
@@ -65,6 +74,15 @@ pub struct Settings {
     pub utp: bool = true,
     /// The port to listen on, TCP and UDP; 0 for 6881 or the next free of ten.
     pub port: u64 = 0,
+    /// Peers' encryption: "prefer", "require" or "plain" (plain first).
+    pub encryption: str = "prefer",
+    /// Ask the router to forward the port (NAT-PMP or UPnP).
+    pub port_forwarding: bool = true,
+    /// The DHT, and finding peers on the local network.
+    pub dht: bool = true,
+    pub local_peers: bool = true,
+    /// Connections per torrent.
+    pub max_peers: u64 = 40,
     /// The network interface every connection goes by (a name, or an IPv4
     /// address), or "" for any.
     pub interface: str = "",
@@ -195,6 +213,21 @@ pub fn decode(text: str) -> Loaded {
     if doc.get("peers") is .Some(q) {
         if q is .Table { .. } {
             if read_bool_in(q, "peers", "utp", mut out.problems) is .Some(v) { out.settings.utp = v }
+            for key in ["port_forwarding", "dht", "local_peers"] {
+                if read_bool_in(q, "peers", key, mut out.problems) is .Some(v) {
+                    if key == "port_forwarding" { out.settings.port_forwarding = v } else if key == "dht" { out.settings.dht = v } else { out.settings.local_peers = v }
+                }
+            }
+            match q.get("encryption") {
+                .Some(.Str { v }) => if encryption_index(v) is .Some(_) { out.settings.encryption = v.clone() } else { out.problems.push("peers.encryption must be prefer, require or plain") },
+                .Some(_) => out.problems.push("peers.encryption must be prefer, require or plain"),
+                .None => {},
+            }
+            match q.get("max_peers") {
+                .Some(.Int { v }) => if v >= 1 && v <= 500 { out.settings.max_peers = v.to_u64() } else { out.problems.push("peers.max_peers must be 1 to 500") },
+                .Some(_) => out.problems.push("peers.max_peers must be a number"),
+                .None => {},
+            }
             match q.get("port") {
                 .Some(.Int { v }) => if v >= 0 && v <= 65535 { out.settings.port = v.to_u64() } else { out.problems.push("peers.port must be 0 to 65535") },
                 .Some(_) => out.problems.push("peers.port must be a number"),
@@ -442,6 +475,16 @@ pub fn encode(s: Settings) -> str {
     out.push("# The port peers reach us on, TCP and UDP (the DHT and uTP too); 0 for\n")
     out.push("# 6881, or the next free one up to 6890.\n")
     out.push("port = ${s.port}\n")
+    out.push("# Ask the router to forward that port (NAT-PMP, else UPnP).\n")
+    out.push("port_forwarding = ${s.port_forwarding}\n")
+    out.push("# Peers' encryption: \"prefer\" (encrypted, plain if a peer wants),\n")
+    out.push("# \"require\" (encrypted only) or \"plain\" (plain first).\n")
+    out.push("encryption = ${quote(s.encryption)}\n")
+    out.push("# The DHT (uTP rides on its socket) and peers found on the local network.\n")
+    out.push("dht = ${s.dht}\n")
+    out.push("local_peers = ${s.local_peers}\n")
+    out.push("# Connections per torrent, 1 to 500.\n")
+    out.push("max_peers = ${s.max_peers}\n")
     out.push("# The network interface every connection goes by, by name (\"proton0\",\n")
     out.push("# \"wg0\") or IPv4 address; \"\" for any. While it is down or gone nothing\n")
     out.push("# is sent at all. \"transfusion interfaces\" lists them.\n")

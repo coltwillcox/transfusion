@@ -387,6 +387,13 @@ pub enum Command {
     SetInterface(str),
     /// Listen on this port, exactly (0: 6881, or the next free of ten).
     SetPort(u64),
+    /// Peers' encryption, as `transfusion.config.ENCRYPTIONS` numbers it.
+    SetEncryption(u64),
+    SetPortForwarding(bool),
+    SetDht(bool),
+    SetLocalPeers(bool),
+    /// Connections per torrent.
+    SetMaxPeers(u64),
     /// When the alternative limits switch on and off by themselves.
     SetSchedule(Schedule),
     /// What happens without being asked: see `Automation`.

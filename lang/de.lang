@@ -124,6 +124,9 @@ msgstr Verbindung
 msgid  Downloads
 msgstr Downloads
 
+msgid  Encryption
+msgstr Verschlüsselung
+
 msgid  Format
 msgstr Format
 
@@ -617,6 +620,9 @@ msgstr Port zum Lauschen
 msgid  Loading…
 msgstr Lädt…
 
+msgid  Local peers
+msgstr Lokale Peers
+
 msgid  Low
 msgstr Niedrig
 
@@ -893,6 +899,9 @@ msgstr SPITZE UPLOAD
 msgid  Peers
 msgstr Peers
 
+msgid  Peers per torrent
+msgstr Peers pro Torrent
+
 msgid  Phone Link
 msgstr Telefon-Link
 
@@ -911,6 +920,9 @@ msgstr Teile
 msgid  Plain bars
 msgstr Einfache Balken
 
+msgid  Plain first
+msgstr Unverschlüsselt zuerst
+
 msgid  Plasma Test:
 msgstr Plasmatest:
 
@@ -919,6 +931,9 @@ msgstr Platin
 
 msgid  Port
 msgstr Port
+
+msgid  Port forwarding
+msgstr Portweiterleitung
 
 msgid  Port {port}
 msgstr Port {port}
@@ -940,6 +955,9 @@ msgstr POST
 
 msgid  Preallocate files
 msgstr Dateien vorab belegen
+
+msgid  Prefer encrypted
+msgstr Verschlüsselt bevorzugen
 
 msgid  Press a to add a feed's address
 msgstr a drücken, um die Adresse eines Feeds hinzuzufügen
@@ -1052,6 +1070,9 @@ msgstr Entfernt: {torrents}
 
 msgid  Removed {torrents} and their files
 msgstr Mit Dateien entfernt: {torrents}
+
+msgid  Require encrypted
+msgstr Verschlüsselung erzwingen
 
 msgid  Reset
 msgstr Zurücksetzen

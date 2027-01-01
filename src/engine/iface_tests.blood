@@ -204,3 +204,66 @@ test "a port set by hand: moved to at once, DHT too; held by another program, sa
         }
     }
 }
+
+test "encryption, port forwarding, the DHT, local peers and peers per torrent, switched" {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc, std.tasks.PoolTasks } {
+        provide { std.sys.MemFs } {
+            let all = content()
+            std.sys.Fs.write("/t.torrent", torrent_bytes(all))?
+            std.sys.Fs.create_dir("/dl")?
+            let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
+            defer std.sync.Channel.release(move jobs)
+            let answers: std.sync.Channel<Answer> = std.sync.Channel.unbounded()
+            defer std.sync.Channel.release(move answers)
+            let e = engine()
+            e.listen(48341)
+            e.start_dht([1u8, 2, 3])
+            e.start_lsd(48351, [1u8, 2, 3])
+            let lsd = e.lsd.on()
+            e.apply(.Add { source: "/t.torrent", save_path: "/dl", paused: false }, jobs)
+            settle(mut e, jobs, answers)
+            // Encryption's three ways.
+            e.apply(.SetEncryption(1), jobs)
+            assert e.encrypt && !e.allow_plain
+            e.apply(.SetEncryption(2), jobs)
+            assert !e.encrypt && e.allow_plain
+            e.apply(.SetEncryption(0), jobs)
+            assert e.encrypt && e.allow_plain
+            // The DHT off and on again, uTP with it.
+            e.apply(.SetDht(false), jobs)
+            assert !e.dht_on() && !e.snapshot().totals.dht_nodes.is_some()
+            e.tick(jobs, answers)
+            assert !e.items[0].session.utp_on
+            e.apply(.SetDht(true), jobs)
+            assert e.dht_on()
+            // Local peers off, and on at the next turn.
+            e.apply(.SetLocalPeers(false), jobs)
+            assert !e.lsd.on()
+            e.apply(.SetLocalPeers(true), jobs)
+            e.tick(jobs, answers)
+            assert e.lsd.on() == lsd
+            // Port forwarding off: nothing asked; on: asked at once.
+            e.map_port = true
+            e.port_note = "Port 48341: mapped by UPnP"
+            e.apply(.SetPortForwarding(false), jobs)
+            assert !e.map_port && e.port_note == "" && e.port_mapped is .None
+            while jobs.len() > 0 { let _ = jobs.try_recv() }
+            e.portmap_next = 0
+            e.tick(jobs, answers)
+            let asked = false
+            while jobs.len() > 0 { match jobs.try_recv() { .Ok(j) => if j.url == PORTMAP { asked = true }, .Err(_) => {} } }
+            assert !asked
+            e.apply(.SetPortForwarding(true), jobs)
+            e.tick(jobs, answers)
+            while jobs.len() > 0 { match jobs.try_recv() { .Ok(j) => if j.url == PORTMAP { asked = true }, .Err(_) => {} } }
+            assert asked
+            // Peers per torrent, handed to each torrent.
+            e.apply(.SetMaxPeers(80), jobs)
+            e.tick(jobs, answers)
+            assert e.items[0].session.limits.max_peers == 80
+            e.close(jobs)
+            jobs.close()
+            answers.close()
+        }
+    }
+}

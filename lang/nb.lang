@@ -124,6 +124,9 @@ msgstr Tilkobling
 msgid  Downloads
 msgstr Nedlastinger
 
+msgid  Encryption
+msgstr Kryptering
+
 msgid  Format
 msgstr Format
 
@@ -617,6 +620,9 @@ msgstr Lytteport
 msgid  Loading…
 msgstr Laster…
 
+msgid  Local peers
+msgstr Lokale peers
+
 msgid  Low
 msgstr Lav
 
@@ -893,6 +899,9 @@ msgstr TOPP OPP
 msgid  Peers
 msgstr Peers
 
+msgid  Peers per torrent
+msgstr Peers per torrent
+
 msgid  Phone Link
 msgstr Telefonlenke
 
@@ -911,6 +920,9 @@ msgstr Deler
 msgid  Plain bars
 msgstr Enkle stolper
 
+msgid  Plain first
+msgstr Ukryptert først
+
 msgid  Plasma Test:
 msgstr Plasmatest:
 
@@ -919,6 +931,9 @@ msgstr Platina
 
 msgid  Port
 msgstr Port
+
+msgid  Port forwarding
+msgstr Portvideresending
 
 msgid  Port {port}
 msgstr Port {port}
@@ -940,6 +955,9 @@ msgstr POST
 
 msgid  Preallocate files
 msgstr Forhåndstildel filer
+
+msgid  Prefer encrypted
+msgstr Foretrekk kryptert
 
 msgid  Press a to add a feed's address
 msgstr Trykk a for å legge til en kanals adresse
@@ -1052,6 +1070,9 @@ msgstr Fjernet {torrents}
 
 msgid  Removed {torrents} and their files
 msgstr Fjernet {torrents} med filer
+
+msgid  Require encrypted
+msgstr Krev kryptering
 
 msgid  Reset
 msgstr Tilbakestill

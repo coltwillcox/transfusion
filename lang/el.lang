@@ -124,6 +124,9 @@ msgstr Σύνδεση
 msgid  Downloads
 msgstr Λήψεις
 
+msgid  Encryption
+msgstr Κρυπτογράφηση
+
 msgid  Format
 msgstr Μορφή
 
@@ -617,6 +620,9 @@ msgstr Θύρα ακρόασης
 msgid  Loading…
 msgstr Φόρτωση…
 
+msgid  Local peers
+msgstr Τοπικοί ομότιμοι
+
 msgid  Low
 msgstr Χαμηλή
 
@@ -893,6 +899,9 @@ msgstr ΜΕΓΙΣΤΗ ΑΠΟΣΤΟΛΗ
 msgid  Peers
 msgstr Ομότιμοι
 
+msgid  Peers per torrent
+msgstr Ομότιμοι ανά torrent
+
 msgid  Phone Link
 msgstr Σύνδεση τηλεφώνου
 
@@ -911,6 +920,9 @@ msgstr Κομμάτια
 msgid  Plain bars
 msgstr Απλές μπάρες
 
+msgid  Plain first
+msgstr Πρώτα χωρίς κρυπτογράφηση
+
 msgid  Plasma Test:
 msgstr Έλεγχος πλάσματος:
 
@@ -919,6 +931,9 @@ msgstr Πλατίνα
 
 msgid  Port
 msgstr Θύρα
+
+msgid  Port forwarding
+msgstr Προώθηση θύρας
 
 msgid  Port {port}
 msgstr Θύρα {port}
@@ -940,6 +955,9 @@ msgstr POST
 
 msgid  Preallocate files
 msgstr Προκράτηση χώρου αρχείων
+
+msgid  Prefer encrypted
+msgstr Προτίμηση κρυπτογράφησης
 
 msgid  Press a to add a feed's address
 msgstr Πατήστε a για να προσθέσετε τη διεύθυνση μιας ροής
@@ -1052,6 +1070,9 @@ msgstr Αφαιρέθηκε: {torrents}
 
 msgid  Removed {torrents} and their files
 msgstr Αφαιρέθηκε με τα αρχεία: {torrents}
+
+msgid  Require encrypted
+msgstr Απαίτηση κρυπτογράφησης
 
 msgid  Reset
 msgstr Επαναφορά

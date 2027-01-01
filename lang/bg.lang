@@ -124,6 +124,9 @@ msgstr Връзка
 msgid  Downloads
 msgstr Изтегляния
 
+msgid  Encryption
+msgstr Шифроване
+
 msgid  Format
 msgstr Формат
 
@@ -617,6 +620,9 @@ msgstr Порт за слушане
 msgid  Loading…
 msgstr Зарежда се…
 
+msgid  Local peers
+msgstr Локални пиъри
+
 msgid  Low
 msgstr Нисък
 
@@ -893,6 +899,9 @@ msgstr НАЙ-БЪРЗО КАЧВАНЕ
 msgid  Peers
 msgstr Пиъри
 
+msgid  Peers per torrent
+msgstr Пиъри на торент
+
 msgid  Phone Link
 msgstr Връзка с телефон
 
@@ -911,6 +920,9 @@ msgstr Части
 msgid  Plain bars
 msgstr Обикновени ленти
 
+msgid  Plain first
+msgstr Първо нешифровано
+
 msgid  Plasma Test:
 msgstr Тест на плазмата:
 
@@ -919,6 +931,9 @@ msgstr Платина
 
 msgid  Port
 msgstr Порт
+
+msgid  Port forwarding
+msgstr Пренасочване на порт
 
 msgid  Port {port}
 msgstr Порт {port}
@@ -940,6 +955,9 @@ msgstr POST
 
 msgid  Preallocate files
 msgstr Предварително заемане на място
+
+msgid  Prefer encrypted
+msgstr Предпочитай шифровано
 
 msgid  Press a to add a feed's address
 msgstr Натиснете a, за да добавите адрес на емисия
@@ -1052,6 +1070,9 @@ msgstr Премахнато: {torrents}
 
 msgid  Removed {torrents} and their files
 msgstr Премахнато с файловете: {torrents}
+
+msgid  Require encrypted
+msgstr Изисквай шифроване
 
 msgid  Reset
 msgstr Нулирай

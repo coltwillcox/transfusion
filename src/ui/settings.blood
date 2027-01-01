@@ -60,6 +60,11 @@ pub fn App.settings(app: App) -> transfusion.config.Settings {
         utp: app.utp,
         interface: app.iface.clone(),
         port: app.port,
+        encryption: transfusion.config.ENCRYPTIONS[app.encryption].clone(),
+        port_forwarding: app.port_forwarding,
+        dht: app.dht,
+        local_peers: app.local_peers,
+        max_peers: app.max_peers,
         feeds: app.feeds.clone(),
         rules: app.rules.clone(),
     }
@@ -129,6 +134,16 @@ pub fn App.apply_settings(mut app: App, s: transfusion.config.Settings) -> Vec<s
     app.outbox.push(.SetInterface(app.iface.clone()))
     app.port = s.port
     app.outbox.push(.SetPort(app.port))
+    app.encryption = transfusion.config.encryption_index(s.encryption) ?? 0
+    app.port_forwarding = s.port_forwarding
+    app.dht = s.dht
+    app.local_peers = s.local_peers
+    app.max_peers = s.max_peers
+    app.outbox.push(.SetEncryption(app.encryption))
+    app.outbox.push(.SetPortForwarding(app.port_forwarding))
+    app.outbox.push(.SetDht(app.dht))
+    app.outbox.push(.SetLocalPeers(app.local_peers))
+    app.outbox.push(.SetMaxPeers(app.max_peers))
     app.feeds = s.feeds.clone()
     if app.feeds.len() > 0 { app.outbox.push(.SetFeeds(app.feeds.clone())) }
     app.rules = s.rules.clone()

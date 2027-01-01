@@ -124,6 +124,9 @@ msgstr Pripojenie
 msgid  Downloads
 msgstr Sťahovanie
 
+msgid  Encryption
+msgstr Šifrovanie
+
 msgid  Format
 msgstr Formát
 
@@ -618,6 +621,9 @@ msgstr Port na počúvanie
 msgid  Loading…
 msgstr Načítava sa…
 
+msgid  Local peers
+msgstr Miestni peeri
+
 msgid  Low
 msgstr Nízka
 
@@ -894,6 +900,9 @@ msgstr NAJRÝCHLEJŠIE ODOSIELANIE
 msgid  Peers
 msgstr Peeri
 
+msgid  Peers per torrent
+msgstr Peerov na torrent
+
 msgid  Phone Link
 msgstr Prepojenie s telefónom
 
@@ -912,6 +921,9 @@ msgstr Časti
 msgid  Plain bars
 msgstr Obyčajné pruhy
 
+msgid  Plain first
+msgstr Najprv nešifrovane
+
 msgid  Plasma Test:
 msgstr Test plazmy:
 
@@ -920,6 +932,9 @@ msgstr Platina
 
 msgid  Port
 msgstr Port
+
+msgid  Port forwarding
+msgstr Presmerovanie portu
 
 msgid  Port {port}
 msgstr Port {port}
@@ -941,6 +956,9 @@ msgstr POST
 
 msgid  Preallocate files
 msgstr Vopred alokovať súbory
+
+msgid  Prefer encrypted
+msgstr Uprednostniť šifrovanie
 
 msgid  Press a to add a feed's address
 msgstr Stlačte a na pridanie adresy kanála
@@ -1054,6 +1072,9 @@ msgstr Odobraté: {torrents}
 
 msgid  Removed {torrents} and their files
 msgstr Odobraté so súbormi: {torrents}
+
+msgid  Require encrypted
+msgstr Vyžadovať šifrovanie
 
 msgid  Reset
 msgstr Obnoviť

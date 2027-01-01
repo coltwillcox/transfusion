@@ -125,6 +125,9 @@ msgstr Веза
 msgid  Downloads
 msgstr Преузимања
 
+msgid  Encryption
+msgstr Шифровање
+
 msgid  Format
 msgstr Формат
 
@@ -619,6 +622,9 @@ msgstr Порт за слушање
 msgid  Loading…
 msgstr Учитава се…
 
+msgid  Local peers
+msgstr Локални peerови
+
 msgid  Low
 msgstr Низак
 
@@ -895,6 +901,9 @@ msgstr НАЈБРЖЕ СЛАЊЕ
 msgid  Peers
 msgstr Peerови
 
+msgid  Peers per torrent
+msgstr Peerова по торенту
+
 msgid  Phone Link
 msgstr Веза са телефоном
 
@@ -913,6 +922,9 @@ msgstr Делови
 msgid  Plain bars
 msgstr Обичне траке
 
+msgid  Plain first
+msgstr Прво нешифровано
+
 msgid  Plasma Test:
 msgstr Тест плазме:
 
@@ -921,6 +933,9 @@ msgstr Платина
 
 msgid  Port
 msgstr Порт
+
+msgid  Port forwarding
+msgstr Прослеђивање порта
 
 msgid  Port {port}
 msgstr Порт {port}
@@ -942,6 +957,9 @@ msgstr ПОСТ
 
 msgid  Preallocate files
 msgstr Унапред заузми простор
+
+msgid  Prefer encrypted
+msgstr Радије шифровано
 
 msgid  Press a to add a feed's address
 msgstr Притисните а да додате адресу фида
@@ -1055,6 +1073,9 @@ msgstr Уклоњено: {torrents}
 
 msgid  Removed {torrents} and their files
 msgstr Уклоњено са датотекама: {torrents}
+
+msgid  Require encrypted
+msgstr Захтевај шифровање
 
 msgid  Reset
 msgstr Врати

@@ -124,6 +124,9 @@ msgstr Anslutning
 msgid  Downloads
 msgstr Hämtningar
 
+msgid  Encryption
+msgstr Kryptering
+
 msgid  Format
 msgstr Format
 
@@ -617,6 +620,9 @@ msgstr Lyssningsport
 msgid  Loading…
 msgstr Läser in…
 
+msgid  Local peers
+msgstr Lokala peers
+
 msgid  Low
 msgstr Låg
 
@@ -893,6 +899,9 @@ msgstr TOPP UPP
 msgid  Peers
 msgstr Peers
 
+msgid  Peers per torrent
+msgstr Peers per torrent
+
 msgid  Phone Link
 msgstr Telefonlänk
 
@@ -911,6 +920,9 @@ msgstr Delar
 msgid  Plain bars
 msgstr Enkla staplar
 
+msgid  Plain first
+msgstr Okrypterat först
+
 msgid  Plasma Test:
 msgstr Plasmatest:
 
@@ -919,6 +931,9 @@ msgstr Platina
 
 msgid  Port
 msgstr Port
+
+msgid  Port forwarding
+msgstr Portvidarebefordran
 
 msgid  Port {port}
 msgstr Port {port}
@@ -940,6 +955,9 @@ msgstr POST
 
 msgid  Preallocate files
 msgstr Förallokera filer
+
+msgid  Prefer encrypted
+msgstr Föredra krypterat
 
 msgid  Press a to add a feed's address
 msgstr Tryck a för att lägga till ett flödes adress
@@ -1052,6 +1070,9 @@ msgstr Tog bort {torrents}
 
 msgid  Removed {torrents} and their files
 msgstr Tog bort {torrents} med filer
+
+msgid  Require encrypted
+msgstr Kräv kryptering
 
 msgid  Reset
 msgstr Återställ

@@ -124,6 +124,9 @@ msgstr Conexiune
 msgid  Downloads
 msgstr Descărcări
 
+msgid  Encryption
+msgstr Criptare
+
 msgid  Format
 msgstr Format
 
@@ -618,6 +621,9 @@ msgstr Port de ascultare
 msgid  Loading…
 msgstr Se încarcă…
 
+msgid  Local peers
+msgstr Parteneri locali
+
 msgid  Low
 msgstr Mică
 
@@ -894,6 +900,9 @@ msgstr ÎNCĂRCARE MAXIMĂ
 msgid  Peers
 msgstr Parteneri
 
+msgid  Peers per torrent
+msgstr Parteneri per torrent
+
 msgid  Phone Link
 msgstr Legătură cu telefonul
 
@@ -912,6 +921,9 @@ msgstr Bucăți
 msgid  Plain bars
 msgstr Bare simple
 
+msgid  Plain first
+msgstr Întâi necriptat
+
 msgid  Plasma Test:
 msgstr Test de plasmă:
 
@@ -920,6 +932,9 @@ msgstr Platină
 
 msgid  Port
 msgstr Port
+
+msgid  Port forwarding
+msgstr Redirecționare port
 
 msgid  Port {port}
 msgstr Port {port}
@@ -941,6 +956,9 @@ msgstr POST
 
 msgid  Preallocate files
 msgstr Prealocă fișierele
+
+msgid  Prefer encrypted
+msgstr Preferă criptat
 
 msgid  Press a to add a feed's address
 msgstr Apăsați a pentru a adăuga adresa unui flux
@@ -1054,6 +1072,9 @@ msgstr Eliminat: {torrents}
 
 msgid  Removed {torrents} and their files
 msgstr Eliminat cu fișierele: {torrents}
+
+msgid  Require encrypted
+msgstr Cere criptare
 
 msgid  Reset
 msgstr Resetează

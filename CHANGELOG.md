@@ -8,6 +8,9 @@ All notable changes to Transfusion will be documented in this file.
 
 ## [Unreleased]
 
+### ✨ Added
+- 🔐 **More options in F11** - encryption (prefer encrypted, require it, or plain first), port forwarding, the DHT and local peers on or off, and peers per torrent (10 to 200), each also under `[peers]` in config.toml
+
 ### 🛠️ Changed
 - 🗂️ **Options in sections** - F11 lists its rows under Appearance, Behavior, Downloads, Queue, Connection and Privacy, named down the left; Tab or PgDn/PgUp moves between them, and it now fits a 24-line terminal
 

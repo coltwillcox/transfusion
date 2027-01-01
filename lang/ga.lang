@@ -124,6 +124,9 @@ msgstr Ceangal
 msgid  Downloads
 msgstr Íoslódálacha
 
+msgid  Encryption
+msgstr Criptiúchán
+
 msgid  Format
 msgstr Formáid
 
@@ -620,6 +623,9 @@ msgstr Port éisteachta
 msgid  Loading…
 msgstr Á lódáil…
 
+msgid  Local peers
+msgstr Piaraí áitiúla
+
 msgid  Low
 msgstr Íseal
 
@@ -896,6 +902,9 @@ msgstr BUAICUASLÓDÁIL
 msgid  Peers
 msgstr Piaraí
 
+msgid  Peers per torrent
+msgstr Piaraí in aghaidh an torrent
+
 msgid  Phone Link
 msgstr Nasc fóin
 
@@ -914,6 +923,9 @@ msgstr Píosaí
 msgid  Plain bars
 msgstr Barraí simplí
 
+msgid  Plain first
+msgstr Gan chriptiú ar dtús
+
 msgid  Plasma Test:
 msgstr Tástáil plasma:
 
@@ -922,6 +934,9 @@ msgstr Platanam
 
 msgid  Port
 msgstr Port
+
+msgid  Port forwarding
+msgstr Cur ar aghaidh poirt
 
 msgid  Port {port}
 msgstr Port {port}
@@ -943,6 +958,9 @@ msgstr POST
 
 msgid  Preallocate files
 msgstr Réamhleithdháil comhaid
+
+msgid  Prefer encrypted
+msgstr Is fearr criptithe
 
 msgid  Press a to add a feed's address
 msgstr Brúigh a chun seoladh fotha a chur leis
@@ -1058,6 +1076,9 @@ msgstr Bainte: {torrents}
 
 msgid  Removed {torrents} and their files
 msgstr Bainte leis na comhaid: {torrents}
+
+msgid  Require encrypted
+msgstr Criptiú riachtanach
 
 msgid  Reset
 msgstr Athshocraigh

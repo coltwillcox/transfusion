@@ -600,6 +600,11 @@ pub struct Engine {
     pub port_taken: u64 = 0,
     pub port_retry: u64 = 0,
     pub dht_wanted: bool = false,
+    /// Local peer discovery wanted (it is opened when started, and after dark).
+    pub lsd_wanted: bool = true,
+    pub lsd_reopen: bool = false,
+    /// Connections per torrent.
+    pub max_peers: u64 = 40,
     pub lsd_port: u64 = 0,
     pub opened_with: Vec<u8> = [],
     /// When the allowances were last handed out, and what was left over.
@@ -1420,6 +1425,25 @@ pub fn Engine.apply(mut e: Engine, cmd: transfusion.model.Command, jobs: std.syn
         .SetUtp(on) => e.utp_on = on,
         .SetInterface(name) => e.set_iface(name),
         .SetPort(p) => e.set_port(p),
+        .SetEncryption(m) => {
+            e.encrypt = m != 2
+            e.allow_plain = m != 1
+        },
+        .SetPortForwarding(on) => {
+            if on && !e.map_port { e.portmap_next = 0 }
+            if !on {
+                e.port_mapped = .None
+                e.port_note = ""
+            }
+            e.map_port = on
+        },
+        .SetDht(on) => e.set_dht(on),
+        .SetLocalPeers(on) => {
+            e.lsd_wanted = on
+            if !on { e.lsd.close() }
+            else { e.lsd_reopen = true }
+        },
+        .SetMaxPeers(n) => e.max_peers = std.num.max(n, 1),
         .SetFeeds(urls) => e.set_feeds(urls),
         .RefreshFeeds => for k in 0..e.feeds.len() { e.feeds[k].next_ns = 0 },
         .BlockPeer(address) => e.block_peer(address),
@@ -2033,6 +2057,7 @@ pub fn Engine.tick(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync
             e.save_dht()
         }
     }
+    if std.mem.take(mut e.lsd_reopen) && e.lsd_wanted && !e.lsd.on() && e.lsd_port != 0 && !e.dark { e.start_lsd(e.lsd_port, e.opened_with.clone()) }
     if e.lsd.on() { e.lsd_turn(std.sys.Clock.now()) }
     e.schedule(jobs)
     let running: u64 = 0
@@ -2084,6 +2109,7 @@ pub fn Engine.tick(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync
         e.items[k].session.allow_plain = e.allow_plain
         e.items[k].session.dht_port = if e.dht_on() && !e.items[k].t.private { e.dht.port } else { 0 }
         e.items[k].session.utp_on = e.utp_on && e.dht_on()
+        e.items[k].session.limits.max_peers = e.max_peers
         let (own_down, own_up) = e.own_shares(k, down_share, up_share)
         e.items[k].session.down_allow = e.items[k].pay_debt(own_down)
         e.items[k].session.up_allow = own_up
@@ -2230,7 +2256,7 @@ pub fn Engine.iface_seen(mut e: Engine, list: [transfusion.net.Iface]) needs { s
         if e.dht.nodes() == 0 { e.start_dht(e.opened_with.clone()) }
         else if !e.dht.open(e.port) { let _ = e.dht.open(0) }
     }
-    if e.lsd_port != 0 { e.start_lsd(e.lsd_port, e.opened_with.clone()) }
+    if e.lsd_port != 0 && e.lsd_wanted { e.start_lsd(e.lsd_port, e.opened_with.clone()) }
     e.portmap_next = 0
 }
 
@@ -2259,6 +2285,22 @@ pub fn Engine.set_port(mut e: Engine, p: u64) needs { std.sys.Net } {
         e.port = p
         e.port_taken = p
     }
+}
+
+/// The DHT on or off; its nodes kept for when it is on again. uTP, on
+/// its socket, goes with it.
+pub fn Engine.set_dht(mut e: Engine, on: bool) needs { std.sys.Net, std.sys.Fs, std.sys.Clock } {
+    if on == e.dht_wanted { return }
+    e.dht_wanted = on
+    if !on {
+        if e.dht_on() { e.save_dht() }
+        e.dht.close()
+        e.utp = transfusion.net.UtpHub {}
+        return
+    }
+    if e.dark || e.dht_on() { return }
+    if e.dht.nodes() == 0 { e.start_dht(e.opened_with.clone()) }
+    else if !e.dht.open(e.port) { let _ = e.dht.open(0) }
 }
 
 /// Close the listening sockets and the DHT's, and open them on the first

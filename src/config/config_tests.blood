@@ -151,6 +151,17 @@ test "preallocation round-trips, off by default, and a wrong one is reported" {
     assert decode("downloads = 1\n").problems == ["downloads must be a table"]
 }
 
+test "encryption, port forwarding, the DHT, local peers and peers per torrent round-trip; wrong ones reported" {
+    let d = decode(encode(Settings {})).settings
+    assert d.encryption == "prefer" && d.port_forwarding && d.dht && d.local_peers && d.max_peers == 40
+    let s = decode(encode(Settings { encryption: "require", port_forwarding: false, dht: false, local_peers: false, max_peers: 100 })).settings
+    assert s.encryption == "require" && !s.port_forwarding && !s.dht && !s.local_peers && s.max_peers == 100
+    assert encryption_index("plain") == .Some(2) && encryption_index("rot13") is .None
+    assert decode("[peers]\nencryption = \"rot13\"\n").problems == ["peers.encryption must be prefer, require or plain"]
+    assert decode("[peers]\nmax_peers = 0\n").problems == ["peers.max_peers must be 1 to 500"]
+    assert decode("[peers]\ndht = 1\n").problems == ["peers.dht must be true or false"]
+}
+
 test "the port round-trips, automatic by default, and a wrong one is reported" {
     assert decode(encode(Settings {})).settings.port == 0
     assert decode(encode(Settings { port: 51413 })).settings.port == 51413

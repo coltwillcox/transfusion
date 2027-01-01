@@ -124,6 +124,9 @@ msgstr Verbinding
 msgid  Downloads
 msgstr Downloads
 
+msgid  Encryption
+msgstr Versleuteling
+
 msgid  Format
 msgstr Formaat
 
@@ -617,6 +620,9 @@ msgstr Luisterpoort
 msgid  Loading…
 msgstr Laden…
 
+msgid  Local peers
+msgstr Lokale peers
+
 msgid  Low
 msgstr Laag
 
@@ -893,6 +899,9 @@ msgstr TOPUPLOAD
 msgid  Peers
 msgstr Peers
 
+msgid  Peers per torrent
+msgstr Peers per torrent
+
 msgid  Phone Link
 msgstr Telefoonlink
 
@@ -911,6 +920,9 @@ msgstr Stukken
 msgid  Plain bars
 msgstr Gewone balken
 
+msgid  Plain first
+msgstr Onversleuteld eerst
+
 msgid  Plasma Test:
 msgstr Plasmatest:
 
@@ -919,6 +931,9 @@ msgstr Platina
 
 msgid  Port
 msgstr Poort
+
+msgid  Port forwarding
+msgstr Port forwarding
 
 msgid  Port {port}
 msgstr Poort {port}
@@ -940,6 +955,9 @@ msgstr POST
 
 msgid  Preallocate files
 msgstr Bestanden vooraf toewijzen
+
+msgid  Prefer encrypted
+msgstr Versleuteld bij voorkeur
 
 msgid  Press a to add a feed's address
 msgstr Druk op a om het adres van een feed toe te voegen
@@ -1052,6 +1070,9 @@ msgstr Verwijderd: {torrents}
 
 msgid  Removed {torrents} and their files
 msgstr Verwijderd met bestanden: {torrents}
+
+msgid  Require encrypted
+msgstr Versleuteling vereisen
 
 msgid  Reset
 msgstr Herstellen

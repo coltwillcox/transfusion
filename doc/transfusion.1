@@ -299,7 +299,9 @@ hints, the toolbar (with labels, icons only, or off), what the status bar
 shows (Enter on that row opens a checklist: port, DHT, download and upload
 speed, downloaded and uploaded; the ALT LIMITS badge always shows), the startup screen (a BIOS\-style POST, off by default; any key
 skips it, Del opens Options), asking before removing and before quitting, language, queueing,
-preallocating files, uTP, the listening port (automatic, or typed in:
+preallocating files, uTP, encryption (prefer encrypted, require it, or
+plain first), port forwarding, the DHT, local peers, peers per torrent, the
+listening port (automatic, or typed in:
 digits and Enter, or \(<- and \(-> to step it), and the network interface
 connections go by
 (any, or each the system lists, by name and address; one chosen that is
@@ -467,6 +469,23 @@ uTP peer with P.
 .B port
 (0 by default: 6881, or the next free one up to 6890; or F11's Listening
 port row) is the port peers reach us on, TCP and UDP, used exactly when set.
+.B encryption
+is
+.B prefer
+(the default: encrypted, plain for peers that want it),
+.B require
+(plain peers turned away) or
+.BR plain
+(plain first).
+.BR port_forwarding ,
+.B dht
+and
+.B local_peers
+(all on by default) turn those off; with the DHT off, uTP (on its socket)
+is off too.
+.B max_peers
+(40 by default, 1 to 500) is the connections each torrent keeps.
+All of these are rows in F11 too.
 .B interface
 (empty by default: any, or F11's Network interface row) names the network
 interface every connection goes by, as
@@ -547,7 +566,9 @@ program holds it the status bar says so and it is tried again every few
 seconds. A change takes effect at once: the listening sockets and the
 DHT's move, the router is asked again and the trackers are told. It
 asks the router to forward it by NAT\-PMP or else UPnP, at start and every
-twenty minutes.
+twenty minutes, unless port forwarding is off (F11, or
+.B port_forwarding
+in config.toml); a mapping made already then lapses within the hour.
 The status bar says whether the port is open.
 Peers are dialled over uTP first, and over TCP if that gets no answer in
 eight seconds; uTP backs off when the delay rises (LEDBAT), giving way to
