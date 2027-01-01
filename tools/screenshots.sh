@@ -7,6 +7,7 @@
 #   tools/screenshots.sh                  every shot
 #   tools/screenshots.sh main nord        only those
 #   COLS=140 ROWS=36 tools/screenshots.sh (default 120 x 32 cells)
+#   TALL_COLS=56 TALL_ROWS=44 tools/screenshots.sh stacked (default 60 x 48)
 #   OUT=/tmp/shots tools/screenshots.sh   try a run without touching images/
 #
 #   main     images/screen-main.png     the ward: Debian downloading, General
@@ -20,6 +21,8 @@
 #   outrun   images/screen-outrun.png   the main scene in Outrun
 #   nord     images/screen-nord.png     the main scene in Nord
 #   latte    images/screen-latte.png    the main scene in Catppuccin Latte
+#   stacked  images/screen-stacked.png  the ward stacked, as on an upright
+#                                       screen: a window taller than wide
 #
 # Every shot is of the demo engine: seven pretend torrents, no network, no
 # files written. Each window starts with the demo already run some seconds
@@ -46,12 +49,14 @@ set -euo pipefail
 
 cols=${COLS:-120}
 rows=${ROWS:-32}
+tall_cols=${TALL_COLS:-60}
+tall_rows=${TALL_ROWS:-48}
 root=$(cd "$(dirname "$0")/.." && pwd)
 out=${OUT:-$root/images}
 class="transfusion-screenshot"
 socket="${XDG_RUNTIME_DIR:-/tmp}/$class.sock"
 
-all=(main palette options content pieces vitals add transfusion outrun nord latte)
+all=(main palette options content pieces vitals add transfusion outrun nord latte stacked)
 wanted=("$@")
 [[ ${#wanted[@]} -eq 0 ]] && wanted=("${all[@]}")
 for shot in "${wanted[@]}"; do
@@ -130,13 +135,18 @@ fi
 
 # Transfusion in a floating window sized in cells, a solid background and no
 # padding, so the capture is Transfusion and nothing else, its demo `warmup`
-# seconds in from the start. Returns once the title bar shows.
+# seconds in from the start. Returns once the title bar shows. The window is
+# `w` by `h` cells (COLS by ROWS unless given), with any `extra` lines under
+# [ui] in its config.
 start() {
     local warmup=${1:-6}
+    win_cols=${2:-$cols}
+    win_rows=${3:-$rows}
+    local extra=${4:-}
     rm -rf "$scratch/xdg"
     mkdir -p "$scratch/xdg/config/transfusion" "$scratch/xdg/data" "$scratch/xdg/state"
     # Plain progress bars rather than blood bags; the rest as it comes.
-    printf '[ui]\nprogress = "bar"\n' > "$scratch/xdg/config/transfusion/config.toml"
+    printf '[ui]\nprogress = "bar"\n%b' "$extra" > "$scratch/xdg/config/transfusion/config.toml"
     rm -f "$socket"
     local command
     command=$(printf '%q ' kitty \
@@ -144,8 +154,8 @@ start() {
         --listen-on "unix:$socket" \
         -o allow_remote_control=socket-only \
         -o remember_window_size=no \
-        -o "initial_window_width=${cols}c" \
-        -o "initial_window_height=${rows}c" \
+        -o "initial_window_width=${win_cols}c" \
+        -o "initial_window_height=${win_rows}c" \
         -o window_padding_width=0 \
         -o background_opacity=1 \
         -o confirm_os_window_close=0 \
@@ -172,20 +182,20 @@ start() {
     check_size
 }
 
-# Once, on the first window: did it come out the size asked for? A tiling
-# rule that won over ours would give images of some other shape.
-checked=false
+# Once for each size, on its first window: did it come out the size asked
+# for? A tiling rule that won over ours would give images of some other shape.
+checked=" "
 check_size() {
-    $checked && return
-    checked=true
+    [[ $checked == *" ${win_cols}x${win_rows} "* ]] && return
+    checked="$checked${win_cols}x${win_rows} "
     local got
     got=$(remote ls | python3 -c '
 import json, sys
 w = json.load(sys.stdin)[0]["tabs"][0]["windows"][0]
 print(w["columns"], w["lines"])
 ')
-    if [[ $got != "$cols $rows" ]]; then
-        echo "  the window came out ${got/ /x} cells, not ${cols}x${rows}: is it floating?" >&2
+    if [[ $got != "$win_cols $win_rows" ]]; then
+        echo "  the window came out ${got/ /x} cells, not ${win_cols}x${win_rows}: is it floating?" >&2
     fi
 }
 
@@ -295,6 +305,14 @@ shot_latte() { # and a light one
     ward
     run "theme: catppuccin latte"
     capture latte
+}
+
+shot_stacked() { # the ward on an upright screen: the filters in a band,
+                 # two lines a torrent, the details under them; stacked by
+                 # the config, whatever size the window comes out
+    start 6 "$tall_cols" "$tall_rows" 'layout = "tall"\n'
+    find_torrent debian
+    capture stacked
 }
 
 # --- run ---------------------------------------------------------------------
