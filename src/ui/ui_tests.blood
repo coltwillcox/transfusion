@@ -3613,3 +3613,29 @@ test "stacked and narrow, a torrent takes two lines: a click on either picks it,
     let _ = screen(mut r, 60, 50)
     assert r.app.row_h == 1
 }
+
+test "stacked details: General in one column, the tabs cut short to fit, each still a click away" {
+    let r = transfusion.Runner.new()
+    for _ in 0..3 { let _ = r.handle(.Tick) }
+    r.app.show_details = true
+    r.app.settle()
+    let s = screen(mut r, 52, 70)
+    // The right half's lines under the left's, whole.
+    let lines = std.text.split(s, "\n")
+    let peers: u64 = 0
+    let name: u64 = 0
+    for k in 0..lines.len() {
+        if lines[k].contains("Peers  ") && lines[k].contains("connected") { peers = k }
+        if lines[k].contains("Name        archlinux-2026.12.01-x86_64.iso") { name = k }
+    }
+    assert peers > 0 && name > peers
+    // The current tab whole, the rest cut.
+    assert s.contains(" General │ Tra… │")
+    let names = r.app.tab_names(r.app.tabs_area.w)
+    let x = r.app.tabs_area.x + batatui.width(names[0]) + 3 + batatui.width(names[1]) + 3 + 1
+    let _ = r.handle(.Mouse { button: 0, x, y: r.app.tabs_area.y, released: false })
+    assert r.app.tab == transfusion.model.TABS[2]
+    // Wide: every name whole.
+    let s = screen(mut r, 160, 50)
+    assert s.contains(" Trackers │ Peers │")
+}

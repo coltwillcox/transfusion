@@ -500,13 +500,14 @@ pub fn App.field(app: App, name: str, value: str) -> batatui.Line {
 pub fn App.draw_details(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
     // The tab strip is the panel's title.
     let spans: Vec<batatui.Span> = []
+    let names = app.tab_names(batatui.sub(area.w, 2))
     for k in 0..transfusion.model.TABS.len() {
         if k > 0 { spans.push(batatui.span("│", batatui.fg(app.p.border))) }
         let t = transfusion.model.TABS[k]
         let style = if t == app.tab { bold(app.p.highlight) }
             else if app.lit("tab:$k") { batatui.Style { fg: app.p.selected_text, bg: app.p.selection } }
             else { batatui.fg(app.p.info) }
-        spans.push(batatui.span(" ${app.t(t.label())} ", style))
+        spans.push(batatui.span(" ${names[k]} ", style))
     }
     let focused = app.focus == .Details
     let block = batatui.Block { titles: [batatui.rich(spans)], kind: app.border_kind(), border_style: batatui.fg(if focused { app.p.accent } else { app.p.border }) }
@@ -550,8 +551,12 @@ pub fn App.draw_general(app: App, mut f: batatui.Frame, inner: batatui.Rect, r: 
     // The left half holds the speed line whole (up to 45 columns) when there
     // is room; the right half's long values end in "…" where they are cut.
     let room = batatui.rect(inner.x, inner.y + 2, inner.w, inner.h - 2)
+    // Too narrow for two halves, with room under: one column, the right
+    // half's lines after the left's.
+    let one = inner.w < GENERAL_LEFT + 2 + 30 && room.h >= 18
     let split: Vec<batatui.Constraint> = if inner.w >= GENERAL_LEFT + 2 + 30 { [.Length(GENERAL_LEFT), .Fill(1)] } else { [.Percentage(50), .Percentage(50)] }
-    let parts = batatui.split(room, .Horizontal, split, 2)
+    let two: Vec<batatui.Rect> = [room, room]
+    let parts = if one { two } else { batatui.split(room, .Horizontal, split, 2) }
     let value_w = batatui.sub(parts[1].w, 12)
     let word = app.t("forced")
     let forced = if r.forced { ", $word" } else { "" }
@@ -588,7 +593,8 @@ pub fn App.draw_general(app: App, mut f: batatui.Frame, inner: batatui.Rect, r: 
         right.push(batatui.rich([batatui.span(pad_right("Error", 12), batatui.fg(app.p.muted)), batatui.span(r.error, batatui.fg(app.p.error))]))
     }
     for k in 0..left.len() { if k < parts[0].h { f.render_widget(left[k].clone(), parts[0].row(k)) } }
-    for k in 0..right.len() { if k < parts[1].h { f.render_widget(right[k].clone(), parts[1].row(k)) } }
+    let skip = if one { left.len() + 1 } else { 0 }
+    for k in 0..right.len() { if skip + k < parts[1].h { f.render_widget(right[k].clone(), parts[1].row(skip + k)) } }
 }
 
 /// A plain table for a details tab: bold emphasis header, no selection.

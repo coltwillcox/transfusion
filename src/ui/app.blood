@@ -3263,11 +3263,31 @@ pub fn spaced(t: str) -> str {
 
 /// Button 0 is a left click, 64 and 65 the wheel.
 /// The details tab drawn at column `x` of the tab strip.
+/// The details tabs' names as the strip shows them in `w` cells: whole, or,
+/// when they do not all fit, the current one whole and the rest cut short.
+pub fn App.tab_names(app: App, w: u64) -> Vec<str> {
+    let full: Vec<str> = []
+    for t in transfusion.model.TABS { full.push(app.t(t.label())) }
+    for keep in [1000u64, 4, 2] {
+        let out: Vec<str> = []
+        let total: u64 = 0
+        for k in 0..full.len() {
+            let name = if transfusion.model.TABS[k] == app.tab { full[k].clone() } else { fit(full[k], keep) }
+            total = total + batatui.width(name) + 3
+            out.push(name)
+        }
+        // Room left for the border's corner.
+        if total + 1 <= w || keep == 2 { return out }
+    }
+    full
+}
+
 pub fn App.tab_at(app: App, x: u64) -> Option<u64> {
     // " name " per tab, "│" between them, as drawn: translated.
     let at: u64 = app.tabs_area.x
-    for k in 0..transfusion.model.TABS.len() {
-        let end = at + batatui.width(app.t(transfusion.model.TABS[k].label())) + 2
+    let names = app.tab_names(app.tabs_area.w)
+    for k in 0..names.len() {
+        let end = at + batatui.width(names[k]) + 2
         if x >= at && x < end { return .Some(k) }
         at = end + 1
     }
