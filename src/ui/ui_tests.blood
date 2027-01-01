@@ -1684,7 +1684,7 @@ test "right-click on a row: its menu, at the click; an entry runs its key; Menu 
     // A toggle shows its state; separators are skipped by the keys.
     press(mut r, ["\x1b[29~"])
     assert r.app.dialog == .Menu
-    let seq = r.app.menu_items[12].clone()
+    let seq = r.app.menu_items[13].clone()
     assert seq.label == "Sequential download" && seq.checked == .Some(second.sequential)
     press(mut r, ["\x1b[B", "\x1b[B", "\x1b[B", "\x1b[B", "\x1b[B"])
     assert r.app.menu_cursor == 6 && r.app.menu_items[6].label == "Category and tags"
@@ -1780,7 +1780,7 @@ test "right-click in the details: a file's priority, a tracker's URL, a peer's a
     let ca = r.app.content_area
     let _ = r.handle(.Mouse { button: 2, x: ca.x + 5, y: ca.y + 3, released: false })
     assert r.app.dialog == .Menu && r.app.file_cursor == 2 && r.app.focus == .Details
-    assert r.app.menu_items.len() == 4 && r.app.menu_items[2].checked == .Some(true)
+    assert r.app.menu_items.len() == 6 && r.app.menu_items[2].checked == .Some(true) && r.app.menu_items[5].label == "Rename"
     press(mut r, ["h", "\r"])
     assert r.app.files()[2].priority == .High
     // The Menu key opens it at the cursor.
@@ -1816,7 +1816,7 @@ test "reannounce from the row menu, the palette, or one tracker's menu" {
     r.app.reannounce(false)
     assert r.app.notice == "Announcing: 1 torrent"
     press(mut r, ["\x1b[29~"])
-    assert r.app.menu_items[10].label == "Reannounce now"
+    assert r.app.menu_items[11].label == "Reannounce now"
     press(mut r, ["\x1b", "]"])
     assert r.app.tab == .Trackers
     let _ = frame_of(mut r, 140, 40)
@@ -3201,4 +3201,46 @@ test "trackers: added from the row menu or the Trackers tab, edited and removed 
     assert r.app.dialog == .Menu && r.app.menu_items.len() == 1 && r.app.menu_items[0].label == "Add trackers"
     press(mut r, ["\r"])
     assert r.app.dialog == .Prompt && r.app.prompt_ids.len() == 1
+}
+
+test "n renames the torrent; in the Content tab, the file under the cursor" {
+    let r = transfusion.Runner.new()
+    for _ in 0..2 { let _ = r.handle(.Tick) }
+    let first = selected_name(r)
+    let id = r.app.selected ?? 0
+    press(mut r, ["n"])
+    assert r.app.dialog == .Prompt && r.app.prompt_kind == .RenameTorrent && r.app.prompt_text == first
+    assert screen(mut r, 140, 40).contains("┌ Rename Torrent ")
+    press(mut r, ["\x15"])
+    type_in(mut r, "My film")
+    press(mut r, ["\r"])
+    for _ in 0..2 { let _ = r.handle(.Tick) }
+    assert r.app.dialog == .None && row_named(r, "My film").id == id
+    // The Content tab: the file under the cursor, on disk.
+    r.app.show_details = true
+    r.app.set_tab(3)
+    r.app.focus = .Details
+    for _ in 0..2 { let _ = r.handle(.Tick) }
+    let files = r.app.files()
+    assert files.len() > 0
+    press(mut r, ["n"])
+    assert r.app.dialog == .Prompt && r.app.prompt_kind == .RenameFile && r.app.prompt_file == 0
+    assert files[0].path.ends_with(r.app.prompt_text)
+    // A folder in the name is refused.
+    press(mut r, ["\x15"])
+    type_in(mut r, "a/b.mkv")
+    press(mut r, ["\r"])
+    assert r.app.dialog == .Prompt && r.app.notice == "A file name, without a folder"
+    press(mut r, ["\x15"])
+    type_in(mut r, "renamed.mkv")
+    press(mut r, ["\r"])
+    for _ in 0..2 { let _ = r.handle(.Tick) }
+    assert r.app.files()[0].path.ends_with("/renamed.mkv") || r.app.files()[0].path == "renamed.mkv"
+    // The file's menu has it too, and the row's.
+    let labels: Vec<str> = []
+    for it in r.app.file_menu() { labels.push(it.label.clone()) }
+    assert labels.contains("Rename")
+    labels = []
+    for it in r.app.row_menu() { labels.push(it.label.clone()) }
+    assert labels.contains("Rename")
 }

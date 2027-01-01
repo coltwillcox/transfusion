@@ -19,6 +19,9 @@ msgstr Kategorija potrebuje ime
 msgid  A feed's address starts with http:// or https://
 msgstr Naslov vira se začne s http:// ali https://
 
+msgid  A file name, without a folder
+msgstr Ime datoteke, brez mape
+
 msgid  A magnet link or info hash
 msgstr Magnetna povezava ali info hash
 
@@ -913,6 +916,9 @@ msgstr Eden ali več, ločeni s presledki: http, https ali udp
 msgid  Only for files
 msgstr Samo z datotekami
 
+msgid  Only how it is shown: its files keep their names; empty is its own
+msgstr Samo kako je prikazan: datoteke obdržijo imena; prazno je lastno
+
 msgid  Open
 msgstr Odpri
 
@@ -1161,6 +1167,24 @@ msgstr Odstranjeno: {torrents}
 
 msgid  Removed {torrents} and their files
 msgstr Odstranjeno z datotekami: {torrents}
+
+msgid  Rename
+msgstr Preimenuj
+
+msgid  Rename File
+msgstr Preimenuj datoteko
+
+msgid  Rename the selected torrent
+msgstr Preimenuj izbrani torrent
+
+msgid  Rename the torrent; in the Content tab, the file
+msgstr Preimenuj torrent; v zavihku Vsebina datoteko
+
+msgid  Rename Torrent
+msgstr Preimenuj torrent
+
+msgid  Renamed on disk, in its folder
+msgstr Preimenovana na disku, v svoji mapi
 
 msgid  Require encrypted
 msgstr Zahtevaj šifriranje

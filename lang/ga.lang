@@ -19,6 +19,9 @@ msgstr Tá ainm de dhíth ar chatagóir
 msgid  A feed's address starts with http:// or https://
 msgstr Tosaíonn seoladh fotha le http:// nó https://
 
+msgid  A file name, without a folder
+msgstr Ainm comhaid, gan fillteán
+
 msgid  A magnet link or info hash
 msgstr Nasc magnet nó info hash
 
@@ -914,6 +917,9 @@ msgstr Ceann amháin nó níos mó, spásanna eatarthu: http, https nó udp
 msgid  Only for files
 msgstr Le comhaid amháin
 
+msgid  Only how it is shown: its files keep their names; empty is its own
+msgstr Conas a thaispeántar é amháin: coinníonn a chomhaid a n-ainmneacha; folamh = a ainm féin
+
 msgid  Open
 msgstr Oscail
 
@@ -1163,6 +1169,24 @@ msgstr Bainte: {torrents}
 
 msgid  Removed {torrents} and their files
 msgstr Bainte leis na comhaid: {torrents}
+
+msgid  Rename
+msgstr Athainmnigh
+
+msgid  Rename File
+msgstr Athainmnigh comhad
+
+msgid  Rename the selected torrent
+msgstr Athainmnigh an torrent roghnaithe
+
+msgid  Rename the torrent; in the Content tab, the file
+msgstr Athainmnigh an torrent; sa chluaisín Ábhar, an comhad
+
+msgid  Rename Torrent
+msgstr Athainmnigh torrent
+
+msgid  Renamed on disk, in its folder
+msgstr Athainmnithe ar an diosca, ina fhillteán
 
 msgid  Require encrypted
 msgstr Criptiú riachtanach

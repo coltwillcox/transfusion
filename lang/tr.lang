@@ -19,6 +19,9 @@ msgstr Kategorinin bir adı olmalı
 msgid  A feed's address starts with http:// or https://
 msgstr Bir beslemenin adresi http:// veya https:// ile başlar
 
+msgid  A file name, without a folder
+msgstr Bir dosya adı, klasörsüz
+
 msgid  A magnet link or info hash
 msgstr Magnet bağlantısı veya bilgi karması
 
@@ -911,6 +914,9 @@ msgstr Bir ya da daha fazla, aralarında boşlukla: http, https veya udp
 msgid  Only for files
 msgstr Yalnızca dosyalarla
 
+msgid  Only how it is shown: its files keep their names; empty is its own
+msgstr Yalnızca görünen ad: dosyalar adlarını korur; boş kendi adıdır
+
 msgid  Open
 msgstr Aç
 
@@ -1157,6 +1163,24 @@ msgstr Kaldırıldı: {torrents}
 
 msgid  Removed {torrents} and their files
 msgstr Dosyalarla kaldırıldı: {torrents}
+
+msgid  Rename
+msgstr Yeniden adlandır
+
+msgid  Rename File
+msgstr Dosyayı yeniden adlandır
+
+msgid  Rename the selected torrent
+msgstr Seçili torrenti yeniden adlandır
+
+msgid  Rename the torrent; in the Content tab, the file
+msgstr Torrenti yeniden adlandır; İçerik sekmesinde dosyayı
+
+msgid  Rename Torrent
+msgstr Torrenti yeniden adlandır
+
+msgid  Renamed on disk, in its folder
+msgstr Diskte, kendi klasöründe yeniden adlandırılır
 
 msgid  Require encrypted
 msgstr Şifreleme zorunlu

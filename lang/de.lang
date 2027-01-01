@@ -19,6 +19,9 @@ msgstr Eine Kategorie braucht einen Namen
 msgid  A feed's address starts with http:// or https://
 msgstr Die Adresse eines Feeds beginnt mit http:// oder https://
 
+msgid  A file name, without a folder
+msgstr Ein Dateiname, ohne Ordner
+
 msgid  A magnet link or info hash
 msgstr Ein Magnet-Link oder Info-Hash
 
@@ -911,6 +914,9 @@ msgstr Eine oder mehrere, durch Leerzeichen getrennt: http, https oder udp
 msgid  Only for files
 msgstr Nur für Dateien
 
+msgid  Only how it is shown: its files keep their names; empty is its own
+msgstr Nur wie er angezeigt wird: die Dateien behalten ihre Namen; leer ist der eigene
+
 msgid  Open
 msgstr Öffnen
 
@@ -1157,6 +1163,24 @@ msgstr Entfernt: {torrents}
 
 msgid  Removed {torrents} and their files
 msgstr Mit Dateien entfernt: {torrents}
+
+msgid  Rename
+msgstr Umbenennen
+
+msgid  Rename File
+msgstr Datei umbenennen
+
+msgid  Rename the selected torrent
+msgstr Den gewählten Torrent umbenennen
+
+msgid  Rename the torrent; in the Content tab, the file
+msgstr Den Torrent umbenennen; im Tab Inhalt die Datei
+
+msgid  Rename Torrent
+msgstr Torrent umbenennen
+
+msgid  Renamed on disk, in its folder
+msgstr Auf der Festplatte umbenannt, in ihrem Ordner
 
 msgid  Require encrypted
 msgstr Verschlüsselung erzwingen

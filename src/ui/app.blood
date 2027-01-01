@@ -15,7 +15,7 @@ pub enum DialogKind { None, Add, Remove, Help, Limits, Palette, Options, Columns
 
 /// What the one-line prompt asks for.
 @derive(Copy, Eq)
-pub enum PromptKind { Location, AddTrackers, EditTracker }
+pub enum PromptKind { Location, AddTrackers, EditTracker, RenameTorrent, RenameFile }
 
 /// Status filters. As in qBittorrent they overlap: Full bag counts every
 /// complete torrent, so it includes Donating.
@@ -293,6 +293,8 @@ pub struct App {
     pub prompt_ids: Vec<u64> = [],
     /// The tracker being edited.
     pub prompt_url: str = "",
+    /// The file being renamed, as the Content tab counts them.
+    pub prompt_file: u64 = 0,
     pub own_field: u64 = 0,
     pub own_ids: Vec<u64> = [],
     /// The Create Torrent dialog: path, trackers, web seeds, comment and
@@ -920,6 +922,9 @@ pub fn App.key(mut app: App, raw: str) -> batatui.Action {
         "C-N" => { app.dialog = .Create }
         "m" => app.open_location(),
         "add-trackers" => app.open_add_trackers(false),
+        "n" => if app.focus == .Details && app.tab == .Content { app.open_rename_file() } else { app.open_rename() },
+        "rename" => app.open_rename(),
+        "rename-file" => app.open_rename_file(),
         "add-trackers-here" => app.open_add_trackers(true),
         "edit-tracker" => app.open_edit_tracker(),
         "remove-tracker" => app.remove_tracker(),
@@ -1222,6 +1227,29 @@ pub fn App.open_add_trackers(mut app: App, here: bool) {
     app.dialog = .Prompt
 }
 
+/// Rename the torrent under the cursor (shown by another name; its files
+/// stay as they are).
+pub fn App.open_rename(mut app: App) {
+    let row = app.current() ?? { app.say("Nothing selected", true); return }
+    app.prompt_text = row.name.clone()
+    app.prompt_ids = [row.id]
+    app.prompt_kind = .RenameTorrent
+    app.dialog = .Prompt
+}
+
+/// Rename the file under the Content tab's cursor, on disk.
+pub fn App.open_rename_file(mut app: App) {
+    let files = app.files()
+    let id = app.selected ?? return
+    if app.file_cursor >= files.len() { return }
+    let parts = std.text.split(files[app.file_cursor].path, "/")
+    app.prompt_text = parts[parts.len() - 1].clone()
+    app.prompt_ids = [id]
+    app.prompt_file = app.file_cursor
+    app.prompt_kind = .RenameFile
+    app.dialog = .Prompt
+}
+
 /// The tracker the details menu was opened on: `None` for a web seed.
 pub fn App.menu_tracker(app: App) -> Option<(u64, str)> {
     let d = app.snap.detail ?? return .None
@@ -1258,6 +1286,11 @@ pub fn App.prompt_done(mut app: App) {
             if urls.len() == 0 { app.say("Type a tracker's address: http, https or udp", true); return }
             app.outbox.push(.AddTrackers { ids: app.prompt_ids.clone(), urls: urls.clone() })
             app.say(app.tf("Trackers added: {count}", [("count", "${urls.len()}")]), false)
+        },
+        .RenameTorrent => app.outbox.push(.RenameTorrent { id: app.prompt_ids[0], name: text.clone() }),
+        .RenameFile => {
+            if text == "" || text == "." || text == ".." || text.contains("/") { app.say("A file name, without a folder", true); return }
+            app.outbox.push(.RenameFile { id: app.prompt_ids[0], file: app.prompt_file, name: text.clone() })
         },
         .EditTracker => {
             if !transfusion.engine.tracker_url_ok(text) { app.say("Type a tracker's address: http, https or udp", true); return }
@@ -2013,7 +2046,7 @@ pub struct PaletteItem {
 }
 
 /// Label, the key shown, and the key replayed.
-pub const PALETTE_COMMANDS: [str; 120] = [
+pub const PALETTE_COMMANDS: [str; 123] = [
     "Add a torrent", "F2", "F2",
     "Open a .torrent file from a folder", "F3", "F3",
     "Create a torrent from a file or folder", "Ctrl+N", "C-N",
@@ -2039,6 +2072,7 @@ pub const PALETTE_COMMANDS: [str; 120] = [
     "Category and tags of the selected torrents", "e", "e",
     "Set location: move the selected torrents' files", "m", "m",
     "Add trackers to the selected torrents", "", "add-trackers",
+    "Rename the selected torrent", "n", "rename",
     "New category", "", "cat-new",
     "Automation: move when done, watch folder, command", "F7", "F7",
     "Phone link: send a torrent from a phone", "Alt+Shift+Q", "A-Q",

@@ -449,6 +449,11 @@ pub enum Command {
     AddTrackers { ids: Vec<u64>, urls: Vec<str> },
     /// A torrent's tracker `url` changed to `to`, or removed (`to` empty).
     EditTracker { id: u64, url: str, to: str },
+    /// A torrent shown by another name ("" or its own: back to its own).
+    RenameTorrent { id: u64, name: str },
+    /// A torrent's file renamed on disk; `file` counts as the Content tab
+    /// shows them (pad files left out).
+    RenameFile { id: u64, file: u64, name: str },
     /// Torrents' files moved to another folder (`~` allowed).
     SetLocation { ids: Vec<u64>, path: str },
     /// Torrents' own seeding limits (0 follows the global ones, `NEVER`: none).

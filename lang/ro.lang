@@ -19,6 +19,9 @@ msgstr O categorie are nevoie de un nume
 msgid  A feed's address starts with http:// or https://
 msgstr Adresa unui flux începe cu http:// sau https://
 
+msgid  A file name, without a folder
+msgstr Un nume de fișier, fără dosar
+
 msgid  A magnet link or info hash
 msgstr Un link magnet sau un info hash
 
@@ -912,6 +915,9 @@ msgstr Una sau mai multe, separate prin spații: http, https sau udp
 msgid  Only for files
 msgstr Doar cu fișiere
 
+msgid  Only how it is shown: its files keep their names; empty is its own
+msgstr Doar cum se afișează: fișierele își păstrează numele; gol este al lui
+
 msgid  Open
 msgstr Deschide
 
@@ -1159,6 +1165,24 @@ msgstr Eliminat: {torrents}
 
 msgid  Removed {torrents} and their files
 msgstr Eliminat cu fișierele: {torrents}
+
+msgid  Rename
+msgstr Redenumește
+
+msgid  Rename File
+msgstr Redenumește fișierul
+
+msgid  Rename the selected torrent
+msgstr Redenumește torrentul ales
+
+msgid  Rename the torrent; in the Content tab, the file
+msgstr Redenumește torrentul; în fila Conținut, fișierul
+
+msgid  Rename Torrent
+msgstr Redenumește torrentul
+
+msgid  Renamed on disk, in its folder
+msgstr Redenumit pe disc, în dosarul său
 
 msgid  Require encrypted
 msgstr Cere criptare

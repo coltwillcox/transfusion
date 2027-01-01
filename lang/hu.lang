@@ -19,6 +19,9 @@ msgstr A kategóriának kell egy név
 msgid  A feed's address starts with http:// or https://
 msgstr A hírcsatorna címe http:// vagy https:// kezdetű
 
+msgid  A file name, without a folder
+msgstr Fájlnév, mappa nélkül
+
 msgid  A magnet link or info hash
 msgstr Egy magnet link vagy info hash
 
@@ -911,6 +914,9 @@ msgstr Egy vagy több, szóközzel elválasztva: http, https vagy udp
 msgid  Only for files
 msgstr Csak fájlokkal
 
+msgid  Only how it is shown: its files keep their names; empty is its own
+msgstr Csak a megjelenítése: a fájlok megtartják a nevüket; üres a sajátja
+
 msgid  Open
 msgstr Megnyitás
 
@@ -1157,6 +1163,24 @@ msgstr Eltávolítva: {torrents}
 
 msgid  Removed {torrents} and their files
 msgstr Eltávolítva a fájlokkal: {torrents}
+
+msgid  Rename
+msgstr Átnevezés
+
+msgid  Rename File
+msgstr Fájl átnevezése
+
+msgid  Rename the selected torrent
+msgstr A kijelölt torrent átnevezése
+
+msgid  Rename the torrent; in the Content tab, the file
+msgstr A torrent átnevezése; a Tartalom lapon a fájlé
+
+msgid  Rename Torrent
+msgstr Torrent átnevezése
+
+msgid  Renamed on disk, in its folder
+msgstr Átnevezve a lemezen, a mappájában
 
 msgid  Require encrypted
 msgstr Titkosítás kötelező

@@ -2020,3 +2020,55 @@ test "trackers added, edited and removed by hand; kept between runs as they are"
     }
     }
 }
+
+test "renamed: a torrent shown by another name, and a file on disk; both kept between runs" {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc } {
+    provide { std.sys.MemFs, std.tasks.Tasks.Deterministic } {
+        let all = content()
+        std.sys.Fs.write("/t.torrent", torrent_bytes(all))?
+        std.sys.Fs.create_dir("/dl")?
+        std.sys.Fs.write("/dl/movie.bin", all)?
+        let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
+        defer std.sync.Channel.release(move jobs)
+        let answers: std.sync.Channel<Answer> = std.sync.Channel.unbounded()
+        defer std.sync.Channel.release(move answers)
+        let e = engine()
+        e.apply(.Add { source: "/t.torrent", save_path: "/dl", paused: false }, jobs)
+        let id = e.items[0].id
+        // Still being checked: not now.
+        e.apply(.RenameFile { id, file: 0, name: "film.bin" }, jobs)
+        assert std.sys.Fs.exists("/dl/movie.bin")? && e.snapshot().totals.notice.contains("busy")
+        settle(mut e, jobs, answers)
+        e.apply(.RenameTorrent { id, name: " My film " }, jobs)
+        assert e.snapshot().rows[0].name == "My film"
+        // Refused: climbing out, or onto a file there already.
+        e.apply(.RenameFile { id, file: 0, name: ".." }, jobs)
+        std.sys.Fs.write("/dl/taken.bin", [1u8])?
+        e.apply(.RenameFile { id, file: 0, name: "taken.bin" }, jobs)
+        assert std.sys.Fs.exists("/dl/movie.bin")? && e.snapshot().totals.notice.contains("there already")
+        e.apply(.RenameFile { id, file: 0, name: "film.bin" }, jobs)
+        assert std.sys.Fs.exists("/dl/film.bin")? && !std.sys.Fs.exists("/dl/movie.bin")?
+        assert e.items[0].t.files[0].path == ["film.bin"] && e.items[0].t.files[0].original == "movie.bin"
+        // It seeds on from there: a recheck finds every piece.
+        e.apply(.Recheck([id]), jobs)
+        settle(mut e, jobs, answers)
+        assert e.snapshot().rows[0].done == all.len()
+        // Kept: a new engine finds it by its new name, whole.
+        e.store = "/store"
+        std.sys.Fs.create_dir("/store")?
+        std.sys.Fs.write("/store/${transfusion.meta.hex(e.items[0].t.info_hash)}.torrent", torrent_bytes(all))?
+        e.unsaved = true
+        e.save()
+        let e2 = engine()
+        e2.open_store("/store")
+        settle(mut e2, jobs, answers)
+        let row = e2.snapshot().rows[0]
+        assert row.name == "My film" && row.done == all.len() && e2.items[0].t.files[0].path == ["film.bin"]
+        // Back to its own name.
+        e2.apply(.RenameTorrent { id: e2.items[0].id, name: "" }, jobs)
+        assert e2.snapshot().rows[0].name == "movie.bin"
+        jobs.close()
+        answers.close()
+    }
+    }
+}

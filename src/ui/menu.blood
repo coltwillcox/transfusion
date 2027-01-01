@@ -165,6 +165,7 @@ pub fn App.row_menu(app: App) -> Vec<MenuItem> {
         item("Remove with files", "Shift+Del", "D"),
         separator(),
         item("Category and tags", "e", "e"),
+        MenuItem { label: "Rename", hint: "n", act: .Key("rename"), enabled: app.marked.len() <= 1 },
         item("Set location", "m", "m"),
         item("Add trackers", "", "add-trackers"),
         item("Speed limits", "L", "L"),
@@ -251,6 +252,8 @@ pub fn App.file_menu(app: App) -> Vec<MenuItem> {
     let out: Vec<MenuItem> = []
     let keys = ["prio-skip", "prio-low", "prio-normal", "prio-high"]
     for k in 0..4 { out.push(MenuItem { label: PRIORITIES[k].label(), act: .Key(keys[k].clone()), checked: .Some(now == k) }) }
+    out.push(separator())
+    out.push(item("Rename", "n", "rename-file"))
     out
 }
 

@@ -19,6 +19,9 @@ msgstr Категорията трябва да има име
 msgid  A feed's address starts with http:// or https://
 msgstr Адресът на емисия започва с http:// или https://
 
+msgid  A file name, without a folder
+msgstr Име на файл, без папка
+
 msgid  A magnet link or info hash
 msgstr Магнитна връзка или инфо хеш
 
@@ -911,6 +914,9 @@ msgstr Един или повече, разделени с интервали: h
 msgid  Only for files
 msgstr Само с файлове
 
+msgid  Only how it is shown: its files keep their names; empty is its own
+msgstr Само как се показва: файловете запазват имената си; празно е собственото
+
 msgid  Open
 msgstr Отвори
 
@@ -1157,6 +1163,24 @@ msgstr Премахнато: {torrents}
 
 msgid  Removed {torrents} and their files
 msgstr Премахнато с файловете: {torrents}
+
+msgid  Rename
+msgstr Преименувай
+
+msgid  Rename File
+msgstr Преименуване на файл
+
+msgid  Rename the selected torrent
+msgstr Преименувай избрания торент
+
+msgid  Rename the torrent; in the Content tab, the file
+msgstr Преименувай торента; в раздела Съдържание, файла
+
+msgid  Rename Torrent
+msgstr Преименуване на торент
+
+msgid  Renamed on disk, in its folder
+msgstr Преименува се на диска, в папката си
 
 msgid  Require encrypted
 msgstr Изисквай шифроване

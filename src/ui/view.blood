@@ -840,20 +840,24 @@ pub fn App.draw_tags(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
 }
 
 /// Each prompt's title, label and note, in `PromptKind`'s order.
-pub const PROMPT_TEXTS: [str; 9] = [
+pub const PROMPT_TEXTS: [str; 15] = [
     "Set Location", "Folder", "Their files move there; a torrent being checked stays",
     "Add Trackers", "Addresses", "One or more, between spaces: http, https or udp",
     "Edit Tracker", "Address", "Announced to at the new address from now on",
+    "Rename Torrent", "Name", "Only how it is shown: its files keep their names; empty is its own",
+    "Rename File", "Name", "Renamed on disk, in its folder",
 ]
 
 /// The one-line prompt: set location.
 pub fn App.draw_prompt(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
-    let at_kind: u64 = match app.prompt_kind { .Location => 0, .AddTrackers => 1, .EditTracker => 2 }
+    let at_kind: u64 = match app.prompt_kind { .Location => 0, .AddTrackers => 1, .EditTracker => 2, .RenameTorrent => 3, .RenameFile => 4 }
     let (title, label, note) = (PROMPT_TEXTS[3 * at_kind], PROMPT_TEXTS[3 * at_kind + 1], PROMPT_TEXTS[3 * at_kind + 2])
     let keys: Vec<str> = match app.prompt_kind {
         .Location => ["Enter", "Move", "^O", "Browse", "Esc", "Cancel"],
         .AddTrackers => ["Enter", "Add", "Esc", "Cancel"],
         .EditTracker => ["Enter", "Save", "Esc", "Cancel"],
+        .RenameTorrent => ["Enter", "Rename", "Esc", "Cancel"],
+        .RenameFile => ["Enter", "Rename", "Esc", "Cancel"],
     }
     let inner = app.dialog_box(mut f, title, centered(area, std.num.max(72, app.keys_width(keys) + 4), 8))
     if inner.h < 5 { return }
@@ -985,7 +989,7 @@ pub fn App.draw_remove(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
     app.keys_row(mut f, ["Enter", "Remove", "Tab", "Toggle files", "Esc", "Cancel"], inner.row(inner.h - 1))
 }
 
-pub const HELP_KEYS: [str; 64] = [
+pub const HELP_KEYS: [str; 66] = [
     "Ctrl+P", "Commands: every action, filter, tab and sort",
     "F2  a  paste", "Add a torrent (or just paste a magnet)",
     "F3  Ctrl+O", "Open a .torrent file from a folder",
@@ -1005,6 +1009,7 @@ pub const HELP_KEYS: [str; 64] = [
     "L", "Speed limits for the selected torrents",
     "e  right-click category", "Category and tags; on a category: edit it",
     "m", "Set location: move the files elsewhere",
+    "n", "Rename the torrent; in the Content tab, the file",
     "F11", "Options: theme, background, hints, removing",
     "v  right-click header", "Columns: show, hide and order",
     "t", "Alternative limits on or off",

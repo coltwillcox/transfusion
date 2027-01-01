@@ -20,6 +20,9 @@ msgstr Категорија мора имати име
 msgid  A feed's address starts with http:// or https://
 msgstr Адреса фида почиње са хттп:// или хттпс://
 
+msgid  A file name, without a folder
+msgstr Назив датотеке, без фасцикле
+
 msgid  A magnet link or info hash
 msgstr Магнет линк или инфо хеш
 
@@ -913,6 +916,9 @@ msgstr Једна или више, раздвојене размацима: хт
 msgid  Only for files
 msgstr Само за датотеке
 
+msgid  Only how it is shown: its files keep their names; empty is its own
+msgstr Само како се приказује: датотеке задржавају називе; празно је сопствени
+
 msgid  Open
 msgstr Отвори
 
@@ -1160,6 +1166,24 @@ msgstr Уклоњено: {torrents}
 
 msgid  Removed {torrents} and their files
 msgstr Уклоњено са датотекама: {torrents}
+
+msgid  Rename
+msgstr Преименуј
+
+msgid  Rename File
+msgstr Преименуј датотеку
+
+msgid  Rename the selected torrent
+msgstr Преименуј изабрани торент
+
+msgid  Rename the torrent; in the Content tab, the file
+msgstr Преименуј торент; на картици Садржај, датотеку
+
+msgid  Rename Torrent
+msgstr Преименуј торент
+
+msgid  Renamed on disk, in its folder
+msgstr Преименује се на диску, у својој фасцикли
 
 msgid  Require encrypted
 msgstr Захтевај шифровање

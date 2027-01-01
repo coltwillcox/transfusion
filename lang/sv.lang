@@ -19,6 +19,9 @@ msgstr En kategori behöver ett namn
 msgid  A feed's address starts with http:// or https://
 msgstr Ett flödes adress börjar med http:// eller https://
 
+msgid  A file name, without a folder
+msgstr Ett filnamn, utan mapp
+
 msgid  A magnet link or info hash
 msgstr En magnetlänk eller info-hash
 
@@ -911,6 +914,9 @@ msgstr En eller flera, med mellanslag emellan: http, https eller udp
 msgid  Only for files
 msgstr Bara för filer
 
+msgid  Only how it is shown: its files keep their names; empty is its own
+msgstr Bara hur den visas: filerna behåller sina namn; tomt är dess eget
+
 msgid  Open
 msgstr Öppna
 
@@ -1157,6 +1163,24 @@ msgstr Tog bort {torrents}
 
 msgid  Removed {torrents} and their files
 msgstr Tog bort {torrents} med filer
+
+msgid  Rename
+msgstr Byt namn
+
+msgid  Rename File
+msgstr Byt namn på fil
+
+msgid  Rename the selected torrent
+msgstr Byt namn på den valda torrenten
+
+msgid  Rename the torrent; in the Content tab, the file
+msgstr Byt namn på torrenten; i fliken Innehåll, filen
+
+msgid  Rename Torrent
+msgstr Byt namn på torrent
+
+msgid  Renamed on disk, in its folder
+msgstr Byter namn på disken, i sin mapp
 
 msgid  Require encrypted
 msgstr Kräv kryptering

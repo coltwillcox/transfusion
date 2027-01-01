@@ -19,6 +19,9 @@ msgstr Μια κατηγορία χρειάζεται όνομα
 msgid  A feed's address starts with http:// or https://
 msgstr Η διεύθυνση μιας ροής αρχίζει με http:// ή https://
 
+msgid  A file name, without a folder
+msgstr Όνομα αρχείου, χωρίς φάκελο
+
 msgid  A magnet link or info hash
 msgstr Ένας σύνδεσμος magnet ή info hash
 
@@ -911,6 +914,9 @@ msgstr Μία ή περισσότερες, με κενά ανάμεσα: http, h
 msgid  Only for files
 msgstr Μόνο με αρχεία
 
+msgid  Only how it is shown: its files keep their names; empty is its own
+msgstr Μόνο πώς εμφανίζεται: τα αρχεία κρατούν τα ονόματά τους· κενό είναι το δικό του
+
 msgid  Open
 msgstr Άνοιγμα
 
@@ -1157,6 +1163,24 @@ msgstr Αφαιρέθηκε: {torrents}
 
 msgid  Removed {torrents} and their files
 msgstr Αφαιρέθηκε με τα αρχεία: {torrents}
+
+msgid  Rename
+msgstr Μετονομασία
+
+msgid  Rename File
+msgstr Μετονομασία αρχείου
+
+msgid  Rename the selected torrent
+msgstr Μετονομασία του επιλεγμένου torrent
+
+msgid  Rename the torrent; in the Content tab, the file
+msgstr Μετονομασία του torrent· στην καρτέλα Περιεχόμενο, του αρχείου
+
+msgid  Rename Torrent
+msgstr Μετονομασία torrent
+
+msgid  Renamed on disk, in its folder
+msgstr Μετονομάζεται στον δίσκο, στον φάκελό του
 
 msgid  Require encrypted
 msgstr Απαίτηση κρυπτογράφησης

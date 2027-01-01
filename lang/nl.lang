@@ -19,6 +19,9 @@ msgstr Een categorie heeft een naam nodig
 msgid  A feed's address starts with http:// or https://
 msgstr Het adres van een feed begint met http:// of https://
 
+msgid  A file name, without a folder
+msgstr Een bestandsnaam, zonder map
+
 msgid  A magnet link or info hash
 msgstr Een magnetlink of info-hash
 
@@ -911,6 +914,9 @@ msgstr Eén of meer, gescheiden door spaties: http, https of udp
 msgid  Only for files
 msgstr Alleen met bestanden
 
+msgid  Only how it is shown: its files keep their names; empty is its own
+msgstr Alleen hoe hij wordt getoond: de bestanden houden hun namen; leeg is de eigen naam
+
 msgid  Open
 msgstr Openen
 
@@ -1157,6 +1163,24 @@ msgstr Verwijderd: {torrents}
 
 msgid  Removed {torrents} and their files
 msgstr Verwijderd met bestanden: {torrents}
+
+msgid  Rename
+msgstr Hernoemen
+
+msgid  Rename File
+msgstr Bestand hernoemen
+
+msgid  Rename the selected torrent
+msgstr De gekozen torrent hernoemen
+
+msgid  Rename the torrent; in the Content tab, the file
+msgstr De torrent hernoemen; op het tabblad Inhoud, het bestand
+
+msgid  Rename Torrent
+msgstr Torrent hernoemen
+
+msgid  Renamed on disk, in its folder
+msgstr Hernoemd op schijf, in zijn map
 
 msgid  Require encrypted
 msgstr Versleuteling vereisen

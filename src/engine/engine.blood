@@ -471,6 +471,10 @@ pub struct Item {
     /// Its trackers were added to, edited or removed by hand: kept as they
     /// are, not as its .torrent file lists them.
     pub trackers_edited: bool = false,
+    /// The name it is shown by, when renamed ("" for its own); and its
+    /// files renamed on disk, by index, to these names.
+    pub name_as: str = "",
+    pub renames: Vec<(u64, str)> = [],
 }
 
 /// A web seed of a torrent, and how it is doing.
@@ -575,6 +579,9 @@ pub struct Kept {
     pub seed_waived: bool = false,
     /// Its trackers, by tier, when edited by hand; empty for the .torrent's.
     pub trackers: Vec<(u64, str)> = [],
+    /// The name it is shown by ("" for its own), and files renamed.
+    pub name_as: str = "",
+    pub renames: Vec<(u64, str)> = [],
 }
 
 pub struct Engine {
@@ -1148,6 +1155,12 @@ pub fn session_text(kept: [Kept]) -> str {
             for (tier, url) in k.trackers { words.push(word_of("$tier $url")) }
             opts.push(" tr:${std.text.join(words, ",")}")
         }
+        if k.name_as != "" { opts.push(" nm:${word_of(k.name_as)}") }
+        if k.renames.len() > 0 {
+            let words: Vec<str> = []
+            for (f, name) in k.renames { words.push(word_of("$f $name")) }
+            opts.push(" fn:${std.text.join(words, ",")}")
+        }
         // Names may have spaces: percent-encoded, tags joined by commas.
         if k.category != "" { opts.push(" c:${word_of(k.category)}") }
         if k.tags.len() > 0 {
@@ -1193,6 +1206,18 @@ pub fn session_of(text: str) -> Vec<Kept> {
                 if word.starts_with("rl") { k.own_ratio = std.text.parse_u64(word[2..word.len()].clone()) ?? 0 }
                 if word.starts_with("tl") { k.own_minutes = std.text.parse_u64(word[2..word.len()].clone()) ?? 0 }
                 if word == "sw" { k.seed_waived = true }
+                if word.starts_with("nm:") { k.name_as = transfusion.meta.percent_decoded(word[3..word.len()].clone()) }
+                if word.starts_with("fn:") {
+                    for w in std.text.split(word[3..word.len()].clone(), ",") {
+                        let text = transfusion.meta.percent_decoded(w)
+                        let sp = std.text.split(text, " ")
+                        // The name may have spaces: all after the first.
+                        if sp.len() >= 2 {
+                            let name = text[sp[0].len() + 1..text.len()].clone()
+                            if name != "" { k.renames.push((std.text.parse_u64(sp[0]) ?? 0, name)) }
+                        }
+                    }
+                }
                 if word.starts_with("tr:") {
                     for w in std.text.split(word[3..word.len()].clone(), ",") {
                         let parts = std.text.split(transfusion.meta.percent_decoded(w), " ")
@@ -1292,6 +1317,12 @@ pub fn Engine.open_store(mut e: Engine, store: str) needs { std.sys.Fs, std.sys.
             e.items[n - 1].own_ratio = k.own_ratio
             e.items[n - 1].own_minutes = k.own_minutes
             e.items[n - 1].seed_waived = k.seed_waived
+            e.items[n - 1].name_as = k.name_as.clone()
+            if k.renames.len() > 0 && e.items[n - 1].t.files.len() > 0 {
+                for (f, name) in k.renames { e.name_file(n - 1, f, name) }
+                // Checked by the names they have now.
+                if e.items[n - 1].check is .Some(_) { e.items[n - 1].check = .Some(transfusion.storage.Check.start(e.items[n - 1].dir, e.items[n - 1].t)) }
+            }
             if k.trackers.len() > 0 {
                 let list: Vec<Tracker> = []
                 for (tier, url) in k.trackers { list.push(Tracker { url: url.clone(), tier }) }
@@ -1330,6 +1361,7 @@ pub fn Engine.save(mut e: Engine) needs { std.sys.Fs } {
             up_past: it.up_past + it.uploaded_earlier + it.session.uploaded, down_past: it.down_past + it.received_earlier + it.session.received,
             seed_secs: it.seed_ns / 1_000_000_000, own_ratio: it.own_ratio, own_minutes: it.own_minutes, seed_waived: it.seed_waived,
             trackers: if it.trackers_edited { kept_trackers(it) } else { [] },
+            name_as: it.name_as.clone(), renames: it.renames.clone(),
         })
     }
     let file = transfusion.meta.join_kept(e.store, "session.txt")
@@ -1523,6 +1555,14 @@ pub fn Engine.apply(mut e: Engine, cmd: transfusion.model.Command, jobs: std.syn
         .SetStartPaused(on) => e.start_paused = on,
         .AddTrackers { ids, urls } => for id in ids { if e.find(id) is .Some(k) { e.add_trackers(k, urls) } },
         .EditTracker { id, url, to } => if e.find(id) is .Some(k) { e.edit_tracker(k, url, to, jobs) },
+        .RenameTorrent { id, name } => if e.find(id) is .Some(k) {
+            let n = std.text.trim(name)
+            e.items[k].name_as = if n == e.items[k].t.name { "" } else { n }
+            e.unsaved = true
+        },
+        .RenameFile { id, file, name } => if e.find(id) is .Some(k) {
+            if real_file(e.items[k].t, file) is .Some(f) { e.rename_file(k, f, name) }
+        },
         .SetLocation { ids, path } => if std.text.trim(path) != "" {
             for id in ids { if e.find(id) is .Some(k) { e.relocate(k, path, jobs) } }
         },
@@ -1728,6 +1768,62 @@ priv fn Engine.set_category(mut e: Engine, k: u64, category: str, move_to: str, 
     e.items[k].category = category.clone()
     e.unsaved = true
     if std.text.trim(move_to) != "" { e.relocate(k, move_to, jobs) }
+}
+
+/// The file the Content tab shows `n`th (pad files are not shown), by its
+/// index in the torrent.
+pub fn real_file(t: transfusion.meta.Torrent, n: u64) -> Option<u64> {
+    let seen: u64 = 0
+    for f in 0..t.files.len() {
+        if t.files[f].pad { continue }
+        if seen == n { return .Some(f) }
+        seen = seen + 1
+    }
+    .None
+}
+
+/// Torrent `k`'s file `f` renamed on disk to `name` (its folder kept).
+/// Not while it is checked or moved, nor over a file already there.
+priv fn Engine.rename_file(mut e: Engine, k: u64, f: u64, name: str) needs { std.sys.Fs } {
+    let it = e.items[k]
+    if it.check is .Some(_) || it.moving_to != "" {
+        e.say("${it.t.name} is busy (being checked or moved): try again after")
+        return
+    }
+    let safe = transfusion.meta.safe_name(std.text.trim(name), transfusion.meta.Rules.host()) catch { transfusion.meta.Error { msg } => { e.say("Not renamed: $msg"); return } }
+    let parts = it.t.files[f].path.clone()
+    if parts.len() == 0 || parts[parts.len() - 1] == safe { return }
+    let old = transfusion.storage.path_of(it.dir, it.t, f)
+    let moved = it.t.clone()
+    moved.files[f].path[parts.len() - 1] = safe.clone()
+    let new = transfusion.storage.path_of(it.dir, moved, f)
+    for g in 0..it.t.files.len() {
+        if g != f && transfusion.storage.path_of(it.dir, it.t, g) == new { e.say("Not renamed: the torrent has a file named $safe there"); return }
+    }
+    if std.sys.Fs.exists(new) ?? false { e.say("Not renamed: there is a file named $safe there already"); return }
+    if std.sys.Fs.exists(old) ?? false {
+        std.sys.Fs.rename(old, new) catch { std.sys.IoError { kind, .. } => { e.say("Not renamed: $kind"); return } }
+    }
+    e.name_file(k, f, safe)
+    e.unsaved = true
+}
+
+/// Torrent `k`'s file `f` known by `name` from now on (its folder kept),
+/// everywhere it is read or written; web seeds still ask for it by the
+/// name the torrent gave.
+priv fn Engine.name_file(mut e: Engine, k: u64, f: u64, name: str) {
+    if f >= e.items[k].t.files.len() || e.items[k].t.files[f].path.len() == 0 { return }
+    let n = e.items[k].t.files[f].path.len()
+    if e.items[k].t.files[f].original == "" { e.items[k].t.files[f].original = std.text.join(e.items[k].t.files[f].path, "/") }
+    e.items[k].t.files[f].path[n - 1] = name.clone()
+    if f < e.items[k].session.t.files.len() {
+        e.items[k].session.t.files[f].original = e.items[k].t.files[f].original.clone()
+        e.items[k].session.t.files[f].path = e.items[k].t.files[f].path.clone()
+    }
+    let kept: Vec<(u64, str)> = []
+    for (g, was) in e.items[k].renames { if g != f { kept.push((g, was.clone())) } }
+    kept.push((f, name.clone()))
+    e.items[k].renames = kept
 }
 
 /// A tracker's address Transfusion can announce to: HTTP(S) or UDP.
@@ -2931,7 +3027,7 @@ priv fn Engine.row(e: Engine, it: Item) -> transfusion.model.Row {
     for tr in it.trackers { if tr.status == "Working" && tracker == "" { tracker = host_of(tr.url) } }
     let status = status_of(it)
     let r = transfusion.model.Row {
-        id: it.id, name: it.t.name.clone(), size, done, status,
+        id: it.id, name: if it.name_as != "" { it.name_as.clone() } else { it.t.name.clone() }, size, done, status,
         down_rate: if status == .Transfusing { it.down_rate } else { 0 },
         up_rate: if status == .Transfusing || status == .Clotted || status == .Donating { it.up_rate } else { 0 },
         seeds, peers, downloaded: it.received_earlier + it.session.received, tracker,

@@ -288,6 +288,12 @@ Set location: the marked torrents' files, or the one under the cursor's,
 move to another folder, typed or browsed for (Ctrl+O), on a worker; one
 being checked or moved already stays.
 .TP
+.B n
+Rename the torrent under the cursor: only the name it is shown by (empty
+puts its own back). In the Content tab, the file under the cursor is
+renamed on disk, in its folder (not over a file there, nor while it is
+checked or moved). Both are kept between runs.
+.TP
 .BR e ", " E
 Category and tags of the marked torrents, or the one under the cursor.
 \(ua\(da choose a category (Ctrl+O lists them), or type a new one; its folder can be changed,
@@ -360,7 +366,7 @@ in
 .TP
 .BR Menu ", " Shift+F10 ", or a right\-click on a transfer"
 Its menu: resume, pause, recheck, remove (with files too), category and
-tags, set location, limits, reannounce now, sequential download, first and last pieces first and
+tags, rename, set location, limits, reannounce now, sequential download, first and last pieces first and
 super seeding (ticked when on), its place in the queue, and copying its
 name, magnet link or info\-hash to the clipboard. Copying asks the
 terminal by OSC 52, which works over SSH; a terminal that does not allow
@@ -370,7 +376,7 @@ On a sidebar filter (or the Menu key there), a right\-click chooses it
 and offers to pause or resume every torrent it shows; a category's menu
 also edits or removes it, and a tag's takes it off its torrents. In the
 details, a right\-click on a file (or the Menu key in Content) sets its
-priority, on a tracker announces to it now, copies its URL, edits its
+priority or renames it, on a tracker announces to it now, copies its URL, edits its
 address, removes it or adds more (below the list too, and from the row
 menu or the palette: one or more addresses between spaces, each a tier of
 its own; up to eight in all; kept as they are between runs), and on a

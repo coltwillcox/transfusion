@@ -245,6 +245,12 @@ pub fn Demo.apply(mut d: Demo, cmd: transfusion.model.Command) {
             }
             d.torrents[i].trackers = kept
         },
+        .RenameTorrent { id, name } => if d.find(id) is .Some(i) && std.text.trim(name) != "" { d.torrents[i].row.name = std.text.trim(name) },
+        .RenameFile { id, file, name } => if d.find(id) is .Some(i) && file < d.torrents[i].files.len() && std.text.trim(name) != "" {
+            let parts = std.text.split(d.torrents[i].files[file].path, "/")
+            parts[parts.len() - 1] = std.text.trim(name)
+            d.torrents[i].files[file].path = std.text.join(parts, "/")
+        },
         .SetLocation { ids, path } => for id in ids {
             if d.find(id) is .Some(i) && std.text.trim(path) != "" { d.torrents[i].row.save_path = std.text.trim(path) }
         },
