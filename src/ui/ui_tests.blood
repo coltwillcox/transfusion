@@ -3373,3 +3373,13 @@ test "step_in from a value between the choices (set in config.toml) goes to the 
     assert step_in(c, 1000, 1) == 2000 && step_in(c, 1000, -1) == 500
     assert step_in(c, 0, -1) == 2000 && step_in(c, 2000, 1) == 0
 }
+
+test "F11's RSS interval from one set in config.toml between the choices steps to the next one up or down" {
+    let r = transfusion.Runner.new()
+    r.app.feed_every = 500
+    r.app.change_option(FEED_ROW, 1)
+    assert r.app.feed_every == 720
+    r.app.feed_every = 45
+    r.app.change_option(FEED_ROW, -1)
+    assert r.app.feed_every == 30
+}

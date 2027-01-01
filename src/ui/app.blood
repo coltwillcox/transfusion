@@ -2759,10 +2759,7 @@ pub fn App.change_option(mut app: App, k: u64, step: i64) {
         // Enter (or →) sets it up, ← undoes it.
         33 => app.register_want = .Some(step < 0),
         34 => {
-            let n = FEED_MINUTES.len()
-            let at: u64 = 1
-            for i in 0..n { if FEED_MINUTES[i] == app.feed_every { at = i } }
-            app.feed_every = FEED_MINUTES[if step < 0 { (at + n - 1) % n } else { (at + 1) % n }]
+            app.feed_every = step_in(FEED_MINUTES, app.feed_every, step)
             app.outbox.push(.SetFeedEvery(app.feed_every))
         },
         35 => {
