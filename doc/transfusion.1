@@ -176,7 +176,13 @@ or sort by name.
 .BR F2 ", " a ", or a paste"
 Add a torrent: a magnet link, an info\-hash, a .torrent file, or the
 http or https URL of one, fetched (up to 10 MiB) and then added; one
-that cannot be fetched shows as an error row saying why.
+that cannot be fetched shows as an error row saying why. For a .torrent
+file the dialog lists its files, all ticked: Tab to them, Space unticks
+or ticks the one under the cursor, Ctrl+A ticks all (or, with all ticked,
+none), and those left out are skipped from the start, as Skip in the
+Content tab does. A magnet link or info\-hash has a box instead that
+pauses it once its files are known, to choose them in the Content tab
+before anything downloads.
 .TP
 .BR F3 ", " Ctrl+O
 Open a

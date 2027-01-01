@@ -478,6 +478,8 @@ pub struct Item {
     /// Started by force: it runs whatever the queue says, and does not
     /// count toward its limits.
     pub forced: bool = false,
+    /// A magnet that pauses once its files are known, for them to be chosen.
+    pub wait_meta: bool = false,
 }
 
 /// A web seed of a torrent, and how it is doing.
@@ -1119,6 +1121,12 @@ priv fn Engine.got_info(mut e: Engine, k: u64) needs { std.sys.Fs, std.sys.Net }
         },
     }
     e.items[k].check = .Some(transfusion.storage.Check.start(e.items[k].dir, t))
+    // Asked to wait: paused, its files to be chosen before any come.
+    if std.mem.take(mut e.items[k].wait_meta) {
+        e.items[k].paused = true
+        for j in 0..e.items[k].trackers.len() { e.items[k].trackers[j].started = false }
+        e.tell("${t.name}: its files are known; choose them in the Content tab, then resume it")
+    }
 }
 
 /// Piece layers by root, in the byte order a dictionary's keys go in.
@@ -1440,13 +1448,24 @@ priv fn Engine.recheck(mut e: Engine, k: u64, jobs: std.sync.Channel<Job>) needs
 /// Do what the interface asked.
 pub fn Engine.apply(mut e: Engine, cmd: transfusion.model.Command, jobs: std.sync.Channel<Job>) needs { std.sys.Fs, std.sys.FsSys, std.sys.Clock, std.sys.Net } {
     match cmd {
-        .Add { source, save_path, paused, category } => {
+        .Add { source, save_path, paused, category, skip, wait_meta } => {
             if is_url(source) { return e.fetch(source, save_path, paused, category, jobs) }
             let n = e.items.len()
             e.add(source, save_path, paused)
             if e.items.len() > n && category != "" {
                 e.items[n].category = category.clone()
                 e.unsaved = true
+            }
+            if e.items.len() > n {
+                // Files left out from the start: never fetched.
+                for shown in skip {
+                    if real_file(e.items[n].t, shown) is .Some(f) && f < e.items[n].prios.len() { e.items[n].prios[f] = .Skip }
+                }
+                if skip.len() > 0 {
+                    e.apply_prios(n)
+                    e.unsaved = true
+                }
+                e.items[n].wait_meta = wait_meta && e.items[n].magnet != ""
             }
         }
         .SetCategory { ids, category, move_to } => for id in ids {

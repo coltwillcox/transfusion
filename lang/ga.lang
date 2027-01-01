@@ -94,6 +94,9 @@ msgstr Seoltaí
 msgid  All
 msgstr Iad uile
 
+msgid  All or none
+msgstr Iad uile nó dada
+
 msgid  Also delete the files
 msgstr Scrios na comhaid freisin
 
@@ -180,6 +183,9 @@ msgstr Socraíonn Enter é
 
 msgid  Every {count} minutes
 msgstr Gach {count} nóiméad
+
+msgid  Files:
+msgstr Comhaid:
 
 msgid  Force start
 msgstr Tosaigh d'fhórsa
@@ -986,6 +992,9 @@ msgstr Cuir sos ar gach a thaispeántar
 msgid  Pause the torrent
 msgstr Cuir an torrent ar sos
 
+msgid  Pause when its files are known, to choose them
+msgstr Cuir ar sos nuair is eol a chomhaid, chun iad a roghnú
+
 msgid  Paused
 msgstr Ar sos
 
@@ -1512,6 +1521,9 @@ msgstr Déardaoin
 msgid  Tick
 msgstr Ticeáil
 
+msgid  Tick at least one file to download
+msgstr Cuir tic le comhad amháin ar a laghad le híoslódáil
+
 msgid  Tier
 msgstr Leibhéal
 
@@ -1738,6 +1750,9 @@ msgstr {shown} as {all}
 
 msgid  {shown} of {count} shown
 msgstr {shown} as {count} ar taispeáint
+
+msgid  {shown} of {count}, {size}
+msgstr {shown} as {count}, {size}
 
 msgid  {size} received
 msgstr {size} faighte

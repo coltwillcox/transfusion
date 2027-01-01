@@ -94,6 +94,9 @@ msgstr Adresler
 msgid  All
 msgstr Tümü
 
+msgid  All or none
+msgstr Hepsi ya da hiçbiri
+
 msgid  Also delete the files
 msgstr Dosyaları da sil
 
@@ -180,6 +183,9 @@ msgstr Enter ayarlar
 
 msgid  Every {count} minutes
 msgstr Her {count} dakikada
+
+msgid  Files:
+msgstr Dosyalar:
 
 msgid  Force start
 msgstr Zorla başlat
@@ -983,6 +989,9 @@ msgstr Gösterilenlerin hepsini duraklat
 msgid  Pause the torrent
 msgstr Torrenti duraklat
 
+msgid  Pause when its files are known, to choose them
+msgstr Dosyaları belli olunca seçmek için duraklat
+
 msgid  Paused
 msgstr Duraklatıldı
 
@@ -1506,6 +1515,9 @@ msgstr Perşembe
 msgid  Tick
 msgstr İşaretle
 
+msgid  Tick at least one file to download
+msgstr İndirilecek en az bir dosya işaretleyin
+
 msgid  Tier
 msgstr Kademe
 
@@ -1726,6 +1738,9 @@ msgstr {shown} / {all}
 
 msgid  {shown} of {count} shown
 msgstr {count} sütundan {shown} gösteriliyor
+
+msgid  {shown} of {count}, {size}
+msgstr {shown} / {count}, {size}
 
 msgid  {size} received
 msgstr {size} alındı

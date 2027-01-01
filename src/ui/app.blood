@@ -279,6 +279,17 @@ pub struct App {
     pub add_paused: bool = false,
     /// 0 source, 1 save path, 2 the "on ice" checkbox.
     pub add_field: u64 = 0,
+    /// A .torrent file's files in the Add dialog, for the source they were
+    /// read for; which are left out, the cursor among them and the first
+    /// shown. `add_files_want` asks the runner to read them.
+    pub add_files: Option<transfusion.model.Preview> = .None,
+    pub add_files_for: str = "",
+    pub add_files_want: Option<str> = .None,
+    pub add_skip: Vec<bool> = [],
+    pub add_file_cursor: u64 = 0,
+    pub add_file_offset: u64 = 0,
+    /// A magnet pauses once its files are known, for them to be chosen.
+    pub add_wait_meta: bool = false,
     pub remove_ids: Vec<u64> = [],
     pub remove_files: bool = false,
     /// The limits dialog: download, upload, alternative download, alternative
@@ -743,7 +754,95 @@ pub fn App.open_add(mut app: App, source: str) {
     app.add_paused = app.start_paused
     app.add_field = 0
     app.add_many = []
+    app.add_wait_meta = false
+    app.add_files_due()
 }
+
+/// A .torrent file on disk: not a link, a magnet or an info hash.
+pub fn torrent_file_source(s: str) -> bool {
+    s != "" && !transfusion.engine.is_url(s) && !s.lower().starts_with("magnet:") && s.lower().ends_with(".torrent")
+}
+
+/// A magnet link or a bare info hash: its files come from peers.
+pub fn magnet_source(s: str) -> bool {
+    s.lower().starts_with("magnet:") || transfusion.engine.is_hash(std.text.trim(s))
+}
+
+/// What the Add dialog shows below its fields: 1 a .torrent's files, 2
+/// the box to pause a magnet once its files are known, 0 nothing.
+pub fn App.add_extra(app: App) -> u64 {
+    if app.add_many.len() > 0 { return 0 }
+    match app.add_files {
+        .Some(p) => if p.error == "" && p.file_list.len() > 0 { return 1 },
+        .None => {},
+    }
+    if magnet_source(std.text.trim(app.add_source)) { 2 } else { 0 }
+}
+
+pub fn App.add_fields(app: App) -> u64 { if app.add_extra() == 0 { 4 } else { 5 } }
+
+/// When the Add dialog's source is a .torrent file other than the one
+/// whose files it has, ask for its files (or drop them for another kind).
+pub fn App.add_files_due(mut app: App) {
+    if app.dialog != .Add && app.dialog != .Browse { return }
+    let src = if app.add_many.len() > 0 { "" } else { std.text.trim(app.add_source) }
+    let want = if torrent_file_source(src) { src } else { "" }
+    if want == app.add_files_for { return }
+    app.add_files_for = want.clone()
+    app.add_files = .None
+    app.add_skip = []
+    app.add_file_cursor = 0
+    app.add_file_offset = 0
+    if app.add_field >= 4 { app.add_field = 0 }
+    if want != "" { app.add_files_want = .Some(want) }
+}
+
+/// The files of the .torrent file `p.path` names, read: kept if it is
+/// still the dialog's source, all ticked.
+pub fn App.take_add_files(mut app: App, move p: transfusion.model.Preview) {
+    if p.path != app.add_files_for { return }
+    app.add_skip = Vec.filled(p.file_list.len(), false)
+    app.add_files = .Some(p)
+}
+
+/// The Add dialog's files: those ticked, and their size.
+pub fn App.add_ticked(app: App) -> (u64, u64) {
+    let p = app.add_files ?? return (0, 0)
+    let n: u64 = 0
+    let size: u64 = 0
+    for i in 0..p.file_list.len() {
+        if i < app.add_skip.len() && !app.add_skip[i] { n = n + 1; size = size + p.file_list[i].size }
+    }
+    (n, size)
+}
+
+/// Keys on the Add dialog's file list.
+pub fn App.add_files_key(mut app: App, k: str) {
+    let n = match app.add_files { .Some(p) => p.file_list.len(), .None => 0 }
+    if n == 0 { return }
+    let c = app.add_file_cursor
+    match k {
+        "Down" | "j" => app.add_file_cursor = std.num.min(c + 1, n - 1),
+        "Up" | "k" => app.add_file_cursor = if c == 0 { 0 } else { c - 1 },
+        "PgDn" => app.add_file_cursor = std.num.min(c + ADD_FILE_ROWS, n - 1),
+        "PgUp" => app.add_file_cursor = if c < ADD_FILE_ROWS { 0 } else { c - ADD_FILE_ROWS },
+        "Home" => app.add_file_cursor = 0,
+        "End" => app.add_file_cursor = n - 1,
+        " " => if c < app.add_skip.len() { app.add_skip[c] = !app.add_skip[c] },
+        // All ticked, unless they are already: then none.
+        "C-A" => {
+            let (ticked, _) = app.add_ticked()
+            app.add_skip = Vec.filled(n, ticked == n)
+        }
+        _ => {}
+    }
+    let c2 = app.add_file_cursor
+    if c2 < app.add_file_offset { app.add_file_offset = c2 }
+    if c2 >= app.add_file_offset + ADD_FILE_ROWS { app.add_file_offset = c2 + 1 - ADD_FILE_ROWS }
+}
+
+/// File rows the Add dialog shows at most.
+pub const ADD_FILE_ROWS: u64 = 8
 
 pub fn App.open_remove(mut app: App, with_files: bool) {
     let ids = app.targets()
@@ -994,10 +1093,10 @@ pub fn App.key(mut app: App, raw: str) -> batatui.Action {
 pub fn App.add_key(mut app: App, k: str) {
     match k {
         "Esc" => app.dialog = .None,
-        "Tab" => app.add_field = (app.add_field + 1) % 4,
-        "BackTab" => app.add_field = (app.add_field + 3) % 4,
-        "Down" => if app.add_field == 1 { app.set_add_category(app.next_category(app.add_category, 1)) },
-        "Up" => if app.add_field == 1 { app.set_add_category(app.next_category(app.add_category, -1)) },
+        "Tab" => app.add_field = (app.add_field + 1) % app.add_fields(),
+        "BackTab" => app.add_field = (app.add_field + app.add_fields() - 1) % app.add_fields(),
+        "Down" => if app.add_field == 1 { app.set_add_category(app.next_category(app.add_category, 1)) } else if app.add_field == 4 { app.add_files_key(k) },
+        "Up" => if app.add_field == 1 { app.set_add_category(app.next_category(app.add_category, -1)) } else if app.add_field == 4 { app.add_files_key(k) },
         // On Category, one of them; on Save to, a folder for it; elsewhere
         // a .torrent file to add.
         "C-O" => if app.add_field == 1 { app.pick_category(app.add_category, false, .Add) } else if app.add_field == 2 {
@@ -1016,7 +1115,13 @@ pub fn App.add_key(mut app: App, k: str) {
             }
             let source = std.text.trim(app.add_source)
             if source == "" { app.say("Paste a magnet link, URL, info hash or .torrent path", true); return }
-            app.outbox.push(.Add { source: source.clone(), save_path: std.text.trim(app.add_path), paused: app.add_paused, category })
+            let extra = app.add_extra()
+            let skip: Vec<u64> = []
+            if extra == 1 {
+                for i in 0..app.add_skip.len() { if app.add_skip[i] { skip.push(i) } }
+                if skip.len() == app.add_skip.len() { app.say("Tick at least one file to download", true); app.add_field = 4; return }
+            }
+            app.outbox.push(.Add { source: source.clone(), save_path: std.text.trim(app.add_path), paused: app.add_paused, category, skip, wait_meta: extra == 2 && app.add_wait_meta })
             app.say(app.tf("Added {name}", [("name", transfusion.demo.name_of(source))]), false)
             app.dialog = .None
         }
@@ -1029,10 +1134,13 @@ pub fn App.add_key(mut app: App, k: str) {
         "C-U" => { if app.add_field == 0 { app.add_source = ""; app.add_many = [] } else if app.add_field == 1 { app.set_add_category("") } else if app.add_field == 2 { app.add_path = "" } }
         " " => {
             if app.add_field == 3 { app.add_paused = !app.add_paused }
+            else if app.add_field == 4 && app.add_extra() == 2 { app.add_wait_meta = !app.add_wait_meta }
+            else if app.add_field == 4 { app.add_files_key(" ") }
             else { app.type_text(" ") }
         }
-        _ => if printable(k) { app.type_text(k) },
+        _ => if app.add_field == 4 { app.add_files_key(k) } else if printable(k) { app.type_text(k) },
     }
+    app.add_files_due()
 }
 
 pub fn App.type_text(mut app: App, s: str) {
@@ -1585,6 +1693,7 @@ pub fn App.browse_open(mut app: App) {
     // On to where it is saved.
     app.add_field = 1
     app.browse_marked = []
+    app.add_files_due()
 }
 
 pub fn App.browse_up(mut app: App) {
@@ -3052,6 +3161,8 @@ pub struct FieldSpot {
     pub at: u64,
     /// A checkbox or a ◂ choice ▸: a click also presses Space on it.
     pub toggle: bool = false,
+    /// A row of the Add dialog's files: the cursor goes to it first.
+    pub file: Option<u64> = .None,
 }
 
 /// Focus field `at` of the open dialog, as Tab would get there.
@@ -3102,6 +3213,7 @@ pub fn App.mouse(mut app: App, button: u64, x: u64, y: u64, released: bool) -> b
         for s in app.field_spots {
             if s.area.contains(x, y) {
                 app.focus_field(s.at)
+                if s.file is .Some(i) { app.add_file_cursor = i }
                 if s.toggle { let _ = app.key(" ") }
                 return .Redraw
             }

@@ -7,7 +7,7 @@ wheel included, and a right-click opens a menu where there is one.
 |-----|--------|
 | `F1` / `?` | Help |
 | `Ctrl+P` | Command palette |
-| `F2` / `a` / paste | Add a torrent |
+| `F2` / `a` / paste | Add a torrent (for a .torrent file, Tab to its files: Space ticks one, Ctrl+A all or none) |
 | `F3` / `Ctrl+O` | Open a .torrent file from a folder (also `Ctrl+O` in Add; on a folder field, here or in `e`, a category's dialog or an RSS rule, a folder for it) |
 | `Ctrl+N` | Create a torrent from a file or folder |
 | `Alt+Shift+Q` | Phone link: send a torrent from a phone |

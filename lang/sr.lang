@@ -95,6 +95,9 @@ msgstr Adrese
 msgid  All
 msgstr Svi
 
+msgid  All or none
+msgstr Sve ili ništa
+
 msgid  Also delete the files
 msgstr Obriši i datoteke
 
@@ -181,6 +184,9 @@ msgstr Enter podešava
 
 msgid  Every {count} minutes
 msgstr Svakih {count} minuta
+
+msgid  Files:
+msgstr Fajlovi:
 
 msgid  Force start
 msgstr Prinudno pokreni
@@ -985,6 +991,9 @@ msgstr Pauziraj sve prikazane
 msgid  Pause the torrent
 msgstr Pauziraj torent
 
+msgid  Pause when its files are known, to choose them
+msgstr Pauziraj kad fajlovi budu poznati, radi izbora
+
 msgid  Paused
 msgstr Pauziran
 
@@ -1509,6 +1518,9 @@ msgstr Četvrtak
 msgid  Tick
 msgstr Označi
 
+msgid  Tick at least one file to download
+msgstr Označite bar jedan fajl za preuzimanje
+
 msgid  Tier
 msgstr Nivo
 
@@ -1731,6 +1743,9 @@ msgstr {shown} od {all}
 
 msgid  {shown} of {count} shown
 msgstr Prikazano {shown} od {count}
+
+msgid  {shown} of {count}, {size}
+msgstr {shown} od {count}, {size}
 
 msgid  {size} received
 msgstr primljeno {size}

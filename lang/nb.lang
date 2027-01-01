@@ -94,6 +94,9 @@ msgstr Adresser
 msgid  All
 msgstr Alle
 
+msgid  All or none
+msgstr Alle eller ingen
+
 msgid  Also delete the files
 msgstr Slett også filene
 
@@ -180,6 +183,9 @@ msgstr Enter setter det opp
 
 msgid  Every {count} minutes
 msgstr Hvert {count}. minutt
+
+msgid  Files:
+msgstr Filer:
 
 msgid  Force start
 msgstr Tving start
@@ -983,6 +989,9 @@ msgstr Sett alle viste på pause
 msgid  Pause the torrent
 msgstr Sett torrenten på pause
 
+msgid  Pause when its files are known, to choose them
+msgstr Sett på pause når filene er kjent, for å velge dem
+
 msgid  Paused
 msgstr På pause
 
@@ -1506,6 +1515,9 @@ msgstr Torsdag
 msgid  Tick
 msgstr Kryss av
 
+msgid  Tick at least one file to download
+msgstr Kryss av minst én fil å laste ned
+
 msgid  Tier
 msgstr Nivå
 
@@ -1726,6 +1738,9 @@ msgstr {shown} av {all}
 
 msgid  {shown} of {count} shown
 msgstr {shown} av {count} vist
+
+msgid  {shown} of {count}, {size}
+msgstr {shown} av {count}, {size}
 
 msgid  {size} received
 msgstr {size} mottatt

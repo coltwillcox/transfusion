@@ -94,6 +94,9 @@ msgstr Διευθύνσεις
 msgid  All
 msgstr Όλα
 
+msgid  All or none
+msgstr Όλα ή κανένα
+
 msgid  Also delete the files
 msgstr Διαγραφή και των αρχείων
 
@@ -180,6 +183,9 @@ msgstr Το Enter το ρυθμίζει
 
 msgid  Every {count} minutes
 msgstr Κάθε {count} λεπτά
+
+msgid  Files:
+msgstr Αρχεία:
 
 msgid  Force start
 msgstr Αναγκαστική έναρξη
@@ -983,6 +989,9 @@ msgstr Παύση όλων όσων εμφανίζονται
 msgid  Pause the torrent
 msgstr Παύση του torrent
 
+msgid  Pause when its files are known, to choose them
+msgstr Παύση μόλις γίνουν γνωστά τα αρχεία, για να τα επιλέξετε
+
 msgid  Paused
 msgstr Σε παύση
 
@@ -1506,6 +1515,9 @@ msgstr Πέμπτη
 msgid  Tick
 msgstr Επιλογή
 
+msgid  Tick at least one file to download
+msgstr Επιλέξτε τουλάχιστον ένα αρχείο για λήψη
+
 msgid  Tier
 msgstr Επίπεδο
 
@@ -1726,6 +1738,9 @@ msgstr {shown} από {all}
 
 msgid  {shown} of {count} shown
 msgstr {shown} από {count} εμφανίζονται
+
+msgid  {shown} of {count}, {size}
+msgstr {shown} από {count}, {size}
 
 msgid  {size} received
 msgstr {size} ελήφθησαν

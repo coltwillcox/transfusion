@@ -94,6 +94,9 @@ msgstr Adresy
 msgid  All
 msgstr Všetko
 
+msgid  All or none
+msgstr Všetko alebo nič
+
 msgid  Also delete the files
 msgstr Odstrániť aj súbory
 
@@ -180,6 +183,9 @@ msgstr Enter nastaví
 
 msgid  Every {count} minutes
 msgstr Každých {count} minút
+
+msgid  Files:
+msgstr Súbory:
 
 msgid  Force start
 msgstr Vynútiť spustenie
@@ -984,6 +990,9 @@ msgstr Pozastaviť všetky zobrazené
 msgid  Pause the torrent
 msgstr Pozastaviť torrent
 
+msgid  Pause when its files are known, to choose them
+msgstr Pozastaviť, keď budú súbory známe, a vybrať ich
+
 msgid  Paused
 msgstr Pozastavené
 
@@ -1508,6 +1517,9 @@ msgstr Štvrtok
 msgid  Tick
 msgstr Označiť
 
+msgid  Tick at least one file to download
+msgstr Zaškrtnite aspoň jeden súbor na stiahnutie
+
 msgid  Tier
 msgstr Úroveň
 
@@ -1730,6 +1742,9 @@ msgstr {shown} z {all}
 
 msgid  {shown} of {count} shown
 msgstr Zobrazené {shown} z {count}
+
+msgid  {shown} of {count}, {size}
+msgstr {shown} z {count}, {size}
 
 msgid  {size} received
 msgstr prijaté {size}

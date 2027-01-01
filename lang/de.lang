@@ -94,6 +94,9 @@ msgstr Adressen
 msgid  All
 msgstr Alle
 
+msgid  All or none
+msgstr Alle oder keine
+
 msgid  Also delete the files
 msgstr Auch die Dateien löschen
 
@@ -180,6 +183,9 @@ msgstr Enter richtet es ein
 
 msgid  Every {count} minutes
 msgstr Alle {count} Minuten
+
+msgid  Files:
+msgstr Dateien:
 
 msgid  Force start
 msgstr Start erzwingen
@@ -983,6 +989,9 @@ msgstr Alle angezeigten anhalten
 msgid  Pause the torrent
 msgstr Torrent pausieren
 
+msgid  Pause when its files are known, to choose them
+msgstr Pausieren, sobald die Dateien bekannt sind, um sie auszuwählen
+
 msgid  Paused
 msgstr Pausiert
 
@@ -1506,6 +1515,9 @@ msgstr Donnerstag
 msgid  Tick
 msgstr Ankreuzen
 
+msgid  Tick at least one file to download
+msgstr Mindestens eine Datei zum Herunterladen ankreuzen
+
 msgid  Tier
 msgstr Stufe
 
@@ -1726,6 +1738,9 @@ msgstr {shown} von {all}
 
 msgid  {shown} of {count} shown
 msgstr {shown} von {count} angezeigt
+
+msgid  {shown} of {count}, {size}
+msgstr {shown} von {count}, {size}
 
 msgid  {size} received
 msgstr {size} empfangen

@@ -57,6 +57,7 @@ pub fn Runner.flush(mut r: Runner) {
     // The demo's browser looks at made-up folders.
     if std.mem.take(mut r.app.browse_want) is .Some(d) { r.app.take_listing(transfusion.demo.listing(d, r.app.browse_pick)) }
     if std.mem.take(mut r.app.preview_want) is .Some(p) { r.app.take_preview(transfusion.demo.preview_of(p)) }
+    if std.mem.take(mut r.app.add_files_want) is .Some(p) { r.app.take_add_files(transfusion.demo.preview_of(p)) }
     if std.mem.take(mut r.app.intake_want) { r.app.intake_ready(DEMO_INTAKE_URL, "") }
     if std.mem.take(mut r.app.ifaces_want) { r.app.ifaces = transfusion.demo.interfaces() }
     // The demo changes nothing on the system.
@@ -262,6 +263,13 @@ pub fn Runner.pump(mut r: Runner, jobs: std.sync.Channel<transfusion.engine.Job>
     }
     if std.mem.take(mut r.app.preview_want) is .Some(p) {
         r.app.take_preview(transfusion.browse.preview(p))
+        changed = true
+    }
+    // The Add dialog's .torrent file: its files, to choose from.
+    if std.mem.take(mut r.app.add_files_want) is .Some(p) {
+        let got = transfusion.browse.preview(e.expand(p))
+        got.path = p.clone()
+        r.app.take_add_files(got)
         changed = true
     }
     if r.intake_turn(e.store, e.home) { changed = true }

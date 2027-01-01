@@ -376,7 +376,10 @@ pub struct FeedRow {
 /// What the UI asks the engine to do. Ids are `Row.id`.
 pub enum Command {
     /// A magnet link, http(s) URL, info hash or `.torrent` path.
-    Add { source: str, save_path: str, paused: bool, category: str = "" },
+    /// `skip`: files not to download, counted as the Content tab shows them
+    /// (pad files left out); `wait_meta`: a magnet pauses once its files
+    /// are known, for them to be chosen.
+    Add { source: str, save_path: str, paused: bool, category: str = "", skip: Vec<u64> = [], wait_meta: bool = false },
     Pause(Vec<u64>),
     Resume(Vec<u64>),
     Remove { ids: Vec<u64>, with_files: bool },
@@ -503,6 +506,8 @@ pub struct Preview {
     pub comment: str = "",
     /// Why it would not load; "" when it did.
     pub error: str = "",
+    /// Its files, pad files left out, as the Content tab shows them.
+    pub file_list: Vec<FileRow> = [],
 }
 
 /// What happens without being asked; "" turns each off. A finished

@@ -24,6 +24,8 @@ pub struct Fake {
     resume_to: transfusion.model.Status = .OnIce,
     /// Milliseconds left in Metadata or Blood test.
     timer: u64 = 0,
+    /// On ice once its files are known, for them to be chosen.
+    wait_meta: bool = false,
     files: Vec<transfusion.model.FileRow> = [],
     trackers: Vec<transfusion.model.TrackerRow> = [],
     history: Vec<u64> = [],
@@ -313,10 +315,17 @@ pub fn Demo.apply(mut d: Demo, cmd: transfusion.model.Command) {
                 d.making_size = (300 + d.next() % 2500) * MIB
             }
         }
-        .Add { source, save_path, paused, category } => {
+        .Add { source, save_path, paused, category, skip, wait_meta } => {
             let id = d.next_id
             d.next_id += 1
-            let t = fake(id, name_of(source), [], 0, if paused { .OnIce } else { .Metadata }, "tracker.example.org")
+            // A .torrent file's files are known at once: those left out skipped.
+            let p = if source.ends_with(".torrent") { preview_of(source) } else { transfusion.model.Preview { path: "" } }
+            let sizes: Vec<(str, u64)> = []
+            for f in p.file_list { sizes.push((f.path.clone(), f.size / MIB)) }
+            let t = fake(id, name_of(source), sizes, 0, if paused { .OnIce } else if p.file_list.len() > 0 { .Triage } else { .Metadata }, "tracker.example.org")
+            for i in skip { if i < t.files.len() { t.files[i].priority = .Skip } }
+            t.recount()
+            t.wait_meta = wait_meta
             t.row.save_path = if save_path == "" { "~/Downloads" } else { save_path.clone() }
             t.row.added = d.now
             t.row.category = category.clone()
@@ -475,7 +484,7 @@ pub fn Demo.tick(mut d: Demo, ms: u64) {
                         let mib = 200 + d.next() % 3000
                         d.torrents[i].files = [file(r.name, mib)]
                         d.torrents[i].recount()
-                        d.torrents[i].row.status = .Triage
+                        d.torrents[i].row.status = if std.mem.take(mut d.torrents[i].wait_meta) { .OnIce } else { .Triage }
                     } else {
                         let back = d.torrents[i].resume_to
                         d.torrents[i].row.status = if back == .Transfusing && r.complete() { .Donating } else { back }
@@ -719,9 +728,18 @@ pub fn preview_of(path: str) -> transfusion.model.Preview {
     if file == "broken.torrent" { return transfusion.model.Preview { path: path.clone(), error: "not bencode: junk at byte 0" } }
     let name = if file.ends_with(".torrent") { file[0..file.len() - 8].clone() } else { file.clone() }
     let size: u64 = (name.len() * 97_000_000) % 6_000_000_000 + 250_000_000
+    // A film with subtitles and a poster; anything else one file.
+    let list: Vec<transfusion.model.FileRow> = if name.contains("film") || name.contains("bunny") {
+        [
+            transfusion.model.FileRow { path: "$name/$name.mkv", size: size - 14 * MIB },
+            transfusion.model.FileRow { path: "$name/$name.en.srt", size: MIB },
+            transfusion.model.FileRow { path: "$name/extras/poster.jpg", size: 13 * MIB },
+        ]
+    } else { [transfusion.model.FileRow { path: name.clone(), size }] }
     transfusion.model.Preview {
-        path: path.clone(), name, size, files: 1,
+        path: path.clone(), name, size, files: list.len(),
         trackers: ["udp://tracker.opentrackr.org:1337/announce", "https://torrent.example.org/announce"],
+        file_list: list,
     }
 }
 

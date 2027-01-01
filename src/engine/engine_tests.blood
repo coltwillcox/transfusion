@@ -2145,3 +2145,69 @@ test "force start: a queued torrent runs and takes no place; a paused one starts
         }
     }
 }
+
+test "files left out when adding: skipped from the start, counted as shown (pads left out), as the preview lists them" {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc, std.tasks.PoolTasks } {
+        provide { std.sys.MemFs } {
+            std.sys.Fs.write("/h.torrent", hybrid_files()?)?
+            let p = transfusion.browse.preview("/h.torrent")
+            assert p.error == "" && p.file_list.len() == p.files
+            for f in p.file_list { assert !f.path.contains(".pad") }
+            let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
+            defer std.sync.Channel.release(move jobs)
+            let e = engine()
+            e.apply(.Add { source: "/h.torrent", save_path: "/new", paused: true, skip: [1, 2] }, jobs)
+            let t = e.items[0].t.clone()
+            for shown in 0..p.file_list.len() {
+                let f = real_file(t, shown) ?? 999
+                assert std.text.join(t.files[f].path, "/") == p.file_list[shown].path
+                assert (e.items[0].prios[f] == .Skip) == (shown == 1 || shown == 2)
+            }
+            // What is left out does not count toward its size.
+            assert e.snapshot().rows[0].size == p.file_list[0].size + p.file_list[3].size
+            jobs.close()
+        }
+    }
+}
+
+test "a magnet asked to wait pauses once its files are known, and starts no download" {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc, std.tasks.PoolTasks } {
+        provide { std.sys.MemFs } {
+            let all = content()
+            std.sys.Fs.write("/t.torrent", torrent_bytes(all))?
+            std.sys.Fs.create_dir("/dl")?
+            std.sys.Fs.write("/dl/movie.bin", all)?
+            let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
+            defer std.sync.Channel.release(move jobs)
+            let answers: std.sync.Channel<Answer> = std.sync.Channel.unbounded()
+            defer std.sync.Channel.release(move answers)
+            let a = engine()
+            a.listen(47719)
+            a.apply(.Add { source: "/t.torrent", save_path: "/dl", paused: false }, jobs)
+            settle(mut a, jobs, answers)
+            let hash = transfusion.meta.hex(a.items[0].t.info_hash)
+            let b = Engine.new("/home/b", [0x62u8; 20])
+            b.apply(.Add { source: "magnet:?xt=urn:btih:$hash&dn=Movie&tr=http%3A%2F%2F127.0.0.1%3A1%2Fannounce", save_path: "/dl2", paused: false, wait_meta: true }, jobs)
+            assert b.items[0].wait_meta
+            let _ = b.items[0].session.add_addrs([std.sys.SocketAddr.localhost(a.port.to_u16())])
+            let until = transfusion.net.deadline_in(15_000 * transfusion.net.MS)
+            while b.snapshot().rows[0].status == .Metadata && std.sys.Clock.now() < until {
+                a.tick(jobs, answers)
+                b.tick(jobs, answers)
+            }
+            // Its files are known, and it is on ice: nothing downloaded.
+            for _ in 0..20 { a.tick(jobs, answers); b.tick(jobs, answers) }
+            let row = b.snapshot().rows[0]
+            assert row.status == .OnIce && row.size == all.len() && row.done == 0 && !b.items[0].wait_meta
+            assert b.notice.contains("its files are known")
+            // Not asked: it goes on as before (the flag is for magnets only).
+            let c = engine()
+            c.apply(.Add { source: "/t.torrent", save_path: "/dl3", paused: false, wait_meta: true }, jobs)
+            assert !c.items[0].wait_meta
+            a.close(jobs)
+            b.close(jobs)
+            jobs.close()
+            answers.close()
+        }
+    }
+}

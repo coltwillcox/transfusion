@@ -94,6 +94,9 @@ msgstr Адреси
 msgid  All
 msgstr Всички
 
+msgid  All or none
+msgstr Всички или нищо
+
 msgid  Also delete the files
 msgstr Изтрий и файловете
 
@@ -180,6 +183,9 @@ msgstr Enter го настройва
 
 msgid  Every {count} minutes
 msgstr На всеки {count} минути
+
+msgid  Files:
+msgstr Файлове:
 
 msgid  Force start
 msgstr Принудително стартиране
@@ -983,6 +989,9 @@ msgstr Постави на пауза всички показани
 msgid  Pause the torrent
 msgstr Пауза на торента
 
+msgid  Pause when its files are known, to choose them
+msgstr Пауза, щом файловете са известни, за да ги изберете
+
 msgid  Paused
 msgstr На пауза
 
@@ -1506,6 +1515,9 @@ msgstr Четвъртък
 msgid  Tick
 msgstr Отметни
 
+msgid  Tick at least one file to download
+msgstr Отметнете поне един файл за изтегляне
+
 msgid  Tier
 msgstr Ниво
 
@@ -1726,6 +1738,9 @@ msgstr {shown} от {all}
 
 msgid  {shown} of {count} shown
 msgstr Показани {shown} от {count}
+
+msgid  {shown} of {count}, {size}
+msgstr {shown} от {count}, {size}
 
 msgid  {size} received
 msgstr получени {size}

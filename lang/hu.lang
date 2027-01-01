@@ -94,6 +94,9 @@ msgstr Címek
 msgid  All
 msgstr Mind
 
+msgid  All or none
+msgstr Mind vagy egyik sem
+
 msgid  Also delete the files
 msgstr A fájlok törlése is
 
@@ -180,6 +183,9 @@ msgstr Enter beállítja
 
 msgid  Every {count} minutes
 msgstr {count} percenként
+
+msgid  Files:
+msgstr Fájlok:
 
 msgid  Force start
 msgstr Kényszerített indítás
@@ -983,6 +989,9 @@ msgstr Minden látható szüneteltetése
 msgid  Pause the torrent
 msgstr Torrent szüneteltetése
 
+msgid  Pause when its files are known, to choose them
+msgstr Szüneteltetés, amint ismertek a fájlok, a kiválasztásukhoz
+
 msgid  Paused
 msgstr Szüneteltetve
 
@@ -1506,6 +1515,9 @@ msgstr Csütörtök
 msgid  Tick
 msgstr Bejelölés
 
+msgid  Tick at least one file to download
+msgstr Jelöljön be legalább egy letöltendő fájlt
+
 msgid  Tier
 msgstr Szint
 
@@ -1726,6 +1738,9 @@ msgstr {shown} / {all}
 
 msgid  {shown} of {count} shown
 msgstr {shown}/{count} látható
+
+msgid  {shown} of {count}, {size}
+msgstr {shown} / {count}, {size}
 
 msgid  {size} received
 msgstr {size} fogadva

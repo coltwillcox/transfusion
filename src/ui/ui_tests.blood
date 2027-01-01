@@ -2459,8 +2459,9 @@ test "Add's Save to can be browsed for; the source and the rest are kept; ^O els
     // Esc goes back to Add without a change.
     press(mut r, ["\x0f", "\x1b"])
     assert r.app.dialog == .Add && r.app.add_path == "/home/ada/Downloads/isos"
-    // On the source, ^O opens a .torrent file, as before.
-    press(mut r, ["\t", "\t"])
+    // On the source, ^O opens a .torrent file, as before (past the
+    // magnet's box to wait for its files).
+    press(mut r, ["\t", "\t", "\t"])
     assert r.app.add_field == 0
     press(mut r, ["\x0f"])
     assert r.app.dialog == .Browse && !r.app.pick_dir && r.app.pick_to == .None && r.app.browse_from_add
@@ -3271,4 +3272,59 @@ test "S starts the selected torrent by force: F in the # column, forced in Gener
     assert r.app.notice == "Back in the queue: 1 torrent"
     for _ in 0..2 { let _ = r.handle(.Tick) }
     assert !row_named(r, name).forced
+}
+
+test "the Add dialog lists a .torrent file's files to tick; a magnet gets a box to wait for its files" {
+    let r = transfusion.Runner.new()
+    r.app.open_add("/home/demo/big-film.torrent")
+    let _ = r.handle(.Tick)
+    assert r.app.add_extra() == 1 && r.app.add_skip.len() == 3
+    let s = screen(mut r, 120, 40)
+    assert s.contains("Files:") && s.contains("3 of 3") && s.contains("poster.jpg")
+    // Tab to the files; the second left out.
+    for _ in 0..4 { r.app.add_key("Tab") }
+    assert r.app.add_field == 4
+    r.app.add_key("Down")
+    r.app.add_key(" ")
+    assert r.app.add_skip == [false, true, false]
+    assert screen(mut r, 120, 40).contains("2 of 3")
+    // ^A: all, then none; with none, Enter says so and adds nothing.
+    r.app.add_key("C-A")
+    assert r.app.add_skip == [false, false, false]
+    r.app.add_key("C-A")
+    assert r.app.add_skip == [true, true, true]
+    r.app.add_key("Enter")
+    assert r.app.dialog == .Add && r.app.notice == "Tick at least one file to download" && r.app.outbox.len() == 0
+    r.app.add_key("C-A")
+    r.app.add_key(" ")
+    r.app.add_key("Enter")
+    assert r.app.dialog == .None
+    match r.app.outbox[0] {
+        .Add { skip, wait_meta, .. } => assert skip == [1] && !wait_meta,
+        _ => assert false,
+    }
+    // Applied, the demo skips it: the size is the other two.
+    let _ = r.handle(.Tick)
+    let row = row_named(r, "big-film")
+    assert row.size < 1_026_000_000 - 900 * 1_048_576
+    // A magnet: no files yet, a box to wait for them.
+    r.app.open_add("magnet:?xt=urn:btih:dd8255ecdc7ca55fb0bbf81323d87062db1f6d1c&dn=Bunny")
+    let _ = r.handle(.Tick)
+    assert r.app.add_extra() == 2 && r.app.add_files is .None
+    assert screen(mut r, 120, 40).contains("Pause when its files are known, to choose them")
+    for _ in 0..4 { r.app.add_key("Tab") }
+    r.app.add_key(" ")
+    r.app.add_key("Enter")
+    match r.app.outbox[0] {
+        .Add { skip, wait_meta, .. } => assert skip.len() == 0 && wait_meta,
+        _ => assert false,
+    }
+    // Typing another source drops the files; a plain URL has neither.
+    r.app.open_add("/home/demo/big-film.torrent")
+    let _ = r.handle(.Tick)
+    assert r.app.add_extra() == 1
+    r.app.add_key("C-U")
+    for c in ["h", "t", "t", "p", ":", "/", "/", "x"] { r.app.add_key(c) }
+    assert r.app.add_extra() == 0 && r.app.add_files is .None
+    assert r.app.add_fields() == 4
 }

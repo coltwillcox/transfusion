@@ -94,6 +94,9 @@ msgstr Naslovi
 msgid  All
 msgstr Vsi
 
+msgid  All or none
+msgstr Vse ali nič
+
 msgid  Also delete the files
 msgstr Izbriši tudi datoteke
 
@@ -180,6 +183,9 @@ msgstr Enter nastavi
 
 msgid  Every {count} minutes
 msgstr Vsakih {count} minut
+
+msgid  Files:
+msgstr Datoteke:
 
 msgid  Force start
 msgstr Prisilni zagon
@@ -985,6 +991,9 @@ msgstr Ustavi vse prikazane
 msgid  Pause the torrent
 msgstr Zaustavi torrent
 
+msgid  Pause when its files are known, to choose them
+msgstr Začasno ustavi, ko so datoteke znane, da jih izberete
+
 msgid  Paused
 msgstr Ustavljen
 
@@ -1510,6 +1519,9 @@ msgstr Četrtek
 msgid  Tick
 msgstr Označi
 
+msgid  Tick at least one file to download
+msgstr Označite vsaj eno datoteko za prenos
+
 msgid  Tier
 msgstr Raven
 
@@ -1734,6 +1746,9 @@ msgstr {shown} od {all}
 
 msgid  {shown} of {count} shown
 msgstr Prikazano {shown} od {count}
+
+msgid  {shown} of {count}, {size}
+msgstr {shown} od {count}, {size}
 
 msgid  {size} received
 msgstr prejeto {size}

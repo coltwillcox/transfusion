@@ -124,7 +124,11 @@ pub fn preview(path: str) -> transfusion.model.Preview needs { std.sys.Fs } {
     out.name = t.name.clone()
     out.size = t.size
     out.files = 0
-    for f in t.files { if !f.pad { out.files = out.files + 1 } }
+    for f in t.files {
+        if f.pad { continue }
+        out.files = out.files + 1
+        out.file_list.push(transfusion.model.FileRow { path: std.text.join(f.path, "/"), size: f.size })
+    }
     for tier in t.trackers { for u in tier { out.trackers.push(u.clone()) } }
     out.private = t.private
     out.comment = t.comment.clone()
