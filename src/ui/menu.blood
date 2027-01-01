@@ -375,6 +375,6 @@ pub fn App.open_row_menu_here(mut app: App) {
     let view = app.view()
     let at: u64 = 0
     for i in 0..view.len() { if app.selected is .Some(id) && app.snap.rows[view[i]].id == id { at = i } }
-    let y = ta.y + 1 + batatui.sub(at, app.table.offset)
+    let y = ta.y + 1 + batatui.sub(at, app.table.offset) * batatui.max(1, app.row_h)
     app.open_menu(app.row_menu_title(), app.row_menu(), ta.x + 4, std.num.min(y + 1, ta.y + ta.h))
 }

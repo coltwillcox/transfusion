@@ -418,6 +418,9 @@ pub struct App {
     pub band_spots: Vec<ToolSpot> = [],
     pub sidebar_area: batatui.Rect = batatui.Rect {},
     pub table_area: batatui.Rect = batatui.Rect {},
+    /// Lines each torrent takes in the list: two when stacked and too
+    /// narrow for the columns shown.
+    pub row_h: u64 = 1,
     pub tabs_area: batatui.Rect = batatui.Rect {},
     /// The whole details panel, border and all; empty when it is hidden.
     pub details_area: batatui.Rect = batatui.Rect {},
@@ -1026,7 +1029,7 @@ pub fn App.key(mut app: App, raw: str) -> batatui.Action {
             _ => {}
         }
     }
-    let page: i64 = batatui.max(1, batatui.sub(app.table_area.h, 2)).to_i64()
+    let page: i64 = batatui.max(1, batatui.sub(app.table_area.h, 2) / batatui.max(1, app.row_h)).to_i64()
     // Stacked, the filters drop down over the list: Enter or Esc puts them away.
     if app.tall_now && app.focus == .Sidebar && (k == "Enter" || k == "Esc") { app.focus = .List; return .Redraw }
     let list = app.focus != .Sidebar
@@ -3124,6 +3127,21 @@ pub fn App.options_mouse(mut app: App, button: u64, x: u64, y: u64) -> batatui.A
 /// The list's columns that fit in `width`, as the user ordered and chose them.
 pub fn App.list_columns(app: App, width: u64) -> Vec<u64> { fit_columns(app.col_order, app.col_hidden, width) }
 
+/// Whether the list takes two lines a torrent in `width`: stacked, when the
+/// columns shown do not all fit.
+pub fn App.two_lines(app: App, width: u64) -> bool {
+    if !app.tall_now { return false }
+    let shown: u64 = 0
+    for c in 0..COLUMNS.len() { if c == 0 || !app.col_hidden[c] { shown += 1 } }
+    app.list_columns(width).len() < shown
+}
+
+/// The place in the view of the torrent drawn at row `y` of the list
+/// (past its end when none is).
+pub fn App.list_row_at(app: App, y: u64) -> u64 {
+    batatui.sub(y, app.table_area.y + 1) / batatui.max(1, app.row_h) + app.table.offset
+}
+
 pub fn App.open_columns(mut app: App) {
     app.from_options = false
     app.col_cursor = 1
@@ -3436,7 +3454,7 @@ priv fn App.mouse_at(mut app: App, button: u64, x: u64, y: u64, released: bool) 
     // On a row: its menu. A marked row keeps the marks; another clears them.
     if button == 2 && app.table_area.contains(x, y) {
         let view = app.view()
-        let i = y - app.table_area.y - 1 + app.table.offset
+        let i = app.list_row_at(y)
         if i >= view.len() { return .Continue }
         let id = app.snap.rows[view[i]].id
         if !app.marked.contains(id) { app.marked = [] }
@@ -3471,7 +3489,7 @@ priv fn App.mouse_at(mut app: App, button: u64, x: u64, y: u64, released: bool) 
             }
         } else {
             let view = app.view()
-            let i = y - ta.y - 1 + app.table.offset
+            let i = app.list_row_at(y)
             if i < view.len() {
                 app.selected = .Some(app.snap.rows[view[i]].id)
                 app.settle()

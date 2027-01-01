@@ -386,6 +386,8 @@ pub fn App.draw_list(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
     let inner = block.inner(area)
     f.render_widget(block, area)
     app.table_area = inner
+    app.row_h = 1
+    if app.two_lines(inner.w) { app.draw_list_two(mut f, inner, view); return }
     let columns = app.list_columns(inner.w)
     let head: Vec<batatui.TableCell> = []
     let widths: Vec<batatui.Constraint> = []
@@ -416,6 +418,79 @@ pub fn App.draw_list(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
         f.render_widget(app.muted_line("No torrents here"), inner.row(2))
         f.render_widget(line_at([batatui.span("F2", bold(app.p.accent)), batatui.span(" ${app.t("or paste a magnet link to add one")}", batatui.fg(app.p.muted))], .Center), inner.row(3))
     }
+}
+
+/// The list with two lines a torrent: its name and status, then its
+/// progress and the other columns shown, in their order. The header says
+/// what it is sorted by; a click on it reverses that.
+pub fn App.draw_list_two(mut app: App, mut f: batatui.Frame, inner: batatui.Rect, view: Vec<u64>) {
+    app.row_h = 2
+    let arrow = if app.ascending { " ▲" } else { " ▼" }
+    let head = "${app.l.tc("column", COLUMNS[app.sort])}$arrow"
+    app.column_spans = [(app.sort, inner.x, inner.x + inner.w)]
+    let rows: Vec<batatui.Row> = []
+    for i in view {
+        let r = app.snap.rows[i]
+        let style = if app.marked.contains(r.id) { batatui.Style { bg: app.p.surface } } else { batatui.Style {} }
+        rows.push(batatui.Row { cells: [app.two_line_cell(r, inner.w)], style, height: 2 })
+    }
+    let table = batatui.Table {
+        rows, header: .Some(batatui.Row { cells: [text_cell(head, false)], style: bold(app.p.emphasis) }), widths: [.Fill(1)],
+        row_highlight: batatui.Style { bg: if app.focus == .List { app.p.selection } else { app.p.surface }, add: batatui.BOLD },
+        spacing: .Never,
+    }
+    app.table.selected = app.selected_pos(view)
+    f.render_stateful_widget(table, inner, mut app.table)
+    if view.len() == 0 && inner.h > 4 {
+        f.render_widget(app.muted_line("No torrents here"), inner.row(2))
+        f.render_widget(line_at([batatui.span("F2", bold(app.p.accent)), batatui.span(" ${app.t("or paste a magnet link to add one")}", batatui.fg(app.p.muted))], .Center), inner.row(3))
+    }
+}
+
+/// The columns on a torrent's second line, most wanted first.
+pub const TWO_LINE_ORDER: [u64; 9] = [2, 6, 7, 8, 1, 9, 4, 5, 10]
+
+/// One torrent in two lines, `w` cells wide.
+pub fn App.two_line_cell(app: App, r: transfusion.model.Row, w: u64) -> batatui.TableCell {
+    let lit = app.focus == .List && app.selected is .Some(id) && id == r.id
+    let color = status_color(app.p, r.status)
+    let status = app.t(r.status.label())
+    let mark = if app.marked.contains(r.id) { "● " } else { "" }
+    let room = batatui.sub(w, batatui.width(mark) + batatui.width(status) + 1)
+    let name = fit(r.name, room)
+    let gap = batatui.sub(w, batatui.width(mark) + batatui.width(name) + batatui.width(status))
+    let first: Vec<batatui.Span> = [
+        batatui.span(mark, bold(app.ink(lit, app.p.accent))),
+        batatui.span(name, batatui.fg(app.ink(lit, app.p.text))),
+        batatui.plain(batatui.repeat(" ", gap)),
+        batatui.span(status, batatui.fg(app.ink(lit, color))),
+    ]
+    let second: Vec<batatui.Span> = []
+    let used: u64 = 0
+    let muted = batatui.fg(app.ink(lit, app.p.muted))
+    // Most wanted first; what does not fit is left out.
+    for c in TWO_LINE_ORDER {
+        if app.col_hidden[c] { continue }
+        let part: Vec<batatui.Span> = match c {
+            2 => if !lit { app.progress(r.permille(), COLUMN_WIDTHS[2], color) } else if app.blood_bags { app.bag_lit(r.permille(), COLUMN_WIDTHS[2]) } else { app.bar_on(r.permille(), COLUMN_WIDTHS[2], app.p.selected_text, app.p.bg) },
+            1 => if r.size == 0 { [] } else { [batatui.span(bytes(r.size), batatui.fg(app.ink(lit, app.p.text)))] },
+            6 => if r.down_rate == 0 { [] } else { [batatui.span("↓ ${speed(r.down_rate)}", batatui.fg(app.ink(lit, app.p.info)))] },
+            7 => if r.up_rate == 0 { [] } else { [batatui.span("↑ ${speed(r.up_rate)}", batatui.fg(app.ink(lit, app.p.highlight)))] },
+            8 => if !r.status.wants_data() || eta(r.eta) == "" { [] } else { [batatui.span("${app.l.tc("column", COLUMNS[8])} ", muted), batatui.span(eta(r.eta), batatui.fg(app.ink(lit, app.p.text)))] },
+            9 => [batatui.span("${app.l.tc("column", COLUMNS[9])} ", muted), batatui.span(ratio(r.up_all, r.ratio_base), batatui.fg(app.ink(lit, app.p.text)))],
+            4 => [batatui.span("${app.l.tc("column", COLUMNS[4])} ", muted), batatui.span("${r.seeds}", batatui.fg(app.ink(lit, app.p.text)))],
+            5 => [batatui.span("${app.l.tc("column", COLUMNS[5])} ", muted), batatui.span("${r.peers}", batatui.fg(app.ink(lit, app.p.text)))],
+            _ => [batatui.span("# ", muted), batatui.span(if r.forced { "F" } else { match r.queue { .Some(n) => "$n", .None => "*" } }, batatui.fg(app.ink(lit, app.p.text)))],
+        }
+        if part.len() == 0 { continue }
+        let pw: u64 = if second.len() > 0 { 2 } else { 0 }
+        for s in part { pw = pw + batatui.width(s.content) }
+        if used + pw > w { continue }
+        if second.len() > 0 { second.push(batatui.plain("  ")) }
+        for s in part { second.push(s.clone()) }
+        used = used + pw
+    }
+    batatui.TableCell { content: batatui.Text { lines: [batatui.Line { spans: first }, batatui.Line { spans: second }] } }
 }
 
 pub fn App.field(app: App, name: str, value: str) -> batatui.Line {

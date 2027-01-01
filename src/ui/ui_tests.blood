@@ -3588,3 +3588,28 @@ test "stacked, the filters are a band: a status chip chooses, the rest drop down
     let _ = screen(mut r, 60, 50)
     assert r.app.focus == .Sidebar && r.app.sidebar_area.w > 0
 }
+
+test "stacked and narrow, a torrent takes two lines: a click on either picks it, the header reverses the sort" {
+    let r = transfusion.Runner.new()
+    for _ in 0..3 { let _ = r.handle(.Tick) }
+    let s = screen(mut r, 60, 50)
+    assert r.app.row_h == 2
+    let view = r.app.view()
+    let third = r.app.snap.rows[view[2]].clone()
+    // Its name and status, then its progress and the rest.
+    assert s.contains(third.name) && s.contains("%  ")
+    let ta = r.app.table_area
+    let _ = r.handle(.Mouse { button: 0, x: ta.x + 2, y: ta.y + 1 + 2 * 2 + 1, released: false })
+    assert r.app.selected is .Some(id) && id == third.id
+    let _ = r.handle(.Mouse { button: 0, x: ta.x + 2, y: ta.y + 1 + 2 * 2, released: false })
+    assert r.app.selected is .Some(id) && id == third.id
+    let up = r.app.ascending
+    let _ = r.handle(.Mouse { button: 0, x: ta.x + 30, y: ta.y, released: false })
+    assert r.app.ascending != up
+    // Wide, or the columns shown all fitting: one line.
+    let _ = screen(mut r, 160, 40)
+    assert r.app.row_h == 1
+    for c in 1..COLUMNS.len() { if c != 2 && c != 3 { r.app.col_hidden[c] = true } }
+    let _ = screen(mut r, 60, 50)
+    assert r.app.row_h == 1
+}
