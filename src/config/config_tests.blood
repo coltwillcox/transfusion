@@ -283,3 +283,17 @@ test "the status bar's items round-trip" {
     assert decode(encode(Settings { status_bar: ["dht", "up"] })).settings.status_bar == ["dht", "up"]
     assert decode(encode(Settings { status_bar: [] })).settings.status_bar.len() == 0
 }
+
+test "seed_ratio written as a number, not a string: 2 and 1.5 as \"2\" and \"1.5\"; 0 is none" {
+    let a = decode("[queue]\nseed_ratio = 2\n")
+    assert a.problems.len() == 0 && a.settings.seed_ratio == 2000
+    let b = decode("[queue]\nseed_ratio = 1.5\n")
+    assert b.problems.len() == 0 && b.settings.seed_ratio == 1500
+    let c = decode("[queue]\nseed_ratio = 0.333\n")
+    assert c.problems.len() == 0 && c.settings.seed_ratio == 333
+    let z = decode("[queue]\nseed_ratio = 0\n")
+    assert z.problems.len() == 0 && z.settings.seed_ratio == 0
+    assert decode("[queue]\nseed_ratio = -1\n").problems.len() == 1
+    assert decode("[queue]\nseed_ratio = 1001\n").problems.len() == 1
+    assert decode("[queue]\nseed_ratio = 2.5e9\n").problems.len() == 1
+}

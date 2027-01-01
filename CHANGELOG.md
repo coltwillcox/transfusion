@@ -9,6 +9,7 @@ All notable changes to Transfusion will be documented in this file.
 ## [Unreleased]
 
 ### 🐛 Fixed
+- 🔢 **`seed_ratio` written as a number** - `seed_ratio = 2` or `1.5` in config.toml, without quotes, was an error, and settings were not saved until it was fixed
 - 📡 **A tracker edited to another one's address** - the other one was dropped without being told the torrent had stopped
 - 🔠 **Renaming a file by its case only** - on macOS and Windows, which ignore case, "Movie.mkv" to "movie.mkv" was refused as a file there already
 - 📏 **The Add dialog's files on a short terminal** - with room for fewer than eight, the cursor could move past the last one shown

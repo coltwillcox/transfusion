@@ -177,6 +177,9 @@ pub fn decode(text: str) -> Loaded {
                         .None => out.problems.push("queue.seed_ratio must be a ratio such as \"2\" or \"1.5\", or \"\""),
                     }
                 },
+                // Written as a number, as TOML allows: 2 or 1.5 (0 for none).
+                .Some(.Int { v }) => if v >= 0 && v <= 1000 { out.settings.seed_ratio = v.to_u64() * 1000 } else { out.problems.push("queue.seed_ratio must be 0 to 1000") },
+                .Some(.Float { v }) => if std.f64.is_finite(v) && v >= 0.0 && v <= 1000.0 { out.settings.seed_ratio = std.f64.round(v * 1000.0).to_u64() } else { out.problems.push("queue.seed_ratio must be 0 to 1000") },
                 .Some(_) => out.problems.push("queue.seed_ratio must be a ratio such as \"2\" or \"1.5\", or \"\""),
                 .None => {},
             }
