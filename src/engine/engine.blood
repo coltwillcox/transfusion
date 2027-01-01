@@ -588,6 +588,8 @@ pub struct Kept {
     pub name_as: str = "",
     pub renames: Vec<(u64, str)> = [],
     pub forced: bool = false,
+    /// A magnet that pauses once its files are known.
+    pub wait_meta: bool = false,
 }
 
 pub struct Engine {
@@ -1164,6 +1166,7 @@ pub fn session_text(kept: [Kept]) -> str {
         }
         if k.name_as != "" { opts.push(" nm:${word_of(k.name_as)}") }
         if k.forced { opts.push(" forced") }
+        if k.wait_meta { opts.push(" wait") }
         if k.renames.len() > 0 {
             let words: Vec<str> = []
             for (f, name) in k.renames { words.push(word_of("$f $name")) }
@@ -1215,6 +1218,7 @@ pub fn session_of(text: str) -> Vec<Kept> {
                 if word.starts_with("tl") { k.own_minutes = std.text.parse_u64(word[2..word.len()].clone()) ?? 0 }
                 if word == "sw" { k.seed_waived = true }
                 if word == "forced" { k.forced = true }
+                if word == "wait" { k.wait_meta = true }
                 if word.starts_with("nm:") { k.name_as = transfusion.meta.percent_decoded(word[3..word.len()].clone()) }
                 if word.starts_with("fn:") {
                     for w in std.text.split(word[3..word.len()].clone(), ",") {
@@ -1328,6 +1332,7 @@ pub fn Engine.open_store(mut e: Engine, store: str) needs { std.sys.Fs, std.sys.
             e.items[n - 1].seed_waived = k.seed_waived
             e.items[n - 1].name_as = k.name_as.clone()
             e.items[n - 1].forced = k.forced
+            e.items[n - 1].wait_meta = k.wait_meta && e.items[n - 1].magnet != ""
             if k.renames.len() > 0 && e.items[n - 1].t.files.len() > 0 {
                 for (f, name) in k.renames { e.name_file(n - 1, f, name) }
                 // Checked by the names they have now.
@@ -1371,7 +1376,7 @@ pub fn Engine.save(mut e: Engine) needs { std.sys.Fs } {
             up_past: it.up_past + it.uploaded_earlier + it.session.uploaded, down_past: it.down_past + it.received_earlier + it.session.received,
             seed_secs: it.seed_ns / 1_000_000_000, own_ratio: it.own_ratio, own_minutes: it.own_minutes, seed_waived: it.seed_waived,
             trackers: if it.trackers_edited { kept_trackers(it) } else { [] },
-            name_as: it.name_as.clone(), renames: it.renames.clone(), forced: it.forced,
+            name_as: it.name_as.clone(), renames: it.renames.clone(), forced: it.forced, wait_meta: it.wait_meta,
         })
     }
     let file = transfusion.meta.join_kept(e.store, "session.txt")

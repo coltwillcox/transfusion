@@ -2218,3 +2218,22 @@ test "a magnet asked to wait pauses once its files are known, and starts no down
         }
     }
 }
+
+test "a magnet asked to wait for its files still waits after a restart" {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc, std.tasks.PoolTasks } {
+        provide { std.sys.MemFs } {
+            let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
+            defer std.sync.Channel.release(move jobs)
+            let e = engine()
+            e.open_store("/store")
+            e.apply(.Add { source: "magnet:?xt=urn:btih:dd8255ecdc7ca55fb0bbf81323d87062db1f6d1c&dn=Bunny&tr=http%3A%2F%2F127.0.0.1%3A1%2Fannounce", save_path: "/dl", paused: false, wait_meta: true }, jobs)
+            e.apply(.Add { source: "magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567&dn=Other&tr=http%3A%2F%2F127.0.0.1%3A1%2Fannounce", save_path: "/dl", paused: false }, jobs)
+            e.save()
+            let next = engine()
+            next.open_store("/store")
+            assert next.items.len() == 2
+            for it in next.items { assert it.wait_meta == (it.magnet.contains("Bunny")) }
+            jobs.close()
+        }
+    }
+}
