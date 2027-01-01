@@ -2249,3 +2249,29 @@ test "same_file: one file by the same name is itself; two files, or a missing on
         }
     }
 }
+
+test "a tracker edited to another one's address: both, told it started, are told it stopped; one is left" {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc, std.tasks.PoolTasks } {
+        provide { std.sys.MemFs } {
+            std.sys.Fs.write("/t.torrent", torrent_bytes(content()))?
+            let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
+            defer std.sync.Channel.release(move jobs)
+            let e = engine()
+            e.apply(.Add { source: "/t.torrent", save_path: "/dl", paused: true }, jobs)
+            let id = e.items[0].id
+            e.apply(.AddTrackers { ids: [id], urls: ["http://a.example/announce", "http://b.example/announce"] }, jobs)
+            for j in 0..e.items[0].trackers.len() { e.items[0].trackers[j].started = true }
+            let before = e.items[0].trackers.len()
+            let old: Vec<Job> = []
+            let _ = jobs.drain(mut old)
+            e.apply(.EditTracker { id, url: "http://a.example/announce", to: "http://b.example/announce" }, jobs)
+            assert e.items[0].trackers.len() == before - 1
+            let got: Vec<Job> = []
+            let _ = jobs.drain(mut got)
+            let stopped: Vec<str> = []
+            for j in got { if j.req.event is .Stopped { stopped.push(j.url.clone()) } }
+            assert stopped.contains("http://a.example/announce") && stopped.contains("http://b.example/announce")
+            jobs.close()
+        }
+    }
+}

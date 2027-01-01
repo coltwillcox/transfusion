@@ -1929,8 +1929,9 @@ priv fn Engine.edit_tracker(mut e: Engine, k: u64, url: str, to: str, jobs: std.
     for j in 0..e.items[k].trackers.len() {
         let tr = e.items[k].trackers[j]
         if tr.url != url {
-            // The new address is one it has already: the old one only goes.
-            if tr.url != t { kept.push(tr.clone()) }
+            // The new address is one it has already: that one goes, told
+            // it stopped if it was told it started, and takes this place.
+            if tr.url != t { kept.push(tr.clone()) } else if tr.started { e.announce(k, j, .Stopped, jobs) }
             continue
         }
         found = true
