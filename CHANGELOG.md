@@ -8,10 +8,14 @@ All notable changes to Transfusion will be documented in this file.
 
 ## [Unreleased]
 
+## [0.20.0] - 2027-01-01
+
 ### ✨ Added
 - 📱 **Layout for upright screens** - F11's Layout row stacks the filters, the list and the details on a screen taller than wide (Automatic, the default), or always, or never (`layout` under `[ui]`). Stacked, the filters are a band over the list: a click on a status chooses it, and Tab or a click under the statuses drops all the filters down over the list (Enter or Esc puts them away). When the columns shown do not fit, each torrent takes two lines: its name and status, then its progress, speeds, ETA and the rest that fit. The details take two fifths of the height; General puts its two halves in one column, and the tabs are cut short when their names do not all fit. The status bar takes a second row for the speeds when they and the key hints do not fit in one
-- 📊 **Status bar short of room** - what does not fit on its right side is left out, the DHT first, then the port and the upload, instead of all of it
 - 📐 **Dialogs on narrow screens** - a dialog's keys that do not fit go on a second line, F11 puts its sections in a strip over the rows, and the RSS dialogs put their two lists one over the other
+
+### 🛠️ Changed
+- 📊 **Status bar short of room** - what does not fit on its right side is left out, the DHT first, then the port and the upload, instead of all of it
 
 ## [0.19.2] - 2027-01-01
 
@@ -342,7 +346,8 @@ Released again, with no changes to the program.
 - 📄 **`transfusion info`** describes a .torrent file, and **`transfusion check`** hashes its data on every core and says what is there
 - 📦 **Release binaries** for Linux, macOS and Windows, built when a tag is pushed
 
-[Unreleased]: https://github.com/coltwillcox/transfusion/compare/v0.19.2...HEAD
+[Unreleased]: https://github.com/coltwillcox/transfusion/compare/v0.20.0...HEAD
+[0.20.0]: https://github.com/coltwillcox/transfusion/compare/v0.19.2...v0.20.0
 [0.19.2]: https://github.com/coltwillcox/transfusion/compare/v0.19.1...v0.19.2
 [0.19.1]: https://github.com/coltwillcox/transfusion/compare/v0.19.0...v0.19.1
 [0.19.0]: https://github.com/coltwillcox/transfusion/compare/v0.18.0...v0.19.0
