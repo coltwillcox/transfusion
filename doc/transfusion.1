@@ -566,6 +566,13 @@ again. An interface made again under the same name (a VPN reconnecting)
 is noticed by its new number or address, and gone through the same way.
 On Windows the choice is an address, so a VPN that hands out a new one on
 each connection has to be chosen again.
+The port is then mapped by the interface's own gateway: one the routing
+table has through it, else x.y.z.1 of its address (10.2.0.1 for Proton
+VPN, whose port forwarding speaks NAT\-PMP). A VPN's gateway picks the
+outside port itself and forwards it to the same port here, so Transfusion
+moves its listening port and the DHT's there and tells the trackers; the
+mapping is asked for again at half the time it is granted for (a minute,
+for Proton VPN), and the status bar shows the outside address and port.
 .PP
 The phone link (Alt+Shift+Q) listens, only while its dialog is open, on
 the computer's address on the local network and a port the system picks,

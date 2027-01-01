@@ -112,3 +112,53 @@ test "bound to loopback, a seed is reached there; bound to an interface not ther
         }
     }
 }
+
+test "bound to a VPN, the port its gateway gives is moved to, and asked again at half the lease" {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc, std.tasks.PoolTasks } {
+        provide { std.sys.MemFs } {
+            let all = content()
+            std.sys.Fs.write("/t.torrent", torrent_bytes(all))?
+            std.sys.Fs.create_dir("/dl")?
+            let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
+            defer std.sync.Channel.release(move jobs)
+            let answers: std.sync.Channel<Answer> = std.sync.Channel.unbounded()
+            defer std.sync.Channel.release(move answers)
+            let e = engine()
+            e.listen(48233)
+            e.start_dht([1u8, 2, 3])
+            let first = e.port
+            e.apply(.Add { source: "/t.torrent", save_path: "/dl", paused: false }, jobs)
+            settle(mut e, jobs, answers)
+            // Not bound: the router's answer is only when to ask again.
+            e.mapped(48263, 3600, 1000)
+            assert e.port == first && e.portmap_next == 1000 + PORTMAP_NS
+            e.apply(.SetInterface("tun9"), jobs)
+            e.iface_seen([tun("tun9", 2, 7, true)])
+            assert !e.dark && e.iface_v4 == [std.sys.Ipv4Addr.from_octets([10u8, 9, 0, 2])]
+            // The mapping job names the interface and its addresses.
+            e.map_port = true
+            e.portmap_next = 0
+            while jobs.len() > 0 { let _ = jobs.try_recv() }
+            e.tick(jobs, answers)
+            let asked = false
+            while jobs.len() > 0 {
+                match jobs.try_recv() { .Ok(j) => if j.url == PORTMAP { asked = j.iface == "tun9" && j.iface_v4.len() == 1 }, .Err(_) => {} }
+            }
+            assert asked
+            for j in 0..e.items[0].trackers.len() { e.items[0].trackers[j].started = true; e.items[0].trackers[j].next_ns = 99 }
+            // Its own port: moved there, DHT too, mapped again, trackers told.
+            e.mapped(48263, 60, 1000)
+            assert e.port == 48263 && e.listener >= 0 && e.dht_on() && e.dht.port == 48263 && e.portmap_next == 0
+            assert e.items[0].trackers[0].next_ns == 0
+            // The same port again: kept, asked again in half a minute.
+            e.mapped(48263, 60, 1000)
+            assert e.port == 48263 && e.portmap_next == 1000 + 30_000_000_000
+            // A lease of a few seconds is still asked no more than every 20.
+            e.mapped(0, 4, 1000)
+            assert e.portmap_next == 1000 + 20_000_000_000
+            e.close(jobs)
+            jobs.close()
+            answers.close()
+        }
+    }
+}

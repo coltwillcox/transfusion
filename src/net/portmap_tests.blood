@@ -13,6 +13,18 @@ test "the gateway from the routing table, and guesses from local addresses" {
     assert private_ip(ip4(172, 20, 0, 1)) && !private_ip(ip4(172, 40, 0, 1))
 }
 
+test "the gateways on a network interface: its routes, then x.y.z.1 of its addresses" {
+    let routes = "Iface\tDestination\tGateway \tFlags\neno1\t00000000\t0100A8C0\t0003\nwg0\t00000000\t0105050A\t0003\n"
+    assert gateways_on(routes, "wg0", [ip4(10, 5, 5, 9)]) == [ip4(10, 5, 5, 1)]
+    // A VPN routed by policy, not in the main table (Proton VPN's).
+    assert gateways_on(routes, "proton0", [ip4(10, 2, 0, 2)]) == [ip4(10, 2, 0, 1)]
+    assert gateways_on("", "lo", []) == []
+    assert natpmp_granted([0u8, 130, 0, 0, 0, 0, 0, 1, 0x1a, 0xe1, 0xc8, 0x22, 0, 0, 0, 60]) == (51234, 60)
+    assert natpmp_granted([0u8, 130]) == (0, 0)
+    assert Mapped { how: "NAT-PMP", external_ip: "203.0.113.7", port: 51234 }.note(6881) == "Port 6881: mapped by NAT-PMP, outside 203.0.113.7:51234"
+    assert Mapped { how: "NAT-PMP", external_ip: "203.0.113.7", port: 6881 }.note(6881) == "Port 6881: mapped by NAT-PMP, outside 203.0.113.7"
+}
+
 test "NAT-PMP packets and answers" {
     assert natpmp_packet(0, 0, 0) == [0u8, 0]
     assert natpmp_packet(2, 6881, 3600) == [0u8, 2, 0, 0, 0x1a, 0xe1, 0x1a, 0xe1, 0, 0, 0x0e, 0x10]
@@ -39,7 +51,11 @@ test "UPnP: the search, the location, the WAN service and its URL" {
 }
 
 /// A NAT-PMP gateway on `fd`: answers the address question and maps.
-priv fn fake_natpmp(fd: std.os.Fd, answers: u64) -> u64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } {
+priv fn fake_natpmp(fd: std.os.Fd, answers: u64) -> u64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } { fake_natpmp_giving(fd, answers, 0) }
+
+/// The same, mapping to outside port `given` for 60 seconds, as a VPN's
+/// gateway does (0: the port asked, for an hour).
+priv fn fake_natpmp_giving(fd: std.os.Fd, answers: u64, given: u64) -> u64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } {
     let done: u64 = 0
     let until = deadline_in(5_000 * MS)
     while done < answers && std.sys.Clock.now() < until {
@@ -47,7 +63,9 @@ priv fn fake_natpmp(fd: std.os.Fd, answers: u64) -> u64 needs { std.sys.Net, std
         let r: Result<std.sys.DatagramInfo, std.sys.IoError> = try { .Ok(std.sys.Net.recv_from(fd, mut buf, 64)?) } catch { e => .Err(e) }
         let info = match r { .Ok(i) => i, .Err(_) => { let _ = raw_wait([], 10_000_000) ?? []; continue } }
         let q = buf.view_of()
-        let reply: Vec<u8> = if q[1] == 0u8 { [0u8, 128, 0, 0, 0, 0, 0, 1, 203, 0, 113, 7] } else { [0u8, q[1] + 128u8, 0, 0, 0, 0, 0, 1, q[4], q[5], q[6], q[7], 0, 0, 0x0e, 0x10] }
+        let reply: Vec<u8> = if q[1] == 0u8 { [0u8, 128, 0, 0, 0, 0, 0, 1, 203, 0, 113, 7] }
+            else if given != 0 { [0u8, q[1] + 128u8, 0, 0, 0, 0, 0, 1, q[4], q[5], ((given >> 8) & 0xff).to_u8(), (given & 0xff).to_u8(), 0, 0, 0, 60] }
+            else { [0u8, q[1] + 128u8, 0, 0, 0, 0, 0, 1, q[4], q[5], q[6], q[7], 0, 0, 0x0e, 0x10] }
         let _ = std.sys.Net.send_to(fd, info.addr, reply) ?? 0
         done = done + 1
     }
@@ -83,7 +101,7 @@ test "a NAT-PMP gateway maps TCP and UDP and tells the outside address" {
             (m, std.tasks.Task.join_ok(move t))
         }
         assert served == 3
-        assert m.how == "NAT-PMP" && m.external_ip == "203.0.113.7" && m.error == ""
+        assert m.how == "NAT-PMP" && m.external_ip == "203.0.113.7" && m.error == "" && m.port == 6881 && m.lease == 3600
         // Nobody there.
         let none = natpmp_map(std.sys.SocketAddr.localhost(1), 6881)
         assert none.how == "" && none.error == "no NAT-PMP gateway answered"
@@ -159,5 +177,20 @@ test "a UPnP router is found, described, and asked for both mappings" {
         assert m.error == ""
         assert m.how == "UPnP" && m.external_ip == "198.51.100.4"
         assert seen == ["AddPortMapping TCP 127.0.0.1", "AddPortMapping UDP 127.0.0.1", "GetExternalIPAddress"]
+    }
+}
+
+test "a VPN's NAT-PMP gateway gives a port of its own, for a minute" {
+    provide { std.sys.Host, std.tasks.PoolTasks } {
+        let gw = udp_on_localhost()?
+        defer std.sys.Net.close_quiet(move gw)
+        let port = std.sys.Net.local_port(gw)?
+        let (m, served) = scope {
+            let t = fork { fake_natpmp_giving(gw, 3, 51234) }
+            let m = natpmp_map(std.sys.SocketAddr.localhost(port), 6881)
+            (m, std.tasks.Task.join_ok(move t))
+        }
+        assert served == 3
+        assert m.how == "NAT-PMP" && m.port == 51234 && m.lease == 60
     }
 }

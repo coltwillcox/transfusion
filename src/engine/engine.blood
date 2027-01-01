@@ -63,6 +63,10 @@ pub struct Job {
     pub feed: bool = false,
     /// A .torrent file to fetch from `url`.
     pub fetch: bool = false,
+    /// For `PORTMAP`: the network interface connections go by, and its
+    /// addresses, so its gateway is the one asked.
+    pub iface: str = "",
+    pub iface_v4: Vec<std.sys.Ipv4Addr> = [],
     /// A web seed's piece: `url` is the seed's, `spans` what to fetch.
     pub seed: bool = false,
     pub piece: u64 = 0,
@@ -83,6 +87,10 @@ pub struct Answer {
     pub scrape: bool = false,
     /// The answer to a `v2` announce.
     pub v2: bool = false,
+    /// For `PORTMAP`: the outside port the gateway gave, and for how long
+    /// (seconds); 0 when it did not say.
+    pub mapped: u64 = 0,
+    pub lease: u64 = 0,
     pub counts: transfusion.tracker.Scrape = transfusion.tracker.Scrape {},
     /// An RSS feed's read: the feed, unless `error` says why not.
     pub feed: bool = false,
@@ -154,8 +162,8 @@ pub fn worker(jobs: std.sync.Channel<Job>, answers: std.sync.Channel<Answer>)
             // is guessed from our own addresses.
             let routes: Option<str> = try { .Some(std.sys.Fs.read_text("/proc/net/route")?) } catch { std.sys.IoError { .. } => .None, std.Malformed { .. } => .None }
             let port = job.req.port.to_u64()
-            let m = transfusion.net.map_port(port, routes ?? "")
-            let _ = answers.send(Answer { torrent: 0, url: PORTMAP, event, resp: transfusion.tracker.Response { warning: m.note(port) }, error: m.error })
+            let m = transfusion.net.map_port(port, routes ?? "", job.iface, job.iface_v4)
+            let _ = answers.send(Answer { torrent: 0, url: PORTMAP, event, resp: transfusion.tracker.Response { warning: m.note(port) }, error: m.error.clone(), mapped: m.port, lease: m.lease })
             continue
         }
         if job.url == BOOTSTRAP {
@@ -579,6 +587,8 @@ pub struct Engine {
     /// while it cannot carry traffic: everything closed, nothing sent.
     pub iface: str = "",
     pub iface_sig: str = "",
+    /// Its IPv4 addresses, where its gateway is looked for.
+    pub iface_v4: Vec<std.sys.Ipv4Addr> = [],
     pub iface_next: u64 = 0,
     pub dark: bool = false,
     /// What to open again after dark: the first port to listen on, and the
@@ -1685,6 +1695,7 @@ priv fn Engine.take_answers(mut e: Engine, answers: std.sync.Channel<Answer>, jo
         if a.torrent == 0 && a.url == PORTMAP {
             e.port_mapped = .Some(a.error == "")
             e.port_note = a.resp.warning.clone()
+            e.mapped(a.mapped, a.lease, now)
             continue
         }
         if a.torrent == 0 && a.url == BOOTSTRAP {
@@ -1983,7 +1994,7 @@ pub fn Engine.tick(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync
     }
     if e.map_port && e.listener >= 0 && std.sys.Clock.now() >= e.portmap_next {
         e.portmap_next = std.sys.Clock.now() + PORTMAP_NS
-        let _ = jobs.send(Job { torrent: 0, url: PORTMAP, req: transfusion.tracker.Request { info_hash: [0u8; 20], peer_id: e.peer_id, port: e.port.to_u16(), left: 0 } })
+        let _ = jobs.send(Job { torrent: 0, url: PORTMAP, req: transfusion.tracker.Request { info_hash: [0u8; 20], peer_id: e.peer_id, port: e.port.to_u16(), left: 0 }, iface: e.iface.clone(), iface_v4: e.iface_v4.clone() })
     }
     if std.text.trim(e.automation.watch) != "" && std.sys.Clock.now() >= e.watch_next {
         e.look_in_watch()
@@ -2196,6 +2207,8 @@ pub fn Engine.iface_seen(mut e: Engine, list: [transfusion.net.Iface]) needs { s
     if !e.dark && sig == e.iface_sig { return }
     if !e.dark { e.go_dark() }
     e.iface_sig = sig
+    e.iface_v4 = []
+    for i in list { if i.name == e.iface || i.v4.contains(std.sys.Ipv4Addr.parse(e.iface) ?? std.sys.Ipv4Addr.from_octets([0u8, 0, 0, 0])) { e.iface_v4 = i.v4.clone() } }
     e.dark = false
     e.listen(if e.port != 0 { e.port } else { e.listen_from })
     if e.dht_wanted {
@@ -2204,6 +2217,32 @@ pub fn Engine.iface_seen(mut e: Engine, list: [transfusion.net.Iface]) needs { s
     }
     if e.lsd_port != 0 { e.start_lsd(e.lsd_port, e.opened_with.clone()) }
     e.portmap_next = 0
+}
+
+/// The port mapped `lease` seconds (0: not said) to outside port `port`
+/// (0: not said). Asked again at half the lease, a VPN's minute included.
+/// Bound to a network interface, whose gateway (a VPN's) forwards the port
+/// it chose to the same one here, we move there and tell the trackers.
+pub fn Engine.mapped(mut e: Engine, port: u64, lease: u64, now: u64) needs { std.sys.Net } {
+    if lease > 0 { e.portmap_next = now + std.num.min(PORTMAP_NS, std.num.max(lease / 2, 20) * 1_000_000_000) }
+    if e.iface == "" || port == 0 || port == e.port || e.listener < 0 { return }
+    if e.listener >= 0 { transfusion.net.raw_close(e.listener) }
+    if e.listener6 >= 0 { transfusion.net.raw_close(e.listener6) }
+    e.listener = -1
+    e.listener6 = -1
+    let was = e.port
+    e.listen(port)
+    if e.listener < 0 { e.listen(was) }
+    if e.dht_on() {
+        e.dht.close()
+        e.utp = transfusion.net.UtpHub {}
+        if !e.dht.open(e.port) { let _ = e.dht.open(0) }
+    }
+    // Mapped again for the port we are on; the trackers told it.
+    e.portmap_next = 0
+    for k in 0..e.items.len() {
+        for j in 0..e.items[k].trackers.len() { if e.items[k].trackers[j].started { e.items[k].trackers[j].next_ns = 0 } }
+    }
 }
 
 /// Write down what is worth starting from next time (the DHT's nodes).

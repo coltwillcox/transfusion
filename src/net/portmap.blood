@@ -21,6 +21,10 @@ pub struct Mapped {
     pub how: str = "",
     pub external_ip: str = "",
     pub error: str = "",
+    /// NAT-PMP: the outside port the gateway gave (a VPN's is its own
+    /// choice, forwarded to the same port here) and for how many seconds.
+    pub port: u64 = 0,
+    pub lease: u64 = 0,
 }
 
 // ---------------------------------------------------------------- where
@@ -71,6 +75,24 @@ pub fn gateways(routes: str, locals: [std.sys.Ipv4Addr]) -> Vec<std.sys.Ipv4Addr
     if gateway_of_routes(routes) is .Some(g) { out.push(g) }
     for l in locals {
         if !private_ip(l) { continue }
+        let o = l.octets()
+        let g = std.sys.Ipv4Addr.from_octets([o[0], o[1], o[2], 1u8])
+        if g != l && !out.contains(g) { out.push(g) }
+    }
+    out
+}
+
+/// Gateways on network interface `iface`, whose addresses are `addrs`:
+/// the routing table's through it, then x.y.z.1 of each address (a VPN's
+/// gateway, such as 10.2.0.1, is there).
+pub fn gateways_on(routes: str, iface: str, addrs: [std.sys.Ipv4Addr]) -> Vec<std.sys.Ipv4Addr> {
+    let out: Vec<std.sys.Ipv4Addr> = []
+    let mine = ""
+    for line in std.text.split(routes, "\n") {
+        if std.text.starts_with(line, "$iface\t") || std.text.starts_with(line, "$iface ") { mine.push("$line\n") }
+    }
+    if gateway_of_routes(mine) is .Some(g) { out.push(g) }
+    for l in addrs {
         let o = l.octets()
         let g = std.sys.Ipv4Addr.from_octets([o[0], o[1], o[2], 1u8])
         if g != l && !out.contains(g) { out.push(g) }
@@ -152,6 +174,12 @@ pub fn natpmp_reply(op: u64, b: [u8]) -> Result<str, str> {
     .Ok("${b[10].to_u64() * 256 + b[11].to_u64()}")
 }
 
+/// A NAT-PMP mapping's answer: the outside port and the seconds granted.
+pub fn natpmp_granted(b: [u8]) -> (u64, u64) {
+    if b.len() < 16 { return (0, 0) }
+    (b[10].to_u64() * 256 + b[11].to_u64(), ((b[12].to_u64() * 256 + b[13].to_u64()) * 256 + b[14].to_u64()) * 256 + b[15].to_u64())
+}
+
 priv fn first_reply(got: [(std.sys.SocketAddr, Vec<u8>)]) -> Option<Vec<u8>> {
     if got.len() == 0 { return .None }
     let (_, b) = got[0]
@@ -164,13 +192,23 @@ pub fn natpmp_map(gw: std.sys.SocketAddr, port: u64) -> Mapped needs { std.sys.N
         .Some(b) => match natpmp_reply(0, b) { .Ok(t) => t, .Err(e) => return Mapped { error: e } },
         .None => return Mapped { error: "no NAT-PMP gateway answered" },
     }
+    let out: u64 = 0
+    let lease: u64 = 0
     for op in [2u64, 1u64] {
         match first_reply(udp_ask(gw, natpmp_packet(op, port, LEASE_SECS), [250, 500, 1000], true)) {
-            .Some(b) => if natpmp_reply(op, b) is .Err(e) { return Mapped { error: e } },
+            .Some(b) => {
+                if natpmp_reply(op, b) is .Err(e) { return Mapped { error: e } }
+                // TCP's outside port is the one peers are told.
+                if op == 2 {
+                    let (o, l) = natpmp_granted(b)
+                    out = o
+                    lease = l
+                }
+            },
             .None => return Mapped { error: "the NAT-PMP gateway stopped answering" },
         }
     }
-    Mapped { how: "NAT-PMP", external_ip: ip }
+    Mapped { how: "NAT-PMP", external_ip: ip, port: out, lease }
 }
 
 // ---------------------------------------------------------------- UPnP
@@ -305,11 +343,12 @@ pub fn mapping_args(port: u64, proto: str, me: str, lease: u64) -> Vec<(str, str
      ("NewInternalClient", me.clone()), ("NewEnabled", "1"), ("NewPortMappingDescription", "Transfusion"), ("NewLeaseDuration", "$lease")]
 }
 
-/// Map `port` by NAT-PMP if a gateway answers, else by UPnP.
-pub fn map_port(port: u64, routes: str) -> Mapped needs { std.sys.Net, std.sys.Poll, std.sys.Clock, http.Client } {
+/// Map `port` by NAT-PMP if a gateway answers, else by UPnP. Bound to
+/// network interface `iface` (with addresses `addrs`), its gateways only.
+pub fn map_port(port: u64, routes: str, iface: str, addrs: [std.sys.Ipv4Addr]) -> Mapped needs { std.sys.Net, std.sys.Poll, std.sys.Clock, http.Client } {
     let locals = std.sys.Net.local_addrs() ?? []
     let tried = ""
-    for g in gateways(routes, locals) {
+    for g in if iface != "" { gateways_on(routes, iface, addrs) } else { gateways(routes, locals) } {
         let m = natpmp_map(std.sys.SocketAddr.v4(g, NATPMP_PORT.to_u16()), port)
         if m.how != "" { return m }
         tried = m.error
@@ -322,5 +361,6 @@ pub fn map_port(port: u64, routes: str) -> Mapped needs { std.sys.Net, std.sys.P
 /// The one-line note for the status bar.
 pub fn Mapped.note(m: Mapped, port: u64) -> str {
     if m.how == "" { return "Port $port: not mapped (${m.error})" }
-    if m.external_ip == "" { "Port $port: mapped by ${m.how}" } else { "Port $port: mapped by ${m.how}, outside ${m.external_ip}" }
+    let at = if m.port != 0 && m.port != port { "${m.external_ip}:${m.port}" } else { m.external_ip.clone() }
+    if at == "" { "Port $port: mapped by ${m.how}" } else { "Port $port: mapped by ${m.how}, outside $at" }
 }
