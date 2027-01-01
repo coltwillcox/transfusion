@@ -1,0 +1,23 @@
+namespace transfusion.net
+
+test "an interface's label: its name and first IPv4 address" {
+    let a = std.sys.Ipv4Addr.from_octets([10u8, 2, 0, 2])
+    assert Iface { name: "proton0", up: true, v4: [a] }.label() == "proton0 · 10.2.0.2"
+    assert Iface { name: "wg0", up: true }.label() == "wg0"
+    // Windows: named by the address already.
+    assert Iface { name: "10.2.0.2", up: true, v4: [a] }.label() == "10.2.0.2"
+    let list: Vec<Iface> = [Iface { name: "eth0", up: true, v4: [a] }, Iface { name: "tun0", up: false, v4: [a] }, Iface { name: "wg1", up: true }, Iface { name: "wg2", up: true, v6: true }]
+    assert iface_usable(list, "eth0") && !iface_usable(list, "tun0") && !iface_usable(list, "wg1") && iface_usable(list, "wg2") && !iface_usable(list, "gone0")
+    assert iface_named(list, "tun0") is .Some(_) && iface_named(list, "x") is .None
+}
+
+test "the machine's interfaces: loopback is there, up, with 127.0.0.1" {
+    provide { std.sys.Host, std.os.Libc, IfSys, std.Unsafe } {
+        let list = interfaces()
+        let lo = if std.os.target() is .MacOs { "lo0" } else if std.os.target() is .Windows { "127.0.0.1" } else { "lo" }
+        match iface_named(list, lo) {
+            .Some(i) => assert i.up && i.v4.contains(std.sys.Ipv4Addr.from_octets([127u8, 0, 0, 1])),
+            .None => assert false,
+        }
+    }
+}

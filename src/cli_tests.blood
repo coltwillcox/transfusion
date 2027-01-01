@@ -242,3 +242,16 @@ test "--hand-off takes one link; it is not in the usage" {
     assert command_of(["--hand-off", "a", "b"]) is .Wrong { .. }
     assert !USAGE.contains("hand-off")
 }
+
+test "interfaces lists each by name and address, marking what cannot carry traffic" {
+    assert command_of(["interfaces"]) is .Interfaces
+    let a = std.sys.Ipv4Addr.from_octets([10u8, 2, 0, 2])
+    let list: Vec<transfusion.net.Iface> = [
+        transfusion.net.Iface { name: "lo", up: true, v4: [std.sys.Ipv4Addr.from_octets([127u8, 0, 0, 1])] },
+        transfusion.net.Iface { name: "proton0", up: true, v4: [a] },
+        transfusion.net.Iface { name: "tun1", up: false },
+        transfusion.net.Iface { name: "wg9", up: true },
+    ]
+    assert interfaces_text(list) == "lo · 127.0.0.1\nproton0 · 10.2.0.2\ntun1  (down)\nwg9  (no address)\n"
+    assert interfaces_text([]) == "No network interfaces found.\n"
+}

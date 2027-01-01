@@ -1,0 +1,98 @@
+namespace transfusion.net
+
+// The machine's network interfaces, to bind to one (a VPN's, say). Linux and
+// macOS name them, from getifaddrs; Windows is known by its addresses alone
+// (std lists them), and a choice there binds by address.
+
+/// The C calls for interfaces and for binding a socket to one. Linux and
+/// macOS only; Windows binds by address, with std's calls.
+@target(os: "linux", os: "macos")
+pub shareable extern service IfSys {
+    fn setsockopt(fd: i32, level: i32, name: i32, @ptr value: [u8], len: u32) -> i32 = "setsockopt";
+    fn if_nametoindex(@ptr name: [u8]) -> u32 = "if_nametoindex";
+    fn getifaddrs(mut list: u64) -> i32 = "getifaddrs";
+    fn freeifaddrs(list: u64) = "freeifaddrs";
+}
+
+/// One interface: its name (on Windows its address), whether it is up, and
+/// its IPv4 addresses; whether it has an IPv6 one too.
+pub struct Iface {
+    pub name: str,
+    pub up: bool = false,
+    pub v4: Vec<std.sys.Ipv4Addr> = [],
+    pub v6: bool = false,
+}
+
+/// "proton0 · 10.2.0.2", or the name alone when it has no IPv4 address.
+pub fn Iface.label(i: Iface) -> str {
+    if i.v4.len() == 0 || (i.v4.len() == 1 && i.v4[0].text() == i.name) { return i.name.clone() }
+    "${i.name} · ${i.v4[0].text()}"
+}
+
+/// The interface named `name` in `list`, if it is there.
+pub fn iface_named(list: [Iface], name: str) -> Option<Iface> {
+    for i in list { if i.name == name { return .Some(i.clone()) } }
+    .None
+}
+
+/// Whether a chosen interface can carry traffic: there, up, with an address.
+pub fn iface_usable(list: [Iface], name: str) -> bool {
+    match iface_named(list, name) { .Some(i) => i.up && (i.v4.len() > 0 || i.v6), .None => false }
+}
+
+/// The machine's interfaces, in the order the system gives them, loopback
+/// included. Windows: one per IPv4 address, named by it.
+pub fn interfaces() -> Vec<Iface> needs { IfSys, std.Unsafe, std.sys.Net } {
+    if std.os.target() is .Windows {
+        let out: Vec<Iface> = []
+        for a in std.sys.Net.local_addrs() ?? [] { out.push(Iface { name: a.text(), up: true, v4: [a] }) }
+        return out
+    }
+    let head: u64 = 0
+    if IfSys.getifaddrs(mut head) != 0i32 { return [] }
+    let out: Vec<Iface> = []
+    let at = head
+    // struct ifaddrs, the same on 64-bit Linux and macOS: next at 0, name at
+    // 8, flags (u32) at 16, addr at 24.
+    let steps: u64 = 0
+    while at != 0 && steps < 4096 {
+        steps = steps + 1
+        let name = c_text(peek64(at + 8))
+        let flags = peek32(at + 16)
+        let addr = peek64(at + 24)
+        let k = out.len()
+        for j in 0..out.len() { if out[j].name == name { k = j } }
+        if k == out.len() { out.push(Iface { name: name.clone() }) }
+        if (flags & 1u32) != 0u32 { out[k].up = true }
+        if addr != 0 {
+            // sockaddr: the family is a u16 at 0 on Linux, a u8 at 1 on
+            // macOS (after its length); IPv4's address is at 4.
+            let family = if std.os.target() is .MacOs { peek8(addr + 1).to_u64() } else { peek8(addr).to_u64() + peek8(addr + 1).to_u64() * 256 }
+            if family == 2 {
+                let a = std.sys.Ipv4Addr.from_octets([peek8(addr + 4), peek8(addr + 5), peek8(addr + 6), peek8(addr + 7)])
+                if !out[k].v4.contains(a) { out[k].v4.push(a) }
+            }
+            if family == (if std.os.target() is .MacOs { 30 } else { 10 }) { out[k].v6 = true }
+        }
+        at = peek64(at)
+    }
+    IfSys.freeifaddrs(head)
+    out
+}
+
+priv fn peek64(addr: u64) -> u64 needs { std.Unsafe } { std.ffi.Ptr.from_raw<u64>(addr).read() }
+priv fn peek32(addr: u64) -> u32 needs { std.Unsafe } { std.ffi.Ptr.from_raw<u32>(addr).read() }
+priv fn peek8(addr: u64) -> u8 needs { std.Unsafe } { std.ffi.Ptr.from_raw<u8>(addr).read() }
+
+/// A C string at `addr`, at most 64 bytes.
+priv fn c_text(addr: u64) -> str needs { std.Unsafe } {
+    if addr == 0 { return "" }
+    let out: Vec<u8> = []
+    let p = std.ffi.Ptr.from_raw<u8>(addr)
+    for i in 0..64 {
+        let b = p.read_at(i)
+        if b == 0u8 { break }
+        out.push(b)
+    }
+    std.text.from_utf8_lossy(out)
+}

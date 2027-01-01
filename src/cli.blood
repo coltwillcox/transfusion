@@ -19,6 +19,8 @@ pub enum Command {
     HoldLock { seconds: u64 },
     Version,
     Help,
+    /// List the network interfaces one can bind to.
+    Interfaces,
     /// Describe a .torrent file.
     Info { path: str },
     /// Recheck a torrent's data in a folder.
@@ -42,6 +44,8 @@ pub const USAGE: str = "usage: transfusion [command]
                       file's address or a .torrent file in the Add dialog
   register            open magnet links and .torrent files with Transfusion
                       (Linux and Windows); unregister undoes it
+  interfaces          list the network interfaces Transfusion can be bound to
+                      (F11's Network interface), and which can carry traffic
   info FILE.torrent   describe a torrent: name, info-hash, pieces, files, trackers
   check FILE.torrent DIR
                       check which pieces of it are in DIR, the folder it is
@@ -96,6 +100,7 @@ pub fn command_of(args: Vec<str>) -> Command {
     if first == "-h" || first == "--help" || first == "help" { return .Help }
     if args.len() == 1 && is_link(first) { return .Open { what: first } }
     if args.len() == 1 && first == "register" { return .Register { undo: false } }
+    if args.len() == 1 && first == "interfaces" { return .Interfaces }
     if args.len() == 1 && first == "unregister" { return .Register { undo: true } }
     if first == "--hand-off" {
         if args.len() != 2 { return .Wrong { msg: "--hand-off takes one link" } }
@@ -619,4 +624,15 @@ pub fn run_get(path: str, dir: str) -> u8
 pub fn complain(msg: str) -> u8 needs { std.sys.Stdio } {
     std.sys.Stdio.write_err_bytes(std.bytes.of_str("transfusion: $msg\n")) catch { std.sys.IoError { .. } => return 1 }
     1
+}
+
+/// `interfaces`: one line each, marked when it cannot carry traffic now.
+pub fn interfaces_text(list: [transfusion.net.Iface]) -> str {
+    if list.len() == 0 { return "No network interfaces found.\n" }
+    let out = ""
+    for i in list {
+        let why = if transfusion.net.iface_usable(list, i.name) { "" } else if !i.up { "  (down)" } else { "  (no address)" }
+        out.push("${i.label()}$why\n")
+    }
+    out
 }

@@ -473,7 +473,7 @@ priv fn run_ui(open: str) needs { std.sys.Host, std.sys.FsSys, std.os.Libc, bata
 }
 
 pub fn main() fails { std.sys.IoError } {
-    provide { std.sys.Host, std.sys.FsSys, std.os.Libc, batatui.WinConsoleSys } {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc, batatui.WinConsoleSys, transfusion.net.IfSys, std.Unsafe } {
         let open = ""
         match command_of(std.os.args()) {
             .Ui => {},
@@ -529,6 +529,10 @@ pub fn main() fails { std.sys.IoError } {
             },
             .Help => {
                 std.sys.Stdio.write_out(std.bytes.of_str(USAGE))?
+                return
+            },
+            .Interfaces => {
+                std.sys.Stdio.write_out(std.bytes.of_str(interfaces_text(transfusion.net.interfaces())))?
                 return
             },
             .Info { path } => {
