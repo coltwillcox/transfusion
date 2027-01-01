@@ -162,3 +162,45 @@ test "bound to a VPN, the port its gateway gives is moved to, and asked again at
         }
     }
 }
+
+test "a port set by hand: moved to at once, DHT too; held by another program, said and tried again" {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc, std.tasks.PoolTasks } {
+        provide { std.sys.MemFs } {
+            let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
+            defer std.sync.Channel.release(move jobs)
+            let answers: std.sync.Channel<Answer> = std.sync.Channel.unbounded()
+            defer std.sync.Channel.release(move answers)
+            let e = engine()
+            e.listen(48300)
+            e.start_dht([1u8, 2, 3])
+            e.portmap_next = 99
+            e.apply(.SetPort(48311), jobs)
+            assert e.port == 48311 && e.listener >= 0 && e.dht.port == 48311 && e.portmap_next == 0 && e.port_taken == 0
+            let raw = e.listener
+            e.apply(.SetPort(48311), jobs)
+            assert e.listener == raw
+            // Another program has it: not listening, said, tried again.
+            let held = std.sys.Net.listen(std.sys.SocketAddr.unspecified(48321u16), std.sys.ListenOptions {})?
+            e.apply(.SetPort(48321), jobs)
+            assert e.listener < 0 && e.port_taken == 48321 && e.snapshot().totals.port == 0 && e.snapshot().totals.port_taken == 48321
+            e.tick(jobs, answers)
+            assert e.listener < 0 && e.port_taken == 48321
+            std.sys.Net.close_quiet(move held)
+            e.port_retry = 0
+            e.tick(jobs, answers)
+            assert e.listener >= 0 && e.port == 48321 && e.port_taken == 0 && e.dht.port == 48321
+            // Automatic again: 6881, or the next free of ten.
+            e.apply(.SetPort(0), jobs)
+            assert e.listener >= 0 && e.port >= 6881 && e.port < 6891
+            // Set while the network interface is away: opened there when it is back.
+            e.apply(.SetInterface("tun9"), jobs)
+            e.apply(.SetPort(48331), jobs)
+            assert e.dark && e.listener < 0
+            e.iface_seen([tun("tun9", 2, 7, true)])
+            assert !e.dark && e.listener >= 0 && e.port == 48331
+            e.close(jobs)
+            jobs.close()
+            answers.close()
+        }
+    }
+}

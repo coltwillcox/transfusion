@@ -22,6 +22,9 @@ msgstr En kanals adresse begynner med http:// eller https://
 msgid  A magnet link or info hash
 msgstr En magnetlenke eller info-hash
 
+msgid  A port is a number from 1 to 65535
+msgstr En port er et tall fra 1 til 65535
+
 msgid  Active
 msgstr Aktive
 
@@ -99,6 +102,9 @@ msgstr Alternativ opplasting
 
 msgid  Any
 msgstr Alle
+
+msgid  Automatic ({port})
+msgstr Automatisk ({port})
 
 msgid  BitTorrent v1
 msgstr BitTorrent v1
@@ -593,6 +599,9 @@ msgstr Grenser: ↓ {down}  ↑ {up}
 msgid  Limits: ↓ {down}  ↑ {up}  (alternative on)
 msgstr Grenser: ↓ {down}  ↑ {up}  (alternative på)
 
+msgid  Listening port
+msgstr Lytteport
+
 msgid  Loading…
 msgstr Laster…
 
@@ -902,11 +911,17 @@ msgstr Port
 msgid  Port {port}
 msgstr Port {port}
 
+msgid  Port {port} is in use by another program
+msgstr Port {port} brukes av et annet program
+
 msgid  Port {port} not mapped
 msgstr Port {port} ikke videresendt
 
 msgid  Port {port} open
 msgstr Port {port} åpen
+
+msgid  Port {port} taken
+msgstr Port {port} opptatt
 
 msgid  POST
 msgstr POST
@@ -1116,6 +1131,9 @@ msgstr Sekvensiell nedlasting på eller av
 msgid  Sequential download on: {torrents}
 msgstr Sekvensiell nedlasting på: {torrents}
 
+msgid  Set
+msgstr Angi
+
 msgid  Share this
 msgstr Del dette
 
@@ -1196,6 +1214,9 @@ msgstr Status: {name}
 
 msgid  Stay
 msgstr Bli
+
+msgid  Step
+msgstr Steg
 
 msgid  Still making {name}
 msgstr Lager fortsatt {name}
@@ -1323,6 +1344,9 @@ msgstr Triage
 msgid  Tuesday
 msgstr Tirsdag
 
+msgid  Type
+msgstr Skriv
+
 msgid  Type to filter by name
 msgstr Skriv for å filtrere på navn
 
@@ -1444,6 +1468,9 @@ msgstr {name} (finnes ikke)
 
 msgid  {name} DOWN
 msgstr {name} NEDE
+
+msgid  {port} (taken)
+msgstr {port} (opptatt)
 
 msgid  {ranges} ranges, {blocked} blocked
 msgstr {ranges} områder, {blocked} blokkert

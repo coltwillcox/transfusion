@@ -59,6 +59,7 @@ pub fn App.settings(app: App) -> transfusion.config.Settings {
         preallocate: app.preallocate,
         utp: app.utp,
         interface: app.iface.clone(),
+        port: app.port,
         feeds: app.feeds.clone(),
         rules: app.rules.clone(),
     }
@@ -126,6 +127,8 @@ pub fn App.apply_settings(mut app: App, s: transfusion.config.Settings) -> Vec<s
     app.outbox.push(.SetUtp(app.utp))
     app.iface = s.interface.clone()
     app.outbox.push(.SetInterface(app.iface.clone()))
+    app.port = s.port
+    app.outbox.push(.SetPort(app.port))
     app.feeds = s.feeds.clone()
     if app.feeds.len() > 0 { app.outbox.push(.SetFeeds(app.feeds.clone())) }
     app.rules = s.rules.clone()

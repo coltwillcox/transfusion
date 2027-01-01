@@ -2739,6 +2739,57 @@ test "F11's uTP row: on by default, turned off and back, marked when off, kept i
     assert r.app.dialog == .Options && screen(mut r, 150, 42).contains("uTP")
 }
 
+test "F11's port row: automatic, typed, stepped, taken, reset" {
+    let r = transfusion.Runner.new()
+    let row = transfusion.ui.PORT_ROW
+    assert r.app.port == 0 && r.app.option_value(row) == "Automatic (6881)" && !r.app.option_changed(row)
+    press(mut r, ["\x1b[23~"])
+    r.app.options_cursor = row
+    r.app.outbox.clear()
+    // Typed: digits, Backspace, Enter.
+    // Five digits at most; a sixth is not taken.
+    press(mut r, ["5", "1", "4", "1", "3", "9"])
+    assert r.app.option_value(row) == "51413_"
+    press(mut r, ["\x7f", "3"])
+    assert r.app.option_value(row) == "51413_"
+    let t = screen(mut r, 150, 42)
+    assert t.contains("Listening port") && t.contains("51413_") && t.contains("Cancel")
+    press(mut r, ["\r"])
+    assert r.app.port == 51413 && r.app.option_value(row) == "51413" && r.app.option_changed(row) && r.app.dialog == .Options
+    // Esc calls typing off and leaves the dialog open.
+    press(mut r, ["\r", "\x7f", "\x1b"])
+    assert r.app.port == 51413 && r.app.port_edit is .None && r.app.dialog == .Options
+    // Out of range: said, not set. Empty: automatic.
+    press(mut r, ["7", "0", "0", "0", "0", "\r"])
+    assert r.app.port == 51413 && r.app.notice_error
+    press(mut r, ["\r", "\x7f", "\x7f", "\x7f", "\x7f", "\x7f", "\r"])
+    assert r.app.port == 0
+    // Stepped from the port in use, the engine told.
+    r.app.outbox.clear()
+    r.app.change_option(row, 1)
+    assert r.app.port == 6882 && r.app.outbox.len() == 1 && r.app.outbox[0] is .SetPort(6882)
+    r.app.change_option(row, -1)
+    r.app.change_option(row, -1)
+    assert r.app.port == 6880
+    // Moving off the row sets what was typed.
+    press(mut r, ["4", "2", "\x1b[B"])
+    assert r.app.port == 42 && r.app.options_cursor == row + 1
+    // Taken: marked, said once.
+    let s = r.app.snap.clone()
+    s.totals.port = 0
+    s.totals.port_taken = 42
+    r.app.notice = ""
+    r.app.update(s.clone())
+    assert r.app.option_value(row) == "42 (taken)" && r.app.notice.contains("Port 42 is in use") && r.app.notice_error
+    let bar = ""
+    for sp in r.app.status_right() { bar.push(sp.content) }
+    assert bar.contains("Port 42 taken")
+    // Kept in config.toml; reset.
+    assert transfusion.config.encode(r.app.settings()).contains("port = 42\n")
+    r.app.reset_option(row)
+    assert r.app.port == 0 && !r.app.option_changed(row)
+}
+
 test "F11's network interface row: any by default, then each listed, a gone one marked, kept in config.toml" {
     let r = transfusion.Runner.new()
     let row = transfusion.ui.IFACE_ROW

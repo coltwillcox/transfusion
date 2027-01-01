@@ -293,7 +293,9 @@ hints, the toolbar (with labels, icons only, or off), what the status bar
 shows (Enter on that row opens a checklist: port, DHT, download and upload
 speed, downloaded and uploaded; the ALT LIMITS badge always shows), the startup screen (a BIOS\-style POST, off by default; any key
 skips it, Del opens Options), asking before removing and before quitting, language, queueing,
-preallocating files, uTP, and the network interface connections go by
+preallocating files, uTP, the listening port (automatic, or typed in:
+digits and Enter, or \(<- and \(-> to step it), and the network interface
+connections go by
 (any, or each the system lists, by name and address; one chosen that is
 gone stays listed, marked). The row under the pointer lights up; a click
 changes it. A dot marks each row changed from its default, and the
@@ -456,6 +458,9 @@ once as the torrent's error rather than partway through. Under
 (on by default, or F11's uTP row) dials peers over uTP first and takes
 those that come over it; off, peers are TCP only. The Peers tab marks a
 uTP peer with P.
+.B port
+(0 by default: 6881, or the next free one up to 6890; or F11's Listening
+port row) is the port peers reach us on, TCP and UDP, used exactly when set.
 .B interface
 (empty by default: any, or F11's Network interface row) names the network
 interface every connection goes by, as
@@ -530,14 +535,20 @@ network, no files written.
 Seconds to run the demo ahead before it opens, as the screenshots do.
 .SH NETWORK
 Transfusion listens on port 6881, TCP for peers and UDP for the DHT and
-uTP (another port if that one is taken), and
+uTP (another port up to 6890 if that one is taken), or on the port set in
+F11 or config.toml; a port set that way is used exactly, and while another
+program holds it the status bar says so and it is tried again every few
+seconds. A change takes effect at once: the listening sockets and the
+DHT's move, the router is asked again and the trackers are told. It
 asks the router to forward it by NAT\-PMP or else UPnP, at start and every
 twenty minutes.
 The status bar says whether the port is open.
 Peers are dialled over uTP first, and over TCP if that gets no answer in
 eight seconds; uTP backs off when the delay rises (LEDBAT), giving way to
 other traffic. It reaches IPv4 peers, while the DHT runs.
-Where neither works, forward 6881 by hand so that peers can reach you.
+Where neither works, forward the port by hand so that peers can reach you.
+Bound to a VPN whose gateway picks the port (see below), its port is used
+instead of the one set.
 Where the system has IPv6, peers can also reach the same port over it;
 no router forwards that, but a firewall may have to let it in.
 .PP

@@ -151,6 +151,14 @@ test "preallocation round-trips, off by default, and a wrong one is reported" {
     assert decode("downloads = 1\n").problems == ["downloads must be a table"]
 }
 
+test "the port round-trips, automatic by default, and a wrong one is reported" {
+    assert decode(encode(Settings {})).settings.port == 0
+    assert decode(encode(Settings { port: 51413 })).settings.port == 51413
+    assert encode(Settings {}).contains("port = 0\n")
+    assert decode("[peers]\nport = 70000\n").problems == ["peers.port must be 0 to 65535"]
+    assert decode("[peers]\nport = \"6881\"\n").problems == ["peers.port must be a number"]
+}
+
 test "the network interface round-trips, any by default, and a wrong one is reported" {
     assert decode(encode(Settings {})).settings.interface == ""
     assert decode(encode(Settings { interface: "proton0" })).settings.interface == "proton0"

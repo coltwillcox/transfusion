@@ -22,6 +22,9 @@ msgstr Adresa kanálu začíná http:// nebo https://
 msgid  A magnet link or info hash
 msgstr Magnet odkaz nebo info hash
 
+msgid  A port is a number from 1 to 65535
+msgstr Port je číslo od 1 do 65535
+
 msgid  Active
 msgstr Aktivní
 
@@ -99,6 +102,9 @@ msgstr Alternativní odesílání
 
 msgid  Any
 msgstr Libovolné
+
+msgid  Automatic ({port})
+msgstr Automaticky ({port})
 
 msgid  BitTorrent v1
 msgstr BitTorrent v1
@@ -594,6 +600,9 @@ msgstr Limity: ↓ {down}  ↑ {up}
 msgid  Limits: ↓ {down}  ↑ {up}  (alternative on)
 msgstr Limity: ↓ {down}  ↑ {up}  (alternativní zapnuty)
 
+msgid  Listening port
+msgstr Naslouchací port
+
 msgid  Loading…
 msgstr Načítání…
 
@@ -903,11 +912,17 @@ msgstr Port
 msgid  Port {port}
 msgstr Port {port}
 
+msgid  Port {port} is in use by another program
+msgstr Port {port} používá jiný program
+
 msgid  Port {port} not mapped
 msgstr Port {port} nepřesměrován
 
 msgid  Port {port} open
 msgstr Port {port} otevřen
+
+msgid  Port {port} taken
+msgstr Port {port} obsazen
 
 msgid  POST
 msgstr POST
@@ -1118,6 +1133,9 @@ msgstr Zapnout nebo vypnout postupné stahování
 msgid  Sequential download on: {torrents}
 msgstr Postupné stahování zapnuto: {torrents}
 
+msgid  Set
+msgstr Nastavit
+
 msgid  Share this
 msgstr Sdílet toto
 
@@ -1198,6 +1216,9 @@ msgstr Stav: {name}
 
 msgid  Stay
 msgstr Zůstat
+
+msgid  Step
+msgstr Krok
 
 msgid  Still making {name}
 msgstr {name} se ještě vytváří
@@ -1325,6 +1346,9 @@ msgstr Triáž
 msgid  Tuesday
 msgstr Úterý
 
+msgid  Type
+msgstr Zadat
+
 msgid  Type to filter by name
 msgstr Pište pro filtrování podle názvu
 
@@ -1448,6 +1472,9 @@ msgstr {name} (chybí)
 
 msgid  {name} DOWN
 msgstr {name} NEDOSTUPNÉ
+
+msgid  {port} (taken)
+msgstr {port} (obsazen)
 
 msgid  {ranges} ranges, {blocked} blocked
 msgstr Rozsahů: {ranges}, blokováno: {blocked}

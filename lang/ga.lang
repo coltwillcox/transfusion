@@ -22,6 +22,9 @@ msgstr Tosaíonn seoladh fotha le http:// nó https://
 msgid  A magnet link or info hash
 msgstr Nasc magnet nó info hash
 
+msgid  A port is a number from 1 to 65535
+msgstr Is uimhir ó 1 go 65535 é port
+
 msgid  Active
 msgstr Gníomhach
 
@@ -99,6 +102,9 @@ msgstr Uaslódáil mhalartach
 
 msgid  Any
 msgstr Aon cheann
+
+msgid  Automatic ({port})
+msgstr Uathoibríoch ({port})
 
 msgid  BitTorrent v1
 msgstr BitTorrent v1
@@ -596,6 +602,9 @@ msgstr Teorainneacha: ↓ {down}  ↑ {up}
 msgid  Limits: ↓ {down}  ↑ {up}  (alternative on)
 msgstr Teorainneacha: ↓ {down}  ↑ {up}  (malartacha ar siúl)
 
+msgid  Listening port
+msgstr Port éisteachta
+
 msgid  Loading…
 msgstr Á lódáil…
 
@@ -905,11 +914,17 @@ msgstr Port
 msgid  Port {port}
 msgstr Port {port}
 
+msgid  Port {port} is in use by another program
+msgstr Tá clár eile ag úsáid phort {port}
+
 msgid  Port {port} not mapped
 msgstr Port {port} gan athsheoladh
 
 msgid  Port {port} open
 msgstr Port {port} oscailte
+
+msgid  Port {port} taken
+msgstr Port {port} in úsáid
 
 msgid  POST
 msgstr POST
@@ -1122,6 +1137,9 @@ msgstr Íoslódáil seicheamhach ar siúl nó as
 msgid  Sequential download on: {torrents}
 msgstr Íoslódáil seicheamhach ar siúl: {torrents}
 
+msgid  Set
+msgstr Socraigh
+
 msgid  Share this
 msgstr Roinn é seo
 
@@ -1202,6 +1220,9 @@ msgstr Stádas: {name}
 
 msgid  Stay
 msgstr Fan
+
+msgid  Step
+msgstr Céim
 
 msgid  Still making {name}
 msgstr {name} á chruthú fós
@@ -1328,6 +1349,9 @@ msgstr Tréáiseadh
 
 msgid  Tuesday
 msgstr Máirt
+
+msgid  Type
+msgstr Clóscríobh
 
 msgid  Type to filter by name
 msgstr Clóscríobh chun scagadh de réir ainm
@@ -1456,6 +1480,9 @@ msgstr {name} (níl sé ann)
 
 msgid  {name} DOWN
 msgstr {name} SÍOS
+
+msgid  {port} (taken)
+msgstr {port} (in úsáid)
 
 msgid  {ranges} ranges, {blocked} blocked
 msgstr Raonta: {ranges}, coiscthe: {blocked}

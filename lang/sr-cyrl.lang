@@ -23,6 +23,9 @@ msgstr Адреса фида почиње са хттп:// или хттпс://
 msgid  A magnet link or info hash
 msgstr Магнет линк или инфо хеш
 
+msgid  A port is a number from 1 to 65535
+msgstr Порт је број од 1 до 65535
+
 msgid  Active
 msgstr Активни
 
@@ -100,6 +103,9 @@ msgstr Алтернативно слање
 
 msgid  Any
 msgstr Било који
+
+msgid  Automatic ({port})
+msgstr Аутоматски ({port})
 
 msgid  BitTorrent v1
 msgstr BitTorrent v1
@@ -595,6 +601,9 @@ msgstr Ограничења: ↓ {down}  ↑ {up}
 msgid  Limits: ↓ {down}  ↑ {up}  (alternative on)
 msgstr Ограничења: ↓ {down}  ↑ {up}  (алтернативна укључена)
 
+msgid  Listening port
+msgstr Порт за слушање
+
 msgid  Loading…
 msgstr Учитава се…
 
@@ -904,11 +913,17 @@ msgstr Порт
 msgid  Port {port}
 msgstr Порт {port}
 
+msgid  Port {port} is in use by another program
+msgstr Порт {port} користи други програм
+
 msgid  Port {port} not mapped
 msgstr Порт {port} није прослеђен
 
 msgid  Port {port} open
 msgstr Порт {port} отворен
+
+msgid  Port {port} taken
+msgstr Порт {port} заузет
 
 msgid  POST
 msgstr ПОСТ
@@ -1119,6 +1134,9 @@ msgstr Преузимање редом укључи или искључи
 msgid  Sequential download on: {torrents}
 msgstr Редом преузимање укључено: {torrents}
 
+msgid  Set
+msgstr Постави
+
 msgid  Share this
 msgstr Дели ово
 
@@ -1199,6 +1217,9 @@ msgstr Статус: {name}
 
 msgid  Stay
 msgstr Остани
+
+msgid  Step
+msgstr Корак
 
 msgid  Still making {name}
 msgstr Још се прави {name}
@@ -1326,6 +1347,9 @@ msgstr Тријажа
 msgid  Tuesday
 msgstr Уторак
 
+msgid  Type
+msgstr Упиши
+
 msgid  Type to filter by name
 msgstr Куцај да филтрираш по имену
 
@@ -1449,6 +1473,9 @@ msgstr {name} (не постоји)
 
 msgid  {name} DOWN
 msgstr {name} НЕДОСТУПАН
+
+msgid  {port} (taken)
+msgstr {port} (заузет)
 
 msgid  {ranges} ranges, {blocked} blocked
 msgstr Опсега: {ranges}, блокирано: {blocked}

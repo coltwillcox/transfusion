@@ -1238,7 +1238,7 @@ pub fn App.border_kind(app: App) -> batatui.BorderType { if app.rounded { .Round
 
 pub fn App.back(app: App) -> batatui.Color { if app.paint_bg { app.p.bg } else { .Reset } }
 
-pub const OPTION_LABELS: [str; 19] = ["Theme", "Background", "Progress", "Corners", "Key hints", "Toolbar", "Status bar", "Startup screen", "Before removing", "Before quitting", "IP filter", "Language", "Queueing", "Active downloads", "Active uploads", "Active torrents", "Preallocate files", "uTP", "Network interface"]
+pub const OPTION_LABELS: [str; 20] = ["Theme", "Background", "Progress", "Corners", "Key hints", "Toolbar", "Status bar", "Startup screen", "Before removing", "Before quitting", "IP filter", "Language", "Queueing", "Active downloads", "Active uploads", "Active torrents", "Preallocate files", "uTP", "Listening port", "Network interface"]
 
 pub fn App.draw_options(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
     // The labels' column, as wide as the language's longest needs.
@@ -1290,7 +1290,10 @@ pub fn App.draw_options(mut app: App, mut f: batatui.Frame, area: batatui.Rect) 
             else { "$said ${fit_tail(app.config_file, batatui.sub(inner.w, batatui.width(said) + 3))}" }
         f.render_widget(app.muted_line(note), inner.row(inner.h - 3))
     }
-    let keys: Vec<str> = if app.option_changed(app.options_cursor) { ["↑↓", "Move", "←→ Enter", "Change", "r", "Reset", "R", "Reset all", "Esc", "Close"] }
+    let keys: Vec<str> = if app.port_edit is .Some(_) { ["0-9", "Port", "Enter", "Set", "Esc", "Cancel"] }
+        else if app.options_cursor == PORT_ROW && app.option_changed(PORT_ROW) { ["↑↓", "Move", "0-9 Enter", "Type", "←→", "Step", "r", "Reset", "Esc", "Close"] }
+        else if app.options_cursor == PORT_ROW { ["↑↓", "Move", "0-9 Enter", "Type", "←→", "Step", "Esc", "Close"] }
+        else if app.option_changed(app.options_cursor) { ["↑↓", "Move", "←→ Enter", "Change", "r", "Reset", "R", "Reset all", "Esc", "Close"] }
         else if app.options_changed() { ["↑↓", "Move", "←→ Enter", "Change", "R", "Reset all", "Esc", "Close"] }
         else { ["↑↓", "Move", "←→ Enter", "Change", "Esc", "Close"] }
     app.keys_row(mut f, keys, inner.row(inner.h - 1))

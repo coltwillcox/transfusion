@@ -98,6 +98,9 @@ pub struct App {
     pub utp: bool = true,
     /// The network interface connections go by, "" for any.
     pub iface: str = "",
+    /// The port to listen on, 0 for automatic; and F11's row being typed in.
+    pub port: u64 = 0,
+    pub port_edit: Option<str> = .None,
     /// Ask before quitting (q, F10): quitting stops every transfer.
     pub confirm_quit: bool = true,
     /// The Triage POST screen at the start (F11), and while it shows, for
@@ -375,9 +378,12 @@ pub fn App.update(mut app: App, move snap: transfusion.model.Snapshot) {
     let iface = snap.totals.iface.clone()
     let lost = iface != "" && snap.totals.iface_down && !(was.iface_down && was.iface == iface)
     let back = iface != "" && !snap.totals.iface_down && was.iface_down && was.iface == iface
+    let taken = snap.totals.port_taken
+    let newly_taken = taken != 0 && taken != was.port_taken
     app.snap = snap
     if lost { app.say(app.tf("Network interface {name} is not there: nothing is sent until it is", [("name", iface.clone())]), true) }
     if back { app.say(app.tf("Network interface {name} is back", [("name", iface.clone())]), false) }
+    if newly_taken { app.say(app.tf("Port {port} is in use by another program", [("port", "$taken")]), true) }
     if changed { app.say(note, failed) }
     if notice != "" { app.say(notice, !good) }
     if made {
@@ -2007,7 +2013,7 @@ pub fn App.palette_mouse(mut app: App, button: u64, x: u64, y: u64) -> batatui.A
 
 // ---------------------------------------------------------------- options
 
-pub const OPTION_ROWS: u64 = 19
+pub const OPTION_ROWS: u64 = 20
 /// The startup screen's, the language's and the IP filter's option rows
 /// (Enter on the IP filter's opens its dialog).
 pub const POST_ROW: u64 = 7
@@ -2025,8 +2031,10 @@ pub const ACTIVE_ROW: u64 = 15
 pub const PREALLOCATE_ROW: u64 = 16
 /// Peers over uTP, or TCP only.
 pub const UTP_ROW: u64 = 17
+/// The port to listen on: typed, or stepped.
+pub const PORT_ROW: u64 = 18
 /// The network interface every connection goes by.
-pub const IFACE_ROW: u64 = 18
+pub const IFACE_ROW: u64 = 19
 
 pub fn App.set_theme(mut app: App, t: u64) {
     app.theme = t % THEMES.len()
@@ -2054,8 +2062,35 @@ pub fn App.option_value(app: App, k: u64) -> str {
         15 => app.count_or_none(app.queueing.active),
         16 => app.t(if app.preallocate { "On" } else { "Off" }),
         17 => app.t(if app.utp { "On" } else { "Off" }),
+        18 => app.port_text(),
         _ => app.iface_text(app.iface),
     }
+}
+
+/// The port row: as typed, automatic (with the port in use), or the port,
+/// marked when another program holds it.
+pub fn App.port_text(app: App) -> str {
+    if app.port_edit is .Some(t) { return "${t}_" }
+    let t = app.snap.totals
+    if app.port == 0 { return app.tf("Automatic ({port})", [("port", "${if t.port != 0 { t.port } else { 6881 }}")]) }
+    if t.port_taken == app.port { return app.tf("{port} (taken)", [("port", "${app.port}")]) }
+    "${app.port}"
+}
+
+/// Set the port (0: automatic) and tell the engine.
+pub fn App.set_port(mut app: App, p: u64) {
+    app.port_edit = .None
+    app.port = p
+    app.outbox.push(.SetPort(p))
+}
+
+/// The port typed in: set, if it is one ("" is automatic).
+priv fn App.port_typed(mut app: App) {
+    let t = std.mem.take(mut app.port_edit) ?? return
+    if t == "" { app.set_port(0); return }
+    let n = std.text.parse_u64(t) ?? 0
+    if n < 1 || n > 65535 { app.say("A port is a number from 1 to 65535", true); return }
+    app.set_port(n)
 }
 
 /// Network interface `name` as the row shows it: "Any", its name and
@@ -2149,6 +2184,11 @@ pub fn App.change_option(mut app: App, k: u64, step: i64) {
             app.utp = !app.utp
             app.outbox.push(.SetUtp(app.utp))
         },
+        18 => {
+            let t = app.snap.totals
+            let now = if app.port != 0 { app.port } else if t.port != 0 { t.port } else { 6881 }
+            app.set_port(if step < 0 { if now <= 1 { 65535 } else { now - 1 } } else { if now >= 65535 { 1 } else { now + 1 } })
+        },
         _ => {
             let all = app.iface_choices()
             let at: u64 = 0
@@ -2184,6 +2224,7 @@ pub fn App.option_changed(app: App, k: u64) -> bool {
         15 => s.max_active != d.max_active,
         16 => s.preallocate != d.preallocate,
         17 => s.utp != d.utp,
+        18 => s.port != d.port,
         _ => s.interface != d.interface,
     }
 }
@@ -2227,6 +2268,7 @@ pub fn App.reset_option(mut app: App, k: u64) {
             app.utp = d.utp
             app.outbox.push(.SetUtp(app.utp))
         },
+        18 => app.set_port(d.port),
         _ => {
             app.iface = d.interface.clone()
             app.outbox.push(.SetInterface(app.iface.clone()))
@@ -2244,6 +2286,20 @@ pub fn App.default_text(app: App, k: u64) -> str {
 
 pub fn App.options_key(mut app: App, k: str) {
     let c = app.options_cursor
+    let digit = k.len() == 1 && k.byte(0) >= '0' && k.byte(0) <= '9'
+    // The port row: digits type a port, Enter sets it, Esc calls it off;
+    // anything else sets it, then does what it does.
+    if app.port_edit is .Some(t) {
+        if digit { if t.len() < 5 { app.port_edit = .Some("$t$k") }; return }
+        if k == "Backspace" { app.port_edit = .Some(if t.len() > 0 { t[0..t.len() - 1].clone() } else { "" }); return }
+        if k == "Esc" { app.port_edit = .None; return }
+        app.port_typed()
+        if k == "Enter" { return }
+    } else if c == PORT_ROW && (digit || k == "Enter") {
+        app.reset_armed = false
+        app.port_edit = .Some(if digit { k.clone() } else if app.port != 0 { "${app.port}" } else { "" })
+        return
+    }
     // R twice resets them all; any other key calls it off.
     let armed = app.reset_armed
     app.reset_armed = false
@@ -2282,8 +2338,10 @@ pub fn App.options_mouse(mut app: App, button: u64, x: u64, y: u64) -> batatui.A
     if a.contains(x, y) {
         let k = y - a.y
         if k < OPTION_ROWS {
+            if app.port_edit is .Some(_) && k != PORT_ROW { app.port_typed() }
             app.options_cursor = k
-            app.change_option(k, 1)
+            // The port is typed: a click starts that.
+            if k == PORT_ROW { if app.port_edit is .None { app.options_key("Enter") } } else { app.change_option(k, 1) }
         }
         return .Redraw
     }

@@ -22,6 +22,9 @@ msgstr L'adresse d'un flux commence par http:// ou https://
 msgid  A magnet link or info hash
 msgstr Un lien magnet ou une empreinte
 
+msgid  A port is a number from 1 to 65535
+msgstr Un port est un nombre de 1 à 65535
+
 msgid  Active
 msgstr Actifs
 
@@ -99,6 +102,9 @@ msgstr Envoi alternatif
 
 msgid  Any
 msgstr N'importe laquelle
+
+msgid  Automatic ({port})
+msgstr Automatique ({port})
 
 msgid  BitTorrent v1
 msgstr BitTorrent v1
@@ -593,6 +599,9 @@ msgstr Limites : ↓ {down}  ↑ {up}
 msgid  Limits: ↓ {down}  ↑ {up}  (alternative on)
 msgstr Limites : ↓ {down}  ↑ {up}  (alternatives activées)
 
+msgid  Listening port
+msgstr Port d'écoute
+
 msgid  Loading…
 msgstr Chargement…
 
@@ -902,11 +911,17 @@ msgstr Port
 msgid  Port {port}
 msgstr Port {port}
 
+msgid  Port {port} is in use by another program
+msgstr Le port {port} est utilisé par un autre programme
+
 msgid  Port {port} not mapped
 msgstr Port {port} non redirigé
 
 msgid  Port {port} open
 msgstr Port {port} ouvert
+
+msgid  Port {port} taken
+msgstr Port {port} occupé
 
 msgid  POST
 msgstr POST
@@ -1116,6 +1131,9 @@ msgstr Téléchargement séquentiel activé ou non
 msgid  Sequential download on: {torrents}
 msgstr Téléchargement séquentiel activé : {torrents}
 
+msgid  Set
+msgstr Définir
+
 msgid  Share this
 msgstr Partager ceci
 
@@ -1196,6 +1214,9 @@ msgstr État : {name}
 
 msgid  Stay
 msgstr Rester
+
+msgid  Step
+msgstr Pas
 
 msgid  Still making {name}
 msgstr {name} est encore en création
@@ -1323,6 +1344,9 @@ msgstr Triage
 msgid  Tuesday
 msgstr Mardi
 
+msgid  Type
+msgstr Saisir
+
 msgid  Type to filter by name
 msgstr Tapez pour filtrer par nom
 
@@ -1444,6 +1468,9 @@ msgstr {name} (absente)
 
 msgid  {name} DOWN
 msgstr {name} HORS LIGNE
+
+msgid  {port} (taken)
+msgstr {port} (occupé)
 
 msgid  {ranges} ranges, {blocked} blocked
 msgstr {ranges} plages, bloqués : {blocked}

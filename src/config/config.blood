@@ -63,6 +63,8 @@ pub struct Settings {
     pub preallocate: bool = false,
     /// Peers over uTP as well as TCP.
     pub utp: bool = true,
+    /// The port to listen on, TCP and UDP; 0 for 6881 or the next free of ten.
+    pub port: u64 = 0,
     /// The network interface every connection goes by (a name, or an IPv4
     /// address), or "" for any.
     pub interface: str = "",
@@ -193,6 +195,11 @@ pub fn decode(text: str) -> Loaded {
     if doc.get("peers") is .Some(q) {
         if q is .Table { .. } {
             if read_bool_in(q, "peers", "utp", mut out.problems) is .Some(v) { out.settings.utp = v }
+            match q.get("port") {
+                .Some(.Int { v }) => if v >= 0 && v <= 65535 { out.settings.port = v.to_u64() } else { out.problems.push("peers.port must be 0 to 65535") },
+                .Some(_) => out.problems.push("peers.port must be a number"),
+                .None => {},
+            }
             match q.get("interface") {
                 .Some(.Str { v }) => out.settings.interface = std.text.trim(v),
                 .Some(_) => out.problems.push("peers.interface must be text"),
@@ -432,6 +439,9 @@ pub fn encode(s: Settings) -> str {
     out.push("# Dial peers over uTP first (TCP if that gets no answer), and take those\n")
     out.push("# that come over it; off, TCP only.\n")
     out.push("utp = ${s.utp}\n")
+    out.push("# The port peers reach us on, TCP and UDP (the DHT and uTP too); 0 for\n")
+    out.push("# 6881, or the next free one up to 6890.\n")
+    out.push("port = ${s.port}\n")
     out.push("# The network interface every connection goes by, by name (\"proton0\",\n")
     out.push("# \"wg0\") or IPv4 address; \"\" for any. While it is down or gone nothing\n")
     out.push("# is sent at all. \"transfusion interfaces\" lists them.\n")

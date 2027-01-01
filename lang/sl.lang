@@ -22,6 +22,9 @@ msgstr Naslov vira se začne s http:// ali https://
 msgid  A magnet link or info hash
 msgstr Magnetna povezava ali info hash
 
+msgid  A port is a number from 1 to 65535
+msgstr Vrata so število od 1 do 65535
+
 msgid  Active
 msgstr Dejavni
 
@@ -99,6 +102,9 @@ msgstr Nadomestni prenos gor
 
 msgid  Any
 msgstr Kateri koli
+
+msgid  Automatic ({port})
+msgstr Samodejno ({port})
 
 msgid  BitTorrent v1
 msgstr BitTorrent v1
@@ -595,6 +601,9 @@ msgstr Omejitve: ↓ {down}  ↑ {up}
 msgid  Limits: ↓ {down}  ↑ {up}  (alternative on)
 msgstr Omejitve: ↓ {down}  ↑ {up}  (nadomestne vklopljene)
 
+msgid  Listening port
+msgstr Vrata za poslušanje
+
 msgid  Loading…
 msgstr Nalaganje…
 
@@ -904,11 +913,17 @@ msgstr Vrata
 msgid  Port {port}
 msgstr Vrata {port}
 
+msgid  Port {port} is in use by another program
+msgstr Vrata {port} uporablja drug program
+
 msgid  Port {port} not mapped
 msgstr Vrata {port} niso preusmerjena
 
 msgid  Port {port} open
 msgstr Vrata {port} odprta
+
+msgid  Port {port} taken
+msgstr Vrata {port} zasedena
 
 msgid  POST
 msgstr POST
@@ -1120,6 +1135,9 @@ msgstr Vklopi ali izklopi zaporedni prenos
 msgid  Sequential download on: {torrents}
 msgstr Zaporedni prenos vklopljen: {torrents}
 
+msgid  Set
+msgstr Nastavi
+
 msgid  Share this
 msgstr Deli to
 
@@ -1200,6 +1218,9 @@ msgstr Stanje: {name}
 
 msgid  Stay
 msgstr Ostani
+
+msgid  Step
+msgstr Korak
 
 msgid  Still making {name}
 msgstr {name} se še ustvarja
@@ -1327,6 +1348,9 @@ msgstr Triaža
 msgid  Tuesday
 msgstr Torek
 
+msgid  Type
+msgstr Vpiši
+
 msgid  Type to filter by name
 msgstr Tipkajte za filtriranje po imenu
 
@@ -1452,6 +1476,9 @@ msgstr {name} (ga ni)
 
 msgid  {name} DOWN
 msgstr {name} NEDOSEGLJIV
+
+msgid  {port} (taken)
+msgstr {port} (zasedena)
 
 msgid  {ranges} ranges, {blocked} blocked
 msgstr Obsegov: {ranges}, blokiranih: {blocked}

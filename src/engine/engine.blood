@@ -594,6 +594,11 @@ pub struct Engine {
     /// What to open again after dark: the first port to listen on, and the
     /// DHT and LSD if they were started (their seed, and LSD's port).
     pub listen_from: u64 = 6881,
+    /// The port set by hand (0: `listen_from` or the next free of ten), and
+    /// it when another program holds it, tried again every few seconds.
+    pub port_fixed: u64 = 0,
+    pub port_taken: u64 = 0,
+    pub port_retry: u64 = 0,
     pub dht_wanted: bool = false,
     pub lsd_port: u64 = 0,
     pub opened_with: Vec<u8> = [],
@@ -1414,6 +1419,7 @@ pub fn Engine.apply(mut e: Engine, cmd: transfusion.model.Command, jobs: std.syn
         .SetPreallocate(on) => e.preallocate = on,
         .SetUtp(on) => e.utp_on = on,
         .SetInterface(name) => e.set_iface(name),
+        .SetPort(p) => e.set_port(p),
         .SetFeeds(urls) => e.set_feeds(urls),
         .RefreshFeeds => for k in 0..e.feeds.len() { e.feeds[k].next_ns = 0 },
         .BlockPeer(address) => e.block_peer(address),
@@ -1996,6 +2002,15 @@ pub fn Engine.tick(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync
         e.portmap_next = std.sys.Clock.now() + PORTMAP_NS
         let _ = jobs.send(Job { torrent: 0, url: PORTMAP, req: transfusion.tracker.Request { info_hash: [0u8; 20], peer_id: e.peer_id, port: e.port.to_u16(), left: 0 }, iface: e.iface.clone(), iface_v4: e.iface_v4.clone() })
     }
+    // The port set by hand, held by another program: tried again.
+    if e.port_taken != 0 && !e.dark && std.sys.Clock.now() >= e.port_retry {
+        e.port_retry = std.sys.Clock.now() + IFACE_NS
+        e.listen_on(e.port_taken, 1)
+        if e.listener >= 0 {
+            e.port_taken = 0
+            e.moved()
+        }
+    }
     if std.text.trim(e.automation.watch) != "" && std.sys.Clock.now() >= e.watch_next {
         e.look_in_watch()
         e.watch_next = std.sys.Clock.now() + WATCH_NS
@@ -2226,19 +2241,46 @@ pub fn Engine.iface_seen(mut e: Engine, list: [transfusion.net.Iface]) needs { s
 pub fn Engine.mapped(mut e: Engine, port: u64, lease: u64, now: u64) needs { std.sys.Net } {
     if lease > 0 { e.portmap_next = now + std.num.min(PORTMAP_NS, std.num.max(lease / 2, 20) * 1_000_000_000) }
     if e.iface == "" || port == 0 || port == e.port || e.listener < 0 { return }
+    let was = e.port
+    e.move_port(port, 1)
+    if e.listener < 0 { e.move_port(was, 1) }
+}
+
+/// Listen on port `p` exactly from now on (0: 6881, or the next free of
+/// ten), moving there now unless the interface connections go by is away.
+pub fn Engine.set_port(mut e: Engine, p: u64) needs { std.sys.Net } {
+    if p == e.port_fixed { return }
+    e.port_fixed = p
+    e.port_taken = 0
+    if e.dark { return }
+    if e.listener >= 0 && (if p == 0 { e.port >= 6881 && e.port < 6891 } else { e.port == p }) { return }
+    e.move_port(if p == 0 { 6881 } else { p }, if p == 0 { 10 } else { 1 })
+    if p != 0 && e.listener < 0 {
+        e.port = p
+        e.port_taken = p
+    }
+}
+
+/// Close the listening sockets and the DHT's, and open them on the first
+/// free port of `tries` from `first`; the port mapped again, the trackers
+/// told it. uTP connections, on the DHT's socket, go with it.
+priv fn Engine.move_port(mut e: Engine, first: u64, tries: u64) needs { std.sys.Net } {
     if e.listener >= 0 { transfusion.net.raw_close(e.listener) }
     if e.listener6 >= 0 { transfusion.net.raw_close(e.listener6) }
     e.listener = -1
     e.listener6 = -1
-    let was = e.port
-    e.listen(port)
-    if e.listener < 0 { e.listen(was) }
+    e.listen_on(first, tries)
+    e.moved()
+}
+
+/// After the listening port changed: the DHT's socket on it too, the port
+/// mapped again, and the trackers told.
+priv fn Engine.moved(mut e: Engine) needs { std.sys.Net } {
     if e.dht_on() {
         e.dht.close()
         e.utp = transfusion.net.UtpHub {}
         if !e.dht.open(e.port) { let _ = e.dht.open(0) }
     }
-    // Mapped again for the port we are on; the trackers told it.
     e.portmap_next = 0
     for k in 0..e.items.len() {
         for j in 0..e.items[k].trackers.len() { if e.items[k].trackers[j].started { e.items[k].trackers[j].next_ns = 0 } }
@@ -2296,7 +2338,19 @@ priv fn Engine.save_donor(mut e: Engine) needs { std.sys.Fs } {
 /// IPv4 and, where the system has it, on the same port over IPv6.
 pub fn Engine.listen(mut e: Engine, first: u64) needs { std.sys.Net } {
     e.listen_from = first
-    if transfusion.net.raw_listen(first, 10) is .Some((raw, port)) {
+    if e.port_fixed != 0 {
+        e.listen_on(e.port_fixed, 1)
+        e.port_taken = if e.listener < 0 { e.port_fixed } else { 0 }
+        if e.listener < 0 { e.port = e.port_fixed }
+        return
+    }
+    e.port_taken = 0
+    e.listen_on(first, 10)
+}
+
+/// Listen on the first free port of `tries` from `first`.
+priv fn Engine.listen_on(mut e: Engine, first: u64, tries: u64) needs { std.sys.Net } {
+    if transfusion.net.raw_listen(first, tries) is .Some((raw, port)) {
         e.listener = raw
         e.port = port
         if transfusion.net.raw_listen6(port) is .Some(raw6) { e.listener6 = raw6 }
@@ -2692,7 +2746,7 @@ pub fn Engine.snapshot(e: Engine) -> transfusion.model.Snapshot {
         down_limit: e.down_limit, up_limit: e.up_limit, alt_down_limit: e.alt_down, alt_up_limit: e.alt_up, alt_speed: e.alt,
         dht_nodes: if e.dht_on() { .Some(e.dht.nodes()) } else { .None },
         port: if e.listener >= 0 { e.port } else { 0 }, port_mapped: e.port_mapped, port_note: e.port_note.clone(),
-        iface: e.iface.clone(), iface_down: e.dark,
+        iface: e.iface.clone(), iface_down: e.dark, port_taken: e.port_taken,
         donor: e.donor, notice: e.notice.clone(), notices: e.notices, notice_ok: e.notice_ok,
         making: e.making.clone(), making_done: e.making_done, making_size: e.making_size,
         filter_on: e.filter_on, filter_ranges: e.ip_filter.count(), blocked: e.blocked,

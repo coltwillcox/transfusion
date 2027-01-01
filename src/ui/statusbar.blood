@@ -98,6 +98,8 @@ pub fn App.status_right(app: App) -> Vec<batatui.Span> {
     if s[0] && t.port != 0 {
         let port = match t.port_mapped { .Some(true) => app.tf("Port {port} open", p), .Some(false) => app.tf("Port {port} not mapped", p), .None => app.tf("Port {port}", p) }
         parts.push([batatui.span(port, batatui.fg(match t.port_mapped { .Some(true) => app.p.ok, _ => app.p.muted }))])
+    } else if s[0] && t.port_taken != 0 {
+        parts.push([batatui.span(app.tf("Port {port} taken", [("port", "${t.port_taken}")]), batatui.fg(app.p.error))])
     }
     if s[1] {
         let dht = match t.dht_nodes { .Some(n) => app.tn("DHT: {count} node", "DHT: {count} nodes", n, []), .None => app.t("DHT: off") }

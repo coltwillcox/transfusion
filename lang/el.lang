@@ -22,6 +22,9 @@ msgstr Η διεύθυνση μιας ροής αρχίζει με http:// ή ht
 msgid  A magnet link or info hash
 msgstr Ένας σύνδεσμος magnet ή info hash
 
+msgid  A port is a number from 1 to 65535
+msgstr Η θύρα είναι αριθμός από 1 έως 65535
+
 msgid  Active
 msgstr Ενεργά
 
@@ -99,6 +102,9 @@ msgstr Εναλλακτική αποστολή
 
 msgid  Any
 msgstr Οποιαδήποτε
+
+msgid  Automatic ({port})
+msgstr Αυτόματα ({port})
 
 msgid  BitTorrent v1
 msgstr BitTorrent v1
@@ -593,6 +599,9 @@ msgstr Όρια: ↓ {down}  ↑ {up}
 msgid  Limits: ↓ {down}  ↑ {up}  (alternative on)
 msgstr Όρια: ↓ {down}  ↑ {up}  (εναλλακτικά ενεργά)
 
+msgid  Listening port
+msgstr Θύρα ακρόασης
+
 msgid  Loading…
 msgstr Φόρτωση…
 
@@ -902,11 +911,17 @@ msgstr Θύρα
 msgid  Port {port}
 msgstr Θύρα {port}
 
+msgid  Port {port} is in use by another program
+msgstr Η θύρα {port} χρησιμοποιείται από άλλο πρόγραμμα
+
 msgid  Port {port} not mapped
 msgstr Θύρα {port} χωρίς προώθηση
 
 msgid  Port {port} open
 msgstr Θύρα {port} ανοιχτή
+
+msgid  Port {port} taken
+msgstr Θύρα {port} κατειλημμένη
 
 msgid  POST
 msgstr POST
@@ -1116,6 +1131,9 @@ msgstr Σειριακή λήψη ενεργή ή ανενεργή
 msgid  Sequential download on: {torrents}
 msgstr Σειριακή λήψη ενεργή: {torrents}
 
+msgid  Set
+msgstr Ορισμός
+
 msgid  Share this
 msgstr Διαμοιρασμός αυτού
 
@@ -1196,6 +1214,9 @@ msgstr Κατάσταση: {name}
 
 msgid  Stay
 msgstr Παραμονή
+
+msgid  Step
+msgstr Βήμα
 
 msgid  Still making {name}
 msgstr Ακόμα δημιουργείται το {name}
@@ -1323,6 +1344,9 @@ msgstr Διαλογή
 msgid  Tuesday
 msgstr Τρίτη
 
+msgid  Type
+msgstr Πληκτρολόγηση
+
 msgid  Type to filter by name
 msgstr Πληκτρολογήστε για φιλτράρισμα ονόματος
 
@@ -1444,6 +1468,9 @@ msgstr {name} (δεν υπάρχει)
 
 msgid  {name} DOWN
 msgstr {name} ΕΚΤΟΣ
+
+msgid  {port} (taken)
+msgstr {port} (κατειλημμένη)
 
 msgid  {ranges} ranges, {blocked} blocked
 msgstr {ranges} εύρη, αποκλεισμένοι: {blocked}

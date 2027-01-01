@@ -22,6 +22,9 @@ msgstr A hírcsatorna címe http:// vagy https:// kezdetű
 msgid  A magnet link or info hash
 msgstr Egy magnet link vagy info hash
 
+msgid  A port is a number from 1 to 65535
+msgstr A port egy szám 1 és 65535 között
+
 msgid  Active
 msgstr Aktív
 
@@ -99,6 +102,9 @@ msgstr Alternatív feltöltés
 
 msgid  Any
 msgstr Bármelyik
+
+msgid  Automatic ({port})
+msgstr Automatikus ({port})
 
 msgid  BitTorrent v1
 msgstr BitTorrent v1
@@ -593,6 +599,9 @@ msgstr Korlátok: ↓ {down}  ↑ {up}
 msgid  Limits: ↓ {down}  ↑ {up}  (alternative on)
 msgstr Korlátok: ↓ {down}  ↑ {up}  (alternatív be)
 
+msgid  Listening port
+msgstr Figyelő port
+
 msgid  Loading…
 msgstr Betöltés…
 
@@ -902,11 +911,17 @@ msgstr Port
 msgid  Port {port}
 msgstr Port {port}
 
+msgid  Port {port} is in use by another program
+msgstr A(z) {port} portot egy másik program használja
+
 msgid  Port {port} not mapped
 msgstr Port {port} nincs továbbítva
 
 msgid  Port {port} open
 msgstr Port {port} nyitva
+
+msgid  Port {port} taken
+msgstr {port} port foglalt
 
 msgid  POST
 msgstr POST
@@ -1116,6 +1131,9 @@ msgstr Sorrendi letöltés be vagy ki
 msgid  Sequential download on: {torrents}
 msgstr Sorrendi letöltés be: {torrents}
 
+msgid  Set
+msgstr Beállítás
+
 msgid  Share this
 msgstr Ezt osztom meg
 
@@ -1196,6 +1214,9 @@ msgstr Állapot: {name}
 
 msgid  Stay
 msgstr Maradok
+
+msgid  Step
+msgstr Léptetés
 
 msgid  Still making {name}
 msgstr Még készül: {name}
@@ -1323,6 +1344,9 @@ msgstr Triázs
 msgid  Tuesday
 msgstr Kedd
 
+msgid  Type
+msgstr Beírás
+
 msgid  Type to filter by name
 msgstr Gépelj a név szerinti szűréshez
 
@@ -1444,6 +1468,9 @@ msgstr {name} (nincs jelen)
 
 msgid  {name} DOWN
 msgstr {name} NEM ÉRHETŐ EL
+
+msgid  {port} (taken)
+msgstr {port} (foglalt)
 
 msgid  {ranges} ranges, {blocked} blocked
 msgstr {ranges} tartomány, {blocked} letiltva
