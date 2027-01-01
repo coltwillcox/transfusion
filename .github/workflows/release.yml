@@ -247,7 +247,7 @@ jobs:
         run: |
           cp README.md LICENSE CHANGELOG.md dist/
           mkdir -p dist/doc
-          cp doc/transfusion.1 doc/INSTALL.md dist/doc/
+          cp doc/transfusion.1 doc/INSTALL.md doc/FEATURES.md doc/KEYBINDINGS.md dist/doc/
           cd dist
           tar -czvf ../transfusion-${{ github.ref_name }}-${{ matrix.target }}.tar.gz *
 
@@ -257,7 +257,7 @@ jobs:
         run: |
           Copy-Item README.md, LICENSE, CHANGELOG.md dist/
           New-Item -ItemType Directory -Force dist/doc | Out-Null
-          Copy-Item doc/transfusion.1, doc/INSTALL.md dist/doc/
+          Copy-Item doc/transfusion.1, doc/INSTALL.md, doc/FEATURES.md, doc/KEYBINDINGS.md dist/doc/
           Compress-Archive -Path dist/* -DestinationPath transfusion-${{ github.ref_name }}-${{ matrix.target }}.zip
 
       - name: Upload artifacts

@@ -4,7 +4,7 @@
 
 Each release on the [releases page](https://github.com/coltwillcox/transfusion/releases)
 has an archive for every platform, holding the binary, the README, the
-license, this file, the changelog and the man page:
+license, this file, the feature list, the keys, the changelog and the man page:
 
 | Platform | Archive |
 |----------|---------|
