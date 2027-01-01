@@ -675,6 +675,12 @@ msgstr Nume
 msgid  Name the file or folder to share
 msgstr Indicați fișierul sau dosarul de partajat
 
+msgid  Network interface {name} is back
+msgstr Interfața de rețea {name} a revenit
+
+msgid  Network interface {name} is not there: nothing is sent until it is
+msgstr Interfața de rețea {name} lipsește: nu se trimite nimic până revine
+
 msgid  New category
 msgstr Categorie nouă
 
@@ -1424,6 +1430,9 @@ msgstr[other] {count} de torrente
 
 msgid  {done} of {size}
 msgstr {done} din {size}
+
+msgid  {name} DOWN
+msgstr {name} CĂZUTĂ
 
 msgid  {ranges} ranges, {blocked} blocked
 msgstr {ranges} intervale, blocați: {blocked}

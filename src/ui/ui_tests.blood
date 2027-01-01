@@ -2763,3 +2763,25 @@ test "the General tab shows a v2 torrent's SHA-256 info-hash, and nothing for v1
     let s = screen(mut r, 200, 42)
     assert s.contains("Info hash v2") && s.contains("2568b01d52eb14633d1f88a7")
 }
+
+test "the network interface gone: a badge, said once; back, said" {
+    let app = App.new()
+    let s = transfusion.model.Snapshot { totals: transfusion.model.Totals { iface: "proton0" } }
+    app.update(s.clone())
+    assert app.notice == ""
+    s.totals.iface_down = true
+    app.update(s.clone())
+    assert app.notice.contains("proton0 is not there") && app.notice_error
+    let bar = ""
+    for sp in app.status_right() { bar.push(sp.content) }
+    assert bar.contains(" proton0 DOWN ")
+    app.notice = ""
+    app.update(s.clone())
+    assert app.notice == ""
+    s.totals.iface_down = false
+    app.update(s.clone())
+    assert app.notice.contains("proton0 is back") && !app.notice_error
+    bar = ""
+    for sp in app.status_right() { bar.push(sp.content) }
+    assert !bar.contains("DOWN")
+}

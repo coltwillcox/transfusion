@@ -151,6 +151,14 @@ test "preallocation round-trips, off by default, and a wrong one is reported" {
     assert decode("downloads = 1\n").problems == ["downloads must be a table"]
 }
 
+test "the network interface round-trips, any by default, and a wrong one is reported" {
+    assert decode(encode(Settings {})).settings.interface == ""
+    assert decode(encode(Settings { interface: "proton0" })).settings.interface == "proton0"
+    assert encode(Settings {}).contains("[peers]\n") && encode(Settings {}).contains("interface = \"\"\n")
+    assert decode("[peers]\ninterface = \" wg0 \"\n").settings.interface == "wg0"
+    assert decode("[peers]\ninterface = 3\n").problems == ["peers.interface must be text"]
+}
+
 test "the browser's folder round-trips" {
     assert decode(encode(Settings { open_folder: "/home/ada/torrents" })).settings.open_folder == "/home/ada/torrents"
     assert decode(encode(Settings {})).settings.open_folder == ""

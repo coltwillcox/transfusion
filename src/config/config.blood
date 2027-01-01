@@ -63,6 +63,9 @@ pub struct Settings {
     pub preallocate: bool = false,
     /// Peers over uTP as well as TCP.
     pub utp: bool = true,
+    /// The network interface every connection goes by (a name, or an IPv4
+    /// address), or "" for any.
+    pub interface: str = "",
     /// RSS feeds to read, by URL, and the rules that add their items.
     pub feeds: Vec<str> = [],
     pub rules: Vec<transfusion.rss.Rule> = [],
@@ -190,6 +193,11 @@ pub fn decode(text: str) -> Loaded {
     if doc.get("peers") is .Some(q) {
         if q is .Table { .. } {
             if read_bool_in(q, "peers", "utp", mut out.problems) is .Some(v) { out.settings.utp = v }
+            match q.get("interface") {
+                .Some(.Str { v }) => out.settings.interface = std.text.trim(v),
+                .Some(_) => out.problems.push("peers.interface must be text"),
+                .None => {},
+            }
         } else {
             out.problems.push("peers must be a table")
         }
@@ -423,7 +431,11 @@ pub fn encode(s: Settings) -> str {
     out.push("[peers]\n")
     out.push("# Dial peers over uTP first (TCP if that gets no answer), and take those\n")
     out.push("# that come over it; off, TCP only.\n")
-    out.push("utp = ${s.utp}\n\n")
+    out.push("utp = ${s.utp}\n")
+    out.push("# The network interface every connection goes by, by name (\"proton0\",\n")
+    out.push("# \"wg0\") or IPv4 address; \"\" for any. While it is down or gone nothing\n")
+    out.push("# is sent at all. \"transfusion interfaces\" lists them.\n")
+    out.push("interface = ${quote(s.interface)}\n\n")
     out.push("[rss]\n")
     out.push("# The RSS feeds R lists, by address; each is read every half hour.\n")
     out.push("feeds = ${quote_list(s.feeds)}\n")

@@ -674,6 +674,12 @@ msgstr Naam
 msgid  Name the file or folder to share
 msgstr Geef het bestand of de map om te delen
 
+msgid  Network interface {name} is back
+msgstr Netwerkinterface {name} is terug
+
+msgid  Network interface {name} is not there: nothing is sent until it is
+msgstr Netwerkinterface {name} is er niet: er wordt niets verzonden tot hij terug is
+
 msgid  New category
 msgstr Nieuwe categorie
 
@@ -1420,6 +1426,9 @@ msgstr[other] {count} torrents
 
 msgid  {done} of {size}
 msgstr {done} van {size}
+
+msgid  {name} DOWN
+msgstr {name} WEG
 
 msgid  {ranges} ranges, {blocked} blocked
 msgstr {ranges} bereiken, {blocked} geblokkeerd

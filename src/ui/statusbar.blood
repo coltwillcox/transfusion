@@ -112,6 +112,11 @@ pub fn App.status_right(app: App) -> Vec<batatui.Span> {
         parts.push([batatui.span("${if down { "↓" } else { "↑" }} $text", batatui.fg(if down { app.p.info } else { app.p.highlight }))])
     }
     let out: Vec<batatui.Span> = []
+    // The kill switch holding everything back: always said, whatever shows.
+    if t.iface_down && t.iface != "" {
+        out.push(batatui.span(" ${app.tf("{name} DOWN", [("name", t.iface.clone())])} ", batatui.Style { fg: app.p.bg, bg: app.p.error, add: batatui.BOLD }))
+        out.push(batatui.plain(" "))
+    }
     if t.alt_speed {
         out.push(batatui.span(" ${app.t("ALT LIMITS")} ", batatui.Style { fg: app.p.bg, bg: app.p.emphasis, add: batatui.BOLD }))
         if parts.len() > 0 { out.push(batatui.plain(" ")) }

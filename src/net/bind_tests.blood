@@ -1,0 +1,81 @@
+namespace transfusion.net
+
+test "binding by address: an IPv4 address typed, or on Windows the choice" {
+    assert bind_address("", false) is .None && bind_address("proton0", false) is .None
+    assert bind_address("10.2.0.2", false) == .Some(std.sys.Ipv4Addr.from_octets([10u8, 2, 0, 2]))
+    assert bind_address("proton0", true) is .None
+}
+
+/// Connect to 127.0.0.1:`port` as the trackers' http client does (a wait
+/// of `ms`): "" or why not.
+priv fn dial_lo(port: u16, ms: i64) -> str needs { std.sys.Net } {
+    let t = std.os.Timespec { sec: ms / 1000, nsec: (ms % 1000) * 1_000_000 }
+    let fd = std.sys.Net.connect(std.sys.SocketAddr.localhost(port), .Some(t)) catch { e => return "${e.kind}" }
+    std.sys.Net.close_quiet(move fd)
+    ""
+}
+
+test "bound to an interface, every socket goes by it; to one that is not there, none is made" {
+    if std.os.target() is .Windows { return }
+    provide { std.sys.Host, std.os.Libc, IfSys } {
+        let others: Vec<str> = []
+        for i in interfaces() { if i.up && i.v4.len() > 0 && !i.v4.contains(std.sys.Ipv4Addr.from_octets([127u8, 0, 0, 1])) { others.push(i.name.clone()) } }
+        let lo = if std.os.target() is .MacOs { "lo0" } else { "lo" }
+        provide { Bound } {
+            Binding.set(lo)
+            assert Binding.choice() == lo
+            let l = std.sys.Net.listen(std.sys.SocketAddr.localhost(48341u16), std.sys.ListenOptions {})?
+            defer std.sys.Net.close_quiet(move l)
+            // Both dials: the one that waits, and the one that does not.
+            assert dial_lo(48341u16, 2000) == ""
+            let (raw, _) = raw_connect(std.sys.SocketAddr.localhost(48341u16)) catch { NetError { msg, .. } => { assert msg == ""; return } }
+            raw_close(raw)
+            // Not there: no socket at all, so nothing can leave another way.
+            Binding.set("nosuch0")
+            assert dial_lo(48341u16, 500) == "${std.sys.IoKind.NotFound}"
+            let refused = try { let (r2, _) = raw_connect(std.sys.SocketAddr.localhost(48341u16))?; raw_close(r2); false } catch { NetError { .. } => true }
+            assert refused
+            let made = try { let s = std.sys.Net.socket(.V4, .Datagram)?; std.sys.Net.close_quiet(move s); true } catch { std.sys.IoError { .. } => false }
+            assert !made
+            // Another interface: loopback is not reached through it.
+            if others.len() > 0 {
+                Binding.set(others[0])
+                assert dial_lo(48341u16, 300) != ""
+            }
+            // Any again.
+            Binding.set("")
+            assert dial_lo(48341u16, 2000) == ""
+        }
+    }
+}
+
+test "bound to an address: listening everywhere listens there, and dials leave from it" {
+    provide { std.sys.Host, std.os.Libc, IfSys } {
+        provide { Bound } {
+            Binding.set("127.0.0.1")
+            let l = std.sys.Net.listen(std.sys.SocketAddr.unspecified(48342u16), std.sys.ListenOptions {})?
+            defer std.sys.Net.close_quiet(move l)
+            assert dial_lo(48342u16, 2000) == ""
+            // No IPv6 while bound to an IPv4 address.
+            let v6 = try { let f = std.sys.Net.listen(std.sys.SocketAddr.unspecified_v6(48343u16), std.sys.ListenOptions { v6_only: .Some(true) })?; std.sys.Net.close_quiet(move f); true } catch { std.sys.IoError { .. } => false }
+            assert !v6
+            // An address that is not ours: nothing is dialled.
+            Binding.set("192.0.2.77")
+            assert dial_lo(48342u16, 500) != ""
+        }
+    }
+}
+
+test "the trackers' http client is bound too: not there, no request goes out" {
+    if std.os.target() is .Windows { return }
+    provide { std.sys.Host, std.os.Libc, IfSys, std.tasks.PoolTasks } {
+        let l = std.sys.Net.listen(std.sys.SocketAddr.localhost(48344u16), std.sys.ListenOptions {})?
+        defer std.sys.Net.close_quiet(move l)
+        provide { Bound, transfusion.tracker.Ipv4First, http.ClientFetch(transfusion.tracker.fetch_config()) } {
+            Binding.set("nosuch0")
+            let req = http.ClientRequest.get("http://127.0.0.1:48344/announce").with_timeout(http.ClientTimeout { connect_ms: 500, total_ms: 800 })
+            let why = try { let _ = http.Client.execute(req)?; "" } catch { e => e.describe() }
+            assert why.contains("nosuch0") || why.contains("NotFound") || why.contains("not found")
+        }
+    }
+}

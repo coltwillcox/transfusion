@@ -674,6 +674,12 @@ msgstr Ad
 msgid  Name the file or folder to share
 msgstr Paylaşılacak dosya ya da klasörü yazın
 
+msgid  Network interface {name} is back
+msgstr {name} ağ arayüzü geri geldi
+
+msgid  Network interface {name} is not there: nothing is sent until it is
+msgstr {name} ağ arayüzü yok: geri gelene kadar hiçbir şey gönderilmez
+
 msgid  New category
 msgstr Yeni kategori
 
@@ -1420,6 +1426,9 @@ msgstr[other] {count} torrent
 
 msgid  {done} of {size}
 msgstr {done} / {size}
+
+msgid  {name} DOWN
+msgstr {name} KAPALI
 
 msgid  {ranges} ranges, {blocked} blocked
 msgstr {ranges} aralık, {blocked} engellendi

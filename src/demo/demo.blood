@@ -220,6 +220,8 @@ pub fn Demo.apply(mut d: Demo, cmd: transfusion.model.Command) {
     match cmd {
         // The demo has no queue: everything in it runs.
         .Queue { .. } => {},
+        // Nothing to bind: no connections are made.
+        .SetInterface(_) => {},
         .SetSequential { .. } => {},
         .SetFirstLast { .. } => {},
         .SetSuperSeed { ids, on } => for id in ids { if d.find(id) is .Some(i) { d.torrents[i].row.super_seed = on } },

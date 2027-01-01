@@ -248,7 +248,7 @@ pub fn Runner.intake_turn(mut r: Runner, store: str, home: str) -> bool needs { 
 }
 
 pub fn Runner.pump(mut r: Runner, jobs: std.sync.Channel<transfusion.engine.Job>, answers: std.sync.Channel<transfusion.engine.Answer>) -> bool
-    needs { std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Fs, std.sys.FsSys, std.sys.Random, std.tasks.Tasks, std.os.Libc } {
+    needs { std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Fs, std.sys.FsSys, std.sys.Random, std.tasks.Tasks, std.os.Libc, transfusion.net.Binding } {
     let e = match std.mem.take(mut r.live) { .Some(e) => e, .None => return false }
     let changed = false
     // The browser's folder, then the preview of the file under its cursor.
@@ -266,6 +266,14 @@ pub fn Runner.pump(mut r: Runner, jobs: std.sync.Channel<transfusion.engine.Job>
         let out = std.mem.take(mut r.app.outbox)
         for c in out { e.apply(c, jobs) }
         changed = true
+    }
+    // Every socket bound to the network interface chosen, before the
+    // engine's turn sends anything; while it is not there, nothing is.
+    if transfusion.net.Binding.choice() != e.iface { transfusion.net.Binding.set(e.iface) }
+    if e.iface_due() {
+        let dark = e.dark
+        e.iface_seen(transfusion.net.Binding.ifaces())
+        if e.dark != dark { changed = true }
     }
     e.tick(jobs, answers)
     e.save()
@@ -301,7 +309,7 @@ pub const GOODBYE_NS: u64 = 2_000_000_000
 /// Runs the interface on the real engine until it quits, saves the settings
 /// (to `file`, if they changed from `before`), and ends the program: it
 /// does not wait for announces still hanging on dead trackers.
-pub fn run_live(mut r: Runner, file: Option<str>, before: str) needs { std.sys.Tty, std.sys.Stdio, std.os.Libc, batatui.WinConsoleSys, std.sys.Clock, std.sys.Net, std.sys.Poll, std.sys.Fs, std.sys.FsSys, std.sys.Random, std.sys.Dns, http.Client, std.tasks.Tasks, std.sys.Process } fails { std.sys.IoError } {
+pub fn run_live(mut r: Runner, file: Option<str>, before: str) needs { std.sys.Tty, std.sys.Stdio, std.os.Libc, batatui.WinConsoleSys, std.sys.Clock, std.sys.Net, std.sys.Poll, std.sys.Fs, std.sys.FsSys, std.sys.Random, std.sys.Dns, http.Client, std.tasks.Tasks, std.sys.Process, transfusion.net.Binding } fails { std.sys.IoError } {
     let jobs: std.sync.Channel<transfusion.engine.Job> = std.sync.Channel.unbounded()
     let answers: std.sync.Channel<transfusion.engine.Answer> = std.sync.Channel.unbounded()
     r.settings_file = file.clone()
@@ -338,7 +346,7 @@ pub fn run_live(mut r: Runner, file: Option<str>, before: str) needs { std.sys.T
 }
 
 priv fn ui_loop(mut r: Runner, jobs: std.sync.Channel<transfusion.engine.Job>, answers: std.sync.Channel<transfusion.engine.Answer>)
-    needs { std.sys.Tty, std.sys.Stdio, std.os.Libc, batatui.WinConsoleSys, std.sys.Clock, std.sys.Net, std.sys.Poll, std.sys.Fs, std.sys.FsSys, std.sys.Random, std.tasks.Tasks } fails { std.sys.IoError } {
+    needs { std.sys.Tty, std.sys.Stdio, std.os.Libc, batatui.WinConsoleSys, std.sys.Clock, std.sys.Net, std.sys.Poll, std.sys.Fs, std.sys.FsSys, std.sys.Random, std.tasks.Tasks, transfusion.net.Binding } fails { std.sys.IoError } {
     let s = batatui.Screen.open(batatui.Options { tick_ms: TICK_MS.to_i32(), mouse: true, paste: true })?
     defer s.close()
     loop {
@@ -425,7 +433,7 @@ pub fn take_lock() -> Locking needs { std.sys.Fs, std.sys.Env } {
 
 /// The interface: the demo engine for screenshots (TRANSFUSION_DEMO_WARMUP)
 /// and TRANSFUSION_DEMO, the real one otherwise.
-priv fn run_ui(open: str) needs { std.sys.Host, std.sys.FsSys, std.os.Libc, batatui.WinConsoleSys, std.sys.Dns, http.Client, std.tasks.Tasks } fails { std.sys.IoError } {
+priv fn run_ui(open: str) needs { std.sys.Host, std.sys.FsSys, std.os.Libc, batatui.WinConsoleSys, std.sys.Dns, http.Client, std.tasks.Tasks, transfusion.net.Binding } fails { std.sys.IoError } {
     let warm = warm_up_seconds()
     let demo = warm > 0 || std.sys.Env.var("TRANSFUSION_DEMO") is .Some(_)
     if demo {
@@ -473,7 +481,7 @@ priv fn run_ui(open: str) needs { std.sys.Host, std.sys.FsSys, std.os.Libc, bata
 }
 
 pub fn main() fails { std.sys.IoError } {
-    provide { std.sys.Host, std.sys.FsSys, std.os.Libc, batatui.WinConsoleSys, transfusion.net.IfSys, std.Unsafe } {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc, batatui.WinConsoleSys, transfusion.net.IfSys } {
         let open = ""
         match command_of(std.os.args()) {
             .Ui => {},
@@ -585,7 +593,7 @@ pub fn main() fails { std.sys.IoError } {
             },
         }
         let out: Result<(), std.sys.IoError> = try {
-            provide { transfusion.tracker.Ipv4First, http.ClientFetch(transfusion.tracker.fetch_config()), std.tasks.PoolTasks } { run_ui(open)? }
+            provide { transfusion.net.Bound, transfusion.tracker.Ipv4First, http.ClientFetch(transfusion.tracker.fetch_config()), std.tasks.PoolTasks } { run_ui(open)? }
             .Ok(())
         } catch { e => .Err(e) }
         match move lock { .Some(l) => std.sys.Fs.Lock.release(move l), .None => {} }

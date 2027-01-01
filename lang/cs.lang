@@ -675,6 +675,12 @@ msgstr Název
 msgid  Name the file or folder to share
 msgstr Zadejte soubor nebo složku ke sdílení
 
+msgid  Network interface {name} is back
+msgstr Síťové rozhraní {name} je zpět
+
+msgid  Network interface {name} is not there: nothing is sent until it is
+msgstr Síťové rozhraní {name} chybí: nic se neodesílá, dokud se neobjeví
+
 msgid  New category
 msgstr Nová kategorie
 
@@ -1424,6 +1430,9 @@ msgstr[other] {count} torrentů
 
 msgid  {done} of {size}
 msgstr {done} z {size}
+
+msgid  {name} DOWN
+msgstr {name} NEDOSTUPNÉ
 
 msgid  {ranges} ranges, {blocked} blocked
 msgstr Rozsahů: {ranges}, blokováno: {blocked}

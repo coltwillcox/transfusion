@@ -1,0 +1,114 @@
+namespace transfusion.engine
+
+/// Interface `name` as the system lists it: up, with `ip`, numbered `index`.
+priv fn tun(name: str, ip: u8, index: u32, up: bool) -> transfusion.net.Iface {
+    transfusion.net.Iface { name: name.clone(), index, up, v4: [std.sys.Ipv4Addr.from_octets([10u8, 9, 0, ip])] }
+}
+
+test "the network interface gone: everything closed and nothing sent; back, all opened again" {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc, std.tasks.PoolTasks } {
+        provide { std.sys.MemFs } {
+            let all = content()
+            std.sys.Fs.write("/t.torrent", torrent_bytes(all))?
+            std.sys.Fs.create_dir("/dl")?
+            let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
+            defer std.sync.Channel.release(move jobs)
+            let answers: std.sync.Channel<Answer> = std.sync.Channel.unbounded()
+            defer std.sync.Channel.release(move answers)
+            let e = engine()
+            e.listen(48213)
+            e.start_dht([1u8, 2, 3])
+            let port = e.port
+            assert e.listener >= 0 && e.dht_on() && !e.iface_due()
+            e.apply(.Add { source: "/t.torrent", save_path: "/dl", paused: false }, jobs)
+            settle(mut e, jobs, answers)
+            // Chosen: closed at once, to be opened bound to it once it is seen.
+            e.apply(.SetInterface(" tun9 "), jobs)
+            assert e.iface == "tun9" && e.dark && e.listener < 0 && !e.dht_on()
+            assert e.snapshot().totals.iface == "tun9" && e.snapshot().totals.iface_down && e.snapshot().totals.port == 0
+            assert e.iface_due() && !e.iface_due()
+            // Not there, or there but down: dark, and no announce goes out.
+            e.iface_seen([tun("tun8", 2, 7, true)])
+            e.iface_seen([tun("tun9", 2, 7, false)])
+            let before = jobs.len()
+            for _ in 0..20 { e.tick(jobs, answers) }
+            assert e.dark && e.listener < 0 && !e.dht_on() && jobs.len() == before
+            // There: opened again, on the same port, and the trackers told.
+            e.iface_seen([tun("tun9", 2, 7, true)])
+            assert !e.dark && e.listener >= 0 && e.dht_on() && e.port == port && !e.snapshot().totals.iface_down
+            for _ in 0..20 { e.tick(jobs, answers) }
+            assert jobs.len() > before
+            // Made again (a VPN reconnecting): through dark at once, and back.
+            let raw = e.listener
+            e.iface_seen([tun("tun9", 2, 7, true)])
+            assert e.listener == raw
+            e.iface_seen([tun("tun9", 3, 7, true)])
+            assert !e.dark && e.listener >= 0 && e.port == port
+            e.iface_seen([tun("tun9", 3, 8, true)])
+            assert !e.dark && e.listener >= 0 && e.port == port
+            // By address instead of name.
+            e.apply(.SetInterface("10.9.0.3"), jobs)
+            assert e.dark
+            e.iface_seen([tun("tun9", 3, 8, true)])
+            assert !e.dark && e.listener >= 0
+            e.iface_seen([tun("tun9", 4, 8, true)])
+            assert e.dark
+            // Any again: opened at the next look, whatever is listed.
+            e.apply(.SetInterface(""), jobs)
+            assert e.iface == "" && e.iface_due()
+            e.iface_seen([])
+            assert !e.dark && e.listener >= 0 && e.dht_on() && !e.iface_due()
+            e.close(jobs)
+            jobs.close()
+            answers.close()
+        }
+    }
+}
+
+test "bound to loopback, a seed is reached there; bound to an interface not there, it is not" {
+    if std.os.target() is .Windows { return }
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc, std.tasks.PoolTasks, transfusion.net.IfSys } {
+        provide { std.sys.MemFs, transfusion.net.Bound } {
+            let all = content()
+            std.sys.Fs.write("/t.torrent", torrent_bytes(all))?
+            std.sys.Fs.create_dir("/dl")?
+            std.sys.Fs.write("/dl/movie.bin", all)?
+            let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
+            defer std.sync.Channel.release(move jobs)
+            let answers: std.sync.Channel<Answer> = std.sync.Channel.unbounded()
+            defer std.sync.Channel.release(move answers)
+            let lo = if std.os.target() is .MacOs { "lo0" } else { "lo" }
+            let e = engine()
+            e.listen(48223)
+            e.apply(.SetInterface(lo), jobs)
+            // As the interface's loop does it: bound, then looked at.
+            transfusion.net.Binding.set(e.iface)
+            assert e.iface_due()
+            e.iface_seen(transfusion.net.Binding.ifaces())
+            assert !e.dark && e.listener >= 0
+            e.apply(.Add { source: "/t.torrent", save_path: "/dl", paused: false }, jobs)
+            settle(mut e, jobs, answers)
+            let hash = e.items[0].t.info_hash
+            let port = e.port
+            let ok = scope {
+                let t = fork { dial_and_leech(std.sys.SocketAddr.localhost(port.to_u16()), hash, all[0..16384]) }
+                let until = transfusion.net.deadline_in(10_000 * transfusion.net.MS)
+                while e.items[0].session.uploaded < 16384 && std.sys.Clock.now() < until { e.tick(jobs, answers) }
+                for _ in 0..50 { e.tick(jobs, answers) }
+                std.tasks.Task.join_ok(move t)
+            }
+            assert ok
+            // Gone: no listener, and a dial there finds nobody.
+            e.apply(.SetInterface("nosuch0"), jobs)
+            transfusion.net.Binding.set(e.iface)
+            e.iface_seen(transfusion.net.Binding.ifaces())
+            assert e.dark && e.listener < 0
+            transfusion.net.Binding.set("")
+            let reached = try { let fd = std.sys.Net.connect(std.sys.SocketAddr.localhost(port.to_u16()), .Some(std.os.Timespec { sec: 1, nsec: 0 }))?; std.sys.Net.close_quiet(move fd); true } catch { std.sys.IoError { .. } => false }
+            assert !reached
+            e.close(jobs)
+            jobs.close()
+            answers.close()
+        }
+    }
+}

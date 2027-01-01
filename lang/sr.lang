@@ -676,6 +676,12 @@ msgstr Ime
 msgid  Name the file or folder to share
 msgstr Navedite fajl ili fasciklu za deljenje
 
+msgid  Network interface {name} is back
+msgstr Mrežni interfejs {name} se vratio
+
+msgid  Network interface {name} is not there: nothing is sent until it is
+msgstr Mrežni interfejs {name} ne postoji: ništa se ne šalje dok se ne vrati
+
 msgid  New category
 msgstr Nova kategorija
 
@@ -1425,6 +1431,9 @@ msgstr[other] {count} torenata
 
 msgid  {done} of {size}
 msgstr {done} od {size}
+
+msgid  {name} DOWN
+msgstr {name} NEDOSTUPAN
 
 msgid  {ranges} ranges, {blocked} blocked
 msgstr Opsega: {ranges}, blokirano: {blocked}

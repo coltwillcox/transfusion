@@ -96,6 +96,8 @@ pub struct App {
     /// Torrents' files get their full size once checked (the engine's).
     pub preallocate: bool = false,
     pub utp: bool = true,
+    /// The network interface connections go by, "" for any.
+    pub iface: str = "",
     /// Ask before quitting (q, F10): quitting stops every transfer.
     pub confirm_quit: bool = true,
     /// The Triage POST screen at the start (F11), and while it shows, for
@@ -365,7 +367,14 @@ pub fn App.update(mut app: App, move snap: transfusion.model.Snapshot) {
     let good = snap.totals.notice_ok
     // A torrent was made: the next one starts afresh.
     let made = app.snap.totals.making != "" && snap.totals.making == "" && good
+    // The network interface connections go by: gone, or back.
+    let was = app.snap.totals
+    let iface = snap.totals.iface.clone()
+    let lost = iface != "" && snap.totals.iface_down && !(was.iface_down && was.iface == iface)
+    let back = iface != "" && !snap.totals.iface_down && was.iface_down && was.iface == iface
     app.snap = snap
+    if lost { app.say(app.tf("Network interface {name} is not there: nothing is sent until it is", [("name", iface.clone())]), true) }
+    if back { app.say(app.tf("Network interface {name} is back", [("name", iface.clone())]), false) }
     if changed { app.say(note, failed) }
     if notice != "" { app.say(notice, !good) }
     if made {

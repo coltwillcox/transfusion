@@ -674,6 +674,12 @@ msgstr Név
 msgid  Name the file or folder to share
 msgstr Add meg a megosztandó fájlt vagy mappát
 
+msgid  Network interface {name} is back
+msgstr A(z) {name} hálózati csatoló újra elérhető
+
+msgid  Network interface {name} is not there: nothing is sent until it is
+msgstr A(z) {name} hálózati csatoló nincs jelen: semmi sem megy ki, amíg vissza nem tér
+
 msgid  New category
 msgstr Új kategória
 
@@ -1420,6 +1426,9 @@ msgstr[other] {count} torrent
 
 msgid  {done} of {size}
 msgstr {done} / {size}
+
+msgid  {name} DOWN
+msgstr {name} NEM ÉRHETŐ EL
 
 msgid  {ranges} ranges, {blocked} blocked
 msgstr {ranges} tartomány, {blocked} letiltva

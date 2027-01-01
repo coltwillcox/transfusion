@@ -674,6 +674,12 @@ msgstr Namn
 msgid  Name the file or folder to share
 msgstr Ange filen eller mappen som ska delas
 
+msgid  Network interface {name} is back
+msgstr Nätverksgränssnittet {name} är tillbaka
+
+msgid  Network interface {name} is not there: nothing is sent until it is
+msgstr Nätverksgränssnittet {name} finns inte: inget skickas förrän det är tillbaka
+
 msgid  New category
 msgstr Ny kategori
 
@@ -1420,6 +1426,9 @@ msgstr[other] {count} torrenter
 
 msgid  {done} of {size}
 msgstr {done} av {size}
+
+msgid  {name} DOWN
+msgstr {name} NERE
 
 msgid  {ranges} ranges, {blocked} blocked
 msgstr {ranges} intervall, {blocked} blockerade

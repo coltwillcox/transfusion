@@ -675,6 +675,12 @@ msgstr Nazwa
 msgid  Name the file or folder to share
 msgstr Podaj plik lub folder do udostępnienia
 
+msgid  Network interface {name} is back
+msgstr Interfejs sieciowy {name} wrócił
+
+msgid  Network interface {name} is not there: nothing is sent until it is
+msgstr Interfejs sieciowy {name} nie istnieje: nic nie jest wysyłane, dopóki nie wróci
+
 msgid  New category
 msgstr Nowa kategoria
 
@@ -1424,6 +1430,9 @@ msgstr[other] {count} torrentów
 
 msgid  {done} of {size}
 msgstr {done} z {size}
+
+msgid  {name} DOWN
+msgstr {name} NIEDOSTĘPNY
 
 msgid  {ranges} ranges, {blocked} blocked
 msgstr Zakresy: {ranges}, zablokowane: {blocked}

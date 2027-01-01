@@ -674,6 +674,12 @@ msgstr Όνομα
 msgid  Name the file or folder to share
 msgstr Δώστε το αρχείο ή τον φάκελο προς διαμοιρασμό
 
+msgid  Network interface {name} is back
+msgstr Η διεπαφή δικτύου {name} επανήλθε
+
+msgid  Network interface {name} is not there: nothing is sent until it is
+msgstr Η διεπαφή δικτύου {name} δεν υπάρχει: δεν αποστέλλεται τίποτα μέχρι να επανέλθει
+
 msgid  New category
 msgstr Νέα κατηγορία
 
@@ -1420,6 +1426,9 @@ msgstr[other] {count} torrent
 
 msgid  {done} of {size}
 msgstr {done} από {size}
+
+msgid  {name} DOWN
+msgstr {name} ΕΚΤΟΣ
 
 msgid  {ranges} ranges, {blocked} blocked
 msgstr {ranges} εύρη, αποκλεισμένοι: {blocked}

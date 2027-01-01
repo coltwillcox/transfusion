@@ -124,6 +124,10 @@ pub struct Totals {
     pub port: u64 = 0,
     pub port_mapped: Option<bool> = .None,
     pub port_note: str = "",
+    /// The network interface connections go by ("" for any), and whether it
+    /// is down or gone, so that nothing is sent at all.
+    pub iface: str = "",
+    pub iface_down: bool = false,
     /// Free bytes where new torrents are saved.
     pub free_space: u64 = 0,
     /// Global speed limits in bytes per second; 0 is none.
@@ -377,6 +381,8 @@ pub enum Command {
     SetPreallocate(bool),
     /// Dial peers over uTP first, and take those that come over it.
     SetUtp(bool),
+    /// Bind every connection to this network interface ("" for any).
+    SetInterface(str),
     /// When the alternative limits switch on and off by themselves.
     SetSchedule(Schedule),
     /// What happens without being asked: see `Automation`.

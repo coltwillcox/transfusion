@@ -324,6 +324,8 @@ pub fn run_line(line: str, dir: str, env: [str]) -> str needs { std.sys.Process 
 }
 /// How often: the mappings last an hour.
 pub const PORTMAP_NS: u64 = 1_200_000_000_000
+/// How often the network interface connections go by is looked at.
+pub const IFACE_NS: u64 = 3_000_000_000
 
 /// Well-known DHT nodes that answer anyone, to start from.
 pub const BOOTSTRAP_HOSTS: [str; 3] = ["router.bittorrent.com", "dht.transmissionbt.com", "router.utorrent.com"]
@@ -572,6 +574,19 @@ pub struct Engine {
     /// while `utp_on` (and the DHT runs).
     pub utp: transfusion.net.UtpHub = transfusion.net.UtpHub {},
     pub utp_on: bool = true,
+    /// The network interface every connection goes by ("" for any), what
+    /// sockets bound to it depend on, and when to look at it next. `dark`
+    /// while it cannot carry traffic: everything closed, nothing sent.
+    pub iface: str = "",
+    pub iface_sig: str = "",
+    pub iface_next: u64 = 0,
+    pub dark: bool = false,
+    /// What to open again after dark: the first port to listen on, and the
+    /// DHT and LSD if they were started (their seed, and LSD's port).
+    pub listen_from: u64 = 6881,
+    pub dht_wanted: bool = false,
+    pub lsd_port: u64 = 0,
+    pub opened_with: Vec<u8> = [],
     /// When the allowances were last handed out, and what was left over.
     pub last_turn: u64 = 0,
     /// Nanoseconds since the turn before, for each torrent's own limits.
@@ -677,6 +692,8 @@ pub fn Engine.start_dht(mut e: Engine, random: [u8]) needs { std.sys.Net, std.sy
         for b in random { seed.push(b) }
         std.crypto.sha1(seed)
     } else { kept }
+    e.dht_wanted = true
+    e.opened_with = random.to_vec()
     e.dht = transfusion.dht.Dht.new(me, random)
     if !e.dht.open(e.port) && !e.dht.open(0) { return }
     let now = std.sys.Clock.now()
@@ -687,6 +704,8 @@ pub fn Engine.start_dht(mut e: Engine, random: [u8]) needs { std.sys.Net, std.sy
 /// Find peers on the local network, and be found there, on `port`
 /// (`transfusion.net.LSD_PORT`, or another in tests).
 pub fn Engine.start_lsd(mut e: Engine, port: u64, random: [u8]) needs { std.sys.Net, std.os.Libc } {
+    e.lsd_port = port
+    e.opened_with = random.to_vec()
     let _ = e.lsd.open(port, transfusion.meta.hex(random))
 }
 
@@ -1227,6 +1246,13 @@ pub fn Engine.save(mut e: Engine) needs { std.sys.Fs } {
 /// Stop downloading `k` (pause, recheck, remove): close its peers and tell
 /// the trackers that heard from us.
 priv fn Engine.halt(mut e: Engine, k: u64, jobs: std.sync.Channel<Job>) needs { std.sys.Net } {
+    for j in 0..e.items[k].trackers.len() { if e.items[k].trackers[j].started { e.announce(k, j, .Stopped, jobs) } }
+    e.park(k)
+}
+
+/// Close torrent `k`'s connections, its counts kept; its trackers are
+/// told it started again when it goes on.
+priv fn Engine.park(mut e: Engine, k: u64) needs { std.sys.Net } {
     e.items[k].received_earlier = e.items[k].received_earlier + e.items[k].session.received
     e.items[k].session.received = 0
     e.items[k].received_before = 0
@@ -1238,10 +1264,7 @@ priv fn Engine.halt(mut e: Engine, k: u64, jobs: std.sync.Channel<Job>) needs { 
     e.forget_seed_work(k)
     e.items[k].down_rate = 0
     for j in 0..e.items[k].trackers.len() {
-        if e.items[k].trackers[j].started {
-            e.announce(k, j, .Stopped, jobs)
-            e.items[k].trackers[j].started = false
-        }
+        e.items[k].trackers[j].started = false
         e.items[k].trackers[j].next_ns = 0
         if e.items[k].trackers[j].status != "Not working" { e.items[k].trackers[j].status = "Not contacted" }
     }
@@ -1380,6 +1403,7 @@ pub fn Engine.apply(mut e: Engine, cmd: transfusion.model.Command, jobs: std.syn
         .SetQueueing(q) => e.queueing = q,
         .SetPreallocate(on) => e.preallocate = on,
         .SetUtp(on) => e.utp_on = on,
+        .SetInterface(name) => e.set_iface(name),
         .SetFeeds(urls) => e.set_feeds(urls),
         .RefreshFeeds => for k in 0..e.feeds.len() { e.feeds[k].next_ns = 0 },
         .BlockPeer(address) => e.block_peer(address),
@@ -1990,10 +2014,10 @@ pub fn Engine.tick(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync
     let wait = if running == 0 { 0 } else { 8_000_000 / running }
     let (down_share, up_share) = e.allowances(running)
     let scrape_now = std.sys.Clock.now()
-    e.feeds_due(jobs, scrape_now)
+    if !e.dark { e.feeds_due(jobs, scrape_now) }
     for k in 0..e.items.len() {
         if e.items[k].error != "" { continue }
-        e.scrape_due(k, jobs, scrape_now)
+        if !e.dark { e.scrape_due(k, jobs, scrape_now) }
         if e.items[k].check is .Some(c) {
             let c2 = c.clone()
             c2.step(e.items[k].t, CHECK_STEP)
@@ -2013,7 +2037,7 @@ pub fn Engine.tick(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync
             }
             continue
         }
-        if e.items[k].paused || e.items[k].queued { continue }
+        if e.items[k].paused || e.items[k].queued || e.dark { continue }
         if e.items[k].session.done() && !e.items[k].completed_sent {
             // Finished: tell the trackers, and go on as a seed.
             e.items[k].completed_sent = true
@@ -2121,6 +2145,67 @@ pub fn Engine.close(mut e: Engine, jobs: std.sync.Channel<Job>) needs { std.sys.
     e.dht.close()
 }
 
+/// Go by network interface `name` ("" for any): everything open is closed,
+/// to be opened again bound to it once it is seen to be there. The
+/// binding itself is the caller's (`transfusion.net.Binding`), before
+/// `iface_seen`.
+pub fn Engine.set_iface(mut e: Engine, name: str) needs { std.sys.Net } {
+    let n = std.text.trim(name)
+    if n == e.iface { return }
+    e.go_dark()
+    e.iface = n.clone()
+    e.iface_sig = ""
+    e.iface_next = 0
+}
+
+/// Whether it is time to look at the interfaces (and hand them to
+/// `iface_seen`): every few seconds while one is chosen, and at once after
+/// a change.
+pub fn Engine.iface_due(mut e: Engine) -> bool needs { std.sys.Clock } {
+    if (e.iface == "" && !e.dark) || std.sys.Clock.now() < e.iface_next { return false }
+    e.iface_next = std.sys.Clock.now() + IFACE_NS
+    true
+}
+
+/// Close everything: connections, the listening sockets, the DHT, LSD.
+pub fn Engine.go_dark(mut e: Engine) needs { std.sys.Net } {
+    e.dark = true
+    for k in 0..e.items.len() { e.park(k) }
+    for n in e.incoming { if n.raw >= 0 { transfusion.net.raw_close(n.raw) } }
+    e.incoming = []
+    e.utp = transfusion.net.UtpHub {}
+    if e.listener >= 0 { transfusion.net.raw_close(e.listener) }
+    if e.listener6 >= 0 { transfusion.net.raw_close(e.listener6) }
+    e.listener = -1
+    e.listener6 = -1
+    e.lsd.close()
+    e.dht.close()
+    e.port_mapped = .None
+}
+
+/// The interfaces as they are now: dark while the chosen one cannot carry
+/// traffic, opened again (bound to it) when it can. One made again, with
+/// a new number or address, is gone through dark at once.
+pub fn Engine.iface_seen(mut e: Engine, list: [transfusion.net.Iface]) needs { std.sys.Net, std.sys.Fs, std.sys.Clock, std.os.Libc } {
+    let ok = e.iface == "" || transfusion.net.choice_usable(list, e.iface)
+    let sig = if e.iface == "" { "" } else { transfusion.net.choice_sig(list, e.iface) }
+    if !ok {
+        if !e.dark { e.go_dark() }
+        return
+    }
+    if !e.dark && sig == e.iface_sig { return }
+    if !e.dark { e.go_dark() }
+    e.iface_sig = sig
+    e.dark = false
+    e.listen(if e.port != 0 { e.port } else { e.listen_from })
+    if e.dht_wanted {
+        if e.dht.nodes() == 0 { e.start_dht(e.opened_with.clone()) }
+        else if !e.dht.open(e.port) { let _ = e.dht.open(0) }
+    }
+    if e.lsd_port != 0 { e.start_lsd(e.lsd_port, e.opened_with.clone()) }
+    e.portmap_next = 0
+}
+
 /// Write down what is worth starting from next time (the DHT's nodes).
 pub fn Engine.keep(mut e: Engine) needs { std.sys.Fs } {
     e.save_dht()
@@ -2171,6 +2256,7 @@ priv fn Engine.save_donor(mut e: Engine) needs { std.sys.Fs } {
 /// Listen for peers on the first free port from `first` (ten tried), over
 /// IPv4 and, where the system has it, on the same port over IPv6.
 pub fn Engine.listen(mut e: Engine, first: u64) needs { std.sys.Net } {
+    e.listen_from = first
     if transfusion.net.raw_listen(first, 10) is .Some((raw, port)) {
         e.listener = raw
         e.port = port
@@ -2567,6 +2653,7 @@ pub fn Engine.snapshot(e: Engine) -> transfusion.model.Snapshot {
         down_limit: e.down_limit, up_limit: e.up_limit, alt_down_limit: e.alt_down, alt_up_limit: e.alt_up, alt_speed: e.alt,
         dht_nodes: if e.dht_on() { .Some(e.dht.nodes()) } else { .None },
         port: if e.listener >= 0 { e.port } else { 0 }, port_mapped: e.port_mapped, port_note: e.port_note.clone(),
+        iface: e.iface.clone(), iface_down: e.dark,
         donor: e.donor, notice: e.notice.clone(), notices: e.notices, notice_ok: e.notice_ok,
         making: e.making.clone(), making_done: e.making_done, making_size: e.making_size,
         filter_on: e.filter_on, filter_ranges: e.ip_filter.count(), blocked: e.blocked,

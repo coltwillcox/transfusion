@@ -12,12 +12,17 @@ pub shareable extern service IfSys {
     fn if_nametoindex(@ptr name: [u8]) -> u32 = "if_nametoindex";
     fn getifaddrs(mut list: u64) -> i32 = "getifaddrs";
     fn freeifaddrs(list: u64) = "freeifaddrs";
+    /// Reads what getifaddrs points at: `n` bytes from address `from`.
+    fn memcpy(@ptr mut to: [u8], from: u64, n: u64) -> u64 = "memcpy";
 }
 
 /// One interface: its name (on Windows its address), whether it is up, and
 /// its IPv4 addresses; whether it has an IPv6 one too.
 pub struct Iface {
     pub name: str,
+    /// The system's number for it (0 on Windows): a new one means it was
+    /// made again, and sockets bound to the old one are dead.
+    pub index: u32 = 0,
     pub up: bool = false,
     pub v4: Vec<std.sys.Ipv4Addr> = [],
     pub v6: bool = false,
@@ -40,9 +45,32 @@ pub fn iface_usable(list: [Iface], name: str) -> bool {
     match iface_named(list, name) { .Some(i) => i.up && (i.v4.len() > 0 || i.v6), .None => false }
 }
 
+/// Whether `choice` (an interface's name, or one of its IPv4 addresses)
+/// can carry traffic.
+pub fn choice_usable(list: [Iface], choice: str) -> bool {
+    if iface_usable(list, choice) { return true }
+    choice_iface(list, choice) is .Some(_)
+}
+
+/// What sockets bound to `choice` depend on: its number and addresses. A
+/// change, and they must be made again.
+pub fn choice_sig(list: [Iface], choice: str) -> str {
+    let i = match iface_named(list, choice) { .Some(i) => i, .None => choice_iface(list, choice) ?? return "" }
+    let out = "${i.index}"
+    for a in i.v4 { out.push(" ${a.text()}") }
+    out
+}
+
+/// The interface up with address `choice`, when the choice is one.
+priv fn choice_iface(list: [Iface], choice: str) -> Option<Iface> {
+    let a = bind_address(choice, false) ?? return .None
+    for i in list { if i.up && i.v4.contains(a) { return .Some(i.clone()) } }
+    .None
+}
+
 /// The machine's interfaces, in the order the system gives them, loopback
 /// included. Windows: one per IPv4 address, named by it.
-pub fn interfaces() -> Vec<Iface> needs { IfSys, std.Unsafe, std.sys.Net } {
+pub fn interfaces() -> Vec<Iface> needs { IfSys, std.sys.Net } {
     if std.os.target() is .Windows {
         let out: Vec<Iface> = []
         for a in std.sys.Net.local_addrs() ?? [] { out.push(Iface { name: a.text(), up: true, v4: [a] }) }
@@ -77,22 +105,40 @@ pub fn interfaces() -> Vec<Iface> needs { IfSys, std.Unsafe, std.sys.Net } {
         at = peek64(at)
     }
     IfSys.freeifaddrs(head)
+    for k in 0..out.len() {
+        let cname = std.bytes.of_str(out[k].name)
+        cname.push(0u8)
+        out[k].index = IfSys.if_nametoindex(cname)
+    }
     out
 }
 
-priv fn peek64(addr: u64) -> u64 needs { std.Unsafe } { std.ffi.Ptr.from_raw<u64>(addr).read() }
-priv fn peek32(addr: u64) -> u32 needs { std.Unsafe } { std.ffi.Ptr.from_raw<u32>(addr).read() }
-priv fn peek8(addr: u64) -> u8 needs { std.Unsafe } { std.ffi.Ptr.from_raw<u8>(addr).read() }
+/// Bytes at a C address, copied out.
+priv fn peek(addr: u64, n: u64) -> Vec<u8> needs { IfSys } {
+    let out: Vec<u8> = Vec.filled(n, 0u8)
+    let _ = IfSys.memcpy(mut out, addr, n)
+    out
+}
+
+priv fn peek64(addr: u64) -> u64 needs { IfSys } {
+    let b = peek(addr, 8)
+    let v: u64 = 0
+    for i in 0..8 { v = v | (b[i].to_u64() << (i * 8)) }
+    v
+}
+priv fn peek32(addr: u64) -> u32 needs { IfSys } { (peek64(addr) & 0xffff_ffff).to_u32() }
+priv fn peek8(addr: u64) -> u8 needs { IfSys } { peek(addr, 1)[0] }
 
 /// A C string at `addr`, at most 64 bytes.
-priv fn c_text(addr: u64) -> str needs { std.Unsafe } {
+priv fn c_text(addr: u64) -> str needs { IfSys } {
     if addr == 0 { return "" }
     let out: Vec<u8> = []
-    let p = std.ffi.Ptr.from_raw<u8>(addr)
-    for i in 0..64 {
-        let b = p.read_at(i)
-        if b == 0u8 { break }
-        out.push(b)
+    let at = addr
+    while out.len() < 64 {
+        let c = peek8(at)
+        if c == 0u8 { break }
+        out.push(c)
+        at = at + 1
     }
     std.text.from_utf8_lossy(out)
 }

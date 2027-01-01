@@ -453,7 +453,14 @@ once as the torrent's error rather than partway through. Under
 .B utp
 (on by default, or F11's uTP row) dials peers over uTP first and takes
 those that come over it; off, peers are TCP only. The Peers tab marks a
-uTP peer with P. Under
+uTP peer with P.
+.B interface
+(empty by default: any) names the network interface every connection
+goes by, as
+.B transfusion interfaces
+lists it, or one of its IPv4 addresses; see
+.BR NETWORK .
+Under
 .BR [rss] ,
 .B feeds
 lists the RSS and Atom feeds' addresses that R reads, and each
@@ -538,6 +545,25 @@ and peers there announcing the same ones are dialed.
 Port 6771 is shared with other BitTorrent clients on the machine, except on
 Windows, where Transfusion goes without local peers if another holds it.
 Announces stay on the local network.
+.PP
+With a network interface chosen (a VPN's, say:
+.B interface
+under
+.BR [peers] ),
+every socket is bound to it: peers, trackers, the DHT, local peers, RSS
+feeds and web seeds. On Linux sockets are tied to it by name
+(SO_BINDTODEVICE), on macOS by its number (IP_BOUND_IF), and on Windows,
+or when an address is given, they are bound to its address; bound to an
+IPv4 address, IPv6 is not used.
+It is looked at every three seconds. While it is down, gone or without an
+address, nothing is sent at all: every connection and the listening
+sockets are closed, no tracker is asked, and the status bar shows the
+interface's name and DOWN in red. When it is back, everything is opened
+again on the same port, and the trackers are told the torrents started
+again. An interface made again under the same name (a VPN reconnecting)
+is noticed by its new number or address, and gone through the same way.
+On Windows the choice is an address, so a VPN that hands out a new one on
+each connection has to be chosen again.
 .PP
 The phone link (Alt+Shift+Q) listens, only while its dialog is open, on
 the computer's address on the local network and a port the system picks,

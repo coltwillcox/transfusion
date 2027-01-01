@@ -1,0 +1,226 @@
+namespace transfusion.net
+
+// Binding every socket to one network interface (a VPN's, say), with a kill
+// switch: while it is down or gone, making a socket fails, so nothing goes
+// out another way. One layer over `std.sys.Net` does it, so the http
+// package's connections (trackers, RSS, web seeds) are bound too.
+//
+// Two ways: on Linux and macOS a socket is tied to the interface by name
+// (SO_BINDTODEVICE, IP_BOUND_IF); on Windows, or when the choice is an IPv4
+// address, it is bound to the address instead.
+
+/// Which interface sockets are bound to. Whether it can carry traffic is
+/// the engine's to judge, from the interfaces the interface loop lists.
+pub shareable service Binding default Binding.Free {
+    /// Bind to `choice`: an interface's name, an IPv4 address, or "" for any.
+    fn set(choice: str);
+    fn choice() -> str;
+    /// The machine's interfaces, as `interfaces` lists them.
+    fn ifaces() -> Vec<Iface>;
+}
+
+/// No binding: every interface, as without this layer.
+pub layer Binding.Free: Binding {
+    fn set(choice: str) {}
+    fn choice() -> str { "" }
+    fn ifaces() -> Vec<Iface> { [] }
+}
+
+/// The choice, and (binding by address) the sockets bound already.
+pub struct BindState {
+    pub choice: str = "",
+    pub by_addr: Option<std.sys.Ipv4Addr> = .None,
+    pub bound: Vec<i32> = [],
+}
+
+/// The address `choice` binds to when binding by address: an IPv4 address
+/// typed as the choice, or on Windows the one the choice names.
+pub fn bind_address(choice: str, windows: bool) -> Option<std.sys.Ipv4Addr> {
+    if choice == "" { return .None }
+    let ip: Option<std.sys.Ipv4Addr> = try { Option.Some(std.sys.Ipv4Addr.parse(choice)?) } catch { std.Malformed { .. } => Option.None }
+    if ip is .Some(_) || !windows { return ip }
+    .None
+}
+
+/// A failed socket for the interface that is not there.
+priv fn down(choice: str) -> std.sys.IoError { std.sys.IoError { kind: .NotFound, path: "network interface $choice" } }
+
+priv fn is_any(a: std.sys.SocketAddr) -> bool { a == std.sys.SocketAddr.unspecified(a.port()) || a == std.sys.SocketAddr.unspecified_v6(a.port()) }
+
+/// Tie socket `raw` to interface `name` (family `v6` or not). 0 if done.
+priv fn tie(raw: i32, name: str, v6: bool) -> i32 needs { IfSys } {
+    let cname = std.bytes.of_str(name)
+    cname.push(0u8)
+    if std.os.target() is .MacOs {
+        let index = IfSys.if_nametoindex(cname)
+        if index == 0u32 { return -1i32 }
+        let value: Vec<u8> = [(index & 0xffu32).to_u8(), ((index >> 8) & 0xffu32).to_u8(), ((index >> 16) & 0xffu32).to_u8(), ((index >> 24) & 0xffu32).to_u8()]
+        // IP_BOUND_IF (25) at IPPROTO_IP, IPV6_BOUND_IF (125) at IPPROTO_IPV6.
+        return if v6 { IfSys.setsockopt(raw, 41i32, 125i32, value, 4u32) } else { IfSys.setsockopt(raw, 0i32, 25i32, value, 4u32) }
+    }
+    // SO_BINDTODEVICE (25) at SOL_SOCKET (1).
+    IfSys.setsockopt(raw, 1i32, 25i32, cname, cname.len().to_u32())
+}
+
+/// The kill switch and the binding, over the machine's sockets.
+pub layer Bound: std.sys.Net, Binding needs { std.sys.Net, IfSys, std.os.Libc } {
+    let state: std.sync.Mutex<BindState> = std.sync.Mutex.new<BindState>(BindState {})
+
+    fn set(choice: str) {
+        let by = bind_address(choice, std.os.target() is .Windows)
+        state.with(|s| {
+            s.choice = choice.clone()
+            s.by_addr = by
+            s.bound = []
+        })
+    }
+    fn choice() -> str { state.with(|s| s.choice.clone()) }
+    fn ifaces() -> Vec<Iface> { interfaces() }
+
+    fn socket(family: std.sys.IpFamily, kind: std.sys.SockKind) -> std.os.Fd fails { std.sys.IoError } {
+        let (c, by) = state.with(|s| (s.choice.clone(), s.by_addr))
+        if c != "" && by is .None && std.os.target() is .Windows { fail down(c) }
+        let fd = std.sys.Net.socket(family, kind)?
+        if c == "" || by is .Some(_) { return fd }
+        if tie(fd.borrow().raw_fd(), c, family is .V6) != 0i32 {
+            std.sys.Net.close_quiet(move fd)
+            fail down(c)
+        }
+        fd
+    }
+    fn listen(addr: std.sys.SocketAddr, options: std.sys.ListenOptions) -> std.os.Fd fails { std.sys.IoError } {
+        let (c, by) = state.with(|s| (s.choice.clone(), s.by_addr))
+        if c == "" { return std.sys.Net.listen(addr, options)? }
+        match by {
+            .Some(a) => {
+                if addr.is_v6() { fail down(c) }
+                let at = if is_any(addr) { std.sys.SocketAddr.v4(a, addr.port()) } else { addr }
+                std.sys.Net.listen(at, options)?
+            },
+            .None => {
+                if std.os.target() is .Windows { fail down(c) }
+                let fd = std.sys.Net.listen(addr, options)?
+                if tie(fd.borrow().raw_fd(), c, addr.is_v6()) != 0i32 {
+                    std.sys.Net.close_quiet(move fd)
+                    fail down(c)
+                }
+                fd
+            },
+        }
+    }
+    fn accept(listener: std.os.Fd) -> std.os.Fd fails { std.sys.IoError } { std.sys.Net.accept(listener)? }
+    fn accept_nonblocking(listener: std.os.Fd) -> std.os.Fd fails { std.sys.IoError } { std.sys.Net.accept_nonblocking(listener)? }
+    fn connect(addr: std.sys.SocketAddr, timeout: Option<std.os.Timespec>) -> std.os.Fd fails { std.sys.IoError } {
+        let c = state.with(|s| s.choice.clone())
+        if c == "" { return std.sys.Net.connect(addr, timeout)? }
+        // Bound first, then dialled: without waiting, and then waited for
+        // here, up to `timeout`.
+        let fd = bound_dial(state, addr)?
+        let ms: i32 = match timeout { .Some(t) => std.num.min(t.sec.to_u64() * 1000 + t.nsec.to_u64() / 1_000_000, 600_000).to_i32(), .None => -1i32 }
+        let ready = std.os.term_poll(fd.borrow().raw_fd(), std.os.POLLOUT, ms)
+        if ready == 0i32 {
+            std.sys.Net.close_quiet(move fd)
+            fail std.sys.IoError { kind: .TimedOut, path: addr.text() }
+        }
+        let done: Result<bool, std.sys.IoError> = try { std.sys.Net.connect_finish(fd)?; std.sys.Net.set_nonblocking(fd, false)?; .Ok(true) } catch { e => .Err(e) }
+        match done {
+            .Ok(_) => fd,
+            .Err(e) => {
+                std.sys.Net.close_quiet(move fd)
+                fail e
+            },
+        }
+    }
+    fn connect_start(addr: std.sys.SocketAddr) -> std.os.TcpConnectStart fails { std.sys.IoError } {
+        let c = state.with(|s| s.choice.clone())
+        if c == "" { return std.sys.Net.connect_start(addr)? }
+        .InProgress { fd: bound_dial(state, addr)? }
+    }
+    fn connect_finish(fd: std.os.Fd) fails { std.sys.IoError } { std.sys.Net.connect_finish(fd)? }
+    fn set_nonblocking(fd: std.os.Fd, on: bool) fails { std.sys.IoError } { std.sys.Net.set_nonblocking(fd, on)? }
+    fn local_port(fd: std.os.Fd) -> u16 fails { std.sys.IoError } { std.sys.Net.local_port(fd)? }
+    fn send(fd: std.os.Fd, bytes: [u8]) fails { std.sys.IoError } { std.sys.Net.send(fd, bytes)? }
+    fn send_from(fd: std.os.Fd, tx: std.bytes.Bytes, from: u64) -> u64 fails { std.sys.IoError } { std.sys.Net.send_from(fd, tx, from)? }
+    fn send_vectored2(fd: std.os.Fd, a: [u8], b: [u8]) -> u64 fails { std.sys.IoError } { std.sys.Net.send_vectored2(fd, a, b)? }
+    fn try_sendfile_os(fd: std.os.Fd, file: std.sys.NativeFileFd, offset: u64, len: u64) -> Option<u64> fails { std.sys.IoError } { std.sys.Net.try_sendfile_os(fd, file, offset, len)? }
+    fn native_fd(fd: std.os.Fd) -> Option<std.sys.NativeSocketFd> { std.sys.Net.native_fd(fd) }
+    fn recv_upto(fd: std.os.Fd, mut into: std.bytes.Bytes, max_bytes: u64) -> u64 fails { std.sys.IoError } { std.sys.Net.recv_upto(fd, mut into, max_bytes)? }
+    fn readable(fd: std.os.Fd) -> u64 fails { std.sys.IoError } { std.sys.Net.readable(fd)? }
+    fn shutdown_write(fd: std.os.Fd) fails { std.sys.IoError } { std.sys.Net.shutdown_write(fd)? }
+    fn bind(fd: std.os.Fd, addr: std.sys.SocketAddr) fails { std.sys.IoError } {
+        let (c, by) = state.with(|s| (s.choice.clone(), s.by_addr))
+        match by {
+            .Some(a) => {
+                if addr.is_v6() { fail down(c) }
+                std.sys.Net.bind(fd, if is_any(addr) { std.sys.SocketAddr.v4(a, addr.port()) } else { addr })?
+                let raw = fd.borrow().raw_fd()
+                state.with(|s| { if !s.bound.contains(raw) { s.bound.push(raw) } })
+            },
+            .None => std.sys.Net.bind(fd, addr)?,
+        }
+    }
+    fn send_to(fd: std.os.Fd, addr: std.sys.SocketAddr, bytes: [u8]) -> u64 fails { std.sys.IoError } {
+        let (c, by) = state.with(|s| (s.choice.clone(), s.by_addr))
+        if by is .Some(a) {
+            if addr.is_v6() { fail down(c) }
+            // A datagram socket never bound: bound now, so it leaves from there.
+            let raw = fd.borrow().raw_fd()
+            if !state.with(|s| s.bound.contains(raw)) {
+                std.sys.Net.bind(fd, std.sys.SocketAddr.v4(a, 0u16)) ?? ()
+                state.with(|s| s.bound.push(raw))
+            }
+        }
+        std.sys.Net.send_to(fd, addr, bytes)?
+    }
+    fn recv_from(fd: std.os.Fd, mut into: std.bytes.Bytes, max: u64) -> std.sys.DatagramInfo fails { std.sys.IoError } { std.sys.Net.recv_from(fd, mut into, max)? }
+    fn local_addrs() -> Vec<std.sys.Ipv4Addr> fails { std.sys.IoError } { std.sys.Net.local_addrs()? }
+    fn join_multicast_v4(fd: std.os.Fd, multiaddr: std.sys.Ipv4Addr, interface: std.sys.Ipv4Addr) fails { std.sys.IoError } {
+        let by = state.with(|s| s.by_addr)
+        std.sys.Net.join_multicast_v4(fd, multiaddr, by ?? interface)?
+    }
+    fn set_mark(fd: std.os.Fd, mark: u32) fails { std.sys.IoError } { std.sys.Net.set_mark(fd, mark)? }
+    fn set_broadcast(fd: std.os.Fd, on: bool) fails { std.sys.IoError } { std.sys.Net.set_broadcast(fd, on)? }
+    fn connect_fd(fd: std.os.Fd, addr: std.sys.SocketAddr) fails { std.sys.IoError } { std.sys.Net.connect_fd(fd, addr)? }
+    fn close(move fd: std.os.Fd) fails { std.sys.IoError } {
+        let raw = fd.borrow().raw_fd()
+        state.with(|s| {
+            let keep: Vec<i32> = []
+            for b in s.bound { if b != raw { keep.push(b) } }
+            s.bound = keep
+        })
+        std.sys.Net.close(move fd)?
+    }
+}
+
+/// A stream socket bound as `state` says, its non-blocking dial to `addr`
+/// started (or done already, on loopback).
+priv fn bound_dial(state: view std.sync.Mutex<BindState>, addr: std.sys.SocketAddr) -> std.os.Fd needs { std.sys.Net, IfSys } fails { std.sys.IoError } {
+    let (c, by) = state.with(|s| (s.choice.clone(), s.by_addr))
+    if addr.is_v6() && by is .Some(_) { fail down(c) }
+    if std.os.target() is .Windows && by is .None { fail down(c) }
+    let fd = std.sys.Net.socket(addr.family(), .Stream)?
+    let tied = match by {
+        .Some(a) => try { std.sys.Net.bind(fd, std.sys.SocketAddr.v4(a, 0u16))?; true } catch { std.sys.IoError { .. } => false },
+        .None => tie(fd.borrow().raw_fd(), c, addr.is_v6()) == 0i32,
+    }
+    if !tied {
+        std.sys.Net.close_quiet(move fd)
+        fail down(c)
+    }
+    let started: Result<bool, std.sys.IoError> = try {
+        std.sys.Net.set_nonblocking(fd, true)?
+        std.sys.Net.connect_fd(fd, addr)?
+        .Ok(true)
+    } catch {
+        std.sys.IoError { kind: .WouldBlock, .. } => .Ok(false),
+        std.sys.IoError { kind: .Other { code }, .. } => if code == std.os.EINPROGRESS { .Ok(false) } else { .Err(std.sys.IoError { kind: .Other { code }, path: addr.text() }) },
+        e => .Err(e),
+    }
+    match started {
+        .Ok(_) => fd,
+        .Err(e) => {
+            std.sys.Net.close_quiet(move fd)
+            fail e
+        },
+    }
+}

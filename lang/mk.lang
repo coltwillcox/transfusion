@@ -674,6 +674,12 @@ msgstr Име
 msgid  Name the file or folder to share
 msgstr Наведете ја датотеката или папката за споделување
 
+msgid  Network interface {name} is back
+msgstr Мрежниот интерфејс {name} повторно е тука
+
+msgid  Network interface {name} is not there: nothing is sent until it is
+msgstr Мрежниот интерфејс {name} го нема: ништо не се испраќа додека не се врати
+
 msgid  New category
 msgstr Нова категорија
 
@@ -1420,6 +1426,9 @@ msgstr[other] {count} торенти
 
 msgid  {done} of {size}
 msgstr {done} од {size}
+
+msgid  {name} DOWN
+msgstr {name} НЕ РАБОТИ
 
 msgid  {ranges} ranges, {blocked} blocked
 msgstr Опсези: {ranges}, блокирани: {blocked}

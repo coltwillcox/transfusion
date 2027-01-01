@@ -677,6 +677,12 @@ msgstr Ainm
 msgid  Name the file or folder to share
 msgstr Ainmnigh an comhad nó an fillteán le roinnt
 
+msgid  Network interface {name} is back
+msgstr Tá an comhéadan líonra {name} ar ais
+
+msgid  Network interface {name} is not there: nothing is sent until it is
+msgstr Níl an comhéadan líonra {name} ann: ní sheoltar aon rud go dtí go mbeidh sé ar ais
+
 msgid  New category
 msgstr Catagóir nua
 
@@ -1432,6 +1438,9 @@ msgstr[other] {count} torrent
 
 msgid  {done} of {size}
 msgstr {done} as {size}
+
+msgid  {name} DOWN
+msgstr {name} SÍOS
 
 msgid  {ranges} ranges, {blocked} blocked
 msgstr Raonta: {ranges}, coiscthe: {blocked}
