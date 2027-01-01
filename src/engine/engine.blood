@@ -849,6 +849,9 @@ priv fn Engine.add_magnet(mut e: Engine, link: str, dir: str, paused: bool, now:
     for it in e.items { if it.t.info_hash == m.info_hash && (it.t.size > 0 || it.magnet != "") { return } }
     if m.trackers.len() == 0 && !e.dht_on() { return e.add_failed(if m.name == "" { transfusion.meta.hex(m.info_hash) } else { m.name.clone() }, "this magnet names no trackers, and finding peers without them needs the DHT, which comes later", dir, now) }
     let s = transfusion.download.Session.for_magnet(m.info_hash, dir, e.peer_id)
+    // v2 alone: the info dictionary is checked by the whole hash.
+    s.info_hash2 = m.info_hash2.clone()
+    s.t.info_hash2 = m.info_hash2.clone()
     s.t.name = if m.name == "" { transfusion.meta.hex(m.info_hash) } else { m.name.clone() }
     let item = Item { id: e.next_id, t: s.t.clone(), magnet: std.text.trim(link), dir: dir.clone(), added: now, session: s, paused }
     for u in m.trackers { if item.trackers.len() < MAX_TRACKERS { item.trackers.push(Tracker { url: u.clone(), tier: 0 }) } }
@@ -976,6 +979,19 @@ priv fn Engine.got_info(mut e: Engine, k: u64) needs { std.sys.Fs, std.sys.Net }
     for b in transfusion.bencode.encode(transfusion.bencode.Value.List { items: tiers }) { data.push(b) }
     for b in std.bytes.of_str("4:info") { data.push(b) }
     for b in info { data.push(b) }
+    // A v2 magnet's piece layers, proven against their roots, after it.
+    let layers = e.items[k].session.layers.clone()
+    if layers.len() > 0 {
+        for b in std.bytes.of_str("12:piece layers") { data.push(b) }
+        data.push('d')
+        for (root, hashes) in sorted_layers(layers) {
+            for b in std.bytes.of_str("${root.len()}:") { data.push(b) }
+            for b in root { data.push(b) }
+            for b in std.bytes.of_str("${hashes.len()}:") { data.push(b) }
+            for b in hashes { data.push(b) }
+        }
+        data.push('e')
+    }
     data.push('e')
     let t = transfusion.meta.parse(data.clone(), transfusion.meta.Rules.host()) catch {
         transfusion.meta.Error { msg } => {
@@ -1006,6 +1022,23 @@ priv fn Engine.got_info(mut e: Engine, k: u64) needs { std.sys.Fs, std.sys.Net }
         },
     }
     e.items[k].check = .Some(transfusion.storage.Check.start(e.items[k].dir, t))
+}
+
+/// Piece layers by root, in the byte order a dictionary's keys go in.
+priv fn sorted_layers(move layers: Vec<(Vec<u8>, Vec<u8>)>) -> Vec<(Vec<u8>, Vec<u8>)> {
+    let out: Vec<(Vec<u8>, Vec<u8>)> = []
+    while layers.len() > 0 {
+        let best: u64 = 0
+        for i in 1..layers.len() { if bytes_before(layers[i].0, layers[best].0) { best = i } }
+        out.push(layers[best].clone())
+        let _ = layers.swap_remove(best) ?? (Vec.new(), Vec.new())
+    }
+    out
+}
+
+priv fn bytes_before(a: [u8], b: [u8]) -> bool {
+    for i in 0..std.num.min(a.len(), b.len()) { if a[i] != b[i] { return a[i] < b[i] } }
+    a.len() < b.len()
 }
 
 /// The session file's lines: one torrent each, its fields tab-separated

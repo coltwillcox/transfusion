@@ -1691,3 +1691,51 @@ test "a BitTorrent v2 torrent: checked on disk by its Merkle roots, then downloa
         }
     }
 }
+
+test "a BitTorrent v2-only magnet: its info and piece layers come from a peer, proven, then it downloads" {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc, std.tasks.PoolTasks } {
+        provide { std.sys.MemFs } {
+            std.sys.Fs.write("/v2.torrent", v2_torrent())?
+            std.sys.Fs.make_dir_all("/dl/v2test/dir")?
+            std.sys.Fs.write("/dl/v2test/a.bin", salted(40000, 1))?
+            std.sys.Fs.write("/dl/v2test/c.bin", salted(5000, 2))?
+            std.sys.Fs.write("/dl/v2test/dir/b.bin", salted(70000, 3))?
+            std.sys.Fs.write("/dl/v2test/e.txt", [])?
+            let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
+            defer std.sync.Channel.release(move jobs)
+            let answers: std.sync.Channel<Answer> = std.sync.Channel.unbounded()
+            defer std.sync.Channel.release(move answers)
+            let a = engine()
+            a.listen(48233)
+            a.apply(.Add { source: "/v2.torrent", save_path: "/dl", paused: false }, jobs)
+            settle(mut a, jobs, answers)
+            assert a.snapshot().rows[0].status == .Donating
+            let b = Engine.new("/home/b", [0x62u8; 20])
+            b.open_store("/store")
+            b.apply(.Add { source: "magnet:?xt=urn:btmh:12202568b01d52eb14633d1f88a748ef81a946c2ba272875c46ae3806cc72b740545&dn=v2test&tr=http%3A%2F%2F127.0.0.1%3A1%2Fannounce", save_path: "/dl2", paused: false }, jobs)
+            let row = b.snapshot().rows[0]
+            assert row.status == .Metadata && row.info_hash == "2568b01d52eb14633d1f88a748ef81a946c2ba27"
+            assert row.info_hash2 == "2568b01d52eb14633d1f88a748ef81a946c2ba272875c46ae3806cc72b740545"
+            let _ = b.items[0].session.add_addrs([std.sys.SocketAddr.localhost(a.port.to_u16())])
+            let until = transfusion.net.deadline_in(20_000 * transfusion.net.MS)
+            while b.snapshot().rows[0].status != .Donating && std.sys.Clock.now() < until {
+                a.tick(jobs, answers)
+                b.tick(jobs, answers)
+            }
+            assert b.snapshot().rows[0].status == .Donating && b.items[0].session.bad == 0
+            assert b.items[0].t.v2 && b.items[0].t.info_hash2 == a.items[0].t.info_hash2
+            assert std.sys.Fs.read("/dl2/v2test/a.bin")? == salted(40000, 1)
+            assert std.sys.Fs.read("/dl2/v2test/dir/b.bin")? == salted(70000, 3)
+            assert std.sys.Fs.read("/dl2/v2test/c.bin")? == salted(5000, 2)
+            // The kept .torrent has its piece layers, so it reads back whole.
+            b.save()
+            let kept = std.sys.Fs.read("/store/2568b01d52eb14633d1f88a748ef81a946c2ba27.torrent")?
+            let t = transfusion.meta.parse(kept, transfusion.meta.Rules.host()) catch { transfusion.meta.Error { msg } => { assert msg == ""; return } }
+            assert t.v2_hashes == a.items[0].t.v2_hashes
+            a.close(jobs)
+            b.close(jobs)
+            jobs.close()
+            answers.close()
+        }
+    }
+}

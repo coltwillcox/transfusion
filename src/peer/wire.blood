@@ -16,6 +16,9 @@ pub const MAX_MESSAGE: u64 = 262_144 + 13
 /// Extension (BEP 6) and the DHT (BEP 5).
 pub fn reserved() -> [u8; 8] { [0u8, 0, 0, 0, 0, 0x10, 0, 0x05] }
 
+/// Ours for a BitTorrent v2 torrent: the v2 bit set too (BEP 52).
+pub fn reserved_v2() -> [u8; 8] { [0u8, 0, 0, 0, 0, 0x10, 0, 0x15] }
+
 /// Whether a peer's reserved bits say it speaks the extension protocol.
 pub fn speaks_extensions(r: [u8; 8]) -> bool { (r[5] & 0x10u8) != 0u8 }
 
@@ -26,10 +29,13 @@ pub fn speaks_dht(r: [u8; 8]) -> bool { (r[7] & 0x01u8) != 0u8 }
 pub fn speaks_fast(r: [u8; 8]) -> bool { (r[7] & 0x04u8) != 0u8 }
 
 /// Our side of the handshake.
-pub fn handshake(info_hash: [u8; 20], peer_id: [u8; 20]) -> Vec<u8> {
+pub fn handshake(info_hash: [u8; 20], peer_id: [u8; 20]) -> Vec<u8> { handshake_for(info_hash, peer_id, false) }
+
+/// Our side of the handshake, the v2 bit set for a v2 torrent.
+pub fn handshake_for(info_hash: [u8; 20], peer_id: [u8; 20], v2: bool) -> Vec<u8> {
     let out: Vec<u8> = [19u8]
     for i in 0..PROTOCOL.len() { out.push(PROTOCOL.byte(i)) }
-    for b in reserved() { out.push(b) }
+    for b in if v2 { reserved_v2() } else { reserved() } { out.push(b) }
     for b in info_hash { out.push(b) }
     for b in peer_id { out.push(b) }
     out
@@ -82,6 +88,14 @@ pub enum Message {
     Reject { piece: u64, begin: u64, length: u64 },
     /// A piece that may be asked for even while choked.
     AllowedFast { piece: u64 },
+    // BitTorrent v2's (BEP 52): a file's Merkle tree, by its pieces root.
+    // `base` is the layer (0 the 16 KiB leaves), `index` the first hash in
+    // it, `length` how many (a power of two), `proof` the layers above whose
+    // uncle hashes prove them.
+    HashRequest { root: Vec<u8>, base: u64, index: u64, length: u64, proof: u64 },
+    /// The hashes asked for, then the uncle hashes, lowest layer first.
+    Hashes { root: Vec<u8>, base: u64, index: u64, length: u64, proof: u64, hashes: Vec<u8> },
+    HashReject { root: Vec<u8>, base: u64, index: u64, length: u64, proof: u64 },
     /// An extension's message, or one we do not know: kept, not fatal.
     Other { id: u64, body: Vec<u8> },
 }
@@ -146,12 +160,27 @@ pub fn encode(m: Message) -> Vec<u8> {
             body.push(0x11u8)
             put32(mut body, piece)
         },
+        .HashRequest { root, base, index, length, proof } => hash_head(mut body, 21, root, base, index, length, proof),
+        .Hashes { root, base, index, length, proof, hashes } => {
+            hash_head(mut body, 22, root, base, index, length, proof)
+            for b in hashes { body.push(b) }
+        },
+        .HashReject { root, base, index, length, proof } => hash_head(mut body, 23, root, base, index, length, proof),
         .Other { id, body: rest } => {
             body.push(id.to_u8())
             for b in rest { body.push(b) }
         },
     }
     transfusion.net.framed(body)
+}
+
+priv fn hash_head(mut body: Vec<u8>, id: u8, root: [u8], base: u64, index: u64, length: u64, proof: u64) {
+    body.push(id)
+    for b in root { body.push(b) }
+    put32(mut body, base)
+    put32(mut body, index)
+    put32(mut body, length)
+    put32(mut body, proof)
 }
 
 /// Message `id` must carry exactly `want` bytes; it has `n`.
@@ -185,6 +214,14 @@ pub fn decode(b: [u8]) -> Message fails { WireError } {
             .Piece { piece: transfusion.net.be32(b, 1), begin: transfusion.net.be32(b, 5), block: b[9..b.len()].to_vec() }
         },
         9 => { fixed(id, n, 2)?; .Port { port: b[1].to_u64() * 256 + b[2].to_u64() } },
+        21 | 22 | 23 => {
+            if n < 48 || (id != 22 && n != 48) || (n - 48) % 32 != 0 { fail wire("message $id should carry 48 bytes (and hashes), not $n") }
+            let root = b[1..33].to_vec()
+            let (base, index, length, proof) = (transfusion.net.be32(b, 33), transfusion.net.be32(b, 37), transfusion.net.be32(b, 41), transfusion.net.be32(b, 45))
+            if id == 21 { .HashRequest { root, base, index, length, proof } }
+            else if id == 22 { .Hashes { root, base, index, length, proof, hashes: b[49..b.len()].to_vec() } }
+            else { .HashReject { root, base, index, length, proof } }
+        },
         _ => .Other { id, body: b[1..b.len()].to_vec() },
     }
 }

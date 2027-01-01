@@ -101,6 +101,10 @@ pub struct Peer {
     /// engine has dialled it).
     pub via_utp: bool = false,
     pub utp: u64 = 0,
+    /// Hash requests out to it, not answered yet (BEP 52).
+    pub hash_asked: u64 = 0,
+    /// When it was last asked for hashes.
+    pub hash_when: u64 = 0,
 }
 
 /// How many pieces a peer may ask for while we choke it (BEP 6), and how
@@ -208,7 +212,31 @@ pub struct Session {
     /// Connections with plenty queued already: their peers' bytes wait
     /// here, so the blocks a peer asks for are read no faster than they go.
     pub utp_full: Vec<u64> = [],
+    /// A v2-only magnet's whole SHA-256 info-hash: the info dictionary is
+    /// checked by it, then the files' piece layers are fetched from peers
+    /// (`hash_need`) before the metadata counts as had, and handed to the
+    /// engine in `layers` (root, hashes).
+    pub info_hash2: Vec<u8> = [],
+    pub hash_plen: u64 = 0,
+    pub hash_need: Vec<HashNeed> = [],
+    pub layers: Vec<(Vec<u8>, Vec<u8>)> = [],
 }
+
+/// A file's piece layer, being fetched: `count` hashes of a layer `width`
+/// wide, asked for in parts of `part`; when each part was asked (0 not
+/// yet), and which are in.
+pub struct HashNeed {
+    pub root: Vec<u8>,
+    pub count: u64,
+    pub width: u64,
+    pub part: u64,
+    pub got: Vec<u8>,
+    pub asked: Vec<u64>,
+    pub have: Vec<bool>,
+}
+
+/// Hash requests one peer may have out at once.
+pub const HASH_ASKS: u64 = 2
 
 /// How long a metadata piece waits for an answer before it is asked again.
 pub const META_WAIT_NS: u64 = 15_000_000_000
@@ -228,6 +256,10 @@ pub fn Session.for_magnet(info_hash: [u8; 20], dir: str, peer_id: [u8; 20]) -> S
 }
 
 pub fn Session.done(s: Session) -> bool { !s.needs_meta && s.picker.missing == 0 }
+
+/// Whether this is a BitTorrent v2 torrent (a v2-only magnet, or a v2
+/// .torrent): our handshake says we speak v2.
+pub fn Session.is_v2(s: Session) -> bool { s.info_hash2.len() > 0 || (s.t.v2 && !s.t.hybrid) }
 
 /// How much of the info dictionary is here, in permille (a magnet's).
 pub fn Session.meta_permille(s: Session) -> u64 {
@@ -292,21 +324,21 @@ priv fn Session.connect_more(mut s: Session) needs { std.sys.Net, std.sys.Clock 
     }
 }
 
-priv fn start_hello(mut p: Peer, info_hash: [u8; 20], peer_id: [u8; 20]) needs { std.sys.Clock } {
+priv fn start_hello(mut p: Peer, info_hash: [u8; 20], peer_id: [u8; 20], v2: bool) needs { std.sys.Clock } {
     p.stage = .Hello
     p.since = std.sys.Clock.now()
-    push_out(mut p, transfusion.peer.handshake(info_hash, peer_id))
+    push_out(mut p, transfusion.peer.handshake_for(info_hash, peer_id, v2))
 }
 
 /// Connected to peer `k`: say hello, encrypted unless it hung up on that.
 priv fn Session.begin(mut s: Session, k: u64) needs { std.sys.Clock } {
     let addr = s.peers[k].addr
     if !s.encrypt || s.plain_only.contains(addr) {
-        start_hello(mut s.peers[k], s.t.info_hash, s.peer_id)
+        start_hello(mut s.peers[k], s.t.info_hash, s.peer_id, s.is_v2())
         return
     }
     let provide = if s.allow_plain { transfusion.peer.PROVIDE_RC4 | transfusion.peer.PROVIDE_PLAIN } else { transfusion.peer.PROVIDE_RC4 }
-    let hello = transfusion.peer.handshake(s.t.info_hash, s.peer_id)
+    let hello = transfusion.peer.handshake_for(s.t.info_hash, s.peer_id, s.is_v2())
     let (m, first) = transfusion.peer.Mse.initiator(s.t.info_hash, hello, provide, s.random_bytes(40))
     s.peers[k].stage = .Crypto
     s.peers[k].since = std.sys.Clock.now()
@@ -564,6 +596,20 @@ priv fn Session.on_message(mut s: Session, k: u64, m: transfusion.peer.Message) 
     if s.needs_meta && (m is .Bitfield { .. } || m is .Have { .. } || m is .HaveAll || m is .HaveNone || m is .AllowedFast { .. }) { return "" }
     match m {
         .Other { id, body } => if id == transfusion.peer.EXTENDED && body.len() > 0 { return s.on_extended(k, body[0].to_u64(), body[1..body.len()]) },
+        // BEP 52: what we know of a file's tree, asked of us; asked by us.
+        .HashRequest { root, base, index, length, proof } => {
+            match s.t.hash_reply(root, base, index, length, proof) {
+                .Some(hashes) => queue(mut s.peers[k], .Hashes { root: root.clone(), base, index, length, proof, hashes }),
+                .None => queue(mut s.peers[k], .HashReject { root: root.clone(), base, index, length, proof }),
+            }
+        },
+        .Hashes { root, base, index, length, hashes, .. } => s.on_hashes(k, root, base, index, length, hashes),
+        .HashReject { root, index, .. } => {
+            s.peers[k].hash_asked = if s.peers[k].hash_asked > 0 { s.peers[k].hash_asked - 1 } else { 0 }
+            for n in 0..s.hash_need.len() {
+                if s.hash_need[n].root == root && index % s.hash_need[n].part == 0 && index < s.hash_need[n].width { s.hash_need[n].asked[index / s.hash_need[n].part] = 0 }
+            }
+        },
         .Bitfield { bits } => {
             let pieces = transfusion.peer.Pieces.of(bits, s.picker.count()) catch { transfusion.peer.WireError { msg } => return msg }
             s.take_pieces(k, pieces)
@@ -864,9 +910,11 @@ priv fn Session.on_extended(mut s: Session, k: u64, which: u64, body: [u8]) -> s
             s.received = s.received + want
             s.peers[k].last_block = std.sys.Clock.now()
             for g in s.meta_got { if !g { return "" } }
-            if std.crypto.sha1(s.meta_buf) == s.t.info_hash {
+            // v2 alone: by its SHA-256, then its piece layers.
+            let good = if s.info_hash2.len() > 0 { std.crypto.sha256(s.meta_buf).to_vec() == s.info_hash2 } else { std.crypto.sha1(s.meta_buf) == s.t.info_hash }
+            if good {
                 s.info = s.meta_buf.clone()
-                s.needs_meta = false
+                if s.info_hash2.len() > 0 { s.start_layers() } else { s.needs_meta = false }
             } else {
                 // Someone lied: start over.
                 s.bad = s.bad + 1
@@ -876,6 +924,76 @@ priv fn Session.on_extended(mut s: Session, k: u64, which: u64, body: [u8]) -> s
         },
     }
     ""
+}
+
+/// The v2 info dictionary is here: its files' piece layers are asked for
+/// next, unless none has more than one piece.
+priv fn Session.start_layers(mut s: Session) {
+    let (plen, need) = transfusion.meta.layers_needed(s.info.clone()) catch {
+        // Not usable: the engine says why when it reads it.
+        transfusion.meta.Error { .. } => { s.needs_meta = false; return }
+    }
+    s.hash_plen = plen
+    for (root, count) in need {
+        let width = transfusion.meta.pow2_at_least(count)
+        let part = std.num.min(width, 512)
+        s.hash_need.push(HashNeed { root: root.clone(), count, width, part, got: Vec.filled(width * 32, 0u8), asked: Vec.filled(width / part, 0u64), have: Vec.filled(width / part, false) })
+    }
+    if s.hash_need.len() == 0 { s.needs_meta = false }
+}
+
+/// Ask peer `k` for a part of a piece layer nobody is answering.
+priv fn Session.ask_hashes(mut s: Session, k: u64, now: u64) {
+    if s.hash_need.len() == 0 || !(s.peers[k].stage is .Ready) { return }
+    // A peer that leaves them unanswered gets asked again in time.
+    if s.peers[k].hash_asked > 0 && now - s.peers[k].hash_when >= META_WAIT_NS { s.peers[k].hash_asked = 0 }
+    if s.peers[k].hash_asked >= HASH_ASKS { return }
+    for n in 0..s.hash_need.len() {
+        for c in 0..s.hash_need[n].have.len() {
+            let when = s.hash_need[n].asked[c]
+            if s.hash_need[n].have[c] || (when > 0 && now - when < META_WAIT_NS) { continue }
+            let need = s.hash_need[n].clone()
+            // Proof up to the root when the part is not the whole layer.
+            let proof = if need.width > need.part { log2(need.width) } else { 0 }
+            queue(mut s.peers[k], .HashRequest { root: need.root, base: transfusion.meta.piece_layer(s.hash_plen), index: c * need.part, length: need.part, proof })
+            s.hash_need[n].asked[c] = now
+            s.peers[k].hash_asked = s.peers[k].hash_asked + 1
+            s.peers[k].hash_when = now
+            return
+        }
+    }
+}
+
+priv fn log2(n: u64) -> u64 {
+    let k: u64 = 0
+    while (1 << (k + 1)) <= n { k = k + 1 }
+    k
+}
+
+/// Hashes from peer `k`: kept if they prove out against their file's root,
+/// and once every layer is in the metadata is had.
+priv fn Session.on_hashes(mut s: Session, k: u64, root: [u8], base: u64, index: u64, length: u64, hashes: [u8]) needs { std.sys.Clock } {
+    s.peers[k].hash_asked = if s.peers[k].hash_asked > 0 { s.peers[k].hash_asked - 1 } else { 0 }
+    if base != transfusion.meta.piece_layer(s.hash_plen) { return }
+    for n in 0..s.hash_need.len() {
+        let need = s.hash_need[n].clone()
+        if need.root != root.to_vec() || length != need.part || index % need.part != 0 || index >= need.width { continue }
+        let c = index / need.part
+        if need.have[c] { return }
+        if !transfusion.meta.hashes_prove(root, index, length, need.width, hashes) {
+            s.bad = s.bad + 1
+            s.hash_need[n].asked[c] = 0
+            return
+        }
+        for i in 0..length * 32 { s.hash_need[n].got[index * 32 + i] = hashes[i] }
+        s.hash_need[n].have[c] = true
+        s.peers[k].last_block = std.sys.Clock.now()
+        s.received = s.received + length * 32
+    }
+    for need in s.hash_need { for h in need.have { if !h { return } } }
+    for need in s.hash_need { s.layers.push((need.root.clone(), need.got[0..need.count * 32].to_vec())) }
+    s.hash_need = []
+    s.needs_meta = false
 }
 
 /// A ut_metadata message for a peer whose id for it is `their`: `kind` 1
@@ -894,6 +1012,7 @@ priv fn meta_reply(their: u64, kind: u64, piece: u64, total: u64, bytes: [u8]) -
 
 /// A magnet: ask peer `k` for a metadata piece nobody is answering.
 priv fn Session.ask_meta(mut s: Session, k: u64, now: u64) {
+    s.ask_hashes(k, now)
     if !s.needs_meta || s.peers[k].ut_metadata == 0 || s.meta_got.len() == 0 || !(s.peers[k].stage is .Ready) { return }
     if s.peers[k].meta_asked is .Some(_) { return }
     for i in 0..s.meta_got.len() {
@@ -1052,7 +1171,7 @@ pub fn Session.add_incoming(mut s: Session, raw: i32, utp: u64, addr: std.sys.So
     }
     s.next_id = s.next_id + 1
     p.inbox.push(rest)
-    push_out(mut p, transfusion.peer.handshake(s.t.info_hash, s.peer_id))
+    push_out(mut p, transfusion.peer.handshake_for(s.t.info_hash, s.peer_id, s.is_v2()))
     s.peers.push(p)
     let k = s.peers.len() - 1
     s.greet(k)

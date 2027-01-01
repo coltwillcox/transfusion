@@ -301,3 +301,53 @@ test "a v2 torrent whose piece layer does not match its root, or is missing, is 
     }
     assert refusal(cut, Rules.host()).contains("no piece layer")
 }
+
+test "v2 hash requests: replies with proofs that lead to the file's root, and refusals" {
+    let t = parse(v2_fixture(), Rules.host()) catch { Error { .. } => { assert false; return } }
+    let base = piece_layer(t.piece_length)
+    assert base == 1
+    // dir/b.bin: three pieces, a layer four wide.
+    let b_root = t.v2_roots[4].clone()
+    assert t.layer_of(b_root) == .Some((3u64, 3u64))
+    // All of it at once: no proof needed.
+    match t.hash_reply(b_root, base, 0, 4, 0) {
+        .Some(h) => {
+            assert h.len() == 4 * 32 && hashes_prove(b_root, 0, 4, 4, h)
+            // Its three pieces as the torrent has them, then the padding.
+            assert h[0..96].to_vec() == t.v2_hashes[3 * 32..6 * 32].to_vec()
+        },
+        .None => assert false,
+    }
+    // Its second half, with the uncle that proves it.
+    match t.hash_reply(b_root, base, 2, 2, 2) {
+        .Some(h) => {
+            assert h.len() == 3 * 32 && hashes_prove(b_root, 2, 2, 4, h)
+            let bad = h.clone()
+            bad[70] = bad[70] ^ 1u8
+            assert !hashes_prove(b_root, 2, 2, 4, bad)
+            // At the wrong place it proves nothing.
+            assert !hashes_prove(b_root, 0, 2, 4, h)
+        },
+        .None => assert false,
+    }
+    // a.bin's layer: two wide.
+    let a_root = t.v2_roots[0].clone()
+    match t.hash_reply(a_root, base, 0, 2, 1) { .Some(h) => assert h.len() == 64 && hashes_prove(a_root, 0, 2, 2, h), .None => assert false }
+    // c.bin has one piece (its root is its hash), so no layer; nor has
+    // anything not ours, another layer, or a span that is not a whole part.
+    assert t.hash_reply(t.v2_roots[2], base, 0, 2, 0) is .None
+    assert t.hash_reply([7u8; 32], base, 0, 2, 0) is .None
+    assert t.hash_reply(b_root, 0, 0, 2, 0) is .None
+    assert t.hash_reply(b_root, base, 1, 2, 0) is .None
+    assert t.hash_reply(b_root, base, 0, 3, 0) is .None
+    // What a magnet's info dictionary still needs: the two layered files.
+    let info_at = std.bytes.of_str("4:info")
+    let data = v2_fixture()
+    let start: u64 = 0
+    for k in 0..data.len() - 6 { if start == 0 && data[k..k + 6].to_vec() == info_at { start = k + 6 } }
+    let d = transfusion.bencode.decode(data.clone()) catch { transfusion.bencode.Error { .. } => { assert false; return } }
+    let info = d.get(transfusion.bencode.ROOT, "info") ?? 0
+    let (s, e) = d.span(info)
+    let (plen, need) = layers_needed(data[s..e].to_vec()) catch { Error { .. } => { assert false; return } }
+    assert start == s && plen == 32768 && need.len() == 2 && need[0].0 == a_root && need[0].1 == 2 && need[1].0 == b_root && need[1].1 == 3
+}

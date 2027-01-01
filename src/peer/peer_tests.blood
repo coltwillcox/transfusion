@@ -245,3 +245,30 @@ test "the Fast Extension: its bit, its messages, and BEP 6's allowed fast set" {
     // Never more than there are pieces.
     assert allowed_fast(ip, [0xaau8; 20], 3, 10).len() == 3
 }
+
+
+test "BitTorrent v2's hash messages go out and come back whole, and the v2 bit" {
+    let root: Vec<u8> = []
+    for i in 0..32 { root.push(i.to_u8()) }
+    let hashes: Vec<u8> = []
+    for i in 0..96 { hashes.push((i * 3).to_u8()) }
+    let ms: Vec<Message> = [
+        .HashRequest { root: root.clone(), base: 1, index: 2, length: 2, proof: 2 },
+        .Hashes { root: root.clone(), base: 1, index: 2, length: 2, proof: 2, hashes: hashes.clone() },
+        .HashReject { root: root.clone(), base: 1, index: 0, length: 4, proof: 0 },
+    ]
+    for m in ms {
+        let b = encode(m)
+        let back = decode(b[4..b.len()]) catch { WireError { .. } => { assert false; return } }
+        assert encode(back) == b
+    }
+    let req = encode(.HashRequest { root: root.clone(), base: 1, index: 2, length: 2, proof: 2 })
+    assert req.len() == 4 + 49 && req[4] == 21u8
+    // A request with hashes on it, or hashes not whole, are refused.
+    let long = req[4..req.len()].to_vec()
+    long.push(0u8)
+    let refused = try { let _ = decode(long)?; false } catch { WireError { .. } => true }
+    assert refused
+    assert (reserved_v2()[7] & 0x10u8) != 0u8 && (reserved()[7] & 0x10u8) == 0u8 && speaks_fast(reserved_v2()) && speaks_dht(reserved_v2())
+    assert handshake_for([1u8; 20], [2u8; 20], true)[27] == 0x15u8
+}

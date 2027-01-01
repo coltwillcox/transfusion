@@ -73,6 +73,8 @@ pub struct Torrent {
     pub v2_hashes: Vec<u8> = [],
     pub v2_real: Vec<u64> = [],
     pub v2_leaves: Vec<u64> = [],
+    /// v2 alone: each file's pieces root (empty for padding and empty files).
+    pub v2_roots: Vec<Vec<u8>> = [],
 }
 
 /// A v2 Merkle tree's leaf: 16 KiB of data.
@@ -223,6 +225,7 @@ pub fn parse(move data: Vec<u8>, rules: Rules) -> Torrent fails { Error } {
 
     let t = Torrent { name, info_hash, piece_length, hashes, files, size, single, warnings, v2, hybrid: v2 && !only_v2, info_hash2 }
     if only_v2 {
+        t.v2_roots = roots.clone()
         v2_pieces(d, root, mut t, roots)?
         if t.v2_real.len() != want { fail Error { msg: "${t.v2_real.len()} v2 pieces for $size bytes in pieces of $piece_length: want $want" } }
     }
@@ -343,6 +346,117 @@ priv fn v2_pieces(d: transfusion.bencode.Doc, root: u64, mut t: Torrent, roots: 
             t.v2_leaves.push(per)
         }
     }
+}
+
+/// The layer of piece hashes in a v2 tree with pieces of `plen`: 0 is the
+/// 16 KiB leaves, each layer up twice as much.
+pub fn piece_layer(plen: u64) -> u64 {
+    let n: u64 = 0
+    let w = V2_BLOCK
+    while w < plen { w = w * 2; n = n + 1 }
+    n
+}
+
+/// Where file `root`'s pieces are: its first piece and how many, if it is
+/// one of ours with a piece layer (more than one piece).
+pub fn Torrent.layer_of(t: Torrent, root: [u8]) -> Option<(u64, u64)> {
+    let first: u64 = 0
+    for f in 0..t.v2_roots.len() {
+        if t.files[f].pad || t.files[f].size == 0 { continue }
+        let count = (t.files[f].size + t.piece_length - 1) / t.piece_length
+        if t.v2_roots[f] == root.to_vec() { return if count > 1 { .Some((first, count)) } else { .None } }
+        first = first + count
+    }
+    .None
+}
+
+/// Whether `length` and `index` ask for a whole part of a layer `width`
+/// wide: a power of two from 2 to 512, starting on a multiple of it.
+pub fn hash_span_ok(index: u64, length: u64, width: u64) -> bool {
+    length >= 2 && length <= 512 && (length & (length - 1)) == 0 && index % length == 0 && index < width
+}
+
+priv fn log2(n: u64) -> u64 {
+    let k: u64 = 0
+    while (1 << (k + 1)) <= n { k = k + 1 }
+    k
+}
+
+/// A reply to a hash request for file `root`'s piece layer: the hashes
+/// asked for (the layer padded out to a power of two, as its tree is), then
+/// the uncle hashes up to `proof` layers above the piece layer, lowest
+/// first. None if we cannot say (not ours, not its piece layer, a bad span).
+pub fn Torrent.hash_reply(t: Torrent, root: [u8], base: u64, index: u64, length: u64, proof: u64) -> Option<Vec<u8>> {
+    let (first, count) = t.layer_of(root) ?? return .None
+    if base != piece_layer(t.piece_length) { return .None }
+    let width = pow2_at_least(count)
+    if !hash_span_ok(index, length, width) || index + length > width { return .None }
+    let zero_piece = merkle_up([], [0u8; 32], t.piece_length / V2_BLOCK)
+    let level: Vec<Vec<u8>> = []
+    for i in 0..width { level.push(if i < count { t.v2_hashes[(first + i) * 32..(first + i) * 32 + 32].to_vec() } else { zero_piece.clone() }) }
+    let out: Vec<u8> = []
+    for i in index..index + length { for b in level[i] { out.push(b) } }
+    // Up the tree: each level's sibling of the part's root, past the part.
+    let up = std.num.min(proof, log2(width))
+    let pos = index
+    let size: u64 = 1
+    for lv in 0..up {
+        if size >= length {
+            for b in level[(pos / size) ^ 1] { out.push(b) }
+        }
+        let next: Vec<Vec<u8>> = []
+        let k: u64 = 0
+        while k + 1 < level.len() {
+            let both = level[k].clone()
+            for b in level[k + 1] { both.push(b) }
+            next.push(std.crypto.sha256(both).to_vec())
+            k = k + 2
+        }
+        level = next
+        size = size * 2
+        let _ = lv
+    }
+    .Some(out)
+}
+
+/// Whether `hashes` (a part of a layer `width` wide, `length` of them from
+/// `index`, then uncle hashes lowest first) lead up to `root`.
+pub fn hashes_prove(root: [u8], index: u64, length: u64, width: u64, hashes: [u8]) -> bool {
+    if !hash_span_ok(index, length, width) || hashes.len() < length * 32 || hashes.len() % 32 != 0 { return false }
+    let nodes: Vec<Vec<u8>> = []
+    for i in 0..length { nodes.push(hashes[i * 32..i * 32 + 32].to_vec()) }
+    let node = merkle_up(nodes, [0u8; 32], length)
+    let pos = index / length
+    let at = length * 32
+    let climb = log2(width) - log2(length)
+    if hashes.len() < at + climb * 32 { return false }
+    for _ in 0..climb {
+        let uncle = hashes[at..at + 32].to_vec()
+        let both: Vec<u8> = []
+        if pos % 2 == 0 { for b in node { both.push(b) }; for b in uncle { both.push(b) } } else { for b in uncle { both.push(b) }; for b in node { both.push(b) } }
+        node = std.crypto.sha256(both).to_vec()
+        pos = pos / 2
+        at = at + 32
+    }
+    node == root.to_vec()
+}
+
+/// What a v2 info dictionary's piece layers are: the piece length, and for
+/// each file of more than one piece its root and piece count.
+pub fn layers_needed(info: Vec<u8>) -> (u64, Vec<(Vec<u8>, u64)>) fails { Error } {
+    let d = transfusion.bencode.decode(info.clone()) catch { transfusion.bencode.Error { msg, .. } => fail Error { msg: "the info dictionary: $msg" } }
+    let node = transfusion.bencode.ROOT
+    let plen = match d.get(node, "piece length") { .Some(n) => length_of(d, n)?, .None => fail Error { msg: "no piece length" } }
+    if plen < V2_BLOCK || (plen & (plen - 1)) != 0 { fail Error { msg: "a v2 piece length must be a power of two of 16 KiB or more" } }
+    let tree = match d.get(node, "file tree") { .Some(t) => t, .None => fail Error { msg: "no file tree" } }
+    let found: Vec<(Vec<str>, u64, Vec<u8>)> = []
+    walk_tree(d, tree, [], mut found, 0)?
+    let out: Vec<(Vec<u8>, u64)> = []
+    for (_, size, root) in found {
+        let count = (size + plen - 1) / plen
+        if count > 1 { out.push((root.clone(), count)) }
+    }
+    (plen, out)
 }
 
 /// The layer under `key` in the piece layers, if any.
