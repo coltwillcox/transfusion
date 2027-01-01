@@ -103,14 +103,26 @@ msgstr Alternatif yükleme
 msgid  Any
 msgstr Herhangi biri
 
+msgid  Appearance
+msgstr Görünüm
+
 msgid  Automatic ({port})
 msgstr Otomatik ({port})
+
+msgid  Behavior
+msgstr Davranış
 
 msgid  BitTorrent v1
 msgstr BitTorrent v1
 
 msgid  BitTorrent v2
 msgstr BitTorrent v2
+
+msgid  Connection
+msgstr Bağlantı
+
+msgid  Downloads
+msgstr İndirmeler
 
 msgid  Format
 msgstr Biçim
@@ -950,6 +962,9 @@ msgstr Önceki / sonraki ayrıntı sekmesi
 msgid  Priority
 msgstr Öncelik
 
+msgid  Privacy
+msgstr Gizlilik
+
 msgid  Private torrent
 msgstr Özel torrent
 
@@ -961,6 +976,9 @@ msgstr İlerleme
 
 msgid  Published
 msgstr Yayınlanma
+
+msgid  Queue
+msgstr Kuyruk
 
 msgid  Queued
 msgstr Kuyrukta
@@ -1097,6 +1115,9 @@ msgstr Şuraya kaydedilir
 
 msgid  Scan it with a phone on the same network:
 msgstr Aynı ağdaki bir telefonla tara:
+
+msgid  Section
+msgstr Bölüm
 
 msgid  Seed it when made
 msgstr Hazır olunca paylaş

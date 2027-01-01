@@ -103,14 +103,26 @@ msgstr Alternativno slanje
 msgid  Any
 msgstr Bilo koje
 
+msgid  Appearance
+msgstr Izgled
+
 msgid  Automatic ({port})
 msgstr Automatski ({port})
+
+msgid  Behavior
+msgstr Ponašanje
 
 msgid  BitTorrent v1
 msgstr BitTorrent v1
 
 msgid  BitTorrent v2
 msgstr BitTorrent v2
+
+msgid  Connection
+msgstr Veza
+
+msgid  Downloads
+msgstr Preuzimanja
 
 msgid  Format
 msgstr Format
@@ -951,6 +963,9 @@ msgstr Prethodna / sljedeća kartica pojedinosti
 msgid  Priority
 msgstr Prioritet
 
+msgid  Privacy
+msgstr Privatnost
+
 msgid  Private torrent
 msgstr Privatni torrent
 
@@ -962,6 +977,9 @@ msgstr Napredak
 
 msgid  Published
 msgstr Objavljeno
+
+msgid  Queue
+msgstr Red čekanja
 
 msgid  Queued
 msgstr U redu
@@ -1099,6 +1117,9 @@ msgstr Sprema se u
 
 msgid  Scan it with a phone on the same network:
 msgstr Skeniraj telefonom na istoj mreži:
+
+msgid  Section
+msgstr Odjeljak
 
 msgid  Seed it when made
 msgstr Dijeli ga kad bude gotov

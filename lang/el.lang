@@ -103,14 +103,26 @@ msgstr Εναλλακτική αποστολή
 msgid  Any
 msgstr Οποιαδήποτε
 
+msgid  Appearance
+msgstr Εμφάνιση
+
 msgid  Automatic ({port})
 msgstr Αυτόματα ({port})
+
+msgid  Behavior
+msgstr Συμπεριφορά
 
 msgid  BitTorrent v1
 msgstr BitTorrent v1
 
 msgid  BitTorrent v2
 msgstr BitTorrent v2
+
+msgid  Connection
+msgstr Σύνδεση
+
+msgid  Downloads
+msgstr Λήψεις
 
 msgid  Format
 msgstr Μορφή
@@ -950,6 +962,9 @@ msgstr Προηγούμενη / επόμενη καρτέλα λεπτομερε
 msgid  Priority
 msgstr Προτεραιότητα
 
+msgid  Privacy
+msgstr Απόρρητο
+
 msgid  Private torrent
 msgstr Ιδιωτικό torrent
 
@@ -961,6 +976,9 @@ msgstr Πρόοδος
 
 msgid  Published
 msgstr Δημοσίευση
+
+msgid  Queue
+msgstr Ουρά
 
 msgid  Queued
 msgstr Σε αναμονή
@@ -1097,6 +1115,9 @@ msgstr Αποθηκεύεται στο
 
 msgid  Scan it with a phone on the same network:
 msgstr Σαρώστε με τηλέφωνο στο ίδιο δίκτυο:
+
+msgid  Section
+msgstr Ενότητα
 
 msgid  Seed it when made
 msgstr Διαμοιρασμός μόλις γίνει

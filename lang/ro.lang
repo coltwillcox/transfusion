@@ -103,14 +103,26 @@ msgstr Încărcare alternativă
 msgid  Any
 msgstr Oricare
 
+msgid  Appearance
+msgstr Aspect
+
 msgid  Automatic ({port})
 msgstr Automat ({port})
+
+msgid  Behavior
+msgstr Comportament
 
 msgid  BitTorrent v1
 msgstr BitTorrent v1
 
 msgid  BitTorrent v2
 msgstr BitTorrent v2
+
+msgid  Connection
+msgstr Conexiune
+
+msgid  Downloads
+msgstr Descărcări
 
 msgid  Format
 msgstr Format
@@ -951,6 +963,9 @@ msgstr Fila de detalii anterioară / următoare
 msgid  Priority
 msgstr Prioritate
 
+msgid  Privacy
+msgstr Confidențialitate
+
 msgid  Private torrent
 msgstr Torrent privat
 
@@ -962,6 +977,9 @@ msgstr Progres
 
 msgid  Published
 msgstr Publicat
+
+msgid  Queue
+msgstr Coadă
 
 msgid  Queued
 msgstr În coadă
@@ -1099,6 +1117,9 @@ msgstr Se salvează în
 
 msgid  Scan it with a phone on the same network:
 msgstr Scanează cu un telefon din aceeași rețea:
+
+msgid  Section
+msgstr Secțiune
 
 msgid  Seed it when made
 msgstr Partajează-l când e gata

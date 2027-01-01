@@ -103,14 +103,26 @@ msgstr Алтернативно качване
 msgid  Any
 msgstr Всеки
 
+msgid  Appearance
+msgstr Външен вид
+
 msgid  Automatic ({port})
 msgstr Автоматично ({port})
+
+msgid  Behavior
+msgstr Поведение
 
 msgid  BitTorrent v1
 msgstr BitTorrent v1
 
 msgid  BitTorrent v2
 msgstr BitTorrent v2
+
+msgid  Connection
+msgstr Връзка
+
+msgid  Downloads
+msgstr Изтегляния
 
 msgid  Format
 msgstr Формат
@@ -950,6 +962,9 @@ msgstr Предишен / следващ раздел с подробности
 msgid  Priority
 msgstr Приоритет
 
+msgid  Privacy
+msgstr Поверителност
+
 msgid  Private torrent
 msgstr Частен торент
 
@@ -961,6 +976,9 @@ msgstr Напредък
 
 msgid  Published
 msgstr Публикувано
+
+msgid  Queue
+msgstr Опашка
 
 msgid  Queued
 msgstr В опашка
@@ -1097,6 +1115,9 @@ msgstr Запазва се в
 
 msgid  Scan it with a phone on the same network:
 msgstr Сканирайте с телефон в същата мрежа:
+
+msgid  Section
+msgstr Раздел
 
 msgid  Seed it when made
 msgstr Сподели го, когато е готов

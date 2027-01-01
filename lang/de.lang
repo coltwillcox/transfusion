@@ -103,14 +103,26 @@ msgstr Alternativer Upload
 msgid  Any
 msgstr Beliebig
 
+msgid  Appearance
+msgstr Aussehen
+
 msgid  Automatic ({port})
 msgstr Automatisch ({port})
+
+msgid  Behavior
+msgstr Verhalten
 
 msgid  BitTorrent v1
 msgstr BitTorrent v1
 
 msgid  BitTorrent v2
 msgstr BitTorrent v2
+
+msgid  Connection
+msgstr Verbindung
+
+msgid  Downloads
+msgstr Downloads
 
 msgid  Format
 msgstr Format
@@ -950,6 +962,9 @@ msgstr Vorheriger / nächster Detail-Tab
 msgid  Priority
 msgstr Priorität
 
+msgid  Privacy
+msgstr Privatsphäre
+
 msgid  Private torrent
 msgstr Privater Torrent
 
@@ -961,6 +976,9 @@ msgstr Fortschritt
 
 msgid  Published
 msgstr Veröffentlicht
+
+msgid  Queue
+msgstr Warteschlange
 
 msgid  Queued
 msgstr Wartet
@@ -1097,6 +1115,9 @@ msgstr Gespeichert in
 
 msgid  Scan it with a phone on the same network:
 msgstr Mit einem Telefon im selben Netzwerk scannen:
+
+msgid  Section
+msgstr Bereich
 
 msgid  Seed it when made
 msgstr Nach dem Erstellen seeden

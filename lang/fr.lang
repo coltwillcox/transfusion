@@ -103,14 +103,26 @@ msgstr Envoi alternatif
 msgid  Any
 msgstr N'importe laquelle
 
+msgid  Appearance
+msgstr Apparence
+
 msgid  Automatic ({port})
 msgstr Automatique ({port})
+
+msgid  Behavior
+msgstr Comportement
 
 msgid  BitTorrent v1
 msgstr BitTorrent v1
 
 msgid  BitTorrent v2
 msgstr BitTorrent v2
+
+msgid  Connection
+msgstr Connexion
+
+msgid  Downloads
+msgstr Téléchargements
 
 msgid  Format
 msgstr Format
@@ -950,6 +962,9 @@ msgstr Onglet de détails précédent / suivant
 msgid  Priority
 msgstr Priorité
 
+msgid  Privacy
+msgstr Confidentialité
+
 msgid  Private torrent
 msgstr Torrent privé
 
@@ -961,6 +976,9 @@ msgstr Progression
 
 msgid  Published
 msgstr Publié
+
+msgid  Queue
+msgstr File d'attente
 
 msgid  Queued
 msgstr En file
@@ -1097,6 +1115,9 @@ msgstr Enregistré dans
 
 msgid  Scan it with a phone on the same network:
 msgstr Scannez avec un téléphone sur le même réseau :
+
+msgid  Section
+msgstr Section
 
 msgid  Seed it when made
 msgstr Le partager une fois créé

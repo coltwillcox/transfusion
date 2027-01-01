@@ -103,14 +103,26 @@ msgstr Alternativní odesílání
 msgid  Any
 msgstr Libovolné
 
+msgid  Appearance
+msgstr Vzhled
+
 msgid  Automatic ({port})
 msgstr Automaticky ({port})
+
+msgid  Behavior
+msgstr Chování
 
 msgid  BitTorrent v1
 msgstr BitTorrent v1
 
 msgid  BitTorrent v2
 msgstr BitTorrent v2
+
+msgid  Connection
+msgstr Připojení
+
+msgid  Downloads
+msgstr Stahování
 
 msgid  Format
 msgstr Formát
@@ -951,6 +963,9 @@ msgstr Předchozí / další karta podrobností
 msgid  Priority
 msgstr Priorita
 
+msgid  Privacy
+msgstr Soukromí
+
 msgid  Private torrent
 msgstr Soukromý torrent
 
@@ -962,6 +977,9 @@ msgstr Průběh
 
 msgid  Published
 msgstr Zveřejněno
+
+msgid  Queue
+msgstr Fronta
 
 msgid  Queued
 msgstr Ve frontě
@@ -1099,6 +1117,9 @@ msgstr Ukládá se do
 
 msgid  Scan it with a phone on the same network:
 msgstr Naskenuj telefonem ve stejné síti:
+
+msgid  Section
+msgstr Sekce
 
 msgid  Seed it when made
 msgstr Sdílet po vytvoření

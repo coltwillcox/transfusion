@@ -103,14 +103,26 @@ msgstr Alternatív feltöltés
 msgid  Any
 msgstr Bármelyik
 
+msgid  Appearance
+msgstr Megjelenés
+
 msgid  Automatic ({port})
 msgstr Automatikus ({port})
+
+msgid  Behavior
+msgstr Viselkedés
 
 msgid  BitTorrent v1
 msgstr BitTorrent v1
 
 msgid  BitTorrent v2
 msgstr BitTorrent v2
+
+msgid  Connection
+msgstr Kapcsolat
+
+msgid  Downloads
+msgstr Letöltések
 
 msgid  Format
 msgstr Formátum
@@ -950,6 +962,9 @@ msgstr Előző / következő részletlap
 msgid  Priority
 msgstr Prioritás
 
+msgid  Privacy
+msgstr Adatvédelem
+
 msgid  Private torrent
 msgstr Privát torrent
 
@@ -961,6 +976,9 @@ msgstr Folyamat
 
 msgid  Published
 msgstr Közzétéve
+
+msgid  Queue
+msgstr Sor
 
 msgid  Queued
 msgstr Sorban
@@ -1097,6 +1115,9 @@ msgstr Ide mentve
 
 msgid  Scan it with a phone on the same network:
 msgstr Olvasd be egy telefonnal ugyanazon a hálózaton:
+
+msgid  Section
+msgstr Szakasz
 
 msgid  Seed it when made
 msgstr Megosztás, ha elkészült

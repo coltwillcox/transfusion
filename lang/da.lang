@@ -103,14 +103,26 @@ msgstr Alternativ upload
 msgid  Any
 msgstr Alle
 
+msgid  Appearance
+msgstr Udseende
+
 msgid  Automatic ({port})
 msgstr Automatisk ({port})
+
+msgid  Behavior
+msgstr Adfærd
 
 msgid  BitTorrent v1
 msgstr BitTorrent v1
 
 msgid  BitTorrent v2
 msgstr BitTorrent v2
+
+msgid  Connection
+msgstr Forbindelse
+
+msgid  Downloads
+msgstr Downloads
 
 msgid  Format
 msgstr Format
@@ -950,6 +962,9 @@ msgstr Forrige / næste detaljefane
 msgid  Priority
 msgstr Prioritet
 
+msgid  Privacy
+msgstr Privatliv
+
 msgid  Private torrent
 msgstr Privat torrent
 
@@ -961,6 +976,9 @@ msgstr Fremskridt
 
 msgid  Published
 msgstr Udgivet
+
+msgid  Queue
+msgstr Kø
 
 msgid  Queued
 msgstr I kø
@@ -1097,6 +1115,9 @@ msgstr Gemmes i
 
 msgid  Scan it with a phone on the same network:
 msgstr Scan med en telefon på samme netværk:
+
+msgid  Section
+msgstr Sektion
 
 msgid  Seed it when made
 msgstr Del den, når den er oprettet

@@ -573,14 +573,15 @@ test "F11 options change in place: the theme repaints at once" {
 
 test "options keep the terminal background, hide hints and skip the remove question" {
     let r = transfusion.Runner.new()
-    press(mut r, ["\x1b[23~", "j", " ", "j", "j", "j", "\r", "j", "j", "j", "j", "l"])
+    // Background; down Appearance to the key hints; into Behavior, to removing.
+    press(mut r, ["\x1b[23~", "j", " ", "j", "j", "j", "j", "j", "\r", "j", "j", "j", "l"])
     assert !r.app.paint_bg
     assert !r.app.show_hints
     assert !r.app.confirm_remove
+    // The cursor's section shows; the others' rows say the same.
     let s = screen(mut r, 140, 36)
-    assert s.contains("Terminal's own")
-    assert s.contains("Hidden")
     assert s.contains("Only for files")
+    assert r.app.option_value(1) == "Terminal's own" && r.app.option_value(4) == "Hidden"
     press(mut r, ["\x1b"])
     let f = frame_of(mut r, 140, 36)
     assert style_at(f, 60, 20).bg == batatui.Color.Reset
@@ -592,9 +593,12 @@ test "options keep the terminal background, hide hints and skip the remove quest
     press(mut r, ["D"])
     assert r.app.dialog == .Remove
     press(mut r, ["\x1b"])
-    // Up from the top wraps to the last row; a click changes a row; outside closes.
+    // Up from the top wraps to the last row (the last section's); Tab on
+    // from there is the first section; a click changes a row; outside closes.
     press(mut r, ["\x1b[23~", "k"])
-    assert r.app.options_cursor == OPTION_ROWS - 1
+    assert r.app.options_cursor == FILTER_ROW
+    press(mut r, ["\t"])
+    assert r.app.options_cursor == 0
     let _ = screen(mut r, 140, 36)
     let a = r.app.options_area
     let _ = r.handle(.Mouse { button: 0, x: a.x + 3, y: a.y + 1, released: false })
@@ -1361,7 +1365,7 @@ test "F11's IP filter row: set in config.toml, turned on and off here, with its 
 test "Enter on F11's IP filter row edits it: typed or browsed for, used or not" {
     let r = transfusion.Runner.new()
     press(mut r, ["F11"])
-    for _ in 0..FILTER_ROW { press(mut r, ["Down"]) }
+    r.app.options_cursor = FILTER_ROW
     // Space still switches; Enter opens the dialog.
     press(mut r, ["\r"])
     assert r.app.dialog == .IpFilter && r.app.filter_input == "" && r.app.filter_use
@@ -1953,12 +1957,12 @@ test "the palette and F11: the line under the pointer lit; outside or past the e
     assert r.app.dialog == .Options && r.wants_motion()
     let _ = frame_of(mut r, 150, 42)
     let o = r.app.options_area
-    let _ = r.handle(.Mouse { button: 35, x: o.x + 5, y: o.y + TOOLBAR_ROW, released: false })
+    let _ = r.handle(.Mouse { button: 35, x: o.x + 5, y: o.y + option_pos(TOOLBAR_ROW), released: false })
     assert r.app.options_cursor == TOOLBAR_ROW && r.app.toolbar_mode == 0
     let g = frame_of(mut r, 150, 42)
-    assert style_at(g, o.x + 5, o.y + TOOLBAR_ROW).bg == r.app.p.selection
+    assert style_at(g, o.x + 5, o.y + option_pos(TOOLBAR_ROW)).bg == r.app.p.selection
     // Under the rows (the swatches): it stays.
-    let _ = r.handle(.Mouse { button: 35, x: o.x + 5, y: o.y + OPTION_ROWS + 1, released: false })
+    let _ = r.handle(.Mouse { button: 35, x: o.x + 5, y: o.y + o.h + 1, released: false })
     assert r.app.dialog == .Options && r.app.options_cursor == TOOLBAR_ROW
 }
 
@@ -2736,6 +2740,7 @@ test "F11's uTP row: on by default, turned off and back, marked when off, kept i
     r.app.reset_option(transfusion.ui.UTP_ROW)
     assert r.app.utp && !r.app.option_changed(transfusion.ui.UTP_ROW)
     press(mut r, ["\x1b[23~"])
+    r.app.options_cursor = transfusion.ui.UTP_ROW
     assert r.app.dialog == .Options && screen(mut r, 150, 42).contains("uTP")
 }
 
@@ -2810,6 +2815,7 @@ test "F11's network interface row: any by default, then each listed, a gone one 
     assert r.app.iface == ""
     r.app.change_option(row, -1)
     assert r.app.iface == "proton0"
+    r.app.options_cursor = row
     let t = screen(mut r, 150, 42)
     assert t.contains("Network interface") && t.contains("proton0 · 10.2.0.2")
     // Kept, and read back.
@@ -2881,4 +2887,47 @@ test "the network interface gone: a badge, said once; back, said" {
     bar = ""
     for sp in app.status_right() { bar.push(sp.content) }
     assert !bar.contains("DOWN")
+}
+
+test "F11 in sections: names on the left, the cursor's section on the right, Tab and clicks between them" {
+    let r = transfusion.Runner.new()
+    press(mut r, ["\x1b[23~"])
+    let s = screen(mut r, 150, 42)
+    assert s.contains("Appearance ▸") && s.contains("Privacy") && s.contains("Theme") && !s.contains("Queueing") && s.contains("Tab Section")
+    // Every row is in one section, once.
+    let seen: Vec<u64> = []
+    for k in option_order() { assert !seen.contains(k); seen.push(k) }
+    assert seen.len() == OPTION_ROWS
+    // Tab and PgDn on; BackTab and PgUp back, around.
+    press(mut r, ["\t"])
+    let b = line_with(screen(mut r, 150, 42), "Behavior")
+    let rest = b[(std.text.find(b, "Behavior") ?? 0)..b.len()].clone()
+    assert r.app.options_cursor == LANGUAGE_ROW && rest[0..(std.text.find(rest, "│") ?? 0)].contains("▸")
+    press(mut r, ["\x1b[6~", "\x1b[6~"])
+    assert r.app.options_cursor == QUEUE_ROW && screen(mut r, 150, 42).contains("Queueing")
+    press(mut r, ["\x1b[Z", "\x1b[5~"])
+    assert r.app.options_cursor == LANGUAGE_ROW
+    // Down off a section's last row: the next section's first.
+    r.app.options_cursor = PREALLOCATE_ROW
+    press(mut r, ["j"])
+    assert r.app.options_cursor == QUEUE_ROW
+    // A click on a section's name.
+    let _ = screen(mut r, 150, 42)
+    let sa = r.app.sections_area
+    let _ = r.handle(.Mouse { button: 0, x: sa.x + 2, y: sa.y + 4, released: false })
+    assert r.app.options_cursor == PORT_ROW && r.app.dialog == .Options
+    // A section with a row changed is marked.
+    r.app.change_option(UTP_ROW, 1)
+    assert r.app.section_changed(4) && !r.app.section_changed(0)
+    assert screen(mut r, 150, 42).contains("●Connection")
+    // Short terminals fit it now.
+    r.app.options_cursor = 0
+    assert screen(mut r, 100, 24).contains("Theme")
+}
+
+/// Where F11's row `k` is in its section.
+priv fn option_pos(k: u64) -> u64 {
+    let rows = section_rows(section_of(k))
+    for i in 0..rows.len() { if rows[i] == k { return i } }
+    0
 }

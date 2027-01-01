@@ -208,6 +208,8 @@ pub struct App {
     /// R was pressed once in F11: a second R resets every option.
     pub reset_armed: bool = false,
     pub options_area: batatui.Rect = batatui.Rect {},
+    /// F11's section names, one a row, for clicks.
+    pub sections_area: batatui.Rect = batatui.Rect {},
     /// Where the settings go, or why they do not, for the Options dialog:
     /// the words, then the file (shown cut from the left when long).
     pub config_note: str = "For this session only",
@@ -2036,6 +2038,62 @@ pub const PORT_ROW: u64 = 18
 /// The network interface every connection goes by.
 pub const IFACE_ROW: u64 = 19
 
+/// F11's sections, and the rows in each, in order (rows by number).
+pub const OPTION_SECTIONS: [str; 6] = ["Appearance", "Behavior", "Downloads", "Queue", "Connection", "Privacy"]
+
+pub fn section_rows(s: u64) -> Vec<u64> {
+    match s {
+        0 => [0, 1, 2, 3, TOOLBAR_ROW, STATUS_ROW, 4],
+        1 => [LANGUAGE_ROW, POST_ROW, 8, 9],
+        2 => [PREALLOCATE_ROW],
+        3 => [QUEUE_ROW, 13, 14, ACTIVE_ROW],
+        4 => [PORT_ROW, IFACE_ROW, UTP_ROW],
+        _ => [FILTER_ROW],
+    }
+}
+
+/// The section row `k` is in.
+pub fn section_of(k: u64) -> u64 {
+    for s in 0..OPTION_SECTIONS.len() { if section_rows(s).contains(k) { return s } }
+    0
+}
+
+/// Rows the tallest section has: F11 keeps that height for all.
+pub fn option_page() -> u64 {
+    let n: u64 = 0
+    for s in 0..OPTION_SECTIONS.len() { n = std.num.max(n, section_rows(s).len()) }
+    n
+}
+
+/// Every row, section after section: the order ↑↓ go in.
+pub fn option_order() -> Vec<u64> {
+    let out: Vec<u64> = []
+    for s in 0..OPTION_SECTIONS.len() { for k in section_rows(s) { out.push(k) } }
+    out
+}
+
+/// Whether any row in section `s` differs from its default.
+pub fn App.section_changed(app: App, s: u64) -> bool {
+    for k in section_rows(s) { if app.option_changed(k) { return true } }
+    false
+}
+
+/// The cursor `step` rows on (back, if negative), across sections, around.
+priv fn App.options_step(mut app: App, step: i64) {
+    let all = option_order()
+    let n = all.len()
+    let at: u64 = 0
+    for i in 0..n { if all[i] == app.options_cursor { at = i } }
+    app.options_cursor = all[if step < 0 { (at + n - 1) % n } else { (at + 1) % n }]
+}
+
+/// To the first row of the section `step` away, around.
+pub fn App.options_section(mut app: App, step: i64) {
+    let n = OPTION_SECTIONS.len()
+    let s = section_of(app.options_cursor)
+    app.options_cursor = section_rows(if step < 0 { (s + n - 1) % n } else { (s + 1) % n })[0]
+}
+
 pub fn App.set_theme(mut app: App, t: u64) {
     app.theme = t % THEMES.len()
     app.p = theme_palette(app.theme)
@@ -2312,8 +2370,10 @@ pub fn App.options_key(mut app: App, k: str) {
             } else { app.reset_armed = true }
         },
         "Esc" | "F11" | "q" => app.dialog = .None,
-        "Down" | "j" | "Tab" => app.options_cursor = (c + 1) % OPTION_ROWS,
-        "Up" | "k" | "BackTab" => app.options_cursor = (c + OPTION_ROWS - 1) % OPTION_ROWS,
+        "Down" | "j" => app.options_step(1),
+        "Up" | "k" => app.options_step(-1),
+        "Tab" | "PgDn" => app.options_section(1),
+        "BackTab" | "PgUp" => app.options_section(-1),
         "Enter" => if c == FILTER_ROW { app.open_filter() } else { app.change_option(c, 1) },
         "Right" | "l" | " " => app.change_option(c, 1),
         "Left" | "h" => app.change_option(c, -1),
@@ -2328,16 +2388,26 @@ pub fn App.options_mouse(mut app: App, button: u64, x: u64, y: u64) -> batatui.A
         app.options_key(if button == 64 { "Up" } else { "Down" })
         return .Redraw
     }
+    let rows = section_rows(section_of(app.options_cursor))
     // Motion: the row under the pointer lights up.
     if button >= 32 && button < 64 {
-        if !a.contains(x, y) || y - a.y >= OPTION_ROWS || y - a.y == app.options_cursor { return .Continue }
-        app.options_cursor = y - a.y
+        if !a.contains(x, y) || y - a.y >= rows.len() || rows[y - a.y] == app.options_cursor { return .Continue }
+        app.options_cursor = rows[y - a.y]
         return .Redraw
     }
     if button != 0 { return .Continue }
+    // A section's name: its first row.
+    let sa = app.sections_area
+    if sa.contains(x, y) {
+        if y - sa.y < OPTION_SECTIONS.len() {
+            if app.port_edit is .Some(_) { app.port_typed() }
+            app.options_cursor = section_rows(y - sa.y)[0]
+        }
+        return .Redraw
+    }
     if a.contains(x, y) {
-        let k = y - a.y
-        if k < OPTION_ROWS {
+        if y - a.y < rows.len() {
+            let k = rows[y - a.y]
             if app.port_edit is .Some(_) && k != PORT_ROW { app.port_typed() }
             app.options_cursor = k
             // The port is typed: a click starts that.

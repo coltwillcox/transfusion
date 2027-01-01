@@ -1241,18 +1241,40 @@ pub fn App.back(app: App) -> batatui.Color { if app.paint_bg { app.p.bg } else {
 pub const OPTION_LABELS: [str; 20] = ["Theme", "Background", "Progress", "Corners", "Key hints", "Toolbar", "Status bar", "Startup screen", "Before removing", "Before quitting", "IP filter", "Language", "Queueing", "Active downloads", "Active uploads", "Active torrents", "Preallocate files", "uTP", "Listening port", "Network interface"]
 
 pub fn App.draw_options(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
-    // The labels' column, as wide as the language's longest needs.
+    // The labels' column, as wide as the language's longest needs; the
+    // sections' column beside it, as wide as their longest name.
     let lw = batatui.width(app.t("Colors")) + 1
     for k in 0..OPTION_ROWS { lw = std.num.max(lw, batatui.width(app.t(OPTION_LABELS[k])) + 1) }
     lw = std.num.max(lw, 18)
+    let sw: u64 = 0
+    for name in OPTION_SECTIONS { sw = std.num.max(sw, batatui.width(app.t(name)) + 3) }
+    let page = option_page()
+    let sec = section_of(app.options_cursor)
+    let rows = section_rows(sec)
     // Wide enough for the longest footer, with both resets.
-    let foot = app.keys_line(["↑↓", "Move", "←→ Enter", "Change", "r", "Reset", "R", "Reset all", "Esc", "Close"]).width() + 4
-    let inner = app.dialog_box(mut f, "Options", centered(area, std.num.max(60 + lw - 18, foot), OPTION_ROWS + 9))
+    let foot = app.keys_line(["↑↓", "Move", "Tab", "Section", "←→ Enter", "Change", "r", "Reset", "R", "Reset all", "Esc", "Close"]).width() + 4
+    let inner = app.dialog_box(mut f, "Options", centered(area, std.num.max(60 + lw - 18 + sw + 2, foot), page + 9))
     app.options_area = batatui.Rect {}
-    if inner.h < OPTION_ROWS + 2 || inner.w < 30 { return }
-    app.options_area = batatui.rect(inner.x, inner.y, inner.w, OPTION_ROWS)
-    for k in 0..OPTION_ROWS {
-        let y = inner.row(k)
+    app.sections_area = batatui.Rect {}
+    if inner.h < page + 2 || inner.w < sw + 32 { return }
+    // The sections: the cursor's marked, a dot on those changed.
+    app.sections_area = batatui.rect(inner.x, inner.y, sw, OPTION_SECTIONS.len())
+    for s in 0..OPTION_SECTIONS.len() {
+        let here = s == sec
+        let style = if here { bold(app.p.accent) } else { batatui.fg(app.p.text) }
+        f.render_widget(batatui.rich([
+            batatui.span(if app.section_changed(s) { "●" } else { " " }, bold(app.p.accent)),
+            batatui.span(pad_right(app.t(OPTION_SECTIONS[s]), sw - 2), style),
+            batatui.span(if here { "▸" } else { " " }, style),
+        ]), batatui.rect(inner.x, inner.y + s, sw, 1))
+    }
+    for i in 0..page { f.render_widget(batatui.span("│", batatui.fg(app.p.border)), batatui.rect(inner.x + sw, inner.y + i, 1, 1)) }
+    let rx = inner.x + sw + 2
+    let rw = inner.w - sw - 2
+    app.options_area = batatui.rect(rx, inner.y, rw, rows.len())
+    for i in 0..rows.len() {
+        let k = rows[i]
+        let y = batatui.rect(rx, inner.y + i, rw, 1)
         let on = k == app.options_cursor
         let base = if on { batatui.Style { fg: app.p.selected_text, bg: app.p.selection, add: batatui.BOLD } } else { batatui.fg(app.p.text) }
         if on { f.buffer.paint(y, base) }
@@ -1267,24 +1289,24 @@ pub fn App.draw_options(mut app: App, mut f: batatui.Frame, area: batatui.Rect) 
         ]), y)
         if k == 0 { f.render_widget(line_at([batatui.span("${app.theme + 1}/${THEMES.len()} ", arrows)], .Right), y) }
     }
-    // The theme's twelve colors.
-    if inner.h > OPTION_ROWS + 3 {
+    // The theme's twelve colors, with the appearance.
+    if sec == 0 && inner.h > page + 3 {
         let p = app.p
         let swatches: Vec<batatui.Span> = [batatui.span(" ${pad_right(app.t("Colors"), lw)}", batatui.fg(app.p.info))]
         for c in [p.bg, p.surface, p.text, p.border, p.accent, p.highlight, p.info, p.emphasis, p.muted, p.selection, p.ok, p.error] {
             swatches.push(batatui.span("██", batatui.fg(c)))
         }
-        f.render_widget(batatui.rich(swatches), inner.row(OPTION_ROWS + 1))
+        f.render_widget(batatui.rich(swatches), batatui.rect(rx, inner.y + page + 1, rw, 1))
     }
     // The cursor row's default, when it is not at it; or R's question.
-    if inner.h > OPTION_ROWS + 6 {
-        let row = inner.row(OPTION_ROWS + 3)
+    if inner.h > page + 6 {
+        let row = inner.row(page + 3)
         if app.reset_armed { f.render_widget(line_at([batatui.span(app.t("Press R again to reset all options"), bold(app.p.emphasis))], .Center), row) }
         else if app.option_changed(app.options_cursor) {
             f.render_widget(app.muted_line(app.tf("Default: {value}", [("value", app.default_text(app.options_cursor))])), row)
         }
     }
-    if inner.h > OPTION_ROWS + 5 {
+    if inner.h > page + 5 {
         let said = app.t(app.config_note)
         let note = if app.config_file == "" { fit(said, inner.w) }
             else { "$said ${fit_tail(app.config_file, batatui.sub(inner.w, batatui.width(said) + 3))}" }
@@ -1292,10 +1314,10 @@ pub fn App.draw_options(mut app: App, mut f: batatui.Frame, area: batatui.Rect) 
     }
     let keys: Vec<str> = if app.port_edit is .Some(_) { ["0-9", "Port", "Enter", "Set", "Esc", "Cancel"] }
         else if app.options_cursor == PORT_ROW && app.option_changed(PORT_ROW) { ["↑↓", "Move", "0-9 Enter", "Type", "←→", "Step", "r", "Reset", "Esc", "Close"] }
-        else if app.options_cursor == PORT_ROW { ["↑↓", "Move", "0-9 Enter", "Type", "←→", "Step", "Esc", "Close"] }
-        else if app.option_changed(app.options_cursor) { ["↑↓", "Move", "←→ Enter", "Change", "r", "Reset", "R", "Reset all", "Esc", "Close"] }
-        else if app.options_changed() { ["↑↓", "Move", "←→ Enter", "Change", "R", "Reset all", "Esc", "Close"] }
-        else { ["↑↓", "Move", "←→ Enter", "Change", "Esc", "Close"] }
+        else if app.options_cursor == PORT_ROW { ["↑↓", "Move", "Tab", "Section", "0-9 Enter", "Type", "←→", "Step", "Esc", "Close"] }
+        else if app.option_changed(app.options_cursor) { ["↑↓", "Move", "Tab", "Section", "←→ Enter", "Change", "r", "Reset", "R", "Reset all", "Esc", "Close"] }
+        else if app.options_changed() { ["↑↓", "Move", "Tab", "Section", "←→ Enter", "Change", "R", "Reset all", "Esc", "Close"] }
+        else { ["↑↓", "Move", "Tab", "Section", "←→ Enter", "Change", "Esc", "Close"] }
     app.keys_row(mut f, keys, inner.row(inner.h - 1))
 }
 

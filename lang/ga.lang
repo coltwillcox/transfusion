@@ -103,14 +103,26 @@ msgstr Uaslódáil mhalartach
 msgid  Any
 msgstr Aon cheann
 
+msgid  Appearance
+msgstr Cuma
+
 msgid  Automatic ({port})
 msgstr Uathoibríoch ({port})
+
+msgid  Behavior
+msgstr Iompar
 
 msgid  BitTorrent v1
 msgstr BitTorrent v1
 
 msgid  BitTorrent v2
 msgstr BitTorrent v2
+
+msgid  Connection
+msgstr Ceangal
+
+msgid  Downloads
+msgstr Íoslódálacha
 
 msgid  Format
 msgstr Formáid
@@ -953,6 +965,9 @@ msgstr An cluaisín sonraí roimhe / ina dhiaidh
 msgid  Priority
 msgstr Tosaíocht
 
+msgid  Privacy
+msgstr Príobháideacht
+
 msgid  Private torrent
 msgstr Torrent príobháideach
 
@@ -964,6 +979,9 @@ msgstr Dul chun cinn
 
 msgid  Published
 msgstr Foilsithe
+
+msgid  Queue
+msgstr Scuaine
 
 msgid  Queued
 msgstr Sa scuaine
@@ -1103,6 +1121,9 @@ msgstr Sábháilte i
 
 msgid  Scan it with a phone on the same network:
 msgstr Scanáil é le fón ar an líonra céanna:
+
+msgid  Section
+msgstr Rannóg
 
 msgid  Seed it when made
 msgstr Síolaigh é nuair a bheidh sé déanta

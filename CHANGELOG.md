@@ -8,6 +8,9 @@ All notable changes to Transfusion will be documented in this file.
 
 ## [Unreleased]
 
+### 🛠️ Changed
+- 🗂️ **Options in sections** - F11 lists its rows under Appearance, Behavior, Downloads, Queue, Connection and Privacy, named down the left; Tab or PgDn/PgUp moves between them, and it now fits a 24-line terminal
+
 ## [0.17.0] - 2027-01-01
 
 ### ✨ Added
