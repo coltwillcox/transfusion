@@ -2305,3 +2305,23 @@ test "a torrent resumed past its seeding limit stays so when the same limits are
         }
     }
 }
+
+test "a torrent added again, as a .torrent or a magnet, says it is in the list already and adds nothing" {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc, std.tasks.PoolTasks } {
+        provide { std.sys.MemFs } {
+            std.sys.Fs.write("/t.torrent", torrent_bytes(content()))?
+            let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
+            defer std.sync.Channel.release(move jobs)
+            let e = engine()
+            e.apply(.Add { source: "/t.torrent", save_path: "/dl", paused: true }, jobs)
+            e.apply(.RenameTorrent { id: e.items[0].id, name: "My film" }, jobs)
+            let hash = transfusion.meta.hex(e.items[0].t.info_hash)
+            e.apply(.Add { source: "/t.torrent", save_path: "/other", paused: false }, jobs)
+            assert e.items.len() == 1 && e.notice == "Already in the list: My film"
+            e.notice = ""
+            e.apply(.Add { source: "magnet:?xt=urn:btih:$hash&tr=http%3A%2F%2F127.0.0.1%3A1%2Fannounce", save_path: "/dl", paused: false }, jobs)
+            assert e.items.len() == 1 && e.notice == "Already in the list: My film"
+            jobs.close()
+        }
+    }
+}

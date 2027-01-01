@@ -903,7 +903,7 @@ priv fn Engine.add_data(mut e: Engine, data: Vec<u8>, label: str, dir: str, paus
     let t = transfusion.meta.parse(data.clone(), transfusion.meta.Rules.host()) catch {
         transfusion.meta.Error { msg } => return e.add_failed(label, "not a torrent: $msg", dir, now),
     }
-    for it in e.items { if it.t.info_hash == t.info_hash && (it.t.size > 0 || it.magnet != "") { return } }
+    for it in e.items { if it.t.info_hash == t.info_hash && (it.t.size > 0 || it.magnet != "") { e.say("Already in the list: ${shown_name(it)}"); return } }
     let s = transfusion.download.Session.new(t, dir, e.peer_id, Vec.filled(t.piece_count(), false))
     if e.store != "" {
         let kept = transfusion.meta.join_kept(e.store, "${transfusion.meta.hex(t.info_hash)}.torrent")
@@ -925,6 +925,9 @@ priv fn Engine.add_data(mut e: Engine, data: Vec<u8>, label: str, dir: str, paus
     e.items.push(item)
 }
 
+/// The name a torrent is shown by: the one it was given, or its own.
+pub fn shown_name(it: Item) -> str { if it.name_as != "" { it.name_as.clone() } else { it.t.name.clone() } }
+
 /// The bytes of the info dictionary in a .torrent file's `data`.
 pub fn info_of(data: [u8]) -> Vec<u8> {
     let d = transfusion.bencode.decode(data.to_vec()) catch { transfusion.bencode.Error { .. } => return [] }
@@ -943,7 +946,7 @@ priv fn Engine.add_magnet(mut e: Engine, link: str, dir: str, paused: bool, now:
     let m = transfusion.meta.parse_magnet(link) catch {
         transfusion.meta.Error { msg } => return e.add_failed(transfusion.demo.name_of(link), msg, dir, now),
     }
-    for it in e.items { if it.t.info_hash == m.info_hash && (it.t.size > 0 || it.magnet != "") { return } }
+    for it in e.items { if it.t.info_hash == m.info_hash && (it.t.size > 0 || it.magnet != "") { e.say("Already in the list: ${shown_name(it)}"); return } }
     if m.trackers.len() == 0 && !e.dht_on() { return e.add_failed(if m.name == "" { transfusion.meta.hex(m.info_hash) } else { m.name.clone() }, "this magnet names no trackers, and finding peers without them needs the DHT, which comes later", dir, now) }
     let s = transfusion.download.Session.for_magnet(m.info_hash, dir, e.peer_id)
     // v2 alone: the info dictionary is checked by the whole hash.
