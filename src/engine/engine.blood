@@ -499,6 +499,8 @@ pub struct Incoming {
     pub cipher: Option<transfusion.peer.Cipher> = .None,
     /// Whether it was seen to encrypt or not (after 20 bytes).
     pub decided: bool = false,
+    /// Its uTP key, if it came over uTP (`raw` is -1 then).
+    pub utp: u64 = 0,
 }
 
 /// Where peers that came to us are shown to be: their address is not known.
@@ -561,6 +563,10 @@ pub struct Engine {
     pub listener6: i32 = -1,
     pub port: u64 = 6881,
     pub incoming: Vec<Incoming> = [],
+    /// uTP connections, on the DHT's socket; tried first for peers we dial
+    /// while `utp_on` (and the DHT runs).
+    pub utp: transfusion.net.UtpHub = transfusion.net.UtpHub {},
+    pub utp_on: bool = true,
     /// When the allowances were last handed out, and what was left over.
     pub last_turn: u64 = 0,
     /// Nanoseconds since the turn before, for each torrent's own limits.
@@ -1908,6 +1914,7 @@ pub fn Engine.tick(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync
             let _ = jobs.send(Job { torrent: 0, url: BOOTSTRAP, req: transfusion.tracker.Request { info_hash: [0u8; 20], peer_id: e.peer_id, port: 0, left: 0 } })
         }
         e.dht.step(now)
+        e.utp_in(now)
         if now - e.dht_saved > DHT_SAVE_NS {
             e.dht_saved = now
             e.save_dht()
@@ -1963,11 +1970,13 @@ pub fn Engine.tick(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync
         e.items[k].session.encrypt = e.encrypt
         e.items[k].session.allow_plain = e.allow_plain
         e.items[k].session.dht_port = if e.dht_on() && !e.items[k].t.private { e.dht.port } else { 0 }
+        e.items[k].session.utp_on = e.utp_on && e.dht_on()
         let (own_down, own_up) = e.own_shares(k, down_share, up_share)
         e.items[k].session.down_allow = e.items[k].pay_debt(own_down)
         e.items[k].session.up_allow = own_up
         e.items[k].session.limits.turn_ns = wait
         e.items[k].session.turn()
+        e.utp_after(k)
         // DHT nodes its peers named: asked to join our table.
         if e.items[k].session.dht_heard.len() > 0 {
             let heard = std.mem.take(mut e.items[k].session.dht_heard)
@@ -1984,6 +1993,7 @@ pub fn Engine.tick(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync
         }
         e.seed_fetch(k, jobs)
     }
+    e.utp_out()
     let now = std.sys.Clock.now()
     if e.last_second == 0 { e.last_second = now }
     let elapsed = now - e.last_second
@@ -2102,7 +2112,8 @@ pub fn Engine.listen(mut e: Engine, first: u64) needs { std.sys.Net } {
 /// handshake first if they encrypt), and hand each to the torrent it names
 /// (if we have it and it is running).
 priv fn Engine.take_incoming(mut e: Engine) needs { std.sys.Net, std.sys.Clock, std.os.Libc } {
-    if e.listener < 0 { return }
+    // Newcomers over uTP come without a listening socket.
+    if e.listener < 0 && e.incoming.len() == 0 { return }
     let now = std.sys.Clock.now()
     for listener in [e.listener, e.listener6] {
         if listener < 0 { continue }
@@ -2125,10 +2136,16 @@ priv fn Engine.take_incoming(mut e: Engine) needs { std.sys.Net, std.sys.Clock, 
     let hashes: Vec<[u8; 20]> = []
     for it in e.items { if (it.t.size > 0 || it.magnet != "") && !it.paused && !it.queued && it.error == "" { hashes.push(it.t.info_hash) } }
     let keep: Vec<Incoming> = []
+    let us = now / 1000
     for n0 in e.incoming {
         let n = n0.clone()
         let gone = false
-        loop {
+        if n.utp != 0 {
+            let got = e.utp.read(n.utp)
+            if got.len() > 0 && !e.newcomer_read(mut n, got, hashes) { gone = true }
+            if got.len() == 0 && !e.utp.alive(n.utp) { gone = true }
+        }
+        while n.utp == 0 {
             let got = std.bytes.Bytes.with_capacity(4096)
             let c = transfusion.net.raw_recv(n.raw, mut got, 4096) catch { transfusion.net.NetError { .. } => { gone = true; break } }
             if c == 0 { break }
@@ -2139,18 +2156,18 @@ priv fn Engine.take_incoming(mut e: Engine) needs { std.sys.Net, std.sys.Clock, 
             if n.inbox.len() >= transfusion.peer.HANDSHAKE_LEN { break }
         }
         if gone {
-            transfusion.net.raw_close(n.raw)
+            e.let_go(n, us)
             continue
         }
         if n.mse is .Some(_) || n.inbox.len() < transfusion.peer.HANDSHAKE_LEN {
-            if now - n.since > HELLO_NS { transfusion.net.raw_close(n.raw) } else { keep.push(n) }
+            if now - n.since > HELLO_NS { e.let_go(n, us) } else { keep.push(n) }
             continue
         }
         let head = n.inbox.take(transfusion.peer.HANDSHAKE_LEN) ?? []
         let rest = n.inbox.take(n.inbox.len()) ?? []
         let hello = transfusion.peer.parse_handshake(head) catch {
             transfusion.peer.WireError { .. } => {
-                transfusion.net.raw_close(n.raw)
+                e.let_go(n, us)
                 continue
             },
         }
@@ -2160,8 +2177,12 @@ priv fn Engine.take_incoming(mut e: Engine) needs { std.sys.Net, std.sys.Clock, 
             if (it.t.size > 0 || it.magnet != "") && it.t.info_hash == hello.info_hash && !it.paused && !it.queued && it.error == "" && it.check.is_none() { home = .Some(k) }
         }
         match home {
-            .Some(k) => { let _ = e.items[k].session.add_incoming(n.raw, n.addr, hello, rest, n.cipher) },
-            .None => transfusion.net.raw_close(n.raw),
+            .Some(k) => {
+                if !e.items[k].session.add_incoming(n.raw, n.utp, n.addr, hello, rest, n.cipher.clone()) && n.utp != 0 { e.utp.close(n.utp, us) }
+                // Its connection is the torrent's now.
+                if n.utp != 0 { match e.utp.find(n.utp) { .Some(j) => e.utp.links[j].owner = e.items[k].id, .None => {} } }
+            },
+            .None => e.let_go(n, us),
         }
     }
     e.incoming = keep
@@ -2172,7 +2193,9 @@ priv fn Engine.take_incoming(mut e: Engine) needs { std.sys.Net, std.sys.Clock, 
 priv fn Engine.newcomer_read(mut e: Engine, mut n: Incoming, bytes: [u8], hashes: [[u8; 20]]) -> bool needs { std.sys.Net, std.sys.Clock } {
     if std.mem.take(mut n.mse) is .Some(m) {
         let reply = m.feed(bytes)
-        if reply.len() > 0 { let _ = transfusion.net.raw_send(n.raw, std.bytes.Bytes.from_vec(reply), 0) ?? 0 }
+        if reply.len() > 0 {
+            if n.utp != 0 { e.utp.write(n.utp, reply) } else { let _ = transfusion.net.raw_send(n.raw, std.bytes.Bytes.from_vec(reply), 0) ?? 0 }
+        }
         if m.failed != "" { return false }
         if m.done {
             n.cipher = m.cipher()
@@ -2202,6 +2225,78 @@ priv fn Engine.newcomer_read(mut e: Engine, mut n: Incoming, bytes: [u8], hashes
     let provide = if e.allow_plain { transfusion.peer.PROVIDE_RC4 | transfusion.peer.PROVIDE_PLAIN } else { transfusion.peer.PROVIDE_RC4 }
     n.mse = .Some(transfusion.peer.Mse.responder(hashes, provide, e.random_bytes(40)))
     e.newcomer_read(mut n, first, hashes)
+}
+
+/// Newcomer `n` is not kept: its socket or uTP connection closed.
+priv fn Engine.let_go(mut e: Engine, n: Incoming, us: u64) needs { std.sys.Net } {
+    if n.utp != 0 { e.utp.close(n.utp, us) } else { transfusion.net.raw_close(n.raw) }
+}
+
+/// A random 16-bit number, for uTP ids and sequence numbers.
+priv fn Engine.random16(mut e: Engine) -> u64 needs { std.sys.Clock } {
+    let b = e.random_bytes(2)
+    (b[0].to_u64() << 8) | b[1].to_u64()
+}
+
+/// uTP datagrams that came on the DHT's socket: to their connections, new
+/// ones to the newcomers; then bytes, connects and ends to the sessions.
+priv fn Engine.utp_in(mut e: Engine, now: u64) needs { std.sys.Clock } {
+    let us = now / 1000
+    for (a, d) in std.mem.take(mut e.dht.other) {
+        if e.keeps_out(a) { continue }
+        let seq = e.random16()
+        e.utp.take(a, d, seq, us)
+    }
+    for key in std.mem.take(mut e.utp.arrived) {
+        let j = e.utp.find(key) ?? continue
+        if !e.utp_on || e.incoming.len() >= 64 { e.utp.close(key, us); continue }
+        e.incoming.push(Incoming { raw: -1, utp: key, addr: e.utp.links[j].addr, since: now })
+    }
+    for j in 0..e.utp.links.len() {
+        let owner = e.utp.links[j].owner
+        if owner == 0 { continue }
+        let key = e.utp.links[j].key
+        let k = match e.find(owner) { .Some(k) => k, .None => { e.utp.close(key, us); continue } }
+        // Its peer went (paused, or dropped): the connection goes too.
+        let known = false
+        for p in e.items[k].session.peers { if p.utp == key { known = true } }
+        if !known { e.utp.close(key, us); continue }
+        if e.utp.links[j].conn.connected() { e.items[k].session.utp_up.push(key) }
+        if e.utp.links[j].conn.queued() >= 131_072 { e.items[k].session.utp_full.push(key) }
+        // Held back while the session holds plenty already.
+        if e.items[k].session.utp_held(key) < 262_144 {
+            let got = e.utp.links[j].conn.read()
+            if got.len() > 0 { e.items[k].session.utp_recv.push((key, got)) }
+        }
+        if e.utp.links[j].conn.eof || e.utp.links[j].conn.done() { e.items[k].session.utp_gone.push(key) }
+    }
+    for (key, owner) in e.utp.sweep(us) {
+        if owner == 0 { continue }
+        match e.find(owner) { .Some(k) => e.items[k].session.utp_gone.push(key), .None => {} }
+    }
+}
+
+/// What torrent `k`'s session asked of the hub this turn: dials, bytes,
+/// closes.
+priv fn Engine.utp_after(mut e: Engine, k: u64) needs { std.sys.Clock } {
+    let us = std.sys.Clock.now() / 1000
+    let id = e.items[k].id
+    for (peer, addr) in std.mem.take(mut e.items[k].session.utp_dials) {
+        let rid = e.random16()
+        let key = e.utp.dial(addr, rid, id, us)
+        e.items[k].session.utp_started(peer, key)
+    }
+    for (key, bytes) in std.mem.take(mut e.items[k].session.utp_sends) { e.utp.write(key, bytes) }
+    // Said afresh each tick.
+    e.items[k].session.utp_full.clear()
+    for key in std.mem.take(mut e.items[k].session.utp_ends) { e.utp.close(key, us) }
+}
+
+/// Send what the hub has to send, on the DHT's socket.
+priv fn Engine.utp_out(mut e: Engine) needs { std.sys.Net, std.sys.Clock } {
+    if !e.dht_on() { return }
+    let sent = e.utp.out(std.sys.Clock.now() / 1000)
+    for (a, d) in sent { e.dht.send_raw(a, d) }
 }
 
 /// `n` bytes for keys and padding: not secret, only unpredictable.

@@ -1,0 +1,617 @@
+namespace transfusion.net
+
+// uTP (BEP 29): a byte stream over UDP, for peers. This is the protocol
+// alone, with no socket: a `Utp` takes the datagrams that came for it and
+// the time, and says which datagrams to send. A hub that owns the socket
+// (the DHT's, on our port) hands each its datagrams.
+//
+// Sequence numbers count packets, 16 bits around. Congestion is LEDBAT: the
+// window grows while the one-way delay the other side measures stays under
+// 100 ms above the lowest it has seen, and shrinks past that, so uTP gives
+// way to the rest of the household's traffic. It starts in slow start.
+
+pub const UTP_DATA: u64 = 0
+pub const UTP_FIN: u64 = 1
+pub const UTP_STATE: u64 = 2
+pub const UTP_RESET: u64 = 3
+pub const UTP_SYN: u64 = 4
+
+/// Payload a packet carries at most: small enough for any path's MTU.
+pub const UTP_MSS: u64 = 1200
+/// Bytes taken in and not yet read, at most; the window we advertise.
+pub const UTP_RECV_MAX: u64 = 1 << 20
+/// The delay above the base LEDBAT aims for, in microseconds.
+pub const UTP_TARGET: u64 = 100_000
+/// How much the window may grow each round trip at most, bytes.
+pub const UTP_GAIN: u64 = 3000
+pub const UTP_MAX_WINDOW: u64 = 4 << 20
+/// The window a connection starts with: two packets.
+pub const UTP_START_WINDOW: u64 = 2400
+/// Timeouts in a row after which the connection is given up.
+pub const UTP_GIVE_UP: u64 = 6
+
+pub struct UtpPacket {
+    pub kind: u64,
+    pub conn_id: u64,
+    /// The sender's clock, microseconds, 32 bits around.
+    pub ts: u64 = 0,
+    /// The sender's clock minus our last packet's `ts`, as it saw it.
+    pub ts_diff: u64 = 0,
+    pub wnd: u64 = 0,
+    pub seq: u64,
+    pub ack: u64,
+    /// Selective ack: bit k (of byte k / 8, low bit first) is `ack + 2 + k`.
+    pub sack: Vec<u8> = [],
+    pub payload: Vec<u8> = [],
+}
+
+priv fn put16(mut out: Vec<u8>, v: u64) { out.push(((v >> 8) & 255).to_u8()); out.push((v & 255).to_u8()) }
+priv fn put32(mut out: Vec<u8>, v: u64) { for k in 0..4 { out.push(((v >> ((3 - k) * 8)) & 255).to_u8()) } }
+priv fn be16(d: [u8], at: u64) -> u64 { (d[at].to_u64() << 8) | d[at + 1].to_u64() }
+
+/// The packet on the wire.
+pub fn UtpPacket.bytes(p: UtpPacket) -> Vec<u8> {
+    let out: Vec<u8> = [((p.kind << 4) | 1).to_u8(), if p.sack.len() > 0 { 1u8 } else { 0u8 }]
+    put16(mut out, p.conn_id)
+    put32(mut out, p.ts)
+    put32(mut out, p.ts_diff)
+    put32(mut out, p.wnd)
+    put16(mut out, p.seq)
+    put16(mut out, p.ack)
+    if p.sack.len() > 0 {
+        out.push(0u8)
+        out.push(p.sack.len().to_u8())
+        for b in p.sack { out.push(b) }
+    }
+    for b in p.payload { out.push(b) }
+    out
+}
+
+/// A uTP packet, if `d` is one: version 1, a known type, whole extensions.
+pub fn utp_parse(d: [u8]) -> Option<UtpPacket> {
+    if d.len() < 20 || (d[0] & 15u8) != 1u8 { return .None }
+    let kind = (d[0] >> 4).to_u64()
+    if kind > UTP_SYN { return .None }
+    let p = UtpPacket { kind, conn_id: be16(d, 2), ts: be32(d, 4), ts_diff: be32(d, 8), wnd: be32(d, 12), seq: be16(d, 16), ack: be16(d, 18) }
+    let next = d[1].to_u64()
+    let at: u64 = 20
+    while next != 0 {
+        if at + 2 > d.len() { return .None }
+        let len = d[at + 1].to_u64()
+        if at + 2 + len > d.len() { return .None }
+        // Selective ack: a multiple of four bytes; others are skipped.
+        if next == 1 {
+            if len < 4 || len % 4 != 0 { return .None }
+            p.sack = d[at + 2..at + 2 + len].to_vec()
+        }
+        next = d[at].to_u64()
+        at = at + 2 + len
+    }
+    p.payload = d[at..d.len()].to_vec()
+    .Some(p)
+}
+
+priv fn m16(x: u64) -> u64 { x & 0xffff }
+priv fn m32(x: u64) -> u64 { x & 0xffff_ffff }
+/// `a` comes after `b`, sixteen bits around.
+pub fn seq_after(a: u64, b: u64) -> bool {
+    let d = m16(a + 65536 - b)
+    d != 0 && d < 0x8000
+}
+priv fn sub0(a: u64, b: u64) -> u64 { if a > b { a - b } else { 0 } }
+priv fn dist(a: u64, b: u64) -> u64 { if a > b { a - b } else { b - a } }
+
+@derive(Copy, Eq)
+pub enum UtpState { SynSent, SynRecv, Connected, Reset, TimedOut }
+
+/// A packet sent and not acked yet.
+pub struct UtpSent {
+    pub kind: u64,
+    pub seq: u64,
+    pub payload: Vec<u8>,
+    pub sent_at: u64,
+    pub sends: u64 = 1,
+    /// Lost, to be sent again when the window lets it.
+    pub again: bool = false,
+    /// Acked: kept only until the list is compacted, its payload gone.
+    pub acked: bool = false,
+}
+
+/// One connection.
+pub struct Utp {
+    pub state: UtpState,
+    /// Ids its packets come to us with, and go out with.
+    pub recv_id: u64,
+    pub send_id: u64,
+    /// The next sequence number to send, and the last one taken in order.
+    pub seq_nr: u64,
+    pub ack_nr: u64 = 0,
+    pub syn_sent: bool = false,
+    /// Sent packets, oldest first, from `front` on (those before are acked);
+    /// `live` of them are not acked, `flying` bytes of those not lost.
+    pub inflight: Vec<UtpSent> = [],
+    pub front: u64 = 0,
+    pub live: u64 = 0,
+    pub flying: u64 = 0,
+    /// Packets that came ahead of their turn: (seq, kind, payload).
+    pub ahead: Vec<(u64, u64, Vec<u8>)> = [],
+    /// Taken in, in order, not read yet.
+    pub readable: Vec<u8> = [],
+    /// Written, not sent yet: from `outq_at` on.
+    pub outq: Vec<u8> = [],
+    pub outq_at: u64 = 0,
+    pub ack_due: bool = false,
+    /// What to say in `ts_diff`: their last `ts` against our clock.
+    pub reply_micro: u64 = 0,
+    pub their_wnd: u64 = UTP_RECV_MAX,
+    pub advertised: u64 = UTP_RECV_MAX,
+    pub cwnd: u64 = UTP_START_WINDOW,
+    pub slow_start: bool = true,
+    /// The lowest delay they measured lately (and the lowest this period).
+    pub base_delay: Option<u64> = .None,
+    pub period_min: Option<u64> = .None,
+    pub period_at: u64 = 0,
+    pub rtt: u64 = 0,
+    pub rtt_var: u64 = 0,
+    pub rto: u64 = 1_000_000,
+    /// When the oldest unacked packet times out is measured from.
+    pub timer_at: u64 = 0,
+    pub timeouts: u64 = 0,
+    pub last_ack: u64 = 0,
+    pub dup_acks: u64 = 0,
+    /// We were asked to close: a FIN after what is queued.
+    pub closing: bool = false,
+    pub fin_sent: bool = false,
+    pub fin_acked: bool = false,
+    /// Their FIN's sequence number, once it came; end of stream when
+    /// `ack_nr` reaches it.
+    pub their_fin: Option<u64> = .None,
+    pub eof: bool = false,
+}
+
+/// A connection we start, taking packets with `recv_id`: its SYN goes out
+/// on the first `out`.
+pub fn Utp.connect(recv_id: u64, now: u64) -> Utp {
+    Utp { state: .SynSent, recv_id: m16(recv_id), send_id: m16(recv_id + 1), seq_nr: 1, timer_at: now, period_at: now }
+}
+
+/// A connection `syn` asks for, ours starting at sequence number `seq`: the
+/// reply goes out on the first `out`. Nothing else goes until the other side
+/// speaks (it does first, with its BitTorrent handshake): its first packet
+/// tells it where our numbers start, and data ahead of that would be lost.
+pub fn Utp.accept(syn: UtpPacket, seq: u64, now: u64) -> Utp {
+    let c = Utp {
+        state: .SynRecv, recv_id: m16(syn.conn_id + 1), send_id: syn.conn_id, seq_nr: m16(seq),
+        ack_nr: syn.seq, ack_due: true, timer_at: now, period_at: now,
+    }
+    c.reply_micro = m32(now + (1 << 32) - syn.ts)
+    c.their_wnd = syn.wnd
+    c
+}
+
+/// Connected, or accepted and waiting for the other side's first packet.
+pub fn Utp.connected(c: Utp) -> bool { c.state == .Connected || c.state == .SynRecv }
+/// Over for good: reset, timed out, or both sides closed and acked.
+pub fn Utp.done(c: Utp) -> bool { c.state == .Reset || c.state == .TimedOut || (c.fin_acked && c.eof) }
+
+/// Bytes sent and not acked, not counting those waiting to go again.
+pub fn Utp.in_flight(c: Utp) -> u64 { c.flying }
+
+/// Bytes written and not sent yet.
+pub fn Utp.queued(c: Utp) -> u64 { c.outq.len() - c.outq_at }
+
+/// Keep packet `s` as sent.
+priv fn Utp.sent(mut c: Utp, s: UtpSent) {
+    if c.live == 0 { c.timer_at = s.sent_at }
+    c.live = c.live + 1
+    c.flying = c.flying + s.payload.len()
+    c.inflight.push(s.clone())
+}
+
+/// Mark packet `k` lost, to be sent again.
+priv fn Utp.lost(mut c: Utp, k: u64) {
+    if c.inflight[k].again || c.inflight[k].acked { return }
+    c.inflight[k].again = true
+    c.flying = sub0(c.flying, c.inflight[k].payload.len())
+}
+
+/// The oldest packet not acked, moving `front` past acked ones, and
+/// compacting the list once most of it is behind.
+priv fn Utp.oldest(mut c: Utp) -> Option<u64> {
+    while c.front < c.inflight.len() && c.inflight[c.front].acked { c.front = c.front + 1 }
+    if c.front > 64 && c.front * 2 > c.inflight.len() {
+        c.inflight = c.inflight[c.front..c.inflight.len()].to_vec()
+        c.front = 0
+    }
+    if c.front < c.inflight.len() { .Some(c.front) } else { .None }
+}
+
+priv fn Utp.room(c: Utp) -> u64 {
+    let held = c.readable.len()
+    for (_, _, p) in c.ahead { held = held + p.len() }
+    sub0(UTP_RECV_MAX, held)
+}
+
+/// Queue `data` to send.
+pub fn Utp.write(mut c: Utp, data: [u8]) { for b in data { c.outq.push(b) } }
+
+/// Take what came in, in order.
+pub fn Utp.read(mut c: Utp) -> Vec<u8> {
+    let out = c.readable.clone()
+    c.readable.clear()
+    // The window was small: say it is open again.
+    if out.len() > 0 && c.advertised < 4 * UTP_MSS { c.ack_due = true }
+    out
+}
+
+/// Close once what is queued is sent.
+pub fn Utp.close(mut c: Utp) { c.closing = true }
+
+/// A packet that came for this connection, at `now` (microseconds).
+pub fn Utp.take(mut c: Utp, p: UtpPacket, now: u64) {
+    if c.state == .Reset || c.state == .TimedOut { return }
+    if p.kind == UTP_RESET { c.state = .Reset; return }
+    c.reply_micro = m32(now + (1 << 32) - p.ts)
+    c.their_wnd = p.wnd
+    // The SYN again: our reply was lost.
+    if p.kind == UTP_SYN {
+        if c.state == .SynRecv { c.ack_due = true }
+        return
+    }
+    if c.state == .SynRecv { c.state = .Connected }
+    if c.state == .SynSent {
+        // Their first packet: theirs start here (a state packet does not
+        // use its number; data does).
+        c.state = .Connected
+        c.ack_nr = m16(p.seq + 65535)
+    }
+    c.acked(p, now)
+    if p.kind == UTP_DATA || p.kind == UTP_FIN { c.arrived(p) }
+}
+
+/// What `p` acks of ours: up to `p.ack`, and its selective acks.
+priv fn Utp.acked(mut c: Utp, p: UtpPacket, now: u64) {
+    let before = c.live
+    let bytes: u64 = 0
+    for k in c.front..c.inflight.len() {
+        if c.inflight[k].acked { continue }
+        let seq = c.inflight[k].seq
+        // Past what the ack and its selective ack reach (the one just after
+        // the ack is not in the selective ack; the ones after it may be):
+        // no later one is acked.
+        let d = m16(seq + 65536 - p.ack - 2)
+        if seq_after(seq, m16(p.ack + 1)) && d >= p.sack.len() * 8 { break }
+        let sacked = d < p.sack.len() * 8 && ((p.sack[d / 8] >> (d % 8).to_u8()) & 1u8) == 1u8
+        if !seq_after(seq, p.ack) || sacked {
+            let n = c.inflight[k].payload.len()
+            bytes = bytes + n
+            if !c.inflight[k].again { c.flying = sub0(c.flying, n) }
+            // Only a packet sent once says how long a round trip is.
+            if c.inflight[k].sends == 1 { c.sample_rtt(sub0(now, c.inflight[k].sent_at)) }
+            if c.inflight[k].kind == UTP_FIN { c.fin_acked = true }
+            c.inflight[k].acked = true
+            c.inflight[k].payload = []
+            c.live = c.live - 1
+        }
+    }
+    if c.live < before {
+        c.timeouts = 0
+        c.timer_at = now
+        c.dup_acks = 0
+        c.grow(bytes, p.ts_diff, now)
+    } else if p.kind == UTP_STATE && p.ack == c.last_ack && c.live > 0 {
+        c.dup_acks = c.dup_acks + 1
+    }
+    c.last_ack = p.ack
+    // Three acks that do not move, or three later packets got: the oldest
+    // is lost.
+    let later: u64 = 0
+    for b in p.sack { for k in 0..8 { if ((b >> k.to_u8()) & 1u8) == 1u8 { later = later + 1 } } }
+    if c.oldest() is .Some(f) {
+        if !c.inflight[f].again && (c.dup_acks >= 3 || later >= 3) && c.inflight[f].sends == 1 {
+            c.lost(f)
+            c.dup_acks = 0
+            c.slow_start = false
+            c.cwnd = std.num.max(c.cwnd / 2, UTP_MSS)
+        }
+    }
+}
+
+priv fn Utp.sample_rtt(mut c: Utp, sample: u64) {
+    if c.rtt == 0 {
+        c.rtt = sample
+        c.rtt_var = sample / 2
+    } else {
+        c.rtt_var = (3 * c.rtt_var + dist(c.rtt, sample)) / 4
+        c.rtt = (7 * c.rtt + sample) / 8
+    }
+    c.rto = std.num.max(c.rtt + 4 * c.rtt_var, 500_000)
+}
+
+/// LEDBAT: `bytes` acked, with the delay they measured of our packets.
+priv fn Utp.grow(mut c: Utp, bytes: u64, delay: u64, now: u64) {
+    if bytes == 0 { return }
+    let ours: u64 = 0
+    if delay != 0 {
+        // The lowest lately: the lowest of this period and the last, each
+        // two minutes, so a route that got slower is learned.
+        if now >= c.period_at + 120_000_000 {
+            c.base_delay = c.period_min
+            c.period_min = .None
+            c.period_at = now
+        }
+        c.period_min = .Some(lowest(c.period_min, delay))
+        c.base_delay = .Some(lowest(c.base_delay, delay))
+        let base = c.base_delay ?? delay
+        ours = m32(delay + (1 << 32) - base)
+        if ours > (1 << 31) { ours = 0 }
+    }
+    if c.slow_start {
+        if ours > UTP_TARGET * 9 / 10 { c.slow_start = false } else { c.cwnd = std.num.min(c.cwnd + bytes, UTP_MAX_WINDOW); return }
+    }
+    let off = dist(UTP_TARGET, ours)
+    let change = UTP_GAIN * bytes / std.num.max(c.cwnd, 1) * off / UTP_TARGET
+    c.cwnd = if ours <= UTP_TARGET { std.num.min(c.cwnd + change, UTP_MAX_WINDOW) } else { std.num.max(sub0(c.cwnd, change), UTP_MSS) }
+}
+
+/// The lower of `a` and `b`, 32 bits around (clocks differ by anything).
+priv fn lowest(a: Option<u64>, b: u64) -> u64 {
+    match a {
+        .Some(x) => if m32(b + (1 << 32) - x) > (1 << 31) { b } else { x },
+        .None => b,
+    }
+}
+
+/// Data or a FIN from them.
+priv fn Utp.arrived(mut c: Utp, p: UtpPacket) {
+    c.ack_due = true
+    if p.seq == m16(c.ack_nr + 1) {
+        c.in_order(p.seq, p.kind, p.payload)
+        // What came ahead may follow on now, one at a time.
+        let next = c.ahead_at(m16(c.ack_nr + 1))
+        while next is .Some(j) {
+            let (s, k, d) = c.ahead.swap_remove(j) ?? (0, 0, [])
+            c.in_order(s, k, d)
+            next = c.ahead_at(m16(c.ack_nr + 1))
+        }
+    } else if seq_after(p.seq, c.ack_nr) && m16(p.seq + 65536 - c.ack_nr) < 1024 {
+        for (s, _, _) in c.ahead { if s == p.seq { return } }
+        c.ahead.push((p.seq, p.kind, p.payload.clone()))
+    }
+}
+
+priv fn Utp.ahead_at(c: Utp, seq: u64) -> Option<u64> {
+    for j in 0..c.ahead.len() { if c.ahead[j].0 == seq { return .Some(j) } }
+    .None
+}
+
+priv fn Utp.in_order(mut c: Utp, seq: u64, kind: u64, payload: [u8]) {
+    c.ack_nr = seq
+    if kind == UTP_FIN { c.their_fin = .Some(seq); c.eof = true } else if !c.eof { for b in payload { c.readable.push(b) } }
+}
+
+/// The selective ack of what came ahead: empty if nothing did.
+priv fn Utp.sack(c: Utp) -> Vec<u8> {
+    if c.ahead.len() == 0 { return [] }
+    let bits: Vec<u8> = [0u8, 0u8, 0u8, 0u8]
+    for (s, _, _) in c.ahead {
+        let d = m16(s + 65536 - c.ack_nr - 2)
+        if d < 32 { bits[d / 8] = bits[d / 8] | (1u8 << (d % 8).to_u8()) }
+    }
+    bits
+}
+
+priv fn Utp.packet(mut c: Utp, kind: u64, seq: u64, payload: [u8], now: u64) -> Vec<u8> {
+    c.ack_due = false
+    c.advertised = c.room()
+    let id = if kind == UTP_SYN { c.recv_id } else { c.send_id }
+    UtpPacket { kind, conn_id: id, ts: m32(now), ts_diff: c.reply_micro, wnd: c.advertised, seq, ack: c.ack_nr, sack: c.sack(), payload: payload.to_vec() }.bytes()
+}
+
+/// The window lets `size` more bytes go (one packet always may, so a shut
+/// window is probed).
+priv fn Utp.may_send(c: Utp, size: u64) -> bool {
+    let flying = c.in_flight()
+    flying == 0 || flying + size <= std.num.min(c.cwnd, c.their_wnd)
+}
+
+/// The datagrams to send at `now`: the SYN, resends, new data, the FIN,
+/// and an ack if one is due and nothing else carried it.
+pub fn Utp.out(mut c: Utp, now: u64) -> Vec<Vec<u8>> {
+    let out: Vec<Vec<u8>> = []
+    if c.state == .Reset || c.state == .TimedOut { return out }
+    if c.state == .SynSent && !c.syn_sent {
+        c.syn_sent = true
+        out.push(c.packet(UTP_SYN, c.seq_nr, [], now))
+        c.sent(UtpSent { kind: UTP_SYN, seq: c.seq_nr, payload: [], sent_at: now })
+        c.seq_nr = m16(c.seq_nr + 1)
+        return out
+    }
+    // The oldest went unacked too long: all of it is sent again, one
+    // packet's window at first, and the wait doubles.
+    if c.live > 0 && now >= c.timer_at + c.rto {
+        c.timeouts = c.timeouts + 1
+        if c.timeouts > UTP_GIVE_UP { c.state = .TimedOut; return out }
+        c.rto = std.num.min(c.rto * 2, 60_000_000)
+        c.timer_at = now
+        c.slow_start = false
+        c.cwnd = UTP_MSS
+        for k in c.front..c.inflight.len() { c.lost(k) }
+    }
+    let start = c.oldest() ?? c.inflight.len()
+    for k in start..c.inflight.len() {
+        if !c.inflight[k].again || c.inflight[k].acked { continue }
+        let n = c.inflight[k].payload.len()
+        if !c.may_send(n) { break }
+        out.push(c.packet(c.inflight[k].kind, c.inflight[k].seq, c.inflight[k].payload, now))
+        c.inflight[k].again = false
+        c.flying = c.flying + n
+        c.inflight[k].sends = c.inflight[k].sends + 1
+        c.inflight[k].sent_at = now
+    }
+    if c.state == .SynSent { return out }
+    if c.state == .SynRecv {
+        if c.ack_due { out.push(c.packet(UTP_STATE, c.seq_nr, [], now)) }
+        return out
+    }
+    while c.queued() > 0 {
+        let n = std.num.min(c.queued(), UTP_MSS)
+        if !c.may_send(n) { break }
+        let chunk = c.outq[c.outq_at..c.outq_at + n].to_vec()
+        c.outq_at = c.outq_at + n
+        out.push(c.packet(UTP_DATA, c.seq_nr, chunk, now))
+        c.sent(UtpSent { kind: UTP_DATA, seq: c.seq_nr, payload: chunk, sent_at: now })
+        c.seq_nr = m16(c.seq_nr + 1)
+    }
+    // The queue sent: emptied, or what is left moved to the front.
+    if c.outq_at == c.outq.len() {
+        c.outq.clear()
+        c.outq_at = 0
+    } else if c.outq_at > 65536 {
+        c.outq = c.outq[c.outq_at..c.outq.len()].to_vec()
+        c.outq_at = 0
+    }
+    if c.closing && !c.fin_sent && c.queued() == 0 {
+        c.fin_sent = true
+        out.push(c.packet(UTP_FIN, c.seq_nr, [], now))
+        c.sent(UtpSent { kind: UTP_FIN, seq: c.seq_nr, payload: [], sent_at: now })
+        c.seq_nr = m16(c.seq_nr + 1)
+    }
+    if c.ack_due { out.push(c.packet(UTP_STATE, c.seq_nr, [], now)) }
+    out
+}
+
+/// A reset for a packet that came for no connection of ours.
+pub fn utp_reset_for(p: UtpPacket, now: u64) -> Vec<u8> {
+    UtpPacket { kind: UTP_RESET, conn_id: p.conn_id, ts: m32(now), seq: 0, ack: p.seq }.bytes()
+}
+
+// ---------------------------------------------------------------- hub
+
+/// One connection in the hub: whom it is with, and whose it is.
+pub struct UtpLink {
+    /// The hub's name for it, never reused.
+    pub key: u64,
+    pub addr: std.sys.SocketAddr,
+    pub conn: Utp,
+    /// The torrent (engine id) it belongs to, 0 while it is a newcomer.
+    pub owner: u64 = 0,
+    /// Closed by its owner: dropped once its FIN is acked, or soon anyway.
+    pub closed_at: u64 = 0,
+    /// When a packet last came for it, microseconds.
+    pub heard: u64,
+}
+
+/// The connections on one UDP socket. The socket's owner gives it the
+/// datagrams that are not its own, and sends what `out` returns.
+pub struct UtpHub {
+    pub links: Vec<UtpLink> = [],
+    pub next_key: u64 = 1,
+    /// Resets owed to packets that came for no connection.
+    pub resets: Vec<(std.sys.SocketAddr, Vec<u8>)> = [],
+    /// Keys of connections that came in, for the owner to greet.
+    pub arrived: Vec<u64> = [],
+}
+
+/// Connections a hub keeps at most; SYNs past that are turned away.
+pub const UTP_MAX_LINKS: u64 = 512
+/// Silence after which a connection is given up, microseconds.
+pub const UTP_SILENT: u64 = 120_000_000
+/// How long a closed connection may linger for its FIN's ack.
+pub const UTP_LINGER: u64 = 10_000_000
+
+pub fn UtpHub.find(h: UtpHub, key: u64) -> Option<u64> {
+    for k in 0..h.links.len() { if h.links[k].key == key { return .Some(k) } }
+    .None
+}
+
+/// Dial `addr`, taking packets with `recv_id`, for torrent `owner`: its key.
+pub fn UtpHub.dial(mut h: UtpHub, addr: std.sys.SocketAddr, recv_id: u64, owner: u64, now: u64) -> u64 {
+    let key = h.next_key
+    h.next_key = key + 1
+    // Ids in use with that address are not taken again.
+    let id = m16(recv_id)
+    for l in h.links { if l.addr == addr && (l.conn.recv_id == id || l.conn.recv_id == m16(id + 1)) { id = m16(id + 2) } }
+    h.links.push(UtpLink { key, addr, conn: Utp.connect(id, now), owner, heard: now })
+    key
+}
+
+/// A datagram from `addr` that may be uTP; `seq` starts our numbers if it
+/// is a new connection.
+pub fn UtpHub.take(mut h: UtpHub, addr: std.sys.SocketAddr, d: [u8], seq: u64, now: u64) {
+    let p = match utp_parse(d) { .Some(p) => p, .None => return }
+    for k in 0..h.links.len() {
+        let c = h.links[k].conn
+        // A SYN names the id we answer on minus one; the rest name ours.
+        let mine = if p.kind == UTP_SYN { c.state == .SynRecv && c.recv_id == m16(p.conn_id + 1) } else { c.recv_id == p.conn_id }
+        if h.links[k].addr == addr && mine {
+            h.links[k].heard = now
+            h.links[k].conn.take(p, now)
+            return
+        }
+    }
+    if p.kind == UTP_SYN {
+        if h.links.len() >= UTP_MAX_LINKS { h.resets.push((addr, utp_reset_for(p, now))); return }
+        let key = h.next_key
+        h.next_key = key + 1
+        h.links.push(UtpLink { key, addr, conn: Utp.accept(p, seq, now), heard: now })
+        h.arrived.push(key)
+        return
+    }
+    // Not ours, and not itself a reset: say so, so it stops.
+    if p.kind != UTP_RESET { h.resets.push((addr, utp_reset_for(p, now))) }
+}
+
+/// Queue `data` on connection `key`.
+pub fn UtpHub.write(mut h: UtpHub, key: u64, data: [u8]) {
+    match h.find(key) { .Some(k) => h.links[k].conn.write(data), .None => {} }
+}
+
+/// What came in on `key`, in order.
+pub fn UtpHub.read(mut h: UtpHub, key: u64) -> Vec<u8> {
+    match h.find(key) { .Some(k) => h.links[k].conn.read(), .None => [] }
+}
+
+/// Close `key` once what is queued is sent; nobody reads it after.
+pub fn UtpHub.close(mut h: UtpHub, key: u64, now: u64) {
+    match h.find(key) {
+        .Some(k) => {
+            h.links[k].conn.close()
+            h.links[k].closed_at = now
+            h.links[k].owner = 0
+        },
+        .None => {},
+    }
+}
+
+/// Whether `key` is still a connection that works.
+pub fn UtpHub.alive(h: UtpHub, key: u64) -> bool {
+    match h.find(key) {
+        .Some(k) => h.links[k].closed_at == 0 && !h.links[k].conn.done() && !h.links[k].conn.eof,
+        .None => false,
+    }
+}
+
+/// The datagrams to send now, with where to.
+pub fn UtpHub.out(mut h: UtpHub, now: u64) -> Vec<(std.sys.SocketAddr, Vec<u8>)> {
+    let out = std.mem.take(mut h.resets)
+    for k in 0..h.links.len() {
+        let addr = h.links[k].addr
+        let sent = h.links[k].conn.out(now)
+        for d in sent { out.push((addr, d.clone())) }
+    }
+    out
+}
+
+/// Drop what is over: done, silent too long, or closed and lingered. Their
+/// keys, with the torrents they were for (0 for none).
+pub fn UtpHub.sweep(mut h: UtpHub, now: u64) -> Vec<(u64, u64)> {
+    let gone: Vec<(u64, u64)> = []
+    let keep: Vec<UtpLink> = []
+    for l in h.links {
+        let closed_over = l.closed_at > 0 && (l.conn.fin_acked || now >= l.closed_at + UTP_LINGER)
+        if l.conn.done() || closed_over || now >= l.heard + UTP_SILENT { gone.push((l.key, l.owner)) } else { keep.push(l.clone()) }
+    }
+    h.links = keep
+    gone
+}

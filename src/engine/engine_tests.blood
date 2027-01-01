@@ -1553,3 +1553,72 @@ test "block a peer: let go of its IP everywhere, any port, and kept out of what 
     }
     }
 }
+
+test "over uTP: a seed with no TCP listener, only its DHT socket, is dialled and downloaded from" {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc, std.tasks.PoolTasks } {
+        provide { std.sys.MemFs } {
+            let all = content()
+            std.sys.Fs.write("/t.torrent", torrent_bytes(all))?
+            std.sys.Fs.create_dir("/dl")?
+            std.sys.Fs.write("/dl/movie.bin", all)?
+            let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
+            defer std.sync.Channel.release(move jobs)
+            let answers: std.sync.Channel<Answer> = std.sync.Channel.unbounded()
+            defer std.sync.Channel.release(move answers)
+            let a = engine()
+            a.start_dht([1u8, 2, 3])
+            assert a.dht_on() && a.listener < 0
+            a.apply(.Add { source: "/t.torrent", save_path: "/dl", paused: false }, jobs)
+            settle(mut a, jobs, answers)
+            let b = Engine.new("/home/b", [0x62u8; 20])
+            b.start_dht([4u8, 5, 6])
+            b.apply(.Add { source: "/t.torrent", save_path: "/dl2", paused: false }, jobs)
+            settle(mut b, jobs, answers)
+            assert b.snapshot().rows[0].status != .Donating
+            // The seed's address at its DHT port: nothing listens there over TCP.
+            let _ = b.items[0].session.add_addrs([std.sys.SocketAddr.localhost(a.dht.port.to_u16())])
+            let over_utp = false
+            let until = transfusion.net.deadline_in(20_000 * transfusion.net.MS)
+            while b.snapshot().rows[0].status != .Donating && std.sys.Clock.now() < until {
+                a.tick(jobs, answers)
+                b.tick(jobs, answers)
+                for p in b.items[0].session.peers { if p.via_utp && p.stage is .Ready { over_utp = true } }
+            }
+            assert b.snapshot().rows[0].status == .Donating && over_utp
+            assert std.sys.Fs.read("/dl2/movie.bin")? == all
+            // The seed took it in as a uTP newcomer, served it, and kept no TCP peer.
+            let served = false
+            for p in a.items[0].session.peers { if p.via_utp && p.inbound { served = true } }
+            assert served && a.items[0].session.uploaded >= all.len()
+            a.close(jobs)
+            b.close(jobs)
+            jobs.close()
+            answers.close()
+        }
+    }
+}
+
+test "a uTP dial nobody answers is tried again over TCP" {
+    let t = transfusion.meta.parse(torrent_bytes(content()), transfusion.meta.Rules.host()) catch { transfusion.meta.Error { .. } => { assert false; return } }
+    let have: Vec<bool> = Vec.filled(t.piece_count(), false)
+    let s = transfusion.download.Session.new(t, "/dl", [1u8; 20], have)
+    s.utp_on = true
+    let far = std.sys.SocketAddr.localhost(1)
+    let _ = s.add_addrs([far])
+    provide { std.sys.Host } {
+        s.limits.turn_ns = 1_000_000
+        s.turn()
+        // Asked of the engine's hub, not dialled on a socket.
+        assert s.peers.len() == 1 && s.peers[0].via_utp && s.peers[0].raw == -1 && s.utp_dials.len() == 1
+        let (id, addr) = s.utp_dials[0]
+        assert addr == far
+        s.utp_started(id, 42)
+        assert s.peers[0].utp == 42
+        // It never answers: past the connect timeout, let go, and back in the pool for TCP.
+        s.limits.connect_ns = 0
+        s.turn()
+        assert s.utp_ends == [42u64] && s.tcp_only == [far]
+        // Next time it is dialled over TCP.
+        assert s.peers.len() == 0 || !s.peers[0].via_utp
+    }
+}

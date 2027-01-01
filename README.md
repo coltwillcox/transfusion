@@ -138,6 +138,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 - **Speed limits** (F9), normal and alternative, hold both ways, shared between the running torrents; the alternative ones can switch on by themselves on a schedule (hours and days, local time), and a switch by hand holds until the next change. A torrent can have limits of its own (`L`, for the marked torrents or the one under the cursor), kept between runs and shown in the General tab; the global limits still apply on top
 - **Magnet links** with trackers: the info dictionary is fetched from peers (BEP 9 and 10), checked against the info-hash, and kept as a .torrent; Transfusion gives its own to peers that ask
 - **DHT** (BEP 5): peers without trackers, so magnets without them and bare info-hashes work too; on the same port as TCP, its nodes kept between runs, the count in the status bar; not for private torrents. Peers that run a DHT too are told our node's port, and the nodes they name are asked to join the table
+- **uTP** (BEP 29): peers are dialled over uTP first, on the DHT's UDP port, and over TCP if that gets no answer in eight seconds; peers that come to us over uTP are taken in like those over TCP, encrypted or not. Its congestion control is LEDBAT: it backs off as soon as the delay rises, so it gives way to the rest of the household's traffic. IPv4 peers only, while the DHT runs
 - **Local peers** (BEP 14, Local Service Discovery): running torrents are announced on the local network every five minutes, and peers there that announce the same ones are dialed, no tracker needed; it shares port 6771 with other clients on the machine (not on Windows, where it needs the port to itself); never for private torrents
 - **Encryption** (MSE/PE): connections are encrypted first (RC4 after a Diffie-Hellman handshake), falling back to plain text for peers that hang up on it; peers that come to us may use either; the Peers tab marks encrypted ones with E
 - **Fast Extension** (BEP 6), with peers that have it too: what we have is said in one message (Have All or Have None) when a bitfield is not needed, a request that will not be served is refused out loud rather than left hanging, and each peer is allowed ten pieces it may ask for while we choke it (BEP 6's set for its address, so coming back from the next address over gets it no more), so a new peer gets going before it is unchoked; the same from its side, as long as it lets us
@@ -175,7 +176,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 5. ~~**qBittorrent parity** - queueing, sequential download, port mapping, scheduler, creating torrents, moving when done, a watch folder, a command when done, an IP filter, web seeds, RSS feeds and download rules~~ done
 6. ~~**Synthwave theatrics** - an EKG for vitals, a blood bag for progress, a donor card, a POST screen, a phone link~~ done
 7. **Release** - ~~languages (fm84's 23)~~, binaries for Linux, macOS and Windows
-8. **The rest of the swarm** - ~~IPv6, local peers, super seeding, preallocation, the Fast Extension, DHT ports between peers, tracker scrape~~, uTP, BitTorrent v2
+8. **The rest of the swarm** - ~~IPv6, local peers, super seeding, preallocation, the Fast Extension, DHT ports between peers, tracker scrape, uTP~~, BitTorrent v2
 
 ---
 
@@ -249,7 +250,7 @@ blood lint                                  # check the style
 | `src/bencode/` | Bencode: a lenient reader that keeps every value's bytes, a canonical writer |
 | `src/meta/` | .torrent files: pieces, files, trackers, safe names, the info-hash; magnets; making new ones |
 | `src/storage/` | Data on disk: recheck, writing checked pieces into their files, and preallocating them |
-| `src/net/` | Network groundwork: message framing, socket calls with deadlines, sockets for the event loop, addresses, DNS, port mapping, the IP filter, local peer discovery, the phone link's QR codes and page, handing links to the Transfusion already running |
+| `src/net/` | Network groundwork: message framing, socket calls with deadlines, sockets for the event loop, addresses, DNS, port mapping, the IP filter, local peer discovery, the phone link's QR codes and page, handing links to the Transfusion already running, uTP |
 | `src/platform/` | The only calls to the libc layer (`std.os`) beyond socket handles, each for what `std.sys` does not offer yet: the address of a peer that dialed in, sharing the local-peers port, and reserving disk space (`posix_fallocate`) |
 | `src/tracker/` | Trackers: HTTP and UDP announces and scrapes, compact peer lists |
 | `src/rss/` | RSS and Atom feeds: a lenient reader of their items and links, and the download rules |

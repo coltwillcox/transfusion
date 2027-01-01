@@ -71,6 +71,9 @@ pub struct Dht {
     pub last_fill: u64 = 0,
     /// Datagrams in and out, for the status bar.
     pub got: u64 = 0,
+    /// Datagrams on our socket that are not DHT messages (uTP's), with
+    /// whom they came from, for the engine.
+    pub other: Vec<(std.sys.SocketAddr, Vec<u8>)> = [],
     pub sent: u64 = 0,
 }
 
@@ -179,17 +182,31 @@ pub fn Dht.idle(d: Dht, hash: [u8; 20]) -> bool {
     true
 }
 
+/// Send `bytes` to `addr` on our socket (uTP's datagrams share it).
+pub fn Dht.send_raw(d: Dht, addr: std.sys.SocketAddr, bytes: [u8]) needs { std.sys.Net } {
+    if d.raw < 0 { return }
+    let fd = std.os.from_raw(d.raw)
+    let _ = std.sys.Net.send_to(fd, addr, bytes) ?? 0
+    let _ = std.os.into_raw(move fd)
+}
+
 /// One step: read what came, give up on silence, move lookups along.
 pub fn Dht.step(mut d: Dht, now: u64) needs { std.sys.Net } {
     if d.raw < 0 { return }
-    for _ in 0..256 {
+    for _ in 0..1024 {
         let fd = std.os.from_raw(d.raw)
         let buf = std.bytes.Bytes.with_capacity(2048)
         let r: Result<std.sys.DatagramInfo, std.sys.IoError> = try { .Ok(std.sys.Net.recv_from(fd, mut buf, 2048)?) } catch { e => .Err(e) }
         let _ = std.os.into_raw(move fd)
         let info = match r { .Ok(i) => i, .Err(_) => break }
+        // A DHT message is a bencoded dictionary; anything else may be uTP.
+        let bytes = buf.view_of()
+        if bytes.len() > 0 && bytes[0] != 100u8 {
+            if d.other.len() < 4096 { d.other.push((info.addr, bytes.to_vec())) }
+            continue
+        }
         d.got = d.got + 1
-        let msg = parse(buf.view_of()) catch { KrpcError { .. } => continue }
+        let msg = parse(bytes) catch { KrpcError { .. } => continue }
         d.handle(info.addr, msg, now)
     }
     // Silence: the node is failing, and its lookup asks another.

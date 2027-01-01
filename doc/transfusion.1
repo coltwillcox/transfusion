@@ -18,8 +18,8 @@ a sidebar of filters, the list of torrents, and a details panel under it.
 It downloads and seeds .torrent files, magnet links and bare info\-hashes,
 finds peers through HTTP and UDP trackers, the DHT, peer exchange and the
 local network, and
-talks to them with or without protocol encryption, and with the Fast
-Extension (BEP 6) where they have it.
+talks to them over TCP or uTP (BEP 29), with or without protocol
+encryption, and with the Fast Extension (BEP 6) where they have it.
 A torrent's web seeds (BEP 19) send it pieces over HTTP as well; the
 Trackers tab lists them as Web. Trackers that take scrapes are asked
 for their counts every half hour, paused torrents too, and the Trackers
@@ -501,11 +501,14 @@ network, no files written.
 .B TRANSFUSION_DEMO_WARMUP
 Seconds to run the demo ahead before it opens, as the screenshots do.
 .SH NETWORK
-Transfusion listens on port 6881, TCP for peers and UDP for the DHT (another
-port if that one is taken), and
+Transfusion listens on port 6881, TCP for peers and UDP for the DHT and
+uTP (another port if that one is taken), and
 asks the router to forward it by NAT\-PMP or else UPnP, at start and every
 twenty minutes.
 The status bar says whether the port is open.
+Peers are dialled over uTP first, and over TCP if that gets no answer in
+eight seconds; uTP backs off when the delay rises (LEDBAT), giving way to
+other traffic. It reaches IPv4 peers, while the DHT runs.
 Where neither works, forward 6881 by hand so that peers can reach you.
 Where the system has IPv6, peers can also reach the same port over it;
 no router forwards that, but a firewall may have to let it in.

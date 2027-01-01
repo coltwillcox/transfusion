@@ -1,0 +1,289 @@
+namespace transfusion.net
+
+/// What the wire between two connections does to their packets.
+struct Wire {
+    /// Every so many packets one is lost (0: none).
+    lose_every: u64 = 0,
+    /// Each turn's packets arrive last first.
+    reorder: bool = false,
+    /// Each packet arrives twice.
+    twice: bool = false,
+    count: u64 = 0,
+}
+
+priv fn pattern(n: u64, salt: u64) -> Vec<u8> {
+    let out: Vec<u8> = []
+    for k in 0..n { out.push(((k * 7 + salt) % 251).to_u8()) }
+    out
+}
+
+priv fn carry(mut w: Wire, mut to: Utp, sent: Vec<Vec<u8>>, now: u64) {
+    let n = sent.len()
+    for j in 0..n {
+        let d = if w.reorder { sent[n - 1 - j].clone() } else { sent[j].clone() }
+        w.count = w.count + 1
+        if w.lose_every > 0 && w.count % w.lose_every == 0 { continue }
+        match utp_parse(d) {
+            .Some(p) => {
+                to.take(p.clone(), now)
+                if w.twice { to.take(p, now) }
+            },
+            .None => assert false,
+        }
+    }
+}
+
+/// A connected pair: `a` dialed, `b` accepted its SYN.
+priv fn pair(now: u64) -> (Utp, Utp) {
+    let a = Utp.connect(700, now)
+    let syn = a.out(now)
+    assert syn.len() == 1
+    let p = utp_parse(syn[0]) ?? UtpPacket { kind: 9, conn_id: 0, seq: 0, ack: 0 }
+    assert p.kind == UTP_SYN && p.conn_id == 700
+    let b = Utp.accept(p, 40000, now)
+    (a, b)
+}
+
+/// Run both until each has `want` bytes of the other's, or `turns` pass;
+/// what each read, and the time it ended at.
+priv fn run(mut a: Utp, mut b: Utp, wire: Wire, want_a: u64, want_b: u64, turns: u64, start: u64) -> (Vec<u8>, Vec<u8>, u64) {
+    let w = wire.clone()
+    let got_a: Vec<u8> = []
+    let got_b: Vec<u8> = []
+    let now = start
+    for _ in 0..turns {
+        let from_a = a.out(now)
+        let from_b = b.out(now)
+        carry(mut w, mut b, from_a, now)
+        carry(mut w, mut a, from_b, now)
+        for x in a.read() { got_a.push(x) }
+        for x in b.read() { got_b.push(x) }
+        if got_a.len() >= want_a && got_b.len() >= want_b && a.live == 0 && b.live == 0 { break }
+        now = now + 10_000
+    }
+    (got_a, got_b, now)
+}
+
+test "a uTP packet goes on the wire as BEP 29 says, and reads back" {
+    let p = UtpPacket { kind: UTP_DATA, conn_id: 0x1234, ts: 0xdeadbeef, ts_diff: 7, wnd: 65536, seq: 0xfffe, ack: 3, sack: [5u8, 0u8, 0u8, 0u8], payload: [1u8, 2u8, 3u8] }
+    let d = p.bytes()
+    assert d.len() == 20 + 2 + 4 + 3
+    // Type 0, version 1; the selective ack extension next.
+    assert d[0] == 0x01u8 && d[1] == 1u8 && d[2] == 0x12u8 && d[3] == 0x34u8 && d[20] == 0u8 && d[21] == 4u8
+    match utp_parse(d) {
+        .Some(q) => assert q.kind == UTP_DATA && q.conn_id == 0x1234 && q.ts == 0xdeadbeef && q.ts_diff == 7 && q.wnd == 65536 && q.seq == 0xfffe && q.ack == 3 && q.sack == [5u8, 0u8, 0u8, 0u8] && q.payload == [1u8, 2u8, 3u8],
+        .None => assert false,
+    }
+    // Short, another version, a type past SYN, a cut extension, a selective
+    // ack not a multiple of four: none is a packet.
+    assert utp_parse(d[0..19]) is .None
+    let v2 = d.clone()
+    v2[0] = 0x02u8
+    assert utp_parse(v2) is .None
+    let t9 = d.clone()
+    t9[0] = 0x91u8
+    assert utp_parse(t9) is .None
+    assert utp_parse(d[0..23]) is .None
+    let odd = d.clone()
+    odd[21] = 3u8
+    assert utp_parse(odd) is .None
+    // A DHT message (bencode, "d...") on the same socket is not one.
+    assert utp_parse(std.bytes.of_str("d1:ad2:id20:abcdefghij0123456789e1:q4:ping1:t2:aa1:y1:qe")) is .None
+}
+
+test "sequence numbers compare sixteen bits around" {
+    assert seq_after(2, 1) && !seq_after(1, 2) && !seq_after(5, 5)
+    assert seq_after(0, 0xffff) && seq_after(3, 0xfff0) && !seq_after(0xfff0, 3)
+}
+
+test "uTP connects: the SYN's id and the reply's, then both sides are connected" {
+    let (a, b) = pair(1_000_000)
+    assert a.state == .SynSent && b.state == .SynRecv && b.connected()
+    // Written before the dialer spoke: held back, only the reply goes.
+    b.write([1u8, 2u8])
+    assert b.out(1_005_000).len() == 1
+    b.ack_due = true
+    assert a.recv_id == 700 && a.send_id == 701 && b.recv_id == 701 && b.send_id == 700
+    let reply = b.out(1_010_000)
+    assert reply.len() == 1
+    let p = utp_parse(reply[0]) ?? UtpPacket { kind: 9, conn_id: 0, seq: 0, ack: 0 }
+    // To the id the SYN came with; acking it; our numbers from 40000.
+    assert p.kind == UTP_STATE && p.conn_id == 700 && p.ack == 1 && p.seq == 40000
+    a.take(p, 1_020_000)
+    assert a.connected() && a.ack_nr == 39999 && a.live == 0 && a.rtt == 20_000
+}
+
+test "uTP carries data both ways, in order" {
+    let (a, b) = pair(0)
+    let da = pattern(200_000, 1)
+    let db = pattern(150_000, 2)
+    a.write(da)
+    b.write(db)
+    let (got_a, got_b, _) = run(mut a, mut b, Wire {}, db.len(), da.len(), 5000, 10_000)
+    assert got_b == da && got_a == db
+    // Slow start opened the window well past the first two packets.
+    assert a.cwnd > 50_000
+}
+
+test "uTP gets everything through loss, reordering and duplicates" {
+    let (a, b) = pair(0)
+    let da = pattern(120_000, 3)
+    let db = pattern(90_000, 4)
+    a.write(da)
+    b.write(db)
+    let (got_a, got_b, _) = run(mut a, mut b, Wire { lose_every: 7, reorder: true, twice: true }, db.len(), da.len(), 20000, 10_000)
+    assert got_b == da && got_a == db
+}
+
+test "uTP closes: a FIN after the data, the other side sees the end" {
+    let (a, b) = pair(0)
+    let da = pattern(30_000, 5)
+    a.write(da)
+    a.close()
+    let (_, got_b, t) = run(mut a, mut b, Wire { lose_every: 5 }, 0, da.len(), 5000, 10_000)
+    assert got_b == da && b.eof && a.fin_acked && !a.done()
+    // Written after its FIN: not taken.
+    b.close()
+    let _ = run(mut a, mut b, Wire {}, 0, 0, 1000, t + 10_000)
+    assert a.eof && b.fin_acked && a.done() && b.done()
+}
+
+test "a uTP reset ends the connection" {
+    let (a, b) = pair(0)
+    let r = utp_parse(utp_reset_for(UtpPacket { kind: UTP_DATA, conn_id: b.recv_id, seq: 9, ack: 0 }, 5)) ?? UtpPacket { kind: 9, conn_id: 0, seq: 0, ack: 0 }
+    assert r.kind == UTP_RESET && r.conn_id == b.recv_id && r.ack == 9
+    b.take(r, 10)
+    assert b.state == .Reset && b.done() && b.out(20).len() == 0
+    assert !a.done()
+}
+
+test "a SYN nobody answers is sent again, later each time, then given up" {
+    let a = Utp.connect(9, 0)
+    assert a.out(0).len() == 1
+    let now: u64 = 0
+    let syns: u64 = 1
+    let gaps: Vec<u64> = []
+    let last: u64 = 0
+    while a.state == .SynSent && now < 600_000_000 {
+        now = now + 50_000
+        for d in a.out(now) {
+            assert (utp_parse(d) ?? UtpPacket { kind: 9, conn_id: 0, seq: 0, ack: 0 }).kind == UTP_SYN
+            syns = syns + 1
+            gaps.push(now - last)
+            last = now
+        }
+    }
+    assert a.state == .TimedOut && a.done() && syns == UTP_GIVE_UP + 1
+    // Each wait twice the last.
+    for k in 1..gaps.len() { assert gaps[k] >= gaps[k - 1] * 2 - 50_000 }
+}
+
+/// Acks of everything `c` sends at `now`, the delay they measured `delay`.
+priv fn acks(mut c: Utp, now: u64, delay: u64) {
+    let sent = c.out(now)
+    let last = (utp_parse(sent[sent.len() - 1]) ?? UtpPacket { kind: 9, conn_id: 0, seq: 0, ack: 0 }).seq
+    c.take(UtpPacket { kind: UTP_STATE, conn_id: c.recv_id, ts_diff: delay, wnd: UTP_RECV_MAX, seq: 40000, ack: last }, now + 5000)
+}
+
+test "LEDBAT: the window grows while the delay is low, and shrinks when it climbs" {
+    let (a, b) = pair(0)
+    let reply = b.out(1000)
+    a.take(utp_parse(reply[0]) ?? UtpPacket { kind: 9, conn_id: 0, seq: 0, ack: 0 }, 2000)
+    a.write(pattern(400_000, 6))
+    let now: u64 = 10_000
+    acks(mut a, now, 20_000)
+    let first = a.cwnd
+    assert a.slow_start && first > UTP_START_WINDOW
+    acks(mut a, now + 10_000, 20_000)
+    let grown = a.cwnd
+    assert grown > first
+    // 300 ms above the lowest: slow start ends, and it shrinks.
+    acks(mut a, now + 20_000, 320_000)
+    acks(mut a, now + 30_000, 320_000)
+    assert !a.slow_start && a.cwnd < grown
+}
+
+
+test "a SYN sent again gets the reply again, and the acceptor waits for the dialer" {
+    let (a, b) = pair(0)
+    b.write(pattern(5000, 7))
+    // The reply is lost; the SYN comes again, and so does the reply, data
+    // still held.
+    assert b.out(1000).len() == 1
+    let now: u64 = 0
+    let again: Vec<Vec<u8>> = []
+    while again.len() == 0 { now = now + 100_000; again = a.out(now) }
+    b.take(utp_parse(again[0]) ?? UtpPacket { kind: 9, conn_id: 0, seq: 0, ack: 0 }, now)
+    let reply = b.out(now)
+    assert reply.len() == 1 && (utp_parse(reply[0]) ?? UtpPacket { kind: 9, conn_id: 0, seq: 0, ack: 0 }).kind == UTP_STATE && b.state == .SynRecv
+    a.take(utp_parse(reply[0]) ?? UtpPacket { kind: 9, conn_id: 0, seq: 0, ack: 0 }, now + 1000)
+    assert a.connected()
+    // The dialer speaks; then the acceptor's data goes.
+    a.write([9u8])
+    let (got_a, got_b, _) = run(mut a, mut b, Wire {}, 5000, 1, 1000, now + 10_000)
+    assert b.state == .Connected && got_b == [9u8] && got_a == pattern(5000, 7)
+}
+
+
+/// Datagrams from one hub into the other, as if from `from`.
+priv fn hub_carry(mut to: UtpHub, from: std.sys.SocketAddr, sent: Vec<(std.sys.SocketAddr, Vec<u8>)>, now: u64) {
+    for (_, d) in sent { to.take(from, d, 30000, now) }
+}
+
+test "a uTP hub routes by address and id, greets newcomers, and closes" {
+    let ha = std.sys.SocketAddr.localhost(6881)
+    let hb = std.sys.SocketAddr.localhost(6882)
+    let a = UtpHub {}
+    let b = UtpHub {}
+    let k1 = a.dial(hb, 100, 7, 0)
+    // A second dial with the same id to the same address takes another.
+    let k2 = a.dial(hb, 100, 7, 0)
+    assert k1 != k2 && a.links[1].conn.recv_id == 102
+    let syns = a.out(0)
+    hub_carry(mut b, ha, syns.clone(), 0)
+    assert b.arrived.len() == 2 && b.links.len() == 2
+    // The SYNs again (as if their replies were lost): the same links
+    // answer, no new ones.
+    hub_carry(mut b, ha, syns, 1000)
+    assert b.links.len() == 2 && b.arrived.len() == 2
+    hub_carry(mut a, hb, b.out(2000), 2000)
+    assert a.links[0].conn.connected() && a.links[1].conn.connected()
+    a.write(k2, std.bytes.of_str("hello two"))
+    a.write(k1, std.bytes.of_str("hello one"))
+    hub_carry(mut b, ha, a.out(3000), 3000)
+    // Each to its own connection.
+    assert std.text.from_utf8_lossy(b.read(b.arrived[0])) == "hello one" && std.text.from_utf8_lossy(b.read(b.arrived[1])) == "hello two"
+    // A stranger's data gets a reset; a reset gets nothing back.
+    let stray = UtpPacket { kind: UTP_DATA, conn_id: 999, seq: 5, ack: 0 }.bytes()
+    b.take(std.sys.SocketAddr.localhost(7000), stray, 1, 4000)
+    let out = b.out(4000)
+    let resets: u64 = 0
+    for (to, d) in out { if to == std.sys.SocketAddr.localhost(7000) && (utp_parse(d) ?? UtpPacket { kind: 9, conn_id: 0, seq: 0, ack: 0 }).kind == UTP_RESET { resets = resets + 1 } }
+    assert resets == 1
+    b.take(std.sys.SocketAddr.localhost(7000), utp_reset_for(UtpPacket { kind: UTP_DATA, conn_id: 1, seq: 1, ack: 0 }, 1), 1, 4000)
+    assert b.resets.len() == 0
+    // Closed: its FIN goes, and once acked the link is swept.
+    a.close(k1, 5000)
+    assert !a.alive(k1) && a.alive(k2)
+    let now: u64 = 5000
+    for _ in 0..20 {
+        hub_carry(mut b, ha, a.out(now), now)
+        hub_carry(mut a, hb, b.out(now), now)
+        now = now + 10_000
+    }
+    let gone = a.sweep(now)
+    assert gone == [(k1, 0u64)] && a.find(k1) is .None && a.find(k2) is .Some(_)
+    // Silent two minutes: swept too.
+    assert a.sweep(now + UTP_SILENT + 1).len() == 1 && a.links.len() == 0
+}
+
+test "a uTP hub turns SYNs away past its limit" {
+    let h = UtpHub {}
+    for k in 0..UTP_MAX_LINKS {
+        let syn = UtpPacket { kind: UTP_SYN, conn_id: k * 2, seq: 1, ack: 0 }.bytes()
+        h.take(std.sys.SocketAddr.localhost(10000), syn, 1, 0)
+    }
+    assert h.links.len() == UTP_MAX_LINKS
+    h.take(std.sys.SocketAddr.localhost(10001), UtpPacket { kind: UTP_SYN, conn_id: 5, seq: 1, ack: 0 }.bytes(), 1, 0)
+    assert h.links.len() == UTP_MAX_LINKS && h.resets.len() == 1
+}

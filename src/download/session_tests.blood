@@ -230,7 +230,7 @@ priv fn hand_over(mut s: Session, listener: std.os.Fd) -> bool needs { std.sys.N
         transfusion.peer.WireError { .. } => .Err(false),
     }
     match got {
-        .Ok(hello) => s.add_incoming(std.os.into_raw(move conn), std.sys.SocketAddr.localhost(1), hello, [], .None),
+        .Ok(hello) => s.add_incoming(std.os.into_raw(move conn), 0, std.sys.SocketAddr.localhost(1), hello, [], .None),
         .Err(_) => {
             std.sys.Net.close_quiet(move conn)
             false

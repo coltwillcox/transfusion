@@ -96,6 +96,11 @@ pub struct Peer {
     pub allow_out: Vec<u64> = [],
     pub refused: Vec<u64> = [],
     pub cipher: Option<transfusion.peer.Cipher> = .None,
+    /// It is reached over uTP, not a socket of its own (`raw` is -1): the
+    /// engine's hub carries its bytes under `utp`, its key (0 until the
+    /// engine has dialled it).
+    pub via_utp: bool = false,
+    pub utp: u64 = 0,
 }
 
 /// How many pieces a peer may ask for while we choke it (BEP 6), and how
@@ -186,6 +191,23 @@ pub struct Session {
     pub dht_heard: Vec<std.sys.SocketAddr> = [],
     /// Peers that hung up on an encrypted hello, to be dialled plain.
     pub plain_only: Vec<std.sys.SocketAddr> = [],
+    /// Peers are dialled over uTP first (the engine sets it when its hub
+    /// is up); those uTP did not reach are dialled over TCP.
+    pub utp_on: bool = false,
+    pub tcp_only: Vec<std.sys.SocketAddr> = [],
+    /// For the engine's hub: uTP dials to start (peer id, address), bytes
+    /// to send and connections to close (by key).
+    pub utp_dials: Vec<(u64, std.sys.SocketAddr)> = [],
+    pub utp_sends: Vec<(u64, Vec<u8>)> = [],
+    pub utp_ends: Vec<u64> = [],
+    /// From the engine: bytes that came (by key, kept while over the
+    /// download allowance), connections that are up, and ones that are gone.
+    pub utp_recv: Vec<(u64, Vec<u8>)> = [],
+    pub utp_up: Vec<u64> = [],
+    pub utp_gone: Vec<u64> = [],
+    /// Connections with plenty queued already: their peers' bytes wait
+    /// here, so the blocks a peer asks for are read no faster than they go.
+    pub utp_full: Vec<u64> = [],
 }
 
 /// How long a metadata piece waits for an answer before it is asked again.
@@ -248,6 +270,17 @@ pub fn Session.sending_count(s: Session) -> u64 {
 priv fn Session.connect_more(mut s: Session) needs { std.sys.Net, std.sys.Clock } {
     while s.peers.len() < s.limits.max_peers && s.pool.len() > 0 {
         let addr = s.pool.pop() ?? return
+        // uTP first, where our DHT socket (IPv4) reaches.
+        if s.utp_on && addr.is_v4() && !s.tcp_only.contains(addr) {
+            let p = Peer {
+                id: s.next_id, raw: -1, addr, stage: .Connecting, since: std.sys.Clock.now(), via_utp: true,
+                pieces: transfusion.peer.Pieces.empty(s.picker.count()), last_block: std.sys.Clock.now(),
+            }
+            s.utp_dials.push((s.next_id, addr))
+            s.next_id = s.next_id + 1
+            s.peers.push(p)
+            continue
+        }
         let (raw, now) = transfusion.net.raw_connect(addr) catch { transfusion.net.NetError { .. } => continue }
         let p = Peer {
             id: s.next_id, raw, addr, stage: .Connecting, since: std.sys.Clock.now(),
@@ -336,6 +369,60 @@ priv fn Session.take_in(mut s: Session, k: u64, bytes: [u8]) -> str needs { std.
     ""
 }
 
+/// The engine dialled peer `id` over uTP, as `key`.
+pub fn Session.utp_started(mut s: Session, id: u64, key: u64) {
+    for k in 0..s.peers.len() { if s.peers[k].id == id { s.peers[k].utp = key } }
+}
+
+/// Bytes held for uTP connection `key`, not taken in yet.
+pub fn Session.utp_held(s: Session, key: u64) -> u64 {
+    let n: u64 = 0
+    for (k, d) in s.utp_recv { if k == key { n = n + d.len() } }
+    n
+}
+
+/// Send peer `k`'s queue: on its socket, or to the engine for uTP.
+priv fn Session.send_out(mut s: Session, k: u64) -> str needs { std.sys.Net } {
+    if !s.peers[k].via_utp { return try { flush(mut s.peers[k])?; "" } catch { transfusion.net.NetError { msg, .. } => msg } }
+    if s.peers[k].out.len() == 0 || s.peers[k].utp == 0 || s.peers[k].stage is .Connecting || s.utp_full.contains(s.peers[k].utp) { return "" }
+    s.utp_sends.push((s.peers[k].utp, std.mem.take(mut s.peers[k].out)))
+    ""
+}
+
+/// uTP peer `k`'s turn: connected, gone, or bytes for it. A reason if it
+/// must go.
+priv fn Session.serve_utp(mut s: Session, k: u64) -> str needs { std.sys.Net, std.sys.Clock, std.sys.Fs } {
+    let key = s.peers[k].utp
+    if key == 0 { return "" }
+    if s.peers[k].stage is .Connecting {
+        if !s.utp_up.contains(key) { return if s.utp_gone.contains(key) { "no answer" } else { "" } }
+        s.begin(k)
+    }
+    let left: Vec<(u64, Vec<u8>)> = []
+    let took = false
+    for (c, d) in std.mem.take(mut s.utp_recv) {
+        // Over the download allowance, a ready peer's bytes wait.
+        if c != key || (s.peers[k].stage is .Ready && s.down_allow == 0) {
+            left.push((c, d.clone()))
+            continue
+        }
+        took = true
+        let why = s.take_in(k, d)
+        if why != "" { s.utp_recv = left; return why }
+        if s.down_allow != UNLIMITED { s.down_allow = if d.len() >= s.down_allow { 0 } else { s.down_allow - d.len() } }
+    }
+    s.utp_recv = left
+    if took {
+        let why = s.read_messages(k)
+        if why != "" { return why }
+    }
+    // Gone once what it sent is read.
+    if s.utp_gone.contains(key) && s.utp_held(key) == 0 { return "closed the connection" }
+    s.give(k)
+    s.fill(k)
+    s.send_out(k)
+}
+
 /// Send what the socket takes of `p`'s queue.
 priv fn flush(mut p: Peer) needs { std.sys.Net } fails { transfusion.net.NetError } {
     if p.out.len() == 0 { return }
@@ -353,13 +440,22 @@ pub fn Session.turn(mut s: Session) needs { std.sys.Net, std.sys.Poll, std.sys.C
         return
     }
     let socks: Vec<(i32, bool, bool)> = []
-    // Over the download allowance, Ready peers are not read this turn.
+    // Over the download allowance, Ready peers are not read this turn. A
+    // uTP peer has no socket: -1 is never ready, and keeps the numbering.
     for p in s.peers { socks.push((p.raw, !(p.stage is .Ready) || s.down_allow > 0, p.stage is .Connecting || p.out.len() > 0)) }
     let events = transfusion.net.raw_wait(socks, s.limits.turn_ns) ?? []
     let drops: Vec<(u64, str)> = []
+    for k in 0..s.peers.len() {
+        if !s.peers[k].via_utp { continue }
+        let why = s.serve_utp(k)
+        if why != "" { drops.push((k, why)) }
+    }
+    // What the engine said this turn is used; bytes held stay.
+    s.utp_up.clear()
+    s.utp_gone.clear()
     for ev in events {
         let k = ev.token.raw
-        if k >= s.peers.len() { continue }
+        if k >= s.peers.len() || s.peers[k].via_utp { continue }
         // Each peer once: one dropped twice would take another with it.
         let already = false
         for (d, _) in drops { if d == k { already = true } }
@@ -673,8 +769,7 @@ priv fn Session.tend(mut s: Session, k: u64, now: u64) -> str needs { std.sys.Ne
     let before = s.peers[k].asked.len()
     s.fill(k)
     if s.peers[k].asked.len() > before && before == 0 { s.peers[k].last_block = now }
-    let sent = try { flush(mut s.peers[k])?; "" } catch { transfusion.net.NetError { msg, .. } => msg }
-    sent
+    s.send_out(k)
 }
 
 priv fn Session.drop_peer(mut s: Session, k: u64) needs { std.sys.Net } {
@@ -687,8 +782,24 @@ priv fn Session.drop_peer(mut s: Session, k: u64) needs { std.sys.Net } {
     if s.peers[k].meta_asked is .Some(i) { if i < s.meta_when.len() { s.meta_when[i] = 0 } }
     for r in s.peers[k].asked { s.picker.release(r) }
     if s.peers[k].counted { s.picker.remove_peer(s.peers[k].pieces.clone()) }
-    transfusion.net.raw_close(s.peers[k].raw)
+    if p.via_utp {
+        if p.utp != 0 { s.utp_ends.push(p.utp) }
+        // uTP did not reach it: over TCP, then.
+        if p.stage is .Connecting && !p.inbound && !s.tcp_only.contains(p.addr) {
+            s.tcp_only.push(p.addr)
+            s.pool.push(p.addr)
+        }
+        for c in [p.utp] { s.utp_recv = without_key(s.utp_recv, c) }
+    } else {
+        transfusion.net.raw_close(s.peers[k].raw)
+    }
     let _ = s.peers.swap_remove(k) ?? return
+}
+
+priv fn without_key(list: [(u64, Vec<u8>)], key: u64) -> Vec<(u64, Vec<u8>)> {
+    let out: Vec<(u64, Vec<u8>)> = []
+    for (k, d) in list { if k != key { out.push((k, d.clone())) } }
+    out
 }
 
 /// What we have, as a bitfield.
@@ -923,11 +1034,13 @@ priv fn Session.refuse_wants(mut s: Session, k: u64, keep_allowed: bool) {
 
 /// A peer that connected to us, its handshake read already (and naming this
 /// torrent): it joins with ours sent back. `rest` is what came after its
-/// handshake. False if there is no room; the socket is closed then.
-pub fn Session.add_incoming(mut s: Session, raw: i32, addr: std.sys.SocketAddr, hello: transfusion.peer.Hello, rest: [u8], cipher: Option<transfusion.peer.Cipher>) -> bool
+/// handshake; `utp` its uTP key, if it came that way (`raw` -1 then).
+/// False if there is no room; a socket is closed then (a uTP connection is
+/// the engine's to close).
+pub fn Session.add_incoming(mut s: Session, raw: i32, utp: u64, addr: std.sys.SocketAddr, hello: transfusion.peer.Hello, rest: [u8], cipher: Option<transfusion.peer.Cipher>) -> bool
     needs { std.sys.Net, std.sys.Clock } {
     if s.peers.len() >= s.limits.max_peers + s.limits.max_peers / 4 || hello.peer_id == s.peer_id {
-        transfusion.net.raw_close(raw)
+        if raw >= 0 { transfusion.net.raw_close(raw) }
         return false
     }
     let now = std.sys.Clock.now()
@@ -935,6 +1048,7 @@ pub fn Session.add_incoming(mut s: Session, raw: i32, addr: std.sys.SocketAddr, 
         id: s.next_id, raw, addr, stage: .Ready, since: now, inbound: true,
         pieces: transfusion.peer.Pieces.empty(s.picker.count()), last_block: now, client: transfusion.peer.client_of(hello.peer_id),
         ext: transfusion.peer.speaks_extensions(hello.reserved), fast: transfusion.peer.speaks_fast(hello.reserved), dht: transfusion.peer.speaks_dht(hello.reserved), cipher: cipher.clone(),
+        via_utp: utp != 0, utp,
     }
     s.next_id = s.next_id + 1
     p.inbox.push(rest)
