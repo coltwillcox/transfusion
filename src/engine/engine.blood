@@ -1121,12 +1121,6 @@ priv fn Engine.got_info(mut e: Engine, k: u64) needs { std.sys.Fs, std.sys.Net }
         },
     }
     e.items[k].check = .Some(transfusion.storage.Check.start(e.items[k].dir, t))
-    // Asked to wait: paused, its files to be chosen before any come.
-    if std.mem.take(mut e.items[k].wait_meta) {
-        e.items[k].paused = true
-        for j in 0..e.items[k].trackers.len() { e.items[k].trackers[j].started = false }
-        e.tell("${t.name}: its files are known; choose them in the Content tab, then resume it")
-    }
 }
 
 /// Piece layers by root, in the byte order a dictionary's keys go in.
@@ -2442,6 +2436,14 @@ pub fn Engine.tick(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync
         }
         if e.items[k].magnet != "" && !e.items[k].session.needs_meta {
             e.got_info(k)
+            // Asked to wait: paused as a pause does (its trackers told it
+            // stopped), its files to be chosen before any come.
+            if e.items[k].magnet == "" && std.mem.take(mut e.items[k].wait_meta) {
+                e.halt(k, jobs)
+                e.items[k].paused = true
+                e.unsaved = true
+                e.tell("${e.items[k].t.name}: its files are known; choose them in the Content tab, then resume it")
+            }
             continue
         }
         if e.items[k].session.disk_error != "" {

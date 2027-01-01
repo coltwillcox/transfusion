@@ -9,6 +9,7 @@ All notable changes to Transfusion will be documented in this file.
 ## [Unreleased]
 
 ### 🐛 Fixed
+- 📡 **A magnet waiting for its files** - paused once its files were known, it did not tell its trackers it had stopped, so they kept counting it in the swarm
 - 📎 **A .torrent pasted into the Add dialog** - a path pasted or dropped into the open dialog did not list the file's files to choose from
 - 📋 **Pasting into a one-line prompt** - a paste into Set location, Add trackers, Edit tracker or Rename did nothing; now it goes in, and a tracker list pasted one to a line goes in side by side
 
