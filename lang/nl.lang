@@ -97,6 +97,9 @@ msgstr Alternatieve limieten aan: ↓ {down}  ↑ {up}
 msgid  Alternative upload
 msgstr Alternatieve upload
 
+msgid  Any
+msgstr Elke
+
 msgid  BitTorrent v1
 msgstr BitTorrent v1
 
@@ -673,6 +676,9 @@ msgstr Naam
 
 msgid  Name the file or folder to share
 msgstr Geef het bestand of de map om te delen
+
+msgid  Network interface
+msgstr Netwerkinterface
 
 msgid  Network interface {name} is back
 msgstr Netwerkinterface {name} is terug
@@ -1426,6 +1432,15 @@ msgstr[other] {count} torrents
 
 msgid  {done} of {size}
 msgstr {done} van {size}
+
+msgid  {name} (down)
+msgstr {name} (uit)
+
+msgid  {name} (no address)
+msgstr {name} (geen adres)
+
+msgid  {name} (not there)
+msgstr {name} (weg)
 
 msgid  {name} DOWN
 msgstr {name} WEG

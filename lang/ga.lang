@@ -97,6 +97,9 @@ msgstr Teorainneacha malartacha ar siúl: ↓ {down}  ↑ {up}
 msgid  Alternative upload
 msgstr Uaslódáil mhalartach
 
+msgid  Any
+msgstr Aon cheann
+
 msgid  BitTorrent v1
 msgstr BitTorrent v1
 
@@ -676,6 +679,9 @@ msgstr Ainm
 
 msgid  Name the file or folder to share
 msgstr Ainmnigh an comhad nó an fillteán le roinnt
+
+msgid  Network interface
+msgstr Comhéadan líonra
 
 msgid  Network interface {name} is back
 msgstr Tá an comhéadan líonra {name} ar ais
@@ -1438,6 +1444,15 @@ msgstr[other] {count} torrent
 
 msgid  {done} of {size}
 msgstr {done} as {size}
+
+msgid  {name} (down)
+msgstr {name} (síos)
+
+msgid  {name} (no address)
+msgstr {name} (gan seoladh)
+
+msgid  {name} (not there)
+msgstr {name} (níl sé ann)
 
 msgid  {name} DOWN
 msgstr {name} SÍOS

@@ -9,7 +9,7 @@ All notable changes to Transfusion will be documented in this file.
 ## [Unreleased]
 
 ### ✨ Added
-- 🛡️ **Binding to a network interface** - `interface` under `[peers]` in config.toml (a VPN's, say, by name or IPv4 address) binds every socket to it: peers, trackers, the DHT, local peers, RSS feeds and web seeds. While it is down or gone nothing is sent at all, everything is closed and the status bar says so in red; it all opens again, on the same port, when it is back
+- 🛡️ **Binding to a network interface** - F11's Network interface row (or `interface` under `[peers]` in config.toml) (a VPN's, say, by name or IPv4 address) binds every socket to it: peers, trackers, the DHT, local peers, RSS feeds and web seeds. While it is down or gone nothing is sent at all, everything is closed and the status bar says so in red; it all opens again, on the same port, when it is back
 - 🔎 **`transfusion interfaces`** - lists the network interfaces by name and IPv4 address (on Windows by address), marking those that are down or have no address
 
 ## [0.16.0] - 2027-01-01

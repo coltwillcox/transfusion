@@ -97,6 +97,9 @@ msgstr Alternatív korlátok be: ↓ {down}  ↑ {up}
 msgid  Alternative upload
 msgstr Alternatív feltöltés
 
+msgid  Any
+msgstr Bármelyik
+
 msgid  BitTorrent v1
 msgstr BitTorrent v1
 
@@ -673,6 +676,9 @@ msgstr Név
 
 msgid  Name the file or folder to share
 msgstr Add meg a megosztandó fájlt vagy mappát
+
+msgid  Network interface
+msgstr Hálózati csatoló
 
 msgid  Network interface {name} is back
 msgstr A(z) {name} hálózati csatoló újra elérhető
@@ -1426,6 +1432,15 @@ msgstr[other] {count} torrent
 
 msgid  {done} of {size}
 msgstr {done} / {size}
+
+msgid  {name} (down)
+msgstr {name} (inaktív)
+
+msgid  {name} (no address)
+msgstr {name} (nincs cím)
+
+msgid  {name} (not there)
+msgstr {name} (nincs jelen)
 
 msgid  {name} DOWN
 msgstr {name} NEM ÉRHETŐ EL

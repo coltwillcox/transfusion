@@ -97,6 +97,9 @@ msgstr Alternative grænser til: ↓ {down}  ↑ {up}
 msgid  Alternative upload
 msgstr Alternativ upload
 
+msgid  Any
+msgstr Alle
+
 msgid  BitTorrent v1
 msgstr BitTorrent v1
 
@@ -673,6 +676,9 @@ msgstr Navn
 
 msgid  Name the file or folder to share
 msgstr Angiv filen eller mappen, der skal deles
+
+msgid  Network interface
+msgstr Netværksinterface
 
 msgid  Network interface {name} is back
 msgstr Netværksinterfacet {name} er tilbage
@@ -1426,6 +1432,15 @@ msgstr[other] {count} torrents
 
 msgid  {done} of {size}
 msgstr {done} af {size}
+
+msgid  {name} (down)
+msgstr {name} (nede)
+
+msgid  {name} (no address)
+msgstr {name} (ingen adresse)
+
+msgid  {name} (not there)
+msgstr {name} (findes ikke)
 
 msgid  {name} DOWN
 msgstr {name} NEDE

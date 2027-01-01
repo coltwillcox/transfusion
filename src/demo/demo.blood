@@ -682,3 +682,12 @@ pub fn preview_of(path: str) -> transfusion.model.Preview {
         trackers: ["udp://tracker.opentrackr.org:1337/announce", "https://torrent.example.org/announce"],
     }
 }
+
+/// The demo's network interfaces, for F11: a wired one, a VPN's, loopback.
+pub fn interfaces() -> Vec<transfusion.net.Iface> {
+    [
+        transfusion.net.Iface { name: "lo", index: 1, up: true, v4: [std.sys.Ipv4Addr.from_octets([127u8, 0, 0, 1])] },
+        transfusion.net.Iface { name: "eth0", index: 2, up: true, v4: [std.sys.Ipv4Addr.from_octets([192u8, 168, 1, 20])], v6: true },
+        transfusion.net.Iface { name: "proton0", index: 3, up: true, v4: [std.sys.Ipv4Addr.from_octets([10u8, 2, 0, 2])] },
+    ]
+}

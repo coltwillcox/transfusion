@@ -98,6 +98,9 @@ msgstr Alternativna ograničenja uključena: ↓ {down}  ↑ {up}
 msgid  Alternative upload
 msgstr Alternativno slanje
 
+msgid  Any
+msgstr Bilo koji
+
 msgid  BitTorrent v1
 msgstr BitTorrent v1
 
@@ -675,6 +678,9 @@ msgstr Ime
 
 msgid  Name the file or folder to share
 msgstr Navedite fajl ili fasciklu za deljenje
+
+msgid  Network interface
+msgstr Mrežni interfejs
 
 msgid  Network interface {name} is back
 msgstr Mrežni interfejs {name} se vratio
@@ -1431,6 +1437,15 @@ msgstr[other] {count} torenata
 
 msgid  {done} of {size}
 msgstr {done} od {size}
+
+msgid  {name} (down)
+msgstr {name} (neaktivan)
+
+msgid  {name} (no address)
+msgstr {name} (bez adrese)
+
+msgid  {name} (not there)
+msgstr {name} (ne postoji)
 
 msgid  {name} DOWN
 msgstr {name} NEDOSTUPAN

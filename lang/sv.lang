@@ -97,6 +97,9 @@ msgstr Alternativa gränser på: ↓ {down}  ↑ {up}
 msgid  Alternative upload
 msgstr Alternativ uppladdning
 
+msgid  Any
+msgstr Alla
+
 msgid  BitTorrent v1
 msgstr BitTorrent v1
 
@@ -673,6 +676,9 @@ msgstr Namn
 
 msgid  Name the file or folder to share
 msgstr Ange filen eller mappen som ska delas
+
+msgid  Network interface
+msgstr Nätverksgränssnitt
 
 msgid  Network interface {name} is back
 msgstr Nätverksgränssnittet {name} är tillbaka
@@ -1426,6 +1432,15 @@ msgstr[other] {count} torrenter
 
 msgid  {done} of {size}
 msgstr {done} av {size}
+
+msgid  {name} (down)
+msgstr {name} (nere)
+
+msgid  {name} (no address)
+msgstr {name} (ingen adress)
+
+msgid  {name} (not there)
+msgstr {name} (finns inte)
 
 msgid  {name} DOWN
 msgstr {name} NERE

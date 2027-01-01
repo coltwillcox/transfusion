@@ -97,6 +97,9 @@ msgstr Limite alternative pornite: ↓ {down}  ↑ {up}
 msgid  Alternative upload
 msgstr Încărcare alternativă
 
+msgid  Any
+msgstr Oricare
+
 msgid  BitTorrent v1
 msgstr BitTorrent v1
 
@@ -674,6 +677,9 @@ msgstr Nume
 
 msgid  Name the file or folder to share
 msgstr Indicați fișierul sau dosarul de partajat
+
+msgid  Network interface
+msgstr Interfață de rețea
 
 msgid  Network interface {name} is back
 msgstr Interfața de rețea {name} a revenit
@@ -1430,6 +1436,15 @@ msgstr[other] {count} de torrente
 
 msgid  {done} of {size}
 msgstr {done} din {size}
+
+msgid  {name} (down)
+msgstr {name} (inactivă)
+
+msgid  {name} (no address)
+msgstr {name} (fără adresă)
+
+msgid  {name} (not there)
+msgstr {name} (lipsește)
 
 msgid  {name} DOWN
 msgstr {name} CĂZUTĂ

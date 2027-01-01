@@ -97,6 +97,9 @@ msgstr Nadomestne omejitve vklopljene: ↓ {down}  ↑ {up}
 msgid  Alternative upload
 msgstr Nadomestni prenos gor
 
+msgid  Any
+msgstr Kateri koli
+
 msgid  BitTorrent v1
 msgstr BitTorrent v1
 
@@ -675,6 +678,9 @@ msgstr Ime
 
 msgid  Name the file or folder to share
 msgstr Navedite datoteko ali mapo za deljenje
+
+msgid  Network interface
+msgstr Omrežni vmesnik
 
 msgid  Network interface {name} is back
 msgstr Omrežni vmesnik {name} je spet tu
@@ -1434,6 +1440,15 @@ msgstr[other] {count} torrentov
 
 msgid  {done} of {size}
 msgstr {done} od {size}
+
+msgid  {name} (down)
+msgstr {name} (nedejaven)
+
+msgid  {name} (no address)
+msgstr {name} (brez naslova)
+
+msgid  {name} (not there)
+msgstr {name} (ga ni)
 
 msgid  {name} DOWN
 msgstr {name} NEDOSEGLJIV

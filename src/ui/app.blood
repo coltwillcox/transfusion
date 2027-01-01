@@ -306,6 +306,9 @@ pub struct App {
     /// What the browser wants from the disk, for the runner to answer: a
     /// folder to list ("" for where it starts), a file to preview.
     pub browse_want: Option<str> = .None,
+    /// F11 wants the network interfaces listed, and the list last taken.
+    pub ifaces_want: bool = false,
+    pub ifaces: Vec<transfusion.net.Iface> = [],
     pub preview_want: Option<str> = .None,
     /// What happens on its own, and the Automation dialog's copy while it
     /// is edited (move to, watch folder, run; as typed) with its focus.
@@ -884,7 +887,7 @@ pub fn App.key(mut app: App, raw: str) -> batatui.Action {
         "e" | "E" => if !list && app.side_category() is .Some(c) { app.open_edit_category(c) } else { app.open_tags() },
         "F7" => app.open_automation(),
         "C-P" => app.open_palette(),
-        "F11" => { app.options_cursor = 0; app.reset_armed = false; app.dialog = .Options },
+        "F11" => { app.options_cursor = 0; app.reset_armed = false; app.dialog = .Options; app.ifaces_want = true },
         "v" | "V" => app.open_columns(),
         "b" => app.dialog = .Donor,
         "C-A" => { app.marked = []; for i in app.view() { app.marked.push(app.snap.rows[i].id) } },
@@ -2004,7 +2007,7 @@ pub fn App.palette_mouse(mut app: App, button: u64, x: u64, y: u64) -> batatui.A
 
 // ---------------------------------------------------------------- options
 
-pub const OPTION_ROWS: u64 = 18
+pub const OPTION_ROWS: u64 = 19
 /// The startup screen's, the language's and the IP filter's option rows
 /// (Enter on the IP filter's opens its dialog).
 pub const POST_ROW: u64 = 7
@@ -2022,6 +2025,8 @@ pub const ACTIVE_ROW: u64 = 15
 pub const PREALLOCATE_ROW: u64 = 16
 /// Peers over uTP, or TCP only.
 pub const UTP_ROW: u64 = 17
+/// The network interface every connection goes by.
+pub const IFACE_ROW: u64 = 18
 
 pub fn App.set_theme(mut app: App, t: u64) {
     app.theme = t % THEMES.len()
@@ -2048,8 +2053,30 @@ pub fn App.option_value(app: App, k: u64) -> str {
         14 => app.count_or_none(app.queueing.uploads),
         15 => app.count_or_none(app.queueing.active),
         16 => app.t(if app.preallocate { "On" } else { "Off" }),
-        _ => app.t(if app.utp { "On" } else { "Off" }),
+        17 => app.t(if app.utp { "On" } else { "Off" }),
+        _ => app.iface_text(app.iface),
     }
+}
+
+/// Network interface `name` as the row shows it: "Any", its name and
+/// address, or marked when it cannot carry traffic.
+pub fn App.iface_text(app: App, name: str) -> str {
+    if name == "" { return app.t("Any") }
+    let n: Vec<(str, str)> = [("name", name.clone())]
+    match transfusion.net.iface_named(app.ifaces, name) {
+        .Some(i) => if transfusion.net.iface_usable(app.ifaces, name) { i.label() } else if !i.up { app.tf("{name} (down)", n) } else { app.tf("{name} (no address)", n) },
+        // An address (Windows, or typed in config.toml) that an interface has.
+        .None => if transfusion.net.choice_usable(app.ifaces, name) || app.ifaces.len() == 0 { name.clone() } else { app.tf("{name} (not there)", n) },
+    }
+}
+
+/// The network interfaces to choose from, in order: any, then each the
+/// system lists, then the one chosen if it is not among them.
+pub fn App.iface_choices(app: App) -> Vec<str> {
+    let out: Vec<str> = [""]
+    for i in app.ifaces { out.push(i.name.clone()) }
+    if !out.contains(app.iface) { out.push(app.iface.clone()) }
+    out
 }
 
 /// The IP filter row: where it stands.
@@ -2118,9 +2145,16 @@ pub fn App.change_option(mut app: App, k: u64, step: i64) {
             app.preallocate = !app.preallocate
             app.outbox.push(.SetPreallocate(app.preallocate))
         },
-        _ => {
+        17 => {
             app.utp = !app.utp
             app.outbox.push(.SetUtp(app.utp))
+        },
+        _ => {
+            let all = app.iface_choices()
+            let at: u64 = 0
+            for i in 0..all.len() { if all[i] == app.iface { at = i } }
+            app.iface = all[if step < 0 { (at + all.len() - 1) % all.len() } else { (at + 1) % all.len() }].clone()
+            app.outbox.push(.SetInterface(app.iface.clone()))
         },
     }
     if k >= QUEUE_ROW && k <= ACTIVE_ROW { app.outbox.push(.SetQueueing(app.queueing)) }
@@ -2149,7 +2183,8 @@ pub fn App.option_changed(app: App, k: u64) -> bool {
         14 => s.max_uploads != d.max_uploads,
         15 => s.max_active != d.max_active,
         16 => s.preallocate != d.preallocate,
-        _ => s.utp != d.utp,
+        17 => s.utp != d.utp,
+        _ => s.interface != d.interface,
     }
 }
 
@@ -2188,9 +2223,13 @@ pub fn App.reset_option(mut app: App, k: u64) {
             app.preallocate = d.preallocate
             app.outbox.push(.SetPreallocate(app.preallocate))
         },
-        _ => {
+        17 => {
             app.utp = d.utp
             app.outbox.push(.SetUtp(app.utp))
+        },
+        _ => {
+            app.iface = d.interface.clone()
+            app.outbox.push(.SetInterface(app.iface.clone()))
         },
     }
     if k >= QUEUE_ROW && k <= ACTIVE_ROW { app.outbox.push(.SetQueueing(app.queueing)) }

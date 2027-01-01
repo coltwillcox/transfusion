@@ -97,6 +97,9 @@ msgstr Εναλλακτικά όρια ενεργά: ↓ {down}  ↑ {up}
 msgid  Alternative upload
 msgstr Εναλλακτική αποστολή
 
+msgid  Any
+msgstr Οποιαδήποτε
+
 msgid  BitTorrent v1
 msgstr BitTorrent v1
 
@@ -673,6 +676,9 @@ msgstr Όνομα
 
 msgid  Name the file or folder to share
 msgstr Δώστε το αρχείο ή τον φάκελο προς διαμοιρασμό
+
+msgid  Network interface
+msgstr Διεπαφή δικτύου
 
 msgid  Network interface {name} is back
 msgstr Η διεπαφή δικτύου {name} επανήλθε
@@ -1426,6 +1432,15 @@ msgstr[other] {count} torrent
 
 msgid  {done} of {size}
 msgstr {done} από {size}
+
+msgid  {name} (down)
+msgstr {name} (ανενεργή)
+
+msgid  {name} (no address)
+msgstr {name} (χωρίς διεύθυνση)
+
+msgid  {name} (not there)
+msgstr {name} (δεν υπάρχει)
 
 msgid  {name} DOWN
 msgstr {name} ΕΚΤΟΣ

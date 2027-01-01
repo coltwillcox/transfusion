@@ -2739,6 +2739,52 @@ test "F11's uTP row: on by default, turned off and back, marked when off, kept i
     assert r.app.dialog == .Options && screen(mut r, 150, 42).contains("uTP")
 }
 
+test "F11's network interface row: any by default, then each listed, a gone one marked, kept in config.toml" {
+    let r = transfusion.Runner.new()
+    let row = transfusion.ui.IFACE_ROW
+    assert r.app.iface == "" && r.app.option_value(row) == "Any" && !r.app.option_changed(row)
+    // F11 asks for the list; the demo's has loopback, eth0 and a VPN's.
+    press(mut r, ["\x1b[23~"])
+    assert r.app.dialog == .Options && r.app.ifaces.len() == 3
+    r.app.outbox.clear()
+    r.app.change_option(row, 1)
+    r.app.change_option(row, 1)
+    r.app.change_option(row, 1)
+    assert r.app.iface == "proton0" && r.app.option_value(row) == "proton0 · 10.2.0.2" && r.app.option_changed(row)
+    let told = false
+    for c in r.app.outbox { if c is .SetInterface(n) && n == "proton0" { told = true } }
+    assert told
+    // Back around: Any is before the first.
+    r.app.change_option(row, 1)
+    assert r.app.iface == ""
+    r.app.change_option(row, -1)
+    assert r.app.iface == "proton0"
+    let t = screen(mut r, 150, 42)
+    assert t.contains("Network interface") && t.contains("proton0 · 10.2.0.2")
+    // Kept, and read back.
+    let text = transfusion.config.encode(r.app.settings())
+    assert text.contains("interface = \"proton0\"\n")
+    assert transfusion.config.decode(text).settings.interface == "proton0"
+    // Gone from the list: still the choice, marked; down, or with no address, said so.
+    r.app.ifaces = [r.app.ifaces[0].clone(), r.app.ifaces[1].clone()]
+    assert r.app.option_value(row) == "proton0 (not there)" && r.app.iface_choices() == ["", "lo", "eth0", "proton0"]
+    r.app.ifaces.push(transfusion.net.Iface { name: "proton0", up: false })
+    assert r.app.option_value(row) == "proton0 (down)"
+    r.app.ifaces[2].up = true
+    assert r.app.option_value(row) == "proton0 (no address)"
+    // An address, as Windows has them.
+    r.app.iface = "192.168.1.20"
+    assert r.app.option_value(row) == "192.168.1.20"
+    r.app.iface = "10.9.9.9"
+    assert r.app.option_value(row) == "10.9.9.9 (not there)"
+    r.app.outbox.clear()
+    r.app.reset_option(row)
+    assert r.app.iface == "" && !r.app.option_changed(row)
+    let any = false
+    for c in r.app.outbox { if c is .SetInterface(n) && n == "" { any = true } }
+    assert any
+}
+
 test "the Peers tab marks uTP peers with P, as qBittorrent does" {
     let r = transfusion.Runner.new()
     r.app.set_tab(2)

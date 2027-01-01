@@ -97,6 +97,9 @@ msgstr Limites alternativos ligados: ↓ {down}  ↑ {up}
 msgid  Alternative upload
 msgstr Upload alternativo
 
+msgid  Any
+msgstr Qualquer
+
 msgid  BitTorrent v1
 msgstr BitTorrent v1
 
@@ -673,6 +676,9 @@ msgstr Nome
 
 msgid  Name the file or folder to share
 msgstr Indique o arquivo ou a pasta a compartilhar
+
+msgid  Network interface
+msgstr Interface de rede
 
 msgid  Network interface {name} is back
 msgstr A interface de rede {name} voltou
@@ -1426,6 +1432,15 @@ msgstr[other] {count} torrents
 
 msgid  {done} of {size}
 msgstr {done} de {size}
+
+msgid  {name} (down)
+msgstr {name} (desativada)
+
+msgid  {name} (no address)
+msgstr {name} (sem endereço)
+
+msgid  {name} (not there)
+msgstr {name} (indisponível)
 
 msgid  {name} DOWN
 msgstr {name} FORA DO AR

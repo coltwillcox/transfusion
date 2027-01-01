@@ -97,6 +97,9 @@ msgstr Alternatif sınırlar açık: ↓ {down}  ↑ {up}
 msgid  Alternative upload
 msgstr Alternatif yükleme
 
+msgid  Any
+msgstr Herhangi biri
+
 msgid  BitTorrent v1
 msgstr BitTorrent v1
 
@@ -673,6 +676,9 @@ msgstr Ad
 
 msgid  Name the file or folder to share
 msgstr Paylaşılacak dosya ya da klasörü yazın
+
+msgid  Network interface
+msgstr Ağ arayüzü
 
 msgid  Network interface {name} is back
 msgstr {name} ağ arayüzü geri geldi
@@ -1426,6 +1432,15 @@ msgstr[other] {count} torrent
 
 msgid  {done} of {size}
 msgstr {done} / {size}
+
+msgid  {name} (down)
+msgstr {name} (kapalı)
+
+msgid  {name} (no address)
+msgstr {name} (adres yok)
+
+msgid  {name} (not there)
+msgstr {name} (yok)
 
 msgid  {name} DOWN
 msgstr {name} KAPALI

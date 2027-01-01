@@ -58,6 +58,7 @@ pub fn Runner.flush(mut r: Runner) {
     if std.mem.take(mut r.app.browse_want) is .Some(d) { r.app.take_listing(transfusion.demo.listing(d, r.app.browse_pick)) }
     if std.mem.take(mut r.app.preview_want) is .Some(p) { r.app.take_preview(transfusion.demo.preview_of(p)) }
     if std.mem.take(mut r.app.intake_want) { r.app.intake_ready(DEMO_INTAKE_URL, "") }
+    if std.mem.take(mut r.app.ifaces_want) { r.app.ifaces = transfusion.demo.interfaces() }
     if r.app.outbox.len() == 0 { return }
     let out = std.mem.take(mut r.app.outbox)
     for c in out { r.engine.apply(c) }
@@ -270,6 +271,10 @@ pub fn Runner.pump(mut r: Runner, jobs: std.sync.Channel<transfusion.engine.Job>
     // Every socket bound to the network interface chosen, before the
     // engine's turn sends anything; while it is not there, nothing is.
     if transfusion.net.Binding.choice() != e.iface { transfusion.net.Binding.set(e.iface) }
+    if std.mem.take(mut r.app.ifaces_want) {
+        r.app.ifaces = transfusion.net.Binding.ifaces()
+        changed = true
+    }
     if e.iface_due() {
         let dark = e.dark
         e.iface_seen(transfusion.net.Binding.ifaces())

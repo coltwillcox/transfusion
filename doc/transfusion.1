@@ -293,7 +293,9 @@ hints, the toolbar (with labels, icons only, or off), what the status bar
 shows (Enter on that row opens a checklist: port, DHT, download and upload
 speed, downloaded and uploaded; the ALT LIMITS badge always shows), the startup screen (a BIOS\-style POST, off by default; any key
 skips it, Del opens Options), asking before removing and before quitting, language, queueing,
-preallocating files and uTP. The row under the pointer lights up; a click
+preallocating files, uTP, and the network interface connections go by
+(any, or each the system lists, by name and address; one chosen that is
+gone stays listed, marked). The row under the pointer lights up; a click
 changes it. A dot marks each row changed from its default, and the
 cursor row's default shows under the list;
 .B r
@@ -455,8 +457,8 @@ once as the torrent's error rather than partway through. Under
 those that come over it; off, peers are TCP only. The Peers tab marks a
 uTP peer with P.
 .B interface
-(empty by default: any) names the network interface every connection
-goes by, as
+(empty by default: any, or F11's Network interface row) names the network
+interface every connection goes by, as
 .B transfusion interfaces
 lists it, or one of its IPv4 addresses; see
 .BR NETWORK .

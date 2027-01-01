@@ -97,6 +97,9 @@ msgstr Alternatívne limity zapnuté: ↓ {down}  ↑ {up}
 msgid  Alternative upload
 msgstr Alternatívne odosielanie
 
+msgid  Any
+msgstr Ľubovoľné
+
 msgid  BitTorrent v1
 msgstr BitTorrent v1
 
@@ -674,6 +677,9 @@ msgstr Názov
 
 msgid  Name the file or folder to share
 msgstr Zadajte súbor alebo priečinok na zdieľanie
+
+msgid  Network interface
+msgstr Sieťové rozhranie
 
 msgid  Network interface {name} is back
 msgstr Sieťové rozhranie {name} je späť
@@ -1430,6 +1436,15 @@ msgstr[other] {count} torrentov
 
 msgid  {done} of {size}
 msgstr {done} z {size}
+
+msgid  {name} (down)
+msgstr {name} (neaktívne)
+
+msgid  {name} (no address)
+msgstr {name} (bez adresy)
+
+msgid  {name} (not there)
+msgstr {name} (chýba)
 
 msgid  {name} DOWN
 msgstr {name} NEDOSTUPNÉ
