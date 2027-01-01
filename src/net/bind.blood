@@ -49,6 +49,8 @@ priv fn is_any(a: std.sys.SocketAddr) -> bool { a == std.sys.SocketAddr.unspecif
 
 /// Tie socket `raw` to interface `name` (family `v6` or not). 0 if done.
 priv fn tie(raw: i32, name: str, v6: bool) -> i32 needs { IfSys } {
+    // Tested directly on `std.os.target()` so Windows prunes the body.
+    if std.os.target() is .Windows { return -1i32 }
     let cname = std.bytes.of_str(name)
     cname.push(0u8)
     if std.os.target() is .MacOs {
