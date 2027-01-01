@@ -9,6 +9,7 @@ All notable changes to Transfusion will be documented in this file.
 ## [Unreleased]
 
 ### 🐛 Fixed
+- 🗂️ **A sidebar filter with nothing left** - filtering by a tag, tracker or category whose last torrent lost it or was removed left the list empty, with nothing lit in the sidebar to say why; now it goes back to All
 - 🏷️ **RSS rules and a renamed category** - a rule kept adding to a category's old name after it was renamed or removed, bringing the old one back; now rules follow the rename, or add to none
 - 🗑️ **Removing a torrent with its files** - its folders stayed behind, empty; now those it emptied go too (a folder holding anything else stays)
 - 🧲 **Removing a magnet before its files were known** - its link stayed behind in the settings folder's `torrents/`, one more file for each

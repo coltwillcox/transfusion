@@ -3449,3 +3449,25 @@ test "a category renamed or removed: the RSS rules that add to it follow" {
     r.app.remove_category()
     assert r.app.rules[0].category == "" && r.app.rules[1].category == "Films"
 }
+
+test "a tag, tracker or category the list no longer has is no filter left on: back to All" {
+    let r = transfusion.Runner.new()
+    for _ in 0..2 { let _ = r.handle(.Tick) }
+    let host = r.app.snap.rows[0].tracker.clone()
+    r.app.tag = .Some("gone")
+    r.app.tracker = .Some("tracker.gone.example")
+    r.app.category = .Some("gone")
+    let _ = r.handle(.Tick)
+    assert r.app.tag is .None && r.app.tracker is .None && r.app.category is .None
+    // Those still there, and the empty ones (Untagged and the like), stay.
+    r.app.tag = .Some("")
+    r.app.tracker = .Some(host.clone())
+    r.app.category = .Some("")
+    let _ = r.handle(.Tick)
+    assert r.app.tag == .Some("") && r.app.tracker == .Some(host) && r.app.category == .Some("")
+    // A category made in Options, with no torrent yet, stays too.
+    r.app.categories = [transfusion.config.Category { name: "Empty", path: "" }]
+    r.app.category = .Some("Empty")
+    let _ = r.handle(.Tick)
+    assert r.app.category == .Some("Empty")
+}

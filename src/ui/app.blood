@@ -445,7 +445,25 @@ pub fn App.update(mut app: App, move snap: transfusion.model.Snapshot) {
     let keep: Vec<u64> = []
     for id in app.marked { if app.row_index(id) is .Some(_) { keep.push(id) } }
     app.marked = keep
+    app.drop_gone_filters()
     app.settle()
+}
+
+/// A tag, tracker or category chosen in the sidebar that the list no
+/// longer has (its last torrent lost it or went): back to All, so the list
+/// is not left empty with nothing lit to say why.
+pub fn App.drop_gone_filters(mut app: App) {
+    if app.tag is .Some(t) && t != "" {
+        let there = false
+        for r in app.snap.rows { if r.tags.contains(t) { there = true } }
+        if !there { app.tag = .None }
+    }
+    if app.tracker is .Some(h) && h != "" {
+        let there = false
+        for r in app.snap.rows { if r.tracker == h { there = true } }
+        if !there { app.tracker = .None }
+    }
+    if app.category is .Some(c) && c != "" && !app.category_names().contains(c) { app.category = .None }
 }
 
 pub fn App.row_index(app: App, id: u64) -> Option<u64> {
