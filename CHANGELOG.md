@@ -8,13 +8,16 @@ All notable changes to Transfusion will be documented in this file.
 
 ## [Unreleased]
 
+## [0.18.0] - 2027-01-01
+
 ### ✨ Added
 - 🔐 **More options in F11** - encryption (prefer encrypted, require it, or plain first), port forwarding, the DHT and local peers on or off, and peers per torrent (10 to 200), each also under `[peers]` in config.toml
 - 📁 **Save folder, details, columns, speed and automation in F11** - the folder torrents are saved in when none is given (browsed for, or `save_to` under `[downloads]`), the details panel, and rows opening the columns, the speed limits, the schedule and Automation, which come back to F11 when closed; a new Speed section holds the limits, the alternative limits and their schedule
 - 🧲 **Start paused, RSS interval, peer exchange and magnet links in F11** - added torrents can start paused (F2's switch starts that way, and the watched folder's do), RSS feeds can be read every 15 minutes to 12 hours (`every` under `[rss]`), peer exchange can be turned off (`pex` under `[peers]`), and a Magnet links row does what `transfusion register` does, or undoes it
 
 ### 🛠️ Changed
-- 🗂️ **Options in sections** - F11 lists its rows under Appearance, Behavior, Downloads, Queue, Connection and Privacy, named down the left; Tab or PgDn/PgUp moves between them, and it now fits a 24-line terminal
+- 📚 **A shorter README** - the full feature list, every key, and the road ahead with the source layout moved to `doc/FEATURES.md`, `doc/KEYBINDINGS.md` and `doc/DEVELOPMENT.md`; release archives carry the first two
+- 🗂️ **Options in sections** - F11 lists its rows under Appearance, Behavior, Downloads, Queue, Speed, Connection and Privacy, named down the left; Tab or PgDn/PgUp moves between them, and it now fits a 24-line terminal
 
 ## [0.17.0] - 2027-01-01
 
@@ -292,7 +295,8 @@ Released again, with no changes to the program.
 - 📄 **`transfusion info`** describes a .torrent file, and **`transfusion check`** hashes its data on every core and says what is there
 - 📦 **Release binaries** for Linux, macOS and Windows, built when a tag is pushed
 
-[Unreleased]: https://github.com/coltwillcox/transfusion/compare/v0.17.0...HEAD
+[Unreleased]: https://github.com/coltwillcox/transfusion/compare/v0.18.0...HEAD
+[0.18.0]: https://github.com/coltwillcox/transfusion/compare/v0.17.0...v0.18.0
 [0.17.0]: https://github.com/coltwillcox/transfusion/compare/v0.16.0...v0.17.0
 [0.16.0]: https://github.com/coltwillcox/transfusion/compare/v0.15.0...v0.16.0
 [0.15.0]: https://github.com/coltwillcox/transfusion/compare/v0.14.0...v0.15.0
