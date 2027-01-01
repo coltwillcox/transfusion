@@ -9,6 +9,7 @@ All notable changes to Transfusion will be documented in this file.
 ## [Unreleased]
 
 ### 🐛 Fixed
+- ⏹️ **Seeding on past a limit** - a torrent resumed by hand past its seeding limit was paused again at the next start, or when only its speed limits were changed in `L`; now only a changed seeding limit counts again
 - ☑️ **The same .torrent added again** - opened again in the Add dialog after Esc, it kept the files unticked last time instead of starting with all ticked
 - 📰 **Stepping an RSS interval set in config.toml** - in F11, an interval between the choices (such as 500 minutes) stepped to the wrong one
 - ↔️ **Stepping a seeding limit set in config.toml** - in F11, a ratio or time between the choices (such as 1.25) jumped to the wrong end instead of the next one up or down

@@ -2275,3 +2275,33 @@ test "a tracker edited to another one's address: both, told it started, are told
         }
     }
 }
+
+test "a torrent resumed past its seeding limit stays so when the same limits are set again (as at each start), not when they change" {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc, std.tasks.PoolTasks } {
+        provide { std.sys.MemFs } {
+            std.sys.Fs.write("/t.torrent", torrent_bytes(content()))?
+            let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
+            defer std.sync.Channel.release(move jobs)
+            let e = engine()
+            e.apply(.SetSeedLimits { ratio: 1000, minutes: 60, remove: false }, jobs)
+            e.apply(.Add { source: "/t.torrent", save_path: "/dl", paused: true }, jobs)
+            let id = e.items[0].id
+            e.apply(.SetTorrentSeedLimits { ids: [id], ratio: 2000, minutes: 0 }, jobs)
+            e.items[0].seed_waived = true
+            // The same again: F11's at start, the L dialog's with only a speed changed.
+            e.apply(.SetSeedLimits { ratio: 1000, minutes: 60, remove: false }, jobs)
+            e.apply(.SetTorrentSeedLimits { ids: [id], ratio: 2000, minutes: 0 }, jobs)
+            assert e.items[0].seed_waived
+            // Pause or remove is no limit: still waived.
+            e.apply(.SetSeedLimits { ratio: 1000, minutes: 60, remove: true }, jobs)
+            assert e.items[0].seed_waived
+            // A limit changed: it counts again.
+            e.apply(.SetTorrentSeedLimits { ids: [id], ratio: 3000, minutes: 0 }, jobs)
+            assert !e.items[0].seed_waived
+            e.items[0].seed_waived = true
+            e.apply(.SetSeedLimits { ratio: 1000, minutes: 120, remove: true }, jobs)
+            assert !e.items[0].seed_waived
+            jobs.close()
+        }
+    }
+}

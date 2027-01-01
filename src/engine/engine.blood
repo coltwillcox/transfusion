@@ -1607,17 +1607,21 @@ pub fn Engine.apply(mut e: Engine, cmd: transfusion.model.Command, jobs: std.syn
             for id in ids { if e.find(id) is .Some(k) { e.relocate(k, path, jobs) } }
         },
         .SetSeedLimits { ratio, minutes, remove } => {
+            // Resumed past the limits, torrents seed on until a limit
+            // changes; the same ones again (as at each start) are no change.
+            if ratio != e.seed_ratio || minutes != e.seed_minutes {
+                for k in 0..e.items.len() { e.items[k].seed_waived = false }
+            }
             e.seed_ratio = ratio
             e.seed_minutes = minutes
             e.seed_remove = remove
-            for k in 0..e.items.len() { e.items[k].seed_waived = false }
             e.unsaved = true
         },
         .SetTorrentSeedLimits { ids, ratio, minutes } => for id in ids {
             if e.find(id) is .Some(k) {
+                if e.items[k].own_ratio != ratio || e.items[k].own_minutes != minutes { e.items[k].seed_waived = false }
                 e.items[k].own_ratio = ratio
                 e.items[k].own_minutes = minutes
-                e.items[k].seed_waived = false
                 e.unsaved = true
             }
         },
