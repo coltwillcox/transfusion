@@ -2325,3 +2325,21 @@ test "a torrent added again, as a .torrent or a magnet, says it is in the list a
         }
     }
 }
+
+test "messages name a renamed torrent by the name the list shows" {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc, std.tasks.PoolTasks } {
+        provide { std.sys.MemFs } {
+            std.sys.Fs.write("/t.torrent", torrent_bytes(content()))?
+            let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
+            defer std.sync.Channel.release(move jobs)
+            let e = engine()
+            e.apply(.Add { source: "/t.torrent", save_path: "/dl", paused: true }, jobs)
+            let id = e.items[0].id
+            e.apply(.RenameTorrent { id, name: "My film" }, jobs)
+            // Still being checked: its files stay.
+            e.apply(.SetLocation { ids: [id], path: "/elsewhere" }, jobs)
+            assert e.notice.starts_with("My film is being checked")
+            jobs.close()
+        }
+    }
+}

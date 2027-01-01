@@ -1835,7 +1835,7 @@ pub fn real_file(t: transfusion.meta.Torrent, n: u64) -> Option<u64> {
 priv fn Engine.rename_file(mut e: Engine, k: u64, f: u64, name: str) needs { std.sys.Fs } {
     let it = e.items[k]
     if it.check is .Some(_) || it.moving_to != "" {
-        e.say("${it.t.name} is busy (being checked or moved): try again after")
+        e.say("${shown_name(it)} is busy (being checked or moved): try again after")
         return
     }
     let safe = transfusion.meta.safe_name(std.text.trim(name), transfusion.meta.Rules.host()) catch { transfusion.meta.Error { msg } => { e.say("Not renamed: $msg"); return } }
@@ -1923,7 +1923,7 @@ priv fn Engine.add_trackers(mut e: Engine, k: u64, urls: [str]) {
         e.items[k].trackers_edited = true
         e.unsaved = true
     }
-    if full { e.say("${e.items[k].t.name} has $MAX_TRACKERS trackers, as many as it can") }
+    if full { e.say("${shown_name(e.items[k])} has $MAX_TRACKERS trackers, as many as it can") }
 }
 
 /// Torrent `k`'s tracker `url` changed to `to`, or with `to` empty,
@@ -1957,12 +1957,12 @@ priv fn Engine.relocate(mut e: Engine, k: u64, path: str, jobs: std.sync.Channel
     let to = e.expand(path)
     if to == e.items[k].dir { return }
     if e.items[k].moving_to != "" {
-        e.say("${e.items[k].t.name} is being moved already")
+        e.say("${shown_name(e.items[k])} is being moved already")
         return
     }
     e.unsaved = true
     if e.items[k].check is .Some(_) {
-        e.say("${e.items[k].t.name} is being checked: its files stay in ${e.items[k].dir}")
+        e.say("${shown_name(e.items[k])} is being checked: its files stay in ${e.items[k].dir}")
         return
     }
     // Nothing on disk yet (a magnet still asking for its info): only the
@@ -2078,7 +2078,7 @@ priv fn Engine.take_answers(mut e: Engine, answers: std.sync.Channel<Answer>, jo
                     e.items[k].session.dir = to
                     e.unsaved = true
                 } else {
-                    e.say("Could not move ${e.items[k].t.name}: ${a.error}")
+                    e.say("Could not move ${shown_name(e.items[k])}: ${a.error}")
                 }
                 if !std.mem.take(mut e.items[k].moving_by_hand) { e.run_hook(k, jobs) }
             }
@@ -2104,7 +2104,7 @@ priv fn Engine.take_answers(mut e: Engine, answers: std.sync.Channel<Answer>, jo
         }
         if a.url == RUN {
             if a.error != "" {
-                let name = if e.find(a.torrent) is .Some(k) { e.items[k].t.name.clone() } else { "" }
+                let name = if e.find(a.torrent) is .Some(k) { shown_name(e.items[k]) } else { "" }
                 e.say("The command for $name did not start: ${a.error}")
             }
             continue
@@ -2468,7 +2468,7 @@ pub fn Engine.tick(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync
                 e.halt(k, jobs)
                 e.items[k].paused = true
                 e.unsaved = true
-                e.tell("${e.items[k].t.name}: its files are known; choose them in the Content tab, then resume it")
+                e.tell("${shown_name(e.items[k])}: its files are known; choose them in the Content tab, then resume it")
             }
             continue
         }
@@ -2508,7 +2508,7 @@ pub fn Engine.tick(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync
         let over: Vec<u64> = []
         for k in 0..e.items.len() { if !e.items[k].paused && e.seed_limit_hit(k) { over.push(e.items[k].id) } }
         if over.len() > 0 {
-            let name = match e.find(over[0]) { .Some(k) => e.items[k].t.name.clone(), .None => "" }
+            let name = match e.find(over[0]) { .Some(k) => shown_name(e.items[k]), .None => "" }
             let more = if over.len() > 1 { " and ${over.len() - 1} more" } else { "" }
             e.tell("Seeded to its limit: $name$more ${if e.seed_remove { "removed" } else { "paused" }}")
             e.apply(if e.seed_remove { .Remove { ids: over, with_files: false } } else { .Pause(over) }, jobs)
