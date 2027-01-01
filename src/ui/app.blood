@@ -1903,9 +1903,19 @@ pub fn App.push_seed_limits(mut app: App) {
 /// around; one not among them steps from the first.
 pub fn step_in(choices: [u64], now: u64, step: i64) -> u64 {
     let n = choices.len()
-    let at: u64 = 0
-    for i in 0..n { if choices[i] == now { at = i } }
-    choices[if step < 0 { (at + n - 1) % n } else { (at + 1) % n }]
+    for i in 0..n {
+        if choices[i] == now { return choices[if step < 0 { (i + n - 1) % n } else { (i + 1) % n }] }
+    }
+    // Between them (set in config.toml): the next one up or down, in
+    // order, round past the ends.
+    if step < 0 {
+        let k = n
+        while k > 0 { k = k - 1; if choices[k] < now { return choices[k] } }
+        choices[n - 1]
+    } else {
+        for c in choices { if c > now { return c } }
+        choices[0]
+    }
 }
 
 /// "30 min", "2 h", "3 d": a time in minutes, in its largest whole unit.
