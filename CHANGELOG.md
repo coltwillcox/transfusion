@@ -9,6 +9,7 @@ All notable changes to Transfusion will be documented in this file.
 ## [Unreleased]
 
 ### 🐛 Fixed
+- ☑️ **The same .torrent added again** - opened again in the Add dialog after Esc, it kept the files unticked last time instead of starting with all ticked
 - 📰 **Stepping an RSS interval set in config.toml** - in F11, an interval between the choices (such as 500 minutes) stepped to the wrong one
 - ↔️ **Stepping a seeding limit set in config.toml** - in F11, a ratio or time between the choices (such as 1.25) jumped to the wrong end instead of the next one up or down
 - 🔢 **`seed_ratio` written as a number** - `seed_ratio = 2` or `1.5` in config.toml, without quotes, was an error, and settings were not saved until it was fixed

@@ -3383,3 +3383,16 @@ test "F11's RSS interval from one set in config.toml between the choices steps t
     r.app.change_option(FEED_ROW, -1)
     assert r.app.feed_every == 30
 }
+
+test "the same .torrent opened again in the Add dialog starts with all its files ticked" {
+    let r = transfusion.Runner.new()
+    r.app.open_add("/home/demo/big-film.torrent")
+    let _ = r.handle(.Tick)
+    for _ in 0..4 { r.app.add_key("Tab") }
+    r.app.add_key(" ")
+    assert r.app.add_skip == [true, false, false]
+    r.app.add_key("Esc")
+    r.app.open_add("/home/demo/big-film.torrent")
+    let _ = r.handle(.Tick)
+    assert r.app.add_skip == [false, false, false] && r.app.add_file_cursor == 0
+}

@@ -755,6 +755,9 @@ pub fn App.open_add(mut app: App, source: str) {
     app.add_field = 0
     app.add_many = []
     app.add_wait_meta = false
+    // Read afresh, all ticked, even for the file it had last time.
+    app.add_files_for = ""
+    app.add_files = .None
     app.add_files_due()
 }
 
