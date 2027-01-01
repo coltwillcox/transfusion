@@ -88,6 +88,9 @@ msgstr ALT. KORLÁTOK
 msgid  Alternative download
 msgstr Alternatív letöltés
 
+msgid  Alternative limits
+msgstr Alternatív korlátok
+
 msgid  Alternative limits off
 msgstr Alternatív korlátok ki
 
@@ -121,8 +124,17 @@ msgstr BitTorrent v2
 msgid  Connection
 msgstr Kapcsolat
 
+msgid  Default save folder
+msgstr Alapértelmezett mentési mappa
+
+msgid  Details panel
+msgstr Részletek panel
+
 msgid  Downloads
 msgstr Letöltések
+
+msgid  Downloads in the home folder
+msgstr Downloads a saját mappában
 
 msgid  Encryption
 msgstr Titkosítás
@@ -821,6 +833,9 @@ msgstr Ebben a hírcsatornában még nincs semmi
 msgid  Nothing selected
 msgstr Nincs kijelölés
 
+msgid  Nothing set
+msgstr Nincs beállítva
+
 msgid  Nothing shown
 msgstr Nincs mit mutatni
 
@@ -838,6 +853,9 @@ msgstr Jégen: {torrents}
 
 msgid  On/off
 msgstr Be/ki
+
+msgid  On: ↓ {down}  ↑ {up}
+msgstr Be: ↓ {down}  ↑ {up}
 
 msgid  Only for files
 msgstr Csak fájlokkal
@@ -1136,6 +1154,9 @@ msgstr Ide mentve
 
 msgid  Scan it with a phone on the same network:
 msgstr Olvasd be egy telefonnal ugyanazon a hálózaton:
+
+msgid  Schedule
+msgstr Ütemezés
 
 msgid  Section
 msgstr Szakasz
@@ -1492,12 +1513,18 @@ msgstr[other] {count} .torrent fájl
 msgid  {count} marked
 msgstr {count} kijelölve
 
+msgid  {count} of 3 set
+msgstr {count}/3 beállítva
+
 msgid  {count} torrent
 msgstr[one]   {count} torrent
 msgstr[other] {count} torrent
 
 msgid  {done} of {size}
 msgstr {done} / {size}
+
+msgid  {from} to {to}, {days}
+msgstr {from} és {to} között, {days}
 
 msgid  {name} (down)
 msgstr {name} (inaktív)
@@ -1522,6 +1549,9 @@ msgstr {seeds} adó, {peers} kapcsolódva
 
 msgid  {shown} of {all}
 msgstr {shown} / {all}
+
+msgid  {shown} of {count} shown
+msgstr {shown}/{count} látható
 
 msgid  {size} received
 msgstr {size} fogadva

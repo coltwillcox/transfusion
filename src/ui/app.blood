@@ -108,6 +108,10 @@ pub struct App {
     pub dht: bool = true,
     pub local_peers: bool = true,
     pub max_peers: u64 = 40,
+    /// Where torrents are saved when no folder is given, "" for ~/Downloads.
+    pub save_to: str = "",
+    /// A dialog opened from F11 goes back there when it closes.
+    pub from_options: bool = false,
     /// Ask before quitting (q, F10): quitting stops every transfer.
     pub confirm_quit: bool = true,
     /// The Triage POST screen at the start (F11), and while it shows, for
@@ -1347,6 +1351,10 @@ pub fn App.pick(mut app: App, path: str) {
             .EditCategory => app.edit_path = path.clone(),
             .Tags => { app.cat_path = path.clone(); app.cat_touched = true }
             .RssRules => app.set_rule_text(4, path),
+            .Options => {
+                app.save_to = path.clone()
+                app.outbox.push(.SetSaveTo(path.clone()))
+            },
             _ => app.auto_inputs[app.auto_field] = path.clone(),
         }
         app.dialog = if to == .None { .Automation } else { to }
@@ -1588,7 +1596,13 @@ pub fn limit_text(rate: u64) -> str { if rate == 0 { "none" } else { "${bytes(ra
 
 pub fn App.limit_text(app: App, rate: u64) -> str { if rate == 0 { app.t("none") } else { "${bytes(rate)}/s" } }
 
+/// Close the dialog: back to F11 if it was opened from there.
+pub fn App.close_dialog(mut app: App) {
+    app.dialog = if std.mem.take(mut app.from_options) { .Options } else { .None }
+}
+
 pub fn App.open_limits(mut app: App) {
+    app.from_options = false
     let t = app.snap.totals
     app.limit_inputs = [kib_text(t.down_limit), kib_text(t.up_limit), kib_text(t.alt_down_limit), kib_text(t.alt_up_limit)]
     app.limits_alt = t.alt_speed
@@ -1603,6 +1617,7 @@ pub fn App.open_limits(mut app: App) {
 /// Limits of their own for the marked torrents, or the one under the
 /// cursor; the boxes start with the first one's.
 pub fn App.open_own_limits(mut app: App) {
+    app.from_options = false
     let ids = app.targets()
     if ids.len() == 0 { app.say("Nothing selected", true); return }
     let (down, up): (u64, u64) = match app.row_index(ids[0]) { .Some(i) => (app.snap.rows[i].down_limit, app.snap.rows[i].up_limit), .None => (0, 0) }
@@ -1725,7 +1740,7 @@ pub const LIMIT_FIELDS: u64 = 9
 pub fn App.limits_key(mut app: App, k: str) {
     let f = app.limits_field
     match k {
-        "Esc" => app.dialog = .None,
+        "Esc" => app.close_dialog(),
         "Tab" | "Down" => app.limits_field = (f + 1) % LIMIT_FIELDS,
         "BackTab" | "Up" => app.limits_field = (f + LIMIT_FIELDS - 1) % LIMIT_FIELDS,
         "Left" | "Right" => if f == 8 {
@@ -1751,7 +1766,7 @@ pub fn App.limits_key(mut app: App, k: str) {
             if app.limits_alt != app.snap.totals.alt_speed { app.outbox.push(.SetAltSpeed(app.limits_alt)) }
             let args: Vec<(str, str)> = [("down", app.limit_text(down)), ("up", app.limit_text(up))]
             app.say(app.tf(if app.limits_alt { "Limits: ↓ {down}  ↑ {up}  (alternative on)" } else { "Limits: ↓ {down}  ↑ {up}" }, args), false)
-            app.dialog = .None
+            app.close_dialog()
         }
         "Backspace" => if f < 4 { app.limit_inputs[f] = drop_last(app.limit_inputs[f]) } else if f == 6 { app.sched_from = drop_last(app.sched_from) } else if f == 7 { app.sched_to = drop_last(app.sched_to) },
         "C-U" => if f < 4 { app.limit_inputs[f] = "" } else if f == 6 { app.sched_from = "" } else if f == 7 { app.sched_to = "" },
@@ -1768,6 +1783,7 @@ pub fn App.limits_key(mut app: App, k: str) {
 }
 
 pub fn App.open_automation(mut app: App) {
+    app.from_options = false
     app.auto_inputs = [app.automation.move_to.clone(), app.automation.watch.clone(), app.automation.run.clone()]
     app.auto_field = 0
     app.dialog = .Automation
@@ -1779,7 +1795,7 @@ pub const AUTO_FIELDS: u64 = 3
 pub fn App.automation_key(mut app: App, k: str) {
     let f = app.auto_field
     match k {
-        "Esc" => app.dialog = .None,
+        "Esc" => app.close_dialog(),
         "Tab" | "Down" => app.auto_field = (f + 1) % AUTO_FIELDS,
         "BackTab" | "Up" => app.auto_field = (f + AUTO_FIELDS - 1) % AUTO_FIELDS,
         // The two folders can be browsed for; the command cannot.
@@ -1791,7 +1807,7 @@ pub fn App.automation_key(mut app: App, k: str) {
                 app.outbox.push(.SetAutomation(a))
             }
             app.say("Automation saved", false)
-            app.dialog = .None
+            app.close_dialog()
         }
         "Backspace" => app.auto_inputs[f] = drop_last(app.auto_inputs[f]),
         "C-U" => app.auto_inputs[f] = "",
@@ -2022,7 +2038,7 @@ pub fn App.palette_mouse(mut app: App, button: u64, x: u64, y: u64) -> batatui.A
 
 // ---------------------------------------------------------------- options
 
-pub const OPTION_ROWS: u64 = 25
+pub const OPTION_ROWS: u64 = 32
 /// The startup screen's, the language's and the IP filter's option rows
 /// (Enter on the IP filter's opens its dialog).
 pub const POST_ROW: u64 = 7
@@ -2051,21 +2067,32 @@ pub const PORTMAP_ROW: u64 = 21
 pub const DHT_ROW: u64 = 22
 pub const LSD_ROW: u64 = 23
 pub const PEERS_ROW: u64 = 24
+/// Where torrents are saved; the details panel; the columns, the speed
+/// limits, the alternative limits, their schedule and Automation (those
+/// open their dialogs).
+pub const SAVE_ROW: u64 = 25
+pub const DETAILS_ROW: u64 = 26
+pub const COLUMNS_ROW: u64 = 27
+pub const LIMITS_ROW: u64 = 28
+pub const ALT_ROW: u64 = 29
+pub const SCHEDULE_ROW: u64 = 30
+pub const AUTOMATION_ROW: u64 = 31
 /// The encryption choices, in `transfusion.config.ENCRYPTIONS`' order.
 pub const ENCRYPTION_MODES: [str; 3] = ["Prefer encrypted", "Require encrypted", "Plain first"]
 /// The connections per torrent to choose from.
 pub const PEER_COUNTS: [u64; 10] = [10, 20, 30, 40, 50, 60, 80, 100, 150, 200]
 
 /// F11's sections, and the rows in each, in order (rows by number).
-pub const OPTION_SECTIONS: [str; 6] = ["Appearance", "Behavior", "Downloads", "Queue", "Connection", "Privacy"]
+pub const OPTION_SECTIONS: [str; 7] = ["Appearance", "Behavior", "Downloads", "Queue", "Speed", "Connection", "Privacy"]
 
 pub fn section_rows(s: u64) -> Vec<u64> {
     match s {
-        0 => [0, 1, 2, 3, TOOLBAR_ROW, STATUS_ROW, 4],
+        0 => [0, 1, 2, 3, TOOLBAR_ROW, STATUS_ROW, 4, DETAILS_ROW, COLUMNS_ROW],
         1 => [LANGUAGE_ROW, POST_ROW, 8, 9],
-        2 => [PREALLOCATE_ROW],
+        2 => [SAVE_ROW, PREALLOCATE_ROW, AUTOMATION_ROW],
         3 => [QUEUE_ROW, 13, 14, ACTIVE_ROW],
-        4 => [PORT_ROW, PORTMAP_ROW, IFACE_ROW, UTP_ROW, PEERS_ROW],
+        4 => [LIMITS_ROW, ALT_ROW, SCHEDULE_ROW],
+        5 => [PORT_ROW, PORTMAP_ROW, IFACE_ROW, UTP_ROW, PEERS_ROW],
         _ => [ENCRYPT_ROW, FILTER_ROW, DHT_ROW, LSD_ROW],
     }
 }
@@ -2144,7 +2171,31 @@ pub fn App.option_value(app: App, k: u64) -> str {
         21 => app.t(if app.port_forwarding { "On" } else { "Off" }),
         22 => app.t(if app.dht { "On" } else { "Off" }),
         23 => app.t(if app.local_peers { "On" } else { "Off" }),
-        _ => "${app.max_peers}",
+        24 => "${app.max_peers}",
+        25 => if app.save_to == "" { app.t("Downloads in the home folder") } else { app.save_to.clone() },
+        26 => app.t(if app.show_details { "Shown" } else { "Hidden" }),
+        27 => {
+            let shown: u64 = 0
+            for h in app.col_hidden { if !h { shown = shown + 1 } }
+            app.tf("{shown} of {count} shown", [("shown", "$shown"), ("count", "${app.col_hidden.len()}")])
+        },
+        28 => {
+            let t = app.snap.totals
+            "↓ ${app.limit_text(t.down_limit)}  ↑ ${app.limit_text(t.up_limit)}"
+        },
+        29 => {
+            let t = app.snap.totals
+            if t.alt_speed { app.tf("On: ↓ {down}  ↑ {up}", [("down", app.limit_text(t.alt_down_limit)), ("up", app.limit_text(t.alt_up_limit))]) } else { app.t("Off") }
+        },
+        30 => {
+            let s = app.schedule
+            if !s.on { app.t("Off") } else { app.tf("{from} to {to}, {days}", [("from", transfusion.model.clock_text(s.from)), ("to", transfusion.model.clock_text(s.to)), ("days", app.t(transfusion.model.SCHEDULE_DAYS[s.days]))]) }
+        },
+        _ => {
+            let a = app.automation
+            let n: u64 = (if a.move_to != "" { 1 } else { 0 }) + (if a.watch != "" { 1 } else { 0 }) + (if a.run != "" { 1 } else { 0 })
+            if n == 0 { app.t("Nothing set") } else { app.tf("{count} of 3 set", [("count", "$n")]) }
+        },
     }
 }
 
@@ -2293,6 +2344,18 @@ pub fn App.change_option(mut app: App, k: u64, step: i64) {
             app.local_peers = !app.local_peers
             app.outbox.push(.SetLocalPeers(app.local_peers))
         },
+        25 => {
+            app.pick_folder(if app.save_to == "" { "~/Downloads" } else { app.save_to.clone() }, .Options)
+        },
+        26 => {
+            app.show_details = !app.show_details
+            if !app.show_details && app.focus == .Details { app.focus = .List }
+        },
+        27 => { app.open_columns(); app.from_options = true },
+        28 => { app.open_limits(); app.from_options = true },
+        29 => app.toggle_alt(),
+        30 => { app.open_limits(); app.limits_field = 5; app.from_options = true },
+        31 => { app.open_automation(); app.from_options = true },
         _ => {
             // The next count up (or down), around; one typed in config.toml
             // steps to its neighbor.
@@ -2343,7 +2406,17 @@ pub fn App.option_changed(app: App, k: u64) -> bool {
         21 => s.port_forwarding != d.port_forwarding,
         22 => s.dht != d.dht,
         23 => s.local_peers != d.local_peers,
-        _ => s.max_peers != d.max_peers,
+        24 => s.max_peers != d.max_peers,
+        25 => s.save_to != d.save_to,
+        26 => s.details != d.details,
+        27 => s.columns != d.columns || s.hidden_columns != d.hidden_columns,
+        28 => {
+            let t = app.snap.totals
+            t.down_limit != 0 || t.up_limit != 0 || t.alt_down_limit != 0 || t.alt_up_limit != 0
+        },
+        29 => app.snap.totals.alt_speed,
+        30 => s.schedule != d.schedule || s.schedule_from != d.schedule_from || s.schedule_to != d.schedule_to || s.schedule_days != d.schedule_days,
+        _ => s.move_done_to != d.move_done_to || s.run_when_done != d.run_when_done || s.watch_folder != d.watch_folder,
     }
 }
 
@@ -2407,9 +2480,32 @@ pub fn App.reset_option(mut app: App, k: u64) {
             app.local_peers = d.local_peers
             app.outbox.push(.SetLocalPeers(app.local_peers))
         },
-        _ => {
+        24 => {
             app.max_peers = d.max_peers
             app.outbox.push(.SetMaxPeers(app.max_peers))
+        },
+        25 => {
+            app.save_to = d.save_to.clone()
+            app.outbox.push(.SetSaveTo(""))
+        },
+        26 => {
+            app.show_details = d.details
+        },
+        27 => {
+            let order: Vec<u64> = []
+            for c in 0..COLUMNS.len() { order.push(c) }
+            app.col_order = order
+            app.col_hidden = Vec.filled(COLUMNS.len(), false)
+        },
+        28 => app.outbox.push(.SetLimits { down: 0, up: 0, alt_down: 0, alt_up: 0 }),
+        29 => app.outbox.push(.SetAltSpeed(false)),
+        30 => {
+            app.schedule = transfusion.model.Schedule {}
+            app.outbox.push(.SetSchedule(app.schedule))
+        },
+        _ => {
+            app.automation = transfusion.model.Automation {}
+            app.outbox.push(.SetAutomation(app.automation.clone()))
         },
     }
     if k >= QUEUE_ROW && k <= ACTIVE_ROW { app.outbox.push(.SetQueueing(app.queueing)) }
@@ -2505,6 +2601,7 @@ pub fn App.options_mouse(mut app: App, button: u64, x: u64, y: u64) -> batatui.A
 pub fn App.list_columns(app: App, width: u64) -> Vec<u64> { fit_columns(app.col_order, app.col_hidden, width) }
 
 pub fn App.open_columns(mut app: App) {
+    app.from_options = false
     app.col_cursor = 1
     app.dialog = .Columns
 }
@@ -2532,7 +2629,7 @@ pub fn App.move_column(mut app: App, up: bool) {
 pub fn App.columns_key(mut app: App, k: str) {
     let n = app.col_order.len()
     match k {
-        "Esc" | "q" | "v" | "V" => app.dialog = .None,
+        "Esc" | "q" | "v" | "V" => app.close_dialog(),
         "Down" | "j" | "Tab" => app.col_cursor = (app.col_cursor + 1) % n,
         "Up" | "k" | "BackTab" => app.col_cursor = (app.col_cursor + n - 1) % n,
         "S-Up" | "K" => app.move_column(true),
@@ -2569,7 +2666,7 @@ pub fn App.columns_mouse(mut app: App, button: u64, x: u64, y: u64) -> batatui.A
         }
         return .Redraw
     }
-    app.dialog = .None
+    app.close_dialog()
     .Redraw
 }
 

@@ -10,6 +10,7 @@ All notable changes to Transfusion will be documented in this file.
 
 ### ✨ Added
 - 🔐 **More options in F11** - encryption (prefer encrypted, require it, or plain first), port forwarding, the DHT and local peers on or off, and peers per torrent (10 to 200), each also under `[peers]` in config.toml
+- 📁 **Save folder, details, columns, speed and automation in F11** - the folder torrents are saved in when none is given (browsed for, or `save_to` under `[downloads]`), the details panel, and rows opening the columns, the speed limits, the schedule and Automation, which come back to F11 when closed; a new Speed section holds the limits, the alternative limits and their schedule
 
 ### 🛠️ Changed
 - 🗂️ **Options in sections** - F11 lists its rows under Appearance, Behavior, Downloads, Queue, Connection and Privacy, named down the left; Tab or PgDn/PgUp moves between them, and it now fits a 24-line terminal

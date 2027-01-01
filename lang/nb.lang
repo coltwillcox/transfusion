@@ -88,6 +88,9 @@ msgstr ALT. GRENSER
 msgid  Alternative download
 msgstr Alternativ nedlasting
 
+msgid  Alternative limits
+msgstr Alternative grenser
+
 msgid  Alternative limits off
 msgstr Alternative grenser av
 
@@ -121,8 +124,17 @@ msgstr BitTorrent v2
 msgid  Connection
 msgstr Tilkobling
 
+msgid  Default save folder
+msgstr Standard lagringsmappe
+
+msgid  Details panel
+msgstr Detaljpanel
+
 msgid  Downloads
 msgstr Nedlastinger
+
+msgid  Downloads in the home folder
+msgstr Downloads i hjemmemappen
 
 msgid  Encryption
 msgstr Kryptering
@@ -821,6 +833,9 @@ msgstr Ingenting i denne kanalen ennå
 msgid  Nothing selected
 msgstr Ingenting valgt
 
+msgid  Nothing set
+msgstr Ingenting angitt
+
 msgid  Nothing shown
 msgstr Ingenting vises
 
@@ -838,6 +853,9 @@ msgstr På is: {torrents}
 
 msgid  On/off
 msgstr På/av
+
+msgid  On: ↓ {down}  ↑ {up}
+msgstr På: ↓ {down}  ↑ {up}
 
 msgid  Only for files
 msgstr Bare med filer
@@ -1136,6 +1154,9 @@ msgstr Lagres i
 
 msgid  Scan it with a phone on the same network:
 msgstr Skann med en telefon på samme nettverk:
+
+msgid  Schedule
+msgstr Tidsplan
 
 msgid  Section
 msgstr Del
@@ -1492,12 +1513,18 @@ msgstr[other] {count} .torrent-filer
 msgid  {count} marked
 msgstr {count} merket
 
+msgid  {count} of 3 set
+msgstr {count} av 3 angitt
+
 msgid  {count} torrent
 msgstr[one]   {count} torrent
 msgstr[other] {count} torrenter
 
 msgid  {done} of {size}
 msgstr {done} av {size}
+
+msgid  {from} to {to}, {days}
+msgstr {from} til {to}, {days}
 
 msgid  {name} (down)
 msgstr {name} (nede)
@@ -1522,6 +1549,9 @@ msgstr {seeds} givere, {peers} tilkoblet
 
 msgid  {shown} of {all}
 msgstr {shown} av {all}
+
+msgid  {shown} of {count} shown
+msgstr {shown} av {count} vist
 
 msgid  {size} received
 msgstr {size} mottatt

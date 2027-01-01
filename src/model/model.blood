@@ -394,6 +394,8 @@ pub enum Command {
     SetLocalPeers(bool),
     /// Connections per torrent.
     SetMaxPeers(u64),
+    /// Where torrents are saved when no folder is given ("" for ~/Downloads).
+    SetSaveTo(str),
     /// When the alternative limits switch on and off by themselves.
     SetSchedule(Schedule),
     /// What happens without being asked: see `Automation`.

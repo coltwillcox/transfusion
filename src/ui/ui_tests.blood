@@ -574,7 +574,7 @@ test "F11 options change in place: the theme repaints at once" {
 test "options keep the terminal background, hide hints and skip the remove question" {
     let r = transfusion.Runner.new()
     // Background; down Appearance to the key hints; into Behavior, to removing.
-    press(mut r, ["\x1b[23~", "j", " ", "j", "j", "j", "j", "j", "\r", "j", "j", "j", "l"])
+    press(mut r, ["\x1b[23~", "j", " ", "j", "j", "j", "j", "j", "\r", "j", "j", "j", "j", "j", "l"])
     assert !r.app.paint_bg
     assert !r.app.show_hints
     assert !r.app.confirm_remove
@@ -2908,17 +2908,17 @@ test "F11 in sections: names on the left, the cursor's section on the right, Tab
     press(mut r, ["\x1b[Z", "\x1b[5~"])
     assert r.app.options_cursor == LANGUAGE_ROW
     // Down off a section's last row: the next section's first.
-    r.app.options_cursor = PREALLOCATE_ROW
+    r.app.options_cursor = AUTOMATION_ROW
     press(mut r, ["j"])
     assert r.app.options_cursor == QUEUE_ROW
     // A click on a section's name.
     let _ = screen(mut r, 150, 42)
     let sa = r.app.sections_area
-    let _ = r.handle(.Mouse { button: 0, x: sa.x + 2, y: sa.y + 4, released: false })
+    let _ = r.handle(.Mouse { button: 0, x: sa.x + 2, y: sa.y + 5, released: false })
     assert r.app.options_cursor == PORT_ROW && r.app.dialog == .Options
     // A section with a row changed is marked.
     r.app.change_option(UTP_ROW, 1)
-    assert r.app.section_changed(4) && !r.app.section_changed(0)
+    assert r.app.section_changed(5) && !r.app.section_changed(0)
     assert screen(mut r, 150, 42).contains("●Connection")
     // Short terminals fit it now.
     r.app.options_cursor = 0
@@ -2935,7 +2935,7 @@ priv fn option_pos(k: u64) -> u64 {
 test "F11's encryption, port forwarding, DHT, local peers and peers per torrent rows" {
     let r = transfusion.Runner.new()
     for k in [ENCRYPT_ROW, PORTMAP_ROW, DHT_ROW, LSD_ROW, PEERS_ROW] { assert !r.app.option_changed(k) }
-    assert section_of(ENCRYPT_ROW) == 5 && section_of(DHT_ROW) == 5 && section_of(PORTMAP_ROW) == 4 && section_of(PEERS_ROW) == 4
+    assert section_of(ENCRYPT_ROW) == 6 && section_of(DHT_ROW) == 6 && section_of(PORTMAP_ROW) == 5 && section_of(PEERS_ROW) == 5
     assert r.app.option_value(ENCRYPT_ROW) == "Prefer encrypted" && r.app.option_value(PEERS_ROW) == "40"
     r.app.outbox.clear()
     r.app.change_option(ENCRYPT_ROW, 1)
@@ -2975,4 +2975,65 @@ test "F11's encryption, port forwarding, DHT, local peers and peers per torrent 
     assert t.contains("Encryption") && t.contains("Plain first") && t.contains("Local peers") && t.contains("●Privacy")
     for k in [ENCRYPT_ROW, PORTMAP_ROW, DHT_ROW, LSD_ROW, PEERS_ROW] { r.app.reset_option(k) }
     for k in [ENCRYPT_ROW, PORTMAP_ROW, DHT_ROW, LSD_ROW, PEERS_ROW] { assert !r.app.option_changed(k) }
+}
+
+test "F11's save folder, details panel, columns, speed and automation rows; their dialogs come back to F11" {
+    let r = transfusion.Runner.new()
+    for k in [SAVE_ROW, DETAILS_ROW, COLUMNS_ROW, LIMITS_ROW, ALT_ROW, SCHEDULE_ROW, AUTOMATION_ROW] { assert !r.app.option_changed(k) }
+    assert section_of(LIMITS_ROW) == 4 && section_of(SAVE_ROW) == 2 && section_of(COLUMNS_ROW) == 0
+    assert r.app.option_value(SAVE_ROW) == "Downloads in the home folder" && r.app.option_value(SCHEDULE_ROW) == "Off" && r.app.option_value(AUTOMATION_ROW) == "Nothing set"
+    press(mut r, ["\x1b[23~"])
+    // The save folder: browsed for, back in F11, the engine told.
+    r.app.options_cursor = SAVE_ROW
+    press(mut r, ["\r"])
+    assert r.app.dialog == .Browse && r.app.pick_dir && r.app.pick_to == .Options
+    r.app.pick("/home/ada/Movies")
+    assert r.app.dialog == .Options && r.app.save_to == "/home/ada/Movies" && r.app.option_value(SAVE_ROW) == "/home/ada/Movies" && r.app.option_changed(SAVE_ROW)
+    assert transfusion.config.encode(r.app.settings()).contains("save_to = \"/home/ada/Movies\"\n")
+    // Esc in the browser comes back too.
+    press(mut r, ["\r", "\x1b"])
+    assert r.app.dialog == .Options
+    // The details panel.
+    r.app.change_option(DETAILS_ROW, 1)
+    assert !r.app.show_details && r.app.option_value(DETAILS_ROW) == "Hidden" && r.app.option_changed(DETAILS_ROW)
+    // Columns, limits and automation open over F11 and go back to it.
+    for (row, kind) in [(COLUMNS_ROW, DialogKind.Columns), (LIMITS_ROW, DialogKind.Limits), (AUTOMATION_ROW, DialogKind.Automation)] {
+        r.app.options_cursor = row
+        press(mut r, ["\r"])
+        assert r.app.dialog == kind
+        press(mut r, ["\x1b"])
+        assert r.app.dialog == .Options
+    }
+    // The schedule row opens F9 at the schedule's switch.
+    r.app.options_cursor = SCHEDULE_ROW
+    press(mut r, ["\r"])
+    assert r.app.dialog == .Limits && r.app.limits_field == 5
+    press(mut r, ["\x1b"])
+    // F9 from its key closes to nothing, as before.
+    press(mut r, ["\x1b", "\x1b[20~"])
+    assert r.app.dialog == .Limits
+    press(mut r, ["\x1b"])
+    assert r.app.dialog == .None
+    // A column hidden shows in the row; reset shows them all.
+    r.app.col_hidden[2] = true
+    assert r.app.option_changed(COLUMNS_ROW) && r.app.option_value(COLUMNS_ROW).contains("of")
+    r.app.reset_option(COLUMNS_ROW)
+    assert !r.app.option_changed(COLUMNS_ROW)
+    // A schedule and automation set show in theirs.
+    r.app.schedule = transfusion.model.Schedule { on: true, from: 60, to: 420, days: 1 }
+    assert r.app.option_value(SCHEDULE_ROW) == "01:00 to 07:00, Weekdays" && r.app.option_changed(SCHEDULE_ROW)
+    r.app.automation = transfusion.model.Automation { move_to: "/done", watch: "", run: "" }
+    assert r.app.option_value(AUTOMATION_ROW) == "1 of 3 set" && r.app.option_changed(AUTOMATION_ROW)
+    r.app.outbox.clear()
+    for k in [SAVE_ROW, SCHEDULE_ROW, AUTOMATION_ROW] { r.app.reset_option(k) }
+    assert !r.app.option_changed(SAVE_ROW) && !r.app.option_changed(SCHEDULE_ROW) && !r.app.option_changed(AUTOMATION_ROW)
+    assert r.app.outbox[0] is .SetSaveTo(_) && r.app.outbox[1] is .SetSchedule(_) && r.app.outbox[2] is .SetAutomation(_)
+    // The alternative limits: switched from here, in the Speed section.
+    r.app.options_cursor = ALT_ROW
+    press(mut r, ["\x1b[23~"])
+    r.app.options_cursor = ALT_ROW
+    let t = screen(mut r, 150, 42)
+    assert t.contains("Speed limits") && t.contains("Alternative limits") && t.contains("Schedule")
+    press(mut r, ["\r"])
+    assert r.app.snap.totals.alt_speed && r.app.option_changed(ALT_ROW)
 }

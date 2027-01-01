@@ -88,6 +88,9 @@ msgstr ALT. OMEJITVE
 msgid  Alternative download
 msgstr Nadomestni prenos dol
 
+msgid  Alternative limits
+msgstr Nadomestne omejitve
+
 msgid  Alternative limits off
 msgstr Nadomestne omejitve izklopljene
 
@@ -121,8 +124,17 @@ msgstr BitTorrent v2
 msgid  Connection
 msgstr Povezava
 
+msgid  Default save folder
+msgstr Privzeta mapa za shranjevanje
+
+msgid  Details panel
+msgstr Plošča s podrobnostmi
+
 msgid  Downloads
 msgstr Prenosi
+
+msgid  Downloads in the home folder
+msgstr Downloads v domači mapi
 
 msgid  Encryption
 msgstr Šifriranje
@@ -823,6 +835,9 @@ msgstr V tem viru še ni ničesar
 msgid  Nothing selected
 msgstr Nič ni izbrano
 
+msgid  Nothing set
+msgstr Nič nastavljeno
+
 msgid  Nothing shown
 msgstr Nič ni prikazano
 
@@ -840,6 +855,9 @@ msgstr Na ledu: {torrents}
 
 msgid  On/off
 msgstr Vklop/izklop
+
+msgid  On: ↓ {down}  ↑ {up}
+msgstr Vklopljeno: ↓ {down}  ↑ {up}
 
 msgid  Only for files
 msgstr Samo z datotekami
@@ -1140,6 +1158,9 @@ msgstr Shranjeno v
 
 msgid  Scan it with a phone on the same network:
 msgstr Skeniraj s telefonom v istem omrežju:
+
+msgid  Schedule
+msgstr Urnik
 
 msgid  Section
 msgstr Razdelek
@@ -1498,6 +1519,9 @@ msgstr[other] {count} datotek .torrent
 msgid  {count} marked
 msgstr Označeno: {count}
 
+msgid  {count} of 3 set
+msgstr Nastavljeno {count} od 3
+
 msgid  {count} torrent
 msgstr[one]   {count} torrent
 msgstr[two]   {count} torrenta
@@ -1506,6 +1530,9 @@ msgstr[other] {count} torrentov
 
 msgid  {done} of {size}
 msgstr {done} od {size}
+
+msgid  {from} to {to}, {days}
+msgstr {from} do {to}, {days}
 
 msgid  {name} (down)
 msgstr {name} (nedejaven)
@@ -1530,6 +1557,9 @@ msgstr darovalcev: {seeds}, povezanih: {peers}
 
 msgid  {shown} of {all}
 msgstr {shown} od {all}
+
+msgid  {shown} of {count} shown
+msgstr Prikazano {shown} od {count}
 
 msgid  {size} received
 msgstr prejeto {size}

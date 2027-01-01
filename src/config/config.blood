@@ -70,6 +70,8 @@ pub struct Settings {
     pub watch_folder: str = "",
     /// Give a torrent's files their full size before their pieces come.
     pub preallocate: bool = false,
+    /// Where torrents are saved when no folder is given; "" for ~/Downloads.
+    pub save_to: str = "",
     /// Peers over uTP as well as TCP.
     pub utp: bool = true,
     /// The port to listen on, TCP and UDP; 0 for 6881 or the next free of ten.
@@ -206,6 +208,11 @@ pub fn decode(text: str) -> Loaded {
     if doc.get("downloads") is .Some(q) {
         if q is .Table { .. } {
             if read_bool_in(q, "downloads", "preallocate", mut out.problems) is .Some(v) { out.settings.preallocate = v }
+            match q.get("save_to") {
+                .Some(.Str { v }) => out.settings.save_to = std.text.trim(v),
+                .Some(_) => out.problems.push("downloads.save_to must be text"),
+                .None => {},
+            }
         } else {
             out.problems.push("downloads must be a table")
         }
@@ -467,7 +474,9 @@ pub fn encode(s: Settings) -> str {
     out.push("[downloads]\n")
     out.push("# Give a torrent's files their full size once it is checked, before\n")
     out.push("# their pieces come: the space is taken at once, and on Linux reserved.\n")
-    out.push("preallocate = ${s.preallocate}\n\n")
+    out.push("preallocate = ${s.preallocate}\n")
+    out.push("# Where torrents are saved when no folder is given; \"\" for ~/Downloads.\n")
+    out.push("save_to = ${quote(s.save_to)}\n\n")
     out.push("[peers]\n")
     out.push("# Dial peers over uTP first (TCP if that gets no answer), and take those\n")
     out.push("# that come over it; off, TCP only.\n")

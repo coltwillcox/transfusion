@@ -693,9 +693,11 @@ pub struct Engine {
 }
 
 pub fn Engine.new(home: str, peer_id: [u8; 20]) -> Engine {
-    let downloads = if home == "" { "Downloads" } else { transfusion.meta.join_kept(home, "Downloads") }
-    Engine { peer_id, home: home.clone(), default_dir: downloads, dht: transfusion.dht.Dht.new([0u8; 20], []) }
+    Engine { peer_id, home: home.clone(), default_dir: downloads_in(home), dht: transfusion.dht.Dht.new([0u8; 20], []) }
 }
+
+/// The Downloads folder in home folder `home`.
+pub fn downloads_in(home: str) -> str { if home == "" { "Downloads" } else { transfusion.meta.join_kept(home, "Downloads") } }
 
 /// Whether the DHT is running.
 pub fn Engine.dht_on(e: Engine) -> bool { e.dht.raw >= 0 }
@@ -1444,6 +1446,7 @@ pub fn Engine.apply(mut e: Engine, cmd: transfusion.model.Command, jobs: std.syn
             else { e.lsd_reopen = true }
         },
         .SetMaxPeers(n) => e.max_peers = std.num.max(n, 1),
+        .SetSaveTo(p) => e.default_dir = if std.text.trim(p) == "" { downloads_in(e.home) } else { e.expand(p) },
         .SetFeeds(urls) => e.set_feeds(urls),
         .RefreshFeeds => for k in 0..e.feeds.len() { e.feeds[k].next_ns = 0 },
         .BlockPeer(address) => e.block_peer(address),

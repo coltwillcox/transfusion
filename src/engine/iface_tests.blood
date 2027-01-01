@@ -267,3 +267,19 @@ test "encryption, port forwarding, the DHT, local peers and peers per torrent, s
         }
     }
 }
+
+test "where torrents are saved when no folder is given: set, expanded, and back to Downloads" {
+    let e = Engine.new("/home/ada", [1u8; 20])
+    let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
+    defer std.sync.Channel.release(move jobs)
+    provide { std.sys.Host, std.sys.FsSys } {
+        provide { std.sys.MemFs } {
+            assert e.default_dir == "/home/ada/Downloads" && e.expand("") == "/home/ada/Downloads"
+            e.apply(.SetSaveTo("~/Movies"), jobs)
+            assert e.default_dir == "/home/ada/Movies" && e.expand("") == "/home/ada/Movies"
+            e.apply(.SetSaveTo(""), jobs)
+            assert e.default_dir == "/home/ada/Downloads"
+        }
+    }
+    jobs.close()
+}

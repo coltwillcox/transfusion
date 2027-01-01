@@ -162,6 +162,12 @@ test "encryption, port forwarding, the DHT, local peers and peers per torrent ro
     assert decode("[peers]\ndht = 1\n").problems == ["peers.dht must be true or false"]
 }
 
+test "the save folder round-trips, Downloads by default" {
+    assert decode(encode(Settings {})).settings.save_to == ""
+    assert decode(encode(Settings { save_to: "~/Movies" })).settings.save_to == "~/Movies"
+    assert decode("[downloads]\nsave_to = 1\n").problems == ["downloads.save_to must be text"]
+}
+
 test "the port round-trips, automatic by default, and a wrong one is reported" {
     assert decode(encode(Settings {})).settings.port == 0
     assert decode(encode(Settings { port: 51413 })).settings.port == 51413

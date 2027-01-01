@@ -88,6 +88,9 @@ msgstr ALT. LIMITY
 msgid  Alternative download
 msgstr Alternatívne sťahovanie
 
+msgid  Alternative limits
+msgstr Alternatívne limity
+
 msgid  Alternative limits off
 msgstr Alternatívne limity vypnuté
 
@@ -121,8 +124,17 @@ msgstr BitTorrent v2
 msgid  Connection
 msgstr Pripojenie
 
+msgid  Default save folder
+msgstr Predvolený priečinok na ukladanie
+
+msgid  Details panel
+msgstr Panel podrobností
+
 msgid  Downloads
 msgstr Sťahovanie
+
+msgid  Downloads in the home folder
+msgstr Downloads v domovskom priečinku
 
 msgid  Encryption
 msgstr Šifrovanie
@@ -822,6 +834,9 @@ msgstr V tomto kanáli zatiaľ nič nie je
 msgid  Nothing selected
 msgstr Nič nevybraté
 
+msgid  Nothing set
+msgstr Nič nenastavené
+
 msgid  Nothing shown
 msgstr Nič sa nezobrazuje
 
@@ -839,6 +854,9 @@ msgstr Pri ľade: {torrents}
 
 msgid  On/off
 msgstr Zap./vyp.
+
+msgid  On: ↓ {down}  ↑ {up}
+msgstr Zapnuté: ↓ {down}  ↑ {up}
 
 msgid  Only for files
 msgstr Len so súbormi
@@ -1138,6 +1156,9 @@ msgstr Ukladá sa do
 
 msgid  Scan it with a phone on the same network:
 msgstr Naskenuj telefónom v tej istej sieti:
+
+msgid  Schedule
+msgstr Plán
 
 msgid  Section
 msgstr Sekcia
@@ -1495,6 +1516,9 @@ msgstr[other] {count} súborov .torrent
 msgid  {count} marked
 msgstr Označené: {count}
 
+msgid  {count} of 3 set
+msgstr Nastavené {count} z 3
+
 msgid  {count} torrent
 msgstr[one]   {count} torrent
 msgstr[few]   {count} torrenty
@@ -1502,6 +1526,9 @@ msgstr[other] {count} torrentov
 
 msgid  {done} of {size}
 msgstr {done} z {size}
+
+msgid  {from} to {to}, {days}
+msgstr {from} až {to}, {days}
 
 msgid  {name} (down)
 msgstr {name} (neaktívne)
@@ -1526,6 +1553,9 @@ msgstr darcov: {seeds}, pripojených: {peers}
 
 msgid  {shown} of {all}
 msgstr {shown} z {all}
+
+msgid  {shown} of {count} shown
+msgstr Zobrazené {shown} z {count}
 
 msgid  {size} received
 msgstr prijaté {size}

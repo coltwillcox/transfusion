@@ -88,6 +88,9 @@ msgstr ALT. LIMIETEN
 msgid  Alternative download
 msgstr Alternatieve download
 
+msgid  Alternative limits
+msgstr Alternatieve limieten
+
 msgid  Alternative limits off
 msgstr Alternatieve limieten uit
 
@@ -121,8 +124,17 @@ msgstr BitTorrent v2
 msgid  Connection
 msgstr Verbinding
 
+msgid  Default save folder
+msgstr Standaard opslagmap
+
+msgid  Details panel
+msgstr Detailpaneel
+
 msgid  Downloads
 msgstr Downloads
+
+msgid  Downloads in the home folder
+msgstr Downloads in de thuismap
 
 msgid  Encryption
 msgstr Versleuteling
@@ -821,6 +833,9 @@ msgstr Nog niets in deze feed
 msgid  Nothing selected
 msgstr Niets geselecteerd
 
+msgid  Nothing set
+msgstr Niets ingesteld
+
 msgid  Nothing shown
 msgstr Niets getoond
 
@@ -838,6 +853,9 @@ msgstr Op ijs: {torrents}
 
 msgid  On/off
 msgstr Aan/uit
+
+msgid  On: ↓ {down}  ↑ {up}
+msgstr Aan: ↓ {down}  ↑ {up}
 
 msgid  Only for files
 msgstr Alleen met bestanden
@@ -1136,6 +1154,9 @@ msgstr Opgeslagen in
 
 msgid  Scan it with a phone on the same network:
 msgstr Scan met een telefoon op hetzelfde netwerk:
+
+msgid  Schedule
+msgstr Schema
 
 msgid  Section
 msgstr Sectie
@@ -1492,12 +1513,18 @@ msgstr[other] {count} .torrent-bestanden
 msgid  {count} marked
 msgstr {count} gemarkeerd
 
+msgid  {count} of 3 set
+msgstr {count} van 3 ingesteld
+
 msgid  {count} torrent
 msgstr[one]   {count} torrent
 msgstr[other] {count} torrents
 
 msgid  {done} of {size}
 msgstr {done} van {size}
+
+msgid  {from} to {to}, {days}
+msgstr {from} tot {to}, {days}
 
 msgid  {name} (down)
 msgstr {name} (uit)
@@ -1522,6 +1549,9 @@ msgstr {seeds} donors, {peers} verbonden
 
 msgid  {shown} of {all}
 msgstr {shown} van {all}
+
+msgid  {shown} of {count} shown
+msgstr {shown} van {count} getoond
 
 msgid  {size} received
 msgstr {size} ontvangen

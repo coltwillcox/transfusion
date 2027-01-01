@@ -1238,7 +1238,7 @@ pub fn App.border_kind(app: App) -> batatui.BorderType { if app.rounded { .Round
 
 pub fn App.back(app: App) -> batatui.Color { if app.paint_bg { app.p.bg } else { .Reset } }
 
-pub const OPTION_LABELS: [str; 25] = ["Theme", "Background", "Progress", "Corners", "Key hints", "Toolbar", "Status bar", "Startup screen", "Before removing", "Before quitting", "IP filter", "Language", "Queueing", "Active downloads", "Active uploads", "Active torrents", "Preallocate files", "uTP", "Listening port", "Network interface", "Encryption", "Port forwarding", "DHT", "Local peers", "Peers per torrent"]
+pub const OPTION_LABELS: [str; 32] = ["Theme", "Background", "Progress", "Corners", "Key hints", "Toolbar", "Status bar", "Startup screen", "Before removing", "Before quitting", "IP filter", "Language", "Queueing", "Active downloads", "Active uploads", "Active torrents", "Preallocate files", "uTP", "Listening port", "Network interface", "Encryption", "Port forwarding", "DHT", "Local peers", "Peers per torrent", "Default save folder", "Details panel", "Columns", "Speed limits", "Alternative limits", "Schedule", "Automation"]
 
 pub fn App.draw_options(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
     // The labels' column, as wide as the language's longest needs; the

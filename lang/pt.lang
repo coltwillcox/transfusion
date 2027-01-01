@@ -88,6 +88,9 @@ msgstr LIMITES ALT.
 msgid  Alternative download
 msgstr Download alternativo
 
+msgid  Alternative limits
+msgstr Limites alternativos
+
 msgid  Alternative limits off
 msgstr Limites alternativos desligados
 
@@ -121,8 +124,17 @@ msgstr BitTorrent v2
 msgid  Connection
 msgstr Conexão
 
+msgid  Default save folder
+msgstr Pasta padrão para salvar
+
+msgid  Details panel
+msgstr Painel de detalhes
+
 msgid  Downloads
 msgstr Downloads
+
+msgid  Downloads in the home folder
+msgstr Downloads na pasta pessoal
 
 msgid  Encryption
 msgstr Criptografia
@@ -821,6 +833,9 @@ msgstr Nada neste feed ainda
 msgid  Nothing selected
 msgstr Nada selecionado
 
+msgid  Nothing set
+msgstr Nada definido
+
 msgid  Nothing shown
 msgstr Nada mostrado
 
@@ -838,6 +853,9 @@ msgstr No gelo: {torrents}
 
 msgid  On/off
 msgstr Sim/não
+
+msgid  On: ↓ {down}  ↑ {up}
+msgstr Ligados: ↓ {down}  ↑ {up}
 
 msgid  Only for files
 msgstr Só com arquivos
@@ -1136,6 +1154,9 @@ msgstr Salvo em
 
 msgid  Scan it with a phone on the same network:
 msgstr Leia com um telefone na mesma rede:
+
+msgid  Schedule
+msgstr Agenda
 
 msgid  Section
 msgstr Seção
@@ -1492,12 +1513,18 @@ msgstr[other] {count} arquivos .torrent
 msgid  {count} marked
 msgstr {count} marcados
 
+msgid  {count} of 3 set
+msgstr {count} de 3 definidos
+
 msgid  {count} torrent
 msgstr[one]   {count} torrent
 msgstr[other] {count} torrents
 
 msgid  {done} of {size}
 msgstr {done} de {size}
+
+msgid  {from} to {to}, {days}
+msgstr {from} às {to}, {days}
 
 msgid  {name} (down)
 msgstr {name} (desativada)
@@ -1522,6 +1549,9 @@ msgstr {seeds} doadores, {peers} conectados
 
 msgid  {shown} of {all}
 msgstr {shown} de {all}
+
+msgid  {shown} of {count} shown
+msgstr {shown} de {count} visíveis
 
 msgid  {size} received
 msgstr {size} recebidos

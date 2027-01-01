@@ -88,6 +88,9 @@ msgstr АЛТ. ОГРАНИЧУВАЊА
 msgid  Alternative download
 msgstr Алтернативно преземање
 
+msgid  Alternative limits
+msgstr Алтернативни ограничувања
+
 msgid  Alternative limits off
 msgstr Алтернативните ограничувања исклучени
 
@@ -121,8 +124,17 @@ msgstr BitTorrent v2
 msgid  Connection
 msgstr Врска
 
+msgid  Default save folder
+msgstr Стандардна папка за зачувување
+
+msgid  Details panel
+msgstr Панел со детали
+
 msgid  Downloads
 msgstr Преземања
+
+msgid  Downloads in the home folder
+msgstr Downloads во домашната папка
 
 msgid  Encryption
 msgstr Шифрирање
@@ -821,6 +833,9 @@ msgstr Сè уште нема ништо во овој фид
 msgid  Nothing selected
 msgstr Ништо не е избрано
 
+msgid  Nothing set
+msgstr Ништо не е поставено
+
 msgid  Nothing shown
 msgstr Ништо не е прикажано
 
@@ -838,6 +853,9 @@ msgstr На мраз: {torrents}
 
 msgid  On/off
 msgstr Вкл./искл.
+
+msgid  On: ↓ {down}  ↑ {up}
+msgstr Вклучени: ↓ {down}  ↑ {up}
 
 msgid  Only for files
 msgstr Само со датотеки
@@ -1136,6 +1154,9 @@ msgstr Се зачувува во
 
 msgid  Scan it with a phone on the same network:
 msgstr Скенирај со телефон на истата мрежа:
+
+msgid  Schedule
+msgstr Распоред
 
 msgid  Section
 msgstr Дел
@@ -1492,12 +1513,18 @@ msgstr[other] {count} .torrent датотеки
 msgid  {count} marked
 msgstr Означени: {count}
 
+msgid  {count} of 3 set
+msgstr Поставени {count} од 3
+
 msgid  {count} torrent
 msgstr[one]   {count} торент
 msgstr[other] {count} торенти
 
 msgid  {done} of {size}
 msgstr {done} од {size}
+
+msgid  {from} to {to}, {days}
+msgstr {from} до {to}, {days}
 
 msgid  {name} (down)
 msgstr {name} (неактивен)
@@ -1522,6 +1549,9 @@ msgstr {seeds} донори, {peers} поврзани
 
 msgid  {shown} of {all}
 msgstr {shown} од {all}
+
+msgid  {shown} of {count} shown
+msgstr Прикажани {shown} од {count}
 
 msgid  {size} received
 msgstr примено {size}

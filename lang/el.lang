@@ -88,6 +88,9 @@ msgstr ΕΝΑΛΛ. ΟΡΙΑ
 msgid  Alternative download
 msgstr Εναλλακτική λήψη
 
+msgid  Alternative limits
+msgstr Εναλλακτικά όρια
+
 msgid  Alternative limits off
 msgstr Εναλλακτικά όρια ανενεργά
 
@@ -121,8 +124,17 @@ msgstr BitTorrent v2
 msgid  Connection
 msgstr Σύνδεση
 
+msgid  Default save folder
+msgstr Προεπιλεγμένος φάκελος αποθήκευσης
+
+msgid  Details panel
+msgstr Πλαίσιο λεπτομερειών
+
 msgid  Downloads
 msgstr Λήψεις
+
+msgid  Downloads in the home folder
+msgstr Downloads στον προσωπικό φάκελο
 
 msgid  Encryption
 msgstr Κρυπτογράφηση
@@ -821,6 +833,9 @@ msgstr Τίποτα σε αυτή τη ροή ακόμα
 msgid  Nothing selected
 msgstr Τίποτα επιλεγμένο
 
+msgid  Nothing set
+msgstr Τίποτα ορισμένο
+
 msgid  Nothing shown
 msgstr Τίποτα δεν εμφανίζεται
 
@@ -838,6 +853,9 @@ msgstr Στον πάγο: {torrents}
 
 msgid  On/off
 msgstr Ναι/όχι
+
+msgid  On: ↓ {down}  ↑ {up}
+msgstr Ενεργά: ↓ {down}  ↑ {up}
 
 msgid  Only for files
 msgstr Μόνο με αρχεία
@@ -1136,6 +1154,9 @@ msgstr Αποθηκεύεται στο
 
 msgid  Scan it with a phone on the same network:
 msgstr Σαρώστε με τηλέφωνο στο ίδιο δίκτυο:
+
+msgid  Schedule
+msgstr Πρόγραμμα
 
 msgid  Section
 msgstr Ενότητα
@@ -1492,12 +1513,18 @@ msgstr[other] {count} αρχεία .torrent
 msgid  {count} marked
 msgstr {count} σημειωμένα
 
+msgid  {count} of 3 set
+msgstr {count} από 3 ορισμένα
+
 msgid  {count} torrent
 msgstr[one]   {count} torrent
 msgstr[other] {count} torrent
 
 msgid  {done} of {size}
 msgstr {done} από {size}
+
+msgid  {from} to {to}, {days}
+msgstr {from} έως {to}, {days}
 
 msgid  {name} (down)
 msgstr {name} (ανενεργή)
@@ -1522,6 +1549,9 @@ msgstr {seeds} δότες, {peers} συνδεδεμένοι
 
 msgid  {shown} of {all}
 msgstr {shown} από {all}
+
+msgid  {shown} of {count} shown
+msgstr {shown} από {count} εμφανίζονται
 
 msgid  {size} received
 msgstr {size} ελήφθησαν

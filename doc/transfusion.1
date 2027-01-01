@@ -288,7 +288,7 @@ makes an empty one, with a name and a folder.
 .TP
 .B F11
 Options, in sections listed down the left: Appearance, Behavior, Downloads,
-Queue, Connection and Privacy.
+Queue, Speed, Connection and Privacy.
 Tab or PgDn goes to the next section and Shift+Tab or PgUp to the one
 before; a click on a section's name opens it; \(ua and \(da go on from the
 last row of one to the first of the next; a dot marks a section with a row
@@ -299,7 +299,11 @@ hints, the toolbar (with labels, icons only, or off), what the status bar
 shows (Enter on that row opens a checklist: port, DHT, download and upload
 speed, downloaded and uploaded; the ALT LIMITS badge always shows), the startup screen (a BIOS\-style POST, off by default; any key
 skips it, Del opens Options), asking before removing and before quitting, language, queueing,
-preallocating files, uTP, encryption (prefer encrypted, require it, or
+the folder torrents are saved in when none is given (Enter browses for
+it), the details panel, the columns, the speed limits, the alternative
+limits and their schedule, Automation (the columns, limits, schedule and
+Automation rows open those dialogs, which come back to Options when they
+close), preallocating files, uTP, encryption (prefer encrypted, require it, or
 plain first), port forwarding, the DHT, local peers, peers per torrent, the
 listening port (automatic, or typed in:
 digits and Enter, or \(<- and \(-> to step it), and the network interface
@@ -460,7 +464,11 @@ when it is turned on, and are hung up on when they dial in. Under
 (off by default, or F11's Preallocate files row) gives a torrent's files
 their full size once it is checked, before their pieces come, skipped
 files left out; on Linux the space is reserved, so a full disk shows at
-once as the torrent's error rather than partway through. Under
+once as the torrent's error rather than partway through.
+.B save_to
+(empty by default, for
+.IR ~/Downloads )
+is where torrents go when no folder is given. Under
 .BR [peers] ,
 .B utp
 (on by default, or F11's uTP row) dials peers over uTP first and takes
