@@ -158,7 +158,7 @@ test "broken torrents say what is wrong" {
     assert refusal(info_with([("files", list([dict([("length", int(1)), ("path", list([]))])]))]), r) == "file 1 has an empty path"
     assert refusal(info_with([("files", list([file(1, ["ok", ".."])]))]), r) == "file 1 (\"..\"): \"..\" would climb out of the download folder"
     assert refusal(info_with([("files", list([file(1, ["a", ""])]))]), r) == "file 1 (\"\"): an empty name"
-    assert refusal(transfusion.bencode.encode(dict([("info", dict([("meta version", int(2)), ("name", s("x")), ("piece length", int(16))]))])), r) == "a BitTorrent v2-only torrent: not supported yet"
+    assert refusal(transfusion.bencode.encode(dict([("info", dict([("meta version", int(2)), ("name", s("x")), ("piece length", int(16))]))])), r) == "a v2 piece length must be a power of two of 16 KiB or more, not 16"
 }
 
 test "names are made safe for the platform" {
@@ -233,4 +233,71 @@ test "a path is joined with the separator its folder is written with" {
     assert (std.path.parent_in(.Windows, "/home/ada/Videos/holiday") ?? "") == "/home/ada/Videos"
     assert (std.path.parent_in(.Windows, "~/Videos/holiday") ?? "") == "~/Videos"
     assert (std.path.parent_in(.Windows, "/data/torrents") ?? "") == "/data"
+}
+
+/// A v2-only torrent made by an independent generator from BEP 52 (Python,
+/// hashlib): files a.bin (40000 bytes), c.bin (5000), dir/b.bin (70000) and
+/// an empty e.txt, in pieces of 32 KiB, each byte (k * 7 + salt) % 251 with
+/// salts 1, 2, 3; its roots were taken from the blocks directly.
+priv fn v2_fixture() -> Vec<u8> { unhex("64383a616e6e6f756e636533313a687474703a2f2f747261636b65722e6578616d706c652f616e6e6f756e6365343a696e666f64393a66696c65207472656564353a612e62696e64303a64363a6c656e6774686934303030306531313a70696563657320726f6f7433323a139dad5f98464471ede210c1b5fb526a6928d7bb80dbda5facc156fd17efa5d16565353a632e62696e64303a64363a6c656e67746869353030306531313a70696563657320726f6f7433323adb2593b05582f33980c7c148ea11df8bb97340fcb6297edd4d0635c3a55493686565333a64697264353a622e62696e64303a64363a6c656e6774686937303030306531313a70696563657320726f6f7433323a5e3da1462e20b58e221b63941e0964d3e98610e8a852bb438e4acad5e17a6021656565353a652e74787464303a64363a6c656e67746869306565656531323a6d6574612076657273696f6e693265343a6e616d65363a76327465737431323a7069656365206c656e677468693332373638656531323a7069656365206c61796572736433323a139dad5f98464471ede210c1b5fb526a6928d7bb80dbda5facc156fd17efa5d136343adb6d2432c5f13b43fe8dabf5016a68aa25c556fa529d15a40be6f809cbfab012159c3d2dd06a21d6d8f062aff1a971431b713ff586f9fc5e48e206b921c3219e33323a5e3da1462e20b58e221b63941e0964d3e98610e8a852bb438e4acad5e17a602139363a6b7702ec93fd7bde4fccf7123b679a0703843fe9d838e7bc9ac4eee2c26e3923aa998194bca61ba064c9766803e08a07ae1db27d8dec9a3026c5fb683276a93990cad8ea6773fb0fb65e9b9c8156fdfd9260732a8cfd59b74445b628dd38de186565") }
+
+priv fn unhex(s: str) -> Vec<u8> {
+    let out: Vec<u8> = []
+    let k: u64 = 0
+    while k + 1 < s.len() {
+        out.push((nibble(s.byte(k)) * 16 + nibble(s.byte(k + 1))).to_u8())
+        k = k + 2
+    }
+    out
+}
+
+priv fn nibble(c: u8) -> u64 { if c >= '0' && c <= '9' { (c - '0').to_u64() } else { (c - 'a').to_u64() + 10 } }
+
+priv fn salted(n: u64, salt: u64) -> Vec<u8> {
+    let out: Vec<u8> = []
+    for k in 0..n { out.push(((k * 7 + salt) % 251).to_u8()) }
+    out
+}
+
+test "a BitTorrent v2-only torrent: its file tree, padding to pieces, and the SHA-256 info-hash" {
+    let t = parse(v2_fixture(), Rules.host()) catch { Error { msg } => { assert msg == ""; return } }
+    assert t.v2 && !t.hybrid && t.piece_length == 32768
+    assert hex(t.info_hash2) == "2568b01d52eb14633d1f88a748ef81a946c2ba272875c46ae3806cc72b740545" && t.info_hash.to_vec() == t.info_hash2[0..20].to_vec()
+    // Each file on a piece of its own; none after the last with data.
+    let paths: Vec<str> = []
+    for f in t.files { paths.push("${join(f.path)} ${f.size} ${f.offset}${if f.pad { " pad" } else { "" }}") }
+    assert paths == ["v2test/a.bin 40000 0", "v2test/.pad/1 25536 40000 pad", "v2test/c.bin 5000 65536", "v2test/.pad/2 27768 70536 pad", "v2test/dir/b.bin 70000 98304", "v2test/e.txt 0 168304"]
+    assert t.size == 168304 && t.piece_count() == 6 && !t.single
+    // Every piece checks out against its data (padding is zeros), and not
+    // against anything else.
+    let all: Vec<u8> = []
+    for b in salted(40000, 1) { all.push(b) }
+    for _ in 0..25536 { all.push(0u8) }
+    for b in salted(5000, 2) { all.push(b) }
+    for _ in 0..27768 { all.push(0u8) }
+    for b in salted(70000, 3) { all.push(b) }
+    for i in 0..t.piece_count() {
+        let start = i * t.piece_length
+        let piece = all[start..start + t.piece_size(i)].to_vec()
+        assert t.check_piece(i, piece)
+        piece[0] = piece[0] ^ 1u8
+        assert !t.check_piece(i, piece)
+    }
+    assert !t.check_piece(0, all[32768..65536].to_vec())
+}
+
+test "a v2 torrent whose piece layer does not match its root, or is missing, is refused" {
+    let good = v2_fixture()
+    // The last byte of the last layer, just before the closing "ee".
+    let bad = good.clone()
+    let at = bad.len() - 3
+    bad[at] = bad[at] ^ 1u8
+    assert refusal(bad, Rules.host()).contains("does not match its root")
+    // "piece layers" renamed in place: the same length, so all else holds.
+    let key = std.bytes.of_str("12:piece layers")
+    let cut = good.clone()
+    for k in 0..cut.len() - key.len() {
+        if cut[k..k + key.len()].to_vec() == key { cut[k + 8] = '_' }
+    }
+    assert refusal(cut, Rules.host()).contains("no piece layer")
 }

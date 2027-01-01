@@ -27,3 +27,13 @@ test "what is not a usable magnet says why" {
     assert magnet_error("magnet:?xt=urn:btih:1234").starts_with("the info-hash in this magnet")
     assert percent_decoded("a%20b+c%zz%4") == "a b c%zz%4"
 }
+
+test "a v2-only magnet says so; a hybrid one is read by its v1 hash" {
+    let v2 = "magnet:?xt=urn:btmh:12202568b01d52eb14633d1f88a748ef81a946c2ba272875c46ae3806cc72b740545&dn=v2test"
+    let why = ""
+    let _ = parse_magnet(v2) catch { Error { msg } => { why = msg; Magnet { info_hash: [0u8; 20] } } }
+    assert why == "a BitTorrent v2-only magnet: not supported yet (its .torrent file is)"
+    let hybrid = "magnet:?xt=urn:btih:${"ab".repeat(20)}&xt=urn:btmh:12202568b01d52eb14633d1f88a748ef81a946c2ba272875c46ae3806cc72b740545"
+    let m = parse_magnet(hybrid) catch { Error { .. } => { assert false; return } }
+    assert m.info_hash == [0xabu8; 20]
+}

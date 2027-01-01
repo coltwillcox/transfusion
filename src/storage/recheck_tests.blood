@@ -185,7 +185,8 @@ test "allocating gives wanted files their full size, and leaves the rest" {
         assert back[0..10].to_vec() == content(10, 0) && back[10] == 0u8 && back[99] == 0u8
         assert std.sys.Fs.stat(path_of(dir, t, 3))?.len == 80
         assert !std.sys.Fs.exists(path_of(dir, t, 1))?
-        assert !std.sys.Fs.exists(path_of(dir, t, 2))?
+        // The empty one is made as the download is prepared: no piece would.
+        assert std.sys.Fs.stat(path_of(dir, t, 2))?.len == 0
         assert !std.sys.Fs.exists(path_of(dir, t, 4))?
         // Again: nothing changes.
         allocate(dir, t, wanted)?

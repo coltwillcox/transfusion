@@ -79,6 +79,9 @@ pub struct Row {
     pub save_path: str = "",
     /// Lowercase hex.
     pub info_hash: str = "",
+    /// A v2 or hybrid torrent's whole SHA-256 info-hash, lowercase hex; ""
+    /// for v1.
+    pub info_hash2: str = "",
     /// Unix seconds.
     pub added: u64 = 0,
     pub error: str = "",

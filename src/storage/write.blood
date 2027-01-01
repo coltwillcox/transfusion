@@ -27,6 +27,8 @@ pub fn prepare(dir: str, t: transfusion.meta.Torrent) needs { std.sys.Fs } fails
     for f in 0..t.files.len() {
         if t.files[f].pad { continue }
         if std.path.parent_view_in(std.path.host_flavor(), path_of(dir, t, f)) is .Some(up) { make_dirs(up.clone())? }
+        // An empty file has no piece to write it: made here, once.
+        if t.files[f].size == 0 && !std.sys.Fs.exists(path_of(dir, t, f))? { std.sys.Fs.write(path_of(dir, t, f), [])? }
     }
 }
 

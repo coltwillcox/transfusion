@@ -2749,3 +2749,13 @@ test "the Peers tab marks uTP peers with P, as qBittorrent does" {
     }
     assert utp > 0 && tcp > 0
 }
+
+test "the General tab shows a v2 torrent's SHA-256 info-hash, and nothing for v1" {
+    let r = transfusion.Runner.new()
+    r.app.set_tab(0)
+    let _ = r.handle(.Tick)
+    assert !screen(mut r, 160, 42).contains("Info hash v2")
+    for i in 0..r.app.snap.rows.len() { r.app.snap.rows[i].info_hash2 = "2568b01d52eb14633d1f88a748ef81a946c2ba272875c46ae3806cc72b740545" }
+    let s = screen(mut r, 200, 42)
+    assert s.contains("Info hash v2") && s.contains("2568b01d52eb14633d1f88a7")
+}

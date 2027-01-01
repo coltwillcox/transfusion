@@ -60,7 +60,23 @@ pub struct Torrent {
     pub private: bool = false,
     /// Read anyway, but worth knowing; renamed files among them.
     pub warnings: Vec<str> = [],
+    /// BitTorrent v2 (BEP 52): v2 alone, or a hybrid that v1 peers read too
+    /// (read as v1). `info_hash2` is its whole SHA-256 info-hash; `info_hash`
+    /// is the first 20 bytes of it for a v2-only one, as the wire, trackers
+    /// and the DHT use.
+    pub v2: bool = false,
+    pub hybrid: bool = false,
+    pub info_hash2: Vec<u8> = [],
+    /// v2 alone: each piece's hash (32 bytes each, end to end), the bytes of
+    /// file in it (the rest is padding up to the next file), and the leaves
+    /// its Merkle tree is padded out to.
+    pub v2_hashes: Vec<u8> = [],
+    pub v2_real: Vec<u64> = [],
+    pub v2_leaves: Vec<u64> = [],
 }
+
+/// A v2 Merkle tree's leaf: 16 KiB of data.
+pub const V2_BLOCK: u64 = 16384
 
 /// Longest file name to keep, in bytes: what Linux, macOS and Windows allow.
 pub const MAX_NAME: u64 = 255
@@ -82,11 +98,11 @@ pub fn parse(move data: Vec<u8>, rules: Rules) -> Torrent fails { Error } {
     }
     if d.kind(info) != .Dict { fail Error { msg: "info is not a dictionary" } }
     let (s, e) = d.span(info)
-    let info_hash = std.crypto.sha1(d.data[s..e])
-
     let v2 = d.get(info, "meta version") is .Some(m) && d.int_of(m) is .Some(2)
-    if v2 && d.get(info, "pieces") is .None { fail Error { msg: "a BitTorrent v2-only torrent: not supported yet" } }
-    if v2 { warnings.push("a hybrid v1 and v2 torrent: read as v1") }
+    let only_v2 = v2 && d.get(info, "pieces") is .None
+    let info_hash2: Vec<u8> = if v2 { std.crypto.sha256(d.data[s..e]).to_vec() } else { [] }
+    let info_hash: [u8; 20] = if only_v2 { first20(info_hash2) } else { std.crypto.sha1(d.data[s..e]) }
+    if v2 && !only_v2 { warnings.push("a hybrid v1 and v2 torrent: read as v1") }
 
     let piece_length = match d.get(info, "piece length") {
         .Some(n) => match d.int_of(n) {
@@ -95,9 +111,13 @@ pub fn parse(move data: Vec<u8>, rules: Rules) -> Torrent fails { Error } {
         },
         .None => fail Error { msg: "no piece length" },
     }
-    let hashes = match d.get(info, "pieces") {
-        .Some(p) => if d.kind(p) == .Bytes { d.bytes(p) } else { fail Error { msg: "pieces is not a string" } },
-        .None => fail Error { msg: "no piece hashes" },
+    // v2: a power of two, 16 KiB or more, so pieces are whole leaves.
+    if only_v2 && (piece_length < V2_BLOCK || (piece_length & (piece_length - 1)) != 0) { fail Error { msg: "a v2 piece length must be a power of two of 16 KiB or more, not $piece_length" } }
+    let hashes: Vec<u8> = if only_v2 { [] } else {
+        match d.get(info, "pieces") {
+            .Some(p) => if d.kind(p) == .Bytes { d.bytes(p) } else { fail Error { msg: "pieces is not a string" } },
+            .None => fail Error { msg: "no piece hashes" },
+        }
     }
     if hashes.len() % 20 != 0 { fail Error { msg: "piece hashes are ${hashes.len()} bytes, not a multiple of 20" } }
 
@@ -113,8 +133,36 @@ pub fn parse(move data: Vec<u8>, rules: Rules) -> Torrent fails { Error } {
     if name != raw_name && raw_name != "" { warnings.push("the name \"$raw_name\" became \"$name\"") }
 
     let files: Vec<File> = []
-    let single = d.get(info, "files") is .None
-    if single {
+    let roots: Vec<Vec<u8>> = []
+    let single = if only_v2 { v2_single(d, info) } else { d.get(info, "files") is .None }
+    if only_v2 {
+        let found: Vec<(Vec<str>, u64, Vec<u8>)> = []
+        let tree = match d.get(info, "file tree") { .Some(t) => t, .None => fail Error { msg: "no file tree" } }
+        walk_tree(d, tree, [], mut found, 0)?
+        if found.len() == 0 { fail Error { msg: "the file tree is empty" } }
+        let offset: u64 = 0
+        let last_data: u64 = 0
+        for k in 0..found.len() { if found[k].1 > 0 { last_data = k } }
+        let pads: u64 = 0
+        for k in 0..found.len() {
+            let (given, size, root) = found[k].clone()
+            let path: Vec<str> = [name.clone()]
+            if !single { for g in given { path.push(safe_name(g, rules) catch { Error { msg } => fail Error { msg: "file \"${join(given)}\": $msg" } }) } }
+            let file = File { path, size, offset }
+            if !single && join(file.path) != "$raw_name/${join(given)}" { file.original = "$raw_name/${join(given)}" }
+            files.push(file)
+            roots.push(root)
+            offset = offset + size
+            // Each file starts on a piece: padding after all but the last.
+            if size > 0 && k < last_data && size % piece_length != 0 {
+                pads = pads + 1
+                let fill = piece_length - size % piece_length
+                files.push(File { path: [name.clone(), ".pad", "$pads"], size: fill, offset, pad: true })
+                roots.push([])
+                offset = offset + fill
+            }
+        }
+    } else if single {
         let size = match d.get(info, "length") {
             .Some(n) => length_of(d, n)?,
             .None => fail Error { msg: "neither length nor files: no data" },
@@ -169,11 +217,15 @@ pub fn parse(move data: Vec<u8>, rules: Rules) -> Torrent fails { Error } {
     for f in files { size = size + f.size }
     if size == 0 { fail Error { msg: "no data: every file is empty" } }
     let want = (size + piece_length - 1) / piece_length
-    if hashes.len() / 20 != want {
+    if !only_v2 && hashes.len() / 20 != want {
         fail Error { msg: "${hashes.len() / 20} piece hashes for $size bytes in pieces of $piece_length: want $want" }
     }
 
-    let t = Torrent { name, info_hash, piece_length, hashes, files, size, single, warnings }
+    let t = Torrent { name, info_hash, piece_length, hashes, files, size, single, warnings, v2, hybrid: v2 && !only_v2, info_hash2 }
+    if only_v2 {
+        v2_pieces(d, root, mut t, roots)?
+        if t.v2_real.len() != want { fail Error { msg: "${t.v2_real.len()} v2 pieces for $size bytes in pieces of $piece_length: want $want" } }
+    }
     t.private = d.get(info, "private") is .Some(p) && d.int_of(p) is .Some(1)
     t.trackers = trackers_of(d)
     t.web_seeds = strings_of(d, d.get(root, "url-list"))
@@ -181,6 +233,129 @@ pub fn parse(move data: Vec<u8>, rules: Rules) -> Torrent fails { Error } {
     t.created_by = text_of(d, d.get(root, "created by"))
     if d.get(root, "creation date") is .Some(c) { t.created = d.int_of(c) }
     t
+}
+
+// ---------------------------------------------------------------- v2
+
+priv fn first20(h: [u8]) -> [u8; 20] {
+    let out = [0u8; 20]
+    for k in 0..20 { out[k] = h[k] }
+    out
+}
+
+/// One file at the top of the tree: named by the torrent, no folder.
+priv fn v2_single(d: transfusion.bencode.Doc, info: u64) -> bool {
+    let tree = d.get(info, "file tree") ?? return false
+    let kids = d.children(tree)
+    kids.len() == 2 && d.get(kids[1], "") is .Some(_)
+}
+
+/// The files of a v2 file tree, in its order: path parts, size, pieces root.
+priv fn walk_tree(d: transfusion.bencode.Doc, node: u64, prefix: Vec<str>, mut out: Vec<(Vec<str>, u64, Vec<u8>)>, depth: u64) fails { Error } {
+    if d.kind(node) != .Dict { fail Error { msg: "the file tree has a part that is not a dictionary" } }
+    if depth > 64 { fail Error { msg: "the file tree is too deep" } }
+    let kids = d.children(node)
+    let j: u64 = 0
+    while j + 1 < kids.len() {
+        let key = d.text(kids[j])
+        let val = kids[j + 1]
+        j = j + 2
+        if d.kind(val) != .Dict { fail Error { msg: "file tree entry \"$key\" is not a dictionary" } }
+        if key == "" { fail Error { msg: "a file tree entry has an empty name" } }
+        let path = prefix.clone()
+        path.push(key.clone())
+        match d.get(val, "") {
+            .Some(leaf) => {
+                let size = match d.get(leaf, "length") { .Some(n) => length_of(d, n)?, .None => fail Error { msg: "file \"${join(path)}\" has no length" } }
+                let root: Vec<u8> = match d.get(leaf, "pieces root") { .Some(r) => d.bytes(r), .None => [] }
+                if size > 0 && root.len() != 32 { fail Error { msg: "file \"${join(path)}\" has no 32-byte pieces root" } }
+                out.push((path, size, root))
+            },
+            .None => walk_tree(d, val, path, mut out, depth + 1)?,
+        }
+    }
+}
+
+/// The smallest power of two at least `n` (1 for 0).
+pub fn pow2_at_least(n: u64) -> u64 {
+    let p: u64 = 1
+    while p < n { p = p * 2 }
+    p
+}
+
+/// The Merkle root over `nodes` (32 bytes each), padded with `pad` out to
+/// `width`, a power of two.
+pub fn merkle_up(nodes: Vec<Vec<u8>>, pad: [u8], width: u64) -> Vec<u8> {
+    let level = nodes.clone()
+    while level.len() < width { level.push(pad.to_vec()) }
+    while level.len() > 1 {
+        let next: Vec<Vec<u8>> = []
+        let k: u64 = 0
+        while k < level.len() {
+            let both = level[k].clone()
+            for b in level[k + 1] { both.push(b) }
+            next.push(std.crypto.sha256(both).to_vec())
+            k = k + 2
+        }
+        level = next
+    }
+    level[0].clone()
+}
+
+/// The Merkle root of `data`: a leaf per 16 KiB (the last as it is), padded
+/// with zero leaves out to `leaves`.
+pub fn merkle_data(data: [u8], leaves: u64) -> Vec<u8> {
+    let hashes: Vec<Vec<u8>> = []
+    let at: u64 = 0
+    while at < data.len() {
+        let end = std.num.min(at + V2_BLOCK, data.len())
+        hashes.push(std.crypto.sha256(data[at..end]).to_vec())
+        at = end
+    }
+    merkle_up(hashes, [0u8; 32], std.num.max(leaves, pow2_at_least(hashes.len())))
+}
+
+/// Each piece's hash from the piece layers (or the pieces root, for a file
+/// of one piece), each layer checked against its root.
+priv fn v2_pieces(d: transfusion.bencode.Doc, root: u64, mut t: Torrent, roots: Vec<Vec<u8>>) fails { Error } {
+    let per = t.piece_length / V2_BLOCK
+    // A whole piece of zero leaves: what pads a layer out.
+    let zero_piece = merkle_up([], [0u8; 32], per)
+    let layers = d.get(root, "piece layers")
+    for f in 0..t.files.len() {
+        if t.files[f].pad || t.files[f].size == 0 { continue }
+        let size = t.files[f].size
+        let count = (size + t.piece_length - 1) / t.piece_length
+        if count == 1 {
+            for b in roots[f] { t.v2_hashes.push(b) }
+            t.v2_real.push(size)
+            t.v2_leaves.push(pow2_at_least((size + V2_BLOCK - 1) / V2_BLOCK))
+            continue
+        }
+        let layer = match layer_for(d, layers, roots[f]) { .Some(l) => l, .None => fail Error { msg: "no piece layer for \"${join(t.files[f].path)}\"" } }
+        if layer.len() != count * 32 { fail Error { msg: "the piece layer for \"${join(t.files[f].path)}\" has ${layer.len() / 32} hashes, not $count" } }
+        let nodes: Vec<Vec<u8>> = []
+        for i in 0..count { nodes.push(layer[i * 32..i * 32 + 32].to_vec()) }
+        if merkle_up(nodes, zero_piece, pow2_at_least(count)) != roots[f] { fail Error { msg: "the piece layer for \"${join(t.files[f].path)}\" does not match its root" } }
+        for b in layer { t.v2_hashes.push(b) }
+        for i in 0..count {
+            t.v2_real.push(std.num.min(t.piece_length, size - i * t.piece_length))
+            t.v2_leaves.push(per)
+        }
+    }
+}
+
+/// The layer under `key` in the piece layers, if any.
+priv fn layer_for(d: transfusion.bencode.Doc, layers: Option<u64>, key: [u8]) -> Option<Vec<u8>> {
+    let l = layers ?? return .None
+    if d.kind(l) != .Dict { return .None }
+    let kids = d.children(l)
+    let j: u64 = 0
+    while j + 1 < kids.len() {
+        if d.bytes(kids[j]) == key.to_vec() && d.kind(kids[j + 1]) == .Bytes { return .Some(d.bytes(kids[j + 1])) }
+        j = j + 2
+    }
+    .None
 }
 
 /// `key.utf-8` if it is there and valid (old clients wrote both), else `key`.
@@ -368,7 +543,16 @@ priv fn last_dot(name: str) -> u64 {
 
 // ---------------------------------------------------------------- pieces
 
-pub fn Torrent.piece_count(t: Torrent) -> u64 { t.hashes.len() / 20 }
+pub fn Torrent.piece_count(t: Torrent) -> u64 { if t.v2_real.len() > 0 { t.v2_real.len() } else { t.hashes.len() / 20 } }
+
+/// Whether `data` is piece `i`: its SHA-1, or for v2 alone its Merkle root
+/// over the file's bytes in it (padding after them left out).
+pub fn Torrent.check_piece(t: Torrent, i: u64, data: [u8]) -> bool {
+    if t.v2_real.len() == 0 { return std.crypto.sha1(data) == t.piece_hash(i) }
+    if i >= t.v2_real.len() { return false }
+    let real = std.num.min(t.v2_real[i], data.len())
+    merkle_data(data[0..real], t.v2_leaves[i]) == t.v2_hashes[i * 32..i * 32 + 32].to_vec()
+}
 
 /// Piece `i`'s size: the piece length, the last one what is left.
 pub fn Torrent.piece_size(t: Torrent, i: u64) -> u64 {

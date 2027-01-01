@@ -98,8 +98,8 @@ pub fn Check.step(mut c: Check, t: transfusion.meta.Torrent, budget: u64) needs 
     if batch.len() == 0 { return }
     let idx: Vec<u64> = []
     for k in 0..batch.len() { idx.push(k) }
-    let sums = std.tasks.par_map(idx) { k => std.crypto.sha1(batch[k]) }
-    for k in 0..which.len() { c.have[which[k]] = sums[k] == t.piece_hash(which[k]) }
+    let good = std.tasks.par_map(idx) { k => t.check_piece(which[k], batch[k]) }
+    for k in 0..which.len() { c.have[which[k]] = good[k] }
 }
 
 /// Piece `p`'s bytes, if every part of it can be read.

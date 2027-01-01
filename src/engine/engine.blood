@@ -2408,6 +2408,7 @@ priv fn Engine.row(e: Engine, it: Item) -> transfusion.model.Row {
         seeds, peers, downloaded: it.received_earlier + it.session.received, tracker,
         uploaded: it.uploaded_earlier + it.session.uploaded,
         save_path: it.dir.clone(), info_hash: if it.t.size == 0 && it.magnet == "" { "" } else { transfusion.meta.hex(it.t.info_hash) },
+        info_hash2: transfusion.meta.hex(it.t.info_hash2),
         added: it.added, error: it.error.clone(), sequential: it.sequential, first_last: it.first_last, super_seed: it.super_seed,
         down_limit: it.down_limit, up_limit: it.up_limit, category: it.category.clone(), tags: it.tags.clone(),
     }

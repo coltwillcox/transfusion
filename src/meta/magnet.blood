@@ -74,6 +74,7 @@ pub fn parse_magnet(link: str) -> Magnet fails { Error } {
     let s = std.text.trim(link)
     if !std.text.ascii_lower_str(s).starts_with("magnet:?") { fail Error { msg: "not a magnet link" } }
     let found: Option<[u8; 20]> = .None
+    let v2 = false
     let m = Magnet { info_hash: [0u8; 20] }
     for pair in std.text.split(s[8..s.len()].clone(), "&") {
         let eq = std.text.find_sub_in(pair, 0, pair.len(), "=") ?? continue
@@ -86,6 +87,8 @@ pub fn parse_magnet(link: str) -> Magnet fails { Error } {
                 found = hash_of(v[9..v.len()].clone())
                 if found.is_none() { fail Error { msg: "the info-hash in this magnet is neither 40 hex digits nor 32 base32 letters" } }
             }
+            // BitTorrent v2's (a multihash): a hybrid has the v1 one too.
+            if lower.starts_with("urn:btmh:") { v2 = true }
         } else if key == "dn" {
             m.name = percent_decoded(value)
         } else if key == "tr" || key.starts_with("tr.") {
@@ -95,7 +98,7 @@ pub fn parse_magnet(link: str) -> Magnet fails { Error } {
     }
     match found {
         .Some(h) => m.info_hash = h,
-        .None => fail Error { msg: "this magnet has no BitTorrent info-hash (xt=urn:btih:...)" },
+        .None => fail Error { msg: if v2 { "a BitTorrent v2-only magnet: not supported yet (its .torrent file is)" } else { "this magnet has no BitTorrent info-hash (xt=urn:btih:...)" } },
     }
     m
 }

@@ -699,7 +699,7 @@ pub fn Session.take_whole(mut s: Session, i: u64, data: [u8]) -> str needs { std
 
 /// A piece is whole: check it, write it, and cancel copies still asked.
 priv fn Session.finish_piece(mut s: Session, piece: u64, data: Vec<u8>) needs { std.sys.Fs } {
-    if std.crypto.sha1(data) != s.t.piece_hash(piece) {
+    if !s.t.check_piece(piece, data) {
         s.bad = s.bad + 1
         return
     }

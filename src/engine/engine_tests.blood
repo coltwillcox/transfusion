@@ -1622,3 +1622,72 @@ test "a uTP dial nobody answers is tried again over TCP" {
         assert s.peers.len() == 0 || !s.peers[0].via_utp
     }
 }
+
+/// The v2-only torrent of the meta tests (an independent generator's):
+/// a.bin, c.bin, dir/b.bin and an empty e.txt under v2test.
+priv fn v2_torrent() -> Vec<u8> {
+    let s = "64383a616e6e6f756e636533313a687474703a2f2f747261636b65722e6578616d706c652f616e6e6f756e6365343a696e666f64393a66696c65207472656564353a612e62696e64303a64363a6c656e6774686934303030306531313a70696563657320726f6f7433323a139dad5f98464471ede210c1b5fb526a6928d7bb80dbda5facc156fd17efa5d16565353a632e62696e64303a64363a6c656e67746869353030306531313a70696563657320726f6f7433323adb2593b05582f33980c7c148ea11df8bb97340fcb6297edd4d0635c3a55493686565333a64697264353a622e62696e64303a64363a6c656e6774686937303030306531313a70696563657320726f6f7433323a5e3da1462e20b58e221b63941e0964d3e98610e8a852bb438e4acad5e17a6021656565353a652e74787464303a64363a6c656e67746869306565656531323a6d6574612076657273696f6e693265343a6e616d65363a76327465737431323a7069656365206c656e677468693332373638656531323a7069656365206c61796572736433323a139dad5f98464471ede210c1b5fb526a6928d7bb80dbda5facc156fd17efa5d136343adb6d2432c5f13b43fe8dabf5016a68aa25c556fa529d15a40be6f809cbfab012159c3d2dd06a21d6d8f062aff1a971431b713ff586f9fc5e48e206b921c3219e33323a5e3da1462e20b58e221b63941e0964d3e98610e8a852bb438e4acad5e17a602139363a6b7702ec93fd7bde4fccf7123b679a0703843fe9d838e7bc9ac4eee2c26e3923aa998194bca61ba064c9766803e08a07ae1db27d8dec9a3026c5fb683276a93990cad8ea6773fb0fb65e9b9c8156fdfd9260732a8cfd59b74445b628dd38de186565"
+    let out: Vec<u8> = []
+    let k: u64 = 0
+    while k + 1 < s.len() {
+        let hi = s.byte(k)
+        let lo = s.byte(k + 1)
+        let v = (if hi <= '9' { (hi - '0').to_u64() } else { (hi - 'a').to_u64() + 10 }) * 16 + (if lo <= '9' { (lo - '0').to_u64() } else { (lo - 'a').to_u64() + 10 })
+        out.push(v.to_u8())
+        k = k + 2
+    }
+    out
+}
+
+priv fn salted(n: u64, salt: u64) -> Vec<u8> {
+    let out: Vec<u8> = []
+    for k in 0..n { out.push(((k * 7 + salt) % 251).to_u8()) }
+    out
+}
+
+test "a BitTorrent v2 torrent: checked on disk by its Merkle roots, then downloaded from a seed" {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc, std.tasks.PoolTasks } {
+        provide { std.sys.MemFs } {
+            std.sys.Fs.write("/v2.torrent", v2_torrent())?
+            std.sys.Fs.make_dir_all("/dl/v2test/dir")?
+            std.sys.Fs.write("/dl/v2test/a.bin", salted(40000, 1))?
+            std.sys.Fs.write("/dl/v2test/c.bin", salted(5000, 2))?
+            std.sys.Fs.write("/dl/v2test/dir/b.bin", salted(70000, 3))?
+            std.sys.Fs.write("/dl/v2test/e.txt", [])?
+            let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
+            defer std.sync.Channel.release(move jobs)
+            let answers: std.sync.Channel<Answer> = std.sync.Channel.unbounded()
+            defer std.sync.Channel.release(move answers)
+            let a = engine()
+            a.listen(48213)
+            a.apply(.Add { source: "/v2.torrent", save_path: "/dl", paused: false }, jobs)
+            settle(mut a, jobs, answers)
+            // Every piece found good by its root: seeding at once.
+            assert a.items[0].t.v2 && a.snapshot().rows[0].status == .Donating
+            let b = Engine.new("/home/b", [0x62u8; 20])
+            b.apply(.Add { source: "/v2.torrent", save_path: "/dl2", paused: false }, jobs)
+            settle(mut b, jobs, answers)
+            assert b.snapshot().rows[0].status != .Donating
+            let _ = b.items[0].session.add_addrs([std.sys.SocketAddr.localhost(a.port.to_u16())])
+            let until = transfusion.net.deadline_in(20_000 * transfusion.net.MS)
+            while b.snapshot().rows[0].status != .Donating && std.sys.Clock.now() < until {
+                a.tick(jobs, answers)
+                b.tick(jobs, answers)
+            }
+            assert b.snapshot().rows[0].status == .Donating && b.items[0].session.bad == 0
+            // Its whole SHA-256 info-hash is shown; the wire uses the first 20 bytes.
+            let row = b.snapshot().rows[0]
+            assert row.info_hash2.len() == 64 && row.info_hash2.starts_with(row.info_hash)
+            assert std.sys.Fs.read("/dl2/v2test/a.bin")? == salted(40000, 1)
+            assert std.sys.Fs.read("/dl2/v2test/c.bin")? == salted(5000, 2)
+            assert std.sys.Fs.read("/dl2/v2test/dir/b.bin")? == salted(70000, 3)
+            assert std.sys.Fs.exists("/dl2/v2test/e.txt")?
+            // Padding is never written.
+            assert !std.sys.Fs.exists("/dl2/v2test/.pad")?
+            a.close(jobs)
+            b.close(jobs)
+            jobs.close()
+            answers.close()
+        }
+    }
+}
