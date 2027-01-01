@@ -1334,6 +1334,23 @@ pub fn App.prompt_key(mut app: App, k: str) {
     }
 }
 
+/// Pasted into the one-line prompt: trackers one to a line (as lists of
+/// them come) go in side by side; anything else up to its first line.
+pub fn App.prompt_paste(mut app: App, t: str) {
+    let flat = std.text.replace(std.text.replace(std.text.replace(t, "\r\n", "\n"), "\r", "\n"), "\t", " ")
+    if app.prompt_kind == .AddTrackers {
+        for w in std.text.split(flat, "\n") {
+            let u = std.text.trim(w)
+            if u == "" { continue }
+            if app.prompt_text != "" && !app.prompt_text.ends_with(" ") { app.prompt_text.push(" ") }
+            app.prompt_text.push(u)
+        }
+        return
+    }
+    let lines = std.text.split(flat, "\n")
+    if lines.len() > 0 { app.prompt_text.push(std.text.trim(lines[0])) }
+}
+
 /// Add trackers: to the torrent whose details are shown (`here`, from a
 /// menu in its Trackers tab), or to the marked torrents or the one under
 /// the cursor.
@@ -3108,6 +3125,8 @@ pub fn App.paste(mut app: App, text: str) -> batatui.Action {
     } else if app.dialog == .Palette {
         app.palette_query.push(t)
         app.palette_cursor = 0
+    } else if app.dialog == .Prompt {
+        app.prompt_paste(t)
     } else if app.dialog == .None && (t.starts_with("magnet:") || t.starts_with("http://") || t.starts_with("https://") || t.ends_with(".torrent")) {
         app.open_add(t)
     } else {

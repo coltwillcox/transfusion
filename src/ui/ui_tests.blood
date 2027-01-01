@@ -3328,3 +3328,21 @@ test "the Add dialog lists a .torrent file's files to tick; a magnet gets a box 
     assert r.app.add_extra() == 0 && r.app.add_files is .None
     assert r.app.add_fields() == 4
 }
+
+test "a paste goes into the one-line prompt: a tracker list one to a line side by side, a folder up to its first line" {
+    let r = transfusion.Runner.new()
+    for _ in 0..2 { let _ = r.handle(.Tick) }
+    r.app.selected = .Some(2)
+    r.app.open_add_trackers(false)
+    assert r.app.dialog == .Prompt
+    let _ = r.handle(.Paste("udp://a.example:1337/announce\r\n\r\nhttps://b.example/announce\n"))
+    assert r.app.prompt_text == "udp://a.example:1337/announce https://b.example/announce"
+    let _ = r.handle(.Paste("http://c.example/announce"))
+    assert r.app.prompt_text == "udp://a.example:1337/announce https://b.example/announce http://c.example/announce"
+    press(mut r, ["\r"])
+    assert r.app.dialog == .None && r.app.notice == "Trackers added: 3"
+    r.app.open_location()
+    r.app.prompt_text = ""
+    let _ = r.handle(.Paste("/srv/films\n/elsewhere"))
+    assert r.app.prompt_text == "/srv/films"
+}
