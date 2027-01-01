@@ -8,8 +8,10 @@ All notable changes to Transfusion will be documented in this file.
 
 ## [Unreleased]
 
+## [0.17.0] - 2027-01-01
+
 ### ✨ Added
-- 🛡️ **Binding to a network interface** - F11's Network interface row (or `interface` under `[peers]` in config.toml) (a VPN's, say, by name or IPv4 address) binds every socket to it: peers, trackers, the DHT, local peers, RSS feeds and web seeds. While it is down or gone nothing is sent at all, everything is closed and the status bar says so in red; it all opens again, on the same port, when it is back
+- 🛡️ **Binding to a network interface** - one chosen in F11's Network interface row (a VPN's, say), or named by `interface` under `[peers]` in config.toml (by name or IPv4 address), has every socket bound to it: peers, trackers, the DHT, local peers, RSS feeds and web seeds. While it is down or gone nothing is sent at all, everything is closed and the status bar says so in red; it all opens again, on the same port, when it is back
 - 🔀 **Port forwarding through a VPN** - bound to an interface, the port is mapped by its own gateway (NAT-PMP at 10.2.0.1 for Proton VPN); the port the VPN picks is moved to, trackers are told, and the mapping is renewed at half its lease
 - 🔌 **Setting the listening port** - F11's Listening port row (typed in, or stepped with ←→) or `port` under `[peers]` in config.toml; used exactly, moved to at once with the DHT, the router and the trackers told. A port held by another program shows in red and is tried again every few seconds
 - 🔎 **`transfusion interfaces`** - lists the network interfaces by name and IPv4 address (on Windows by address), marking those that are down or have no address
@@ -282,7 +284,8 @@ Released again, with no changes to the program.
 - 📄 **`transfusion info`** describes a .torrent file, and **`transfusion check`** hashes its data on every core and says what is there
 - 📦 **Release binaries** for Linux, macOS and Windows, built when a tag is pushed
 
-[Unreleased]: https://github.com/coltwillcox/transfusion/compare/v0.16.0...HEAD
+[Unreleased]: https://github.com/coltwillcox/transfusion/compare/v0.17.0...HEAD
+[0.17.0]: https://github.com/coltwillcox/transfusion/compare/v0.16.0...v0.17.0
 [0.16.0]: https://github.com/coltwillcox/transfusion/compare/v0.15.0...v0.16.0
 [0.15.0]: https://github.com/coltwillcox/transfusion/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/coltwillcox/transfusion/compare/v0.13.0...v0.14.0
