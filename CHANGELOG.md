@@ -8,6 +8,8 @@ All notable changes to Transfusion will be documented in this file.
 
 ## [Unreleased]
 
+## [0.15.0] - 2027-01-01
+
 ### ✨ Added
 - 🔌 **uTP** (BEP 29) - peers are dialled over uTP first, on the DHT's UDP port, and over TCP if that gets no answer in eight seconds; peers that come to us over uTP are taken in like those over TCP, through the same encryption handshake. Packets lost, reordered or doubled are put right (selective acks, fast resend after three, timeouts that double); congestion control is LEDBAT, starting in slow start and backing off as soon as the delay climbs past 100 ms, so uTP gives way to other traffic. A peer's bytes wait while its connection has plenty queued. IPv4 peers, while the DHT runs
 - 🎛️ **F11's uTP row** - uTP on (the default) or off, kept as `utp` under `[peers]` in config.toml; off, new peers are TCP only and those that come over uTP are turned away. The Peers tab marks uTP peers with P, as qBittorrent does, and the demo's swarm has some; while off, peers dialling us over uTP are turned away with a reset, so they try TCP
@@ -269,7 +271,8 @@ Released again, with no changes to the program.
 - 📄 **`transfusion info`** describes a .torrent file, and **`transfusion check`** hashes its data on every core and says what is there
 - 📦 **Release binaries** for Linux, macOS and Windows, built when a tag is pushed
 
-[Unreleased]: https://github.com/coltwillcox/transfusion/compare/v0.14.0...HEAD
+[Unreleased]: https://github.com/coltwillcox/transfusion/compare/v0.15.0...HEAD
+[0.15.0]: https://github.com/coltwillcox/transfusion/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/coltwillcox/transfusion/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/coltwillcox/transfusion/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/coltwillcox/transfusion/compare/v0.11.1...v0.12.0
