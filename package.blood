@@ -1,6 +1,6 @@
 Package {
     name: "transfusion"
-    version: "0.15.0"
+    version: "0.16.0"
     entry: "transfusion.main"
     ffi: Ffi {}
     windows: Windows {

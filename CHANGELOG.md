@@ -8,6 +8,8 @@ All notable changes to Transfusion will be documented in this file.
 
 ## [Unreleased]
 
+## [0.16.0] - 2027-01-01
+
 ### ✨ Added
 - 👥 **Hybrid torrents in both swarms** - a hybrid (v1 and v2 in one) is announced to trackers, the DHT and the local network under its v2 info-hash as well as its v1 one, and peers who know it only by the v2 one (a v2 magnet, a v2-only client) are met, greeted by that name, and answered when they ask for piece layers. A hybrid fetched by its v2 magnet becomes the hybrid once its info comes, kept under its v1 name. Tried against libtorrent both ways
 
@@ -274,7 +276,8 @@ Released again, with no changes to the program.
 - 📄 **`transfusion info`** describes a .torrent file, and **`transfusion check`** hashes its data on every core and says what is there
 - 📦 **Release binaries** for Linux, macOS and Windows, built when a tag is pushed
 
-[Unreleased]: https://github.com/coltwillcox/transfusion/compare/v0.15.0...HEAD
+[Unreleased]: https://github.com/coltwillcox/transfusion/compare/v0.16.0...HEAD
+[0.16.0]: https://github.com/coltwillcox/transfusion/compare/v0.15.0...v0.16.0
 [0.15.0]: https://github.com/coltwillcox/transfusion/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/coltwillcox/transfusion/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/coltwillcox/transfusion/compare/v0.12.0...v0.13.0
