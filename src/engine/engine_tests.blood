@@ -2360,3 +2360,32 @@ test "a magnet removed before its info came leaves no link behind in the store" 
         }
     }
 }
+
+test "removed with its files, a torrent's emptied folders go too; a folder holding anything else stays, and so does the save folder" {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc } {
+    provide { std.sys.MemFs, std.tasks.Tasks.Deterministic } {
+        std.sys.Fs.write("/h.torrent", hybrid_files()?)?
+        let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
+        defer std.sync.Channel.release(move jobs)
+        let answers: std.sync.Channel<Answer> = std.sync.Channel.unbounded()
+        defer std.sync.Channel.release(move answers)
+        let e = engine()
+        e.apply(.Add { source: "/h.torrent", save_path: "/dl", paused: true }, jobs)
+        settle(mut e, jobs, answers)
+        // Something of the user's beside the torrent's files.
+        std.sys.Fs.write("/dl/v2test/notes.txt", [1u8])?
+        e.apply(.Remove { ids: [e.items[0].id], with_files: true }, jobs)
+        assert !std.sys.Fs.exists("/dl/v2test/a.bin")? && !std.sys.Fs.exists("/dl/v2test/dir")?
+        assert std.sys.Fs.exists("/dl/v2test/notes.txt")? && std.sys.Fs.exists("/dl")?
+        // With nothing else, its top folder goes as well.
+        std.sys.Fs.remove("/dl/v2test/notes.txt")?
+        std.sys.Fs.write("/h2.torrent", hybrid_files()?)?
+        e.apply(.Add { source: "/h2.torrent", save_path: "/dl", paused: true }, jobs)
+        settle(mut e, jobs, answers)
+        e.apply(.Remove { ids: [e.items[0].id], with_files: true }, jobs)
+        assert !std.sys.Fs.exists("/dl/v2test")? && std.sys.Fs.exists("/dl")?
+        jobs.close()
+        answers.close()
+    }
+    }
+}

@@ -925,6 +925,34 @@ priv fn Engine.add_data(mut e: Engine, data: Vec<u8>, label: str, dir: str, paus
     e.items.push(item)
 }
 
+/// The folders `t`'s files were in under `dir`, deepest first, each
+/// removed if it is empty now; `dir` itself, and anything holding
+/// something else, stays.
+pub fn remove_empty_dirs(dir: str, t: transfusion.meta.Torrent) needs { std.sys.Fs } {
+    let dirs: Vec<(u64, str)> = []
+    for f in t.files {
+        if f.path.len() < 2 { continue }
+        let at = dir.clone()
+        for d in 0..f.path.len() - 1 {
+            at = transfusion.meta.join_kept(at, f.path[d])
+            let known = false
+            for (_, p) in dirs { if p == at { known = true } }
+            if !known { dirs.push((d + 1, at.clone())) }
+        }
+    }
+    // Deepest first, so a folder emptied by its own folders goes too.
+    let depth: u64 = 0
+    for (n, _) in dirs { if n > depth { depth = n } }
+    while depth > 0 {
+        for (n, p) in dirs {
+            if n != depth { continue }
+            let empty = try { std.sys.Fs.list(p)?.len() == 0 } catch { std.sys.IoError { .. } => false }
+            if empty { std.sys.Fs.remove(p) ?? () }
+        }
+        depth = depth - 1
+    }
+}
+
 /// The name a torrent is shown by: the one it was given, or its own.
 pub fn shown_name(it: Item) -> str { if it.name_as != "" { it.name_as.clone() } else { it.t.name.clone() } }
 
@@ -1525,6 +1553,7 @@ pub fn Engine.apply(mut e: Engine, cmd: transfusion.model.Command, jobs: std.syn
                         if e.items[k].t.files[f].pad { continue }
                         std.sys.Fs.remove(transfusion.storage.path_of(e.items[k].dir, e.items[k].t, f)) ?? ()
                     }
+                    remove_empty_dirs(e.items[k].dir, e.items[k].t)
                 }
             }
             e.items = keep
