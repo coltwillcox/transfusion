@@ -8,6 +8,8 @@ All notable changes to Transfusion will be documented in this file.
 
 ## [Unreleased]
 
+## [0.19.2] - 2027-01-01
+
 ### 🐛 Fixed
 - 🗂️ **A sidebar filter with nothing left** - filtering by a tag, tracker or category whose last torrent lost it or was removed left the list empty, with nothing lit in the sidebar to say why; now it goes back to All
 - 🏷️ **RSS rules and a renamed category** - a rule kept adding to a category's old name after it was renamed or removed, bringing the old one back; now rules follow the rename, or add to none
@@ -335,7 +337,8 @@ Released again, with no changes to the program.
 - 📄 **`transfusion info`** describes a .torrent file, and **`transfusion check`** hashes its data on every core and says what is there
 - 📦 **Release binaries** for Linux, macOS and Windows, built when a tag is pushed
 
-[Unreleased]: https://github.com/coltwillcox/transfusion/compare/v0.19.1...HEAD
+[Unreleased]: https://github.com/coltwillcox/transfusion/compare/v0.19.2...HEAD
+[0.19.2]: https://github.com/coltwillcox/transfusion/compare/v0.19.1...v0.19.2
 [0.19.1]: https://github.com/coltwillcox/transfusion/compare/v0.19.0...v0.19.1
 [0.19.0]: https://github.com/coltwillcox/transfusion/compare/v0.18.0...v0.19.0
 [0.18.0]: https://github.com/coltwillcox/transfusion/compare/v0.17.0...v0.18.0
