@@ -57,6 +57,7 @@ pub fn App.settings(app: App) -> transfusion.config.Settings {
         run_when_done: app.automation.run.clone(),
         watch_folder: app.automation.watch.clone(),
         preallocate: app.preallocate,
+        utp: app.utp,
         feeds: app.feeds.clone(),
         rules: app.rules.clone(),
     }
@@ -120,6 +121,8 @@ pub fn App.apply_settings(mut app: App, s: transfusion.config.Settings) -> Vec<s
     app.outbox.push(.SetQueueing(app.queueing))
     app.preallocate = s.preallocate
     app.outbox.push(.SetPreallocate(app.preallocate))
+    app.utp = s.utp
+    app.outbox.push(.SetUtp(app.utp))
     app.feeds = s.feeds.clone()
     if app.feeds.len() > 0 { app.outbox.push(.SetFeeds(app.feeds.clone())) }
     app.rules = s.rules.clone()

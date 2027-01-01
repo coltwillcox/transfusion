@@ -369,6 +369,8 @@ pub enum Command {
     SetRules(Vec<transfusion.rss.Rule>),
     /// Give torrents' files their full size before their pieces come.
     SetPreallocate(bool),
+    /// Dial peers over uTP first, and take those that come over it.
+    SetUtp(bool),
     /// When the alternative limits switch on and off by themselves.
     SetSchedule(Schedule),
     /// What happens without being asked: see `Automation`.

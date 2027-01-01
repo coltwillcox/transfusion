@@ -1323,6 +1323,7 @@ pub fn Engine.apply(mut e: Engine, cmd: transfusion.model.Command, jobs: std.syn
         .SetIpFilter { on, path } => e.set_ip_filter(on, path),
         .SetQueueing(q) => e.queueing = q,
         .SetPreallocate(on) => e.preallocate = on,
+        .SetUtp(on) => e.utp_on = on,
         .SetFeeds(urls) => e.set_feeds(urls),
         .RefreshFeeds => for k in 0..e.feeds.len() { e.feeds[k].next_ns = 0 },
         .BlockPeer(address) => e.block_peer(address),
@@ -2431,12 +2432,13 @@ priv fn Engine.detail(e: Engine, it: Item, tab: transfusion.model.Tab) -> transf
             let have = p.pieces.total()
             // qBittorrent's letters: D/d we download (or would, if not
             // choked), U/u we upload (or would), I it came to us, E the
-            // connection is encrypted.
+            // connection is encrypted, P it is over uTP.
             let flags = ""
             if p.told_interest { flags.push(if !p.choked { "D" } else { "d" }) }
             if p.interested { flags.push(if flags == "" { "" } else { " " }); flags.push(if !p.choking { "U" } else { "u" }) }
             if p.inbound { flags.push(if flags == "" { "I" } else { " I" }) }
             if p.cipher is .Some(c) && c.on { flags.push(if flags == "" { "E" } else { " E" }) }
+            if p.via_utp { flags.push(if flags == "" { "P" } else { " P" }) }
             out.peers.push(transfusion.model.PeerRow {
                 address: if p.inbound { "incoming" } else { p.addr.text() }, client: if p.client == "" { "?" } else { p.client.clone() }, flags,
                 permille: if count == 0 { 0 } else { have * 1000 / count }, down_rate: p.rate, up_rate: p.up_rate,

@@ -95,6 +95,7 @@ pub struct App {
     pub confirm_remove: bool = true,
     /// Torrents' files get their full size once checked (the engine's).
     pub preallocate: bool = false,
+    pub utp: bool = true,
     /// Ask before quitting (q, F10): quitting stops every transfer.
     pub confirm_quit: bool = true,
     /// The Triage POST screen at the start (F11), and while it shows, for
@@ -1988,7 +1989,7 @@ pub fn App.palette_mouse(mut app: App, button: u64, x: u64, y: u64) -> batatui.A
 
 // ---------------------------------------------------------------- options
 
-pub const OPTION_ROWS: u64 = 17
+pub const OPTION_ROWS: u64 = 18
 /// The startup screen's, the language's and the IP filter's option rows
 /// (Enter on the IP filter's opens its dialog).
 pub const POST_ROW: u64 = 7
@@ -2004,6 +2005,8 @@ pub const CORNERS_ROW: u64 = 3
 pub const QUEUE_ROW: u64 = 12
 pub const ACTIVE_ROW: u64 = 15
 pub const PREALLOCATE_ROW: u64 = 16
+/// Peers over uTP, or TCP only.
+pub const UTP_ROW: u64 = 17
 
 pub fn App.set_theme(mut app: App, t: u64) {
     app.theme = t % THEMES.len()
@@ -2029,7 +2032,8 @@ pub fn App.option_value(app: App, k: u64) -> str {
         13 => app.count_or_none(app.queueing.downloads),
         14 => app.count_or_none(app.queueing.uploads),
         15 => app.count_or_none(app.queueing.active),
-        _ => app.t(if app.preallocate { "On" } else { "Off" }),
+        16 => app.t(if app.preallocate { "On" } else { "Off" }),
+        _ => app.t(if app.utp { "On" } else { "Off" }),
     }
 }
 
@@ -2095,9 +2099,13 @@ pub fn App.change_option(mut app: App, k: u64, step: i64) {
         13 => app.queueing.downloads = step_count(app.queueing.downloads, step),
         14 => app.queueing.uploads = step_count(app.queueing.uploads, step),
         15 => app.queueing.active = step_count(app.queueing.active, step),
-        _ => {
+        16 => {
             app.preallocate = !app.preallocate
             app.outbox.push(.SetPreallocate(app.preallocate))
+        },
+        _ => {
+            app.utp = !app.utp
+            app.outbox.push(.SetUtp(app.utp))
         },
     }
     if k >= QUEUE_ROW && k <= ACTIVE_ROW { app.outbox.push(.SetQueueing(app.queueing)) }
@@ -2125,7 +2133,8 @@ pub fn App.option_changed(app: App, k: u64) -> bool {
         13 => s.max_downloads != d.max_downloads,
         14 => s.max_uploads != d.max_uploads,
         15 => s.max_active != d.max_active,
-        _ => s.preallocate != d.preallocate,
+        16 => s.preallocate != d.preallocate,
+        _ => s.utp != d.utp,
     }
 }
 
@@ -2160,9 +2169,13 @@ pub fn App.reset_option(mut app: App, k: u64) {
         13 => app.queueing.downloads = d.max_downloads,
         14 => app.queueing.uploads = d.max_uploads,
         15 => app.queueing.active = d.max_active,
-        _ => {
+        16 => {
             app.preallocate = d.preallocate
             app.outbox.push(.SetPreallocate(app.preallocate))
+        },
+        _ => {
+            app.utp = d.utp
+            app.outbox.push(.SetUtp(app.utp))
         },
     }
     if k >= QUEUE_ROW && k <= ACTIVE_ROW { app.outbox.push(.SetQueueing(app.queueing)) }

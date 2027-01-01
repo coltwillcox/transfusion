@@ -245,6 +245,7 @@ pub fn Demo.apply(mut d: Demo, cmd: transfusion.model.Command) {
         },
         .SetQueueing(_) => {},
         .SetPreallocate(_) => {},
+        .SetUtp(_) => {},
         .SetFeeds(urls) => d.feeds = urls.clone(),
         .RefreshFeeds => {},
         .SetRules(_) => {},
@@ -538,7 +539,8 @@ pub fn Demo.detail(d: Demo, t: Fake, tab: transfusion.model.Tab) -> transfusion.
                 out.peers.push(transfusion.model.PeerRow {
                     address: "203.0.113.${x % 250 + 1}:${6881 + x % 1000}",
                     client: CLIENTS[x % 6].clone(),
-                    flags: if rate > 0 { "D I" } else { "d I" },
+                    // Most swarms are half uTP or so.
+                    flags: "${if rate > 0 { "D I" } else { "d I" }}${if (x / 7) % 2 == 0 { " P" } else { "" }}",
                     permille: x % 1001,
                     down_rate: rate,
                     up_rate: if t.row.up_rate > 0 && x % 2 == 0 { t.row.up_rate / batatui.max(1, t.row.peers) } else { 0 },

@@ -10,6 +10,7 @@ All notable changes to Transfusion will be documented in this file.
 
 ### ✨ Added
 - 🔌 **uTP** (BEP 29) - peers are dialled over uTP first, on the DHT's UDP port, and over TCP if that gets no answer in eight seconds; peers that come to us over uTP are taken in like those over TCP, through the same encryption handshake. Packets lost, reordered or doubled are put right (selective acks, fast resend after three, timeouts that double); congestion control is LEDBAT, starting in slow start and backing off as soon as the delay climbs past 100 ms, so uTP gives way to other traffic. A peer's bytes wait while its connection has plenty queued. IPv4 peers, while the DHT runs
+- 🎛️ **F11's uTP row** - uTP on (the default) or off, kept as `utp` under `[peers]` in config.toml; off, new peers are TCP only and those that come over uTP are turned away. The Peers tab marks uTP peers with P, as qBittorrent does, and the demo's swarm has some
 
 ## [0.14.0] - 2026-12-31
 

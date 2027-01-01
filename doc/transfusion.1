@@ -278,8 +278,8 @@ square (the default) or rounded corners on panels and dialogs, key
 hints, the toolbar (with labels, icons only, or off), what the status bar
 shows (Enter on that row opens a checklist: port, DHT, download and upload
 speed, downloaded and uploaded; the ALT LIMITS badge always shows), the startup screen (a BIOS\-style POST, off by default; any key
-skips it, Del opens Options), asking before removing and before quitting, language, queueing
-and preallocating files. The row under the pointer lights up; a click
+skips it, Del opens Options), asking before removing and before quitting, language, queueing,
+preallocating files and uTP. The row under the pointer lights up; a click
 changes it. A dot marks each row changed from its default, and the
 cursor row's default shows under the list;
 .B r
@@ -435,6 +435,11 @@ when it is turned on, and are hung up on when they dial in. Under
 their full size once it is checked, before their pieces come, skipped
 files left out; on Linux the space is reserved, so a full disk shows at
 once as the torrent's error rather than partway through. Under
+.BR [peers] ,
+.B utp
+(on by default, or F11's uTP row) dials peers over uTP first and takes
+those that come over it; off, peers are TCP only. The Peers tab marks a
+uTP peer with P. Under
 .BR [rss] ,
 .B feeds
 lists the RSS and Atom feeds' addresses that R reads, and each

@@ -61,6 +61,8 @@ pub struct Settings {
     pub watch_folder: str = "",
     /// Give a torrent's files their full size before their pieces come.
     pub preallocate: bool = false,
+    /// Peers over uTP as well as TCP.
+    pub utp: bool = true,
     /// RSS feeds to read, by URL, and the rules that add their items.
     pub feeds: Vec<str> = [],
     pub rules: Vec<transfusion.rss.Rule> = [],
@@ -183,6 +185,13 @@ pub fn decode(text: str) -> Loaded {
             if read_bool_in(q, "downloads", "preallocate", mut out.problems) is .Some(v) { out.settings.preallocate = v }
         } else {
             out.problems.push("downloads must be a table")
+        }
+    }
+    if doc.get("peers") is .Some(q) {
+        if q is .Table { .. } {
+            if read_bool_in(q, "peers", "utp", mut out.problems) is .Some(v) { out.settings.utp = v }
+        } else {
+            out.problems.push("peers must be a table")
         }
     }
     if doc.get("rss") is .Some(q) {
@@ -411,6 +420,10 @@ pub fn encode(s: Settings) -> str {
     out.push("# Give a torrent's files their full size once it is checked, before\n")
     out.push("# their pieces come: the space is taken at once, and on Linux reserved.\n")
     out.push("preallocate = ${s.preallocate}\n\n")
+    out.push("[peers]\n")
+    out.push("# Dial peers over uTP first (TCP if that gets no answer), and take those\n")
+    out.push("# that come over it; off, TCP only.\n")
+    out.push("utp = ${s.utp}\n\n")
     out.push("[rss]\n")
     out.push("# The RSS feeds R lists, by address; each is read every half hour.\n")
     out.push("feeds = ${quote_list(s.feeds)}\n")

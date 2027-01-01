@@ -2715,3 +2715,37 @@ test "an RSS rule's category: ^O lists them under the field, the one chosen goes
     press(mut r, ["\x0f", "\x1b"])
     assert r.app.dialog == .RssRules && r.app.rules[r.app.rule_cursor].category == "movies" && r.app.rules[r.app.rule_cursor].save_path == ""
 }
+
+test "F11's uTP row: on by default, turned off and back, marked when off, kept in config.toml" {
+    let r = transfusion.Runner.new()
+    assert r.app.utp && r.app.option_value(transfusion.ui.UTP_ROW) == "On" && !r.app.option_changed(transfusion.ui.UTP_ROW)
+    r.app.outbox.clear()
+    r.app.change_option(transfusion.ui.UTP_ROW, 1)
+    assert !r.app.utp && r.app.option_value(transfusion.ui.UTP_ROW) == "Off" && r.app.option_changed(transfusion.ui.UTP_ROW)
+    let told = false
+    for c in r.app.outbox { if c is .SetUtp(false) { told = true } }
+    assert told
+    let text = transfusion.config.encode(r.app.settings())
+    assert text.contains("[peers]\n") && text.contains("utp = false\n")
+    let back = transfusion.config.decode(text)
+    assert !back.settings.utp && back.problems.len() == 0
+    r.app.reset_option(transfusion.ui.UTP_ROW)
+    assert r.app.utp && !r.app.option_changed(transfusion.ui.UTP_ROW)
+    press(mut r, ["\x1b[23~"])
+    assert r.app.dialog == .Options && screen(mut r, 150, 42).contains("uTP")
+}
+
+test "the Peers tab marks uTP peers with P, as qBittorrent does" {
+    let r = transfusion.Runner.new()
+    r.app.set_tab(2)
+    assert r.app.tab == .Peers
+    let _ = r.handle(.Tick)
+    let s = screen(mut r, 150, 42)
+    let utp: u64 = 0
+    let tcp: u64 = 0
+    for l in s.split("\n") {
+        if !l.contains("203.0.113.") { continue }
+        if l.contains(" I P ") { utp = utp + 1 } else if l.contains(" I ") { tcp = tcp + 1 }
+    }
+    assert utp > 0 && tcp > 0
+}
