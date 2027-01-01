@@ -9,6 +9,7 @@ All notable changes to Transfusion will be documented in this file.
 ## [Unreleased]
 
 ### 🐛 Fixed
+- 📎 **A .torrent pasted into the Add dialog** - a path pasted or dropped into the open dialog did not list the file's files to choose from
 - 📋 **Pasting into a one-line prompt** - a paste into Set location, Add trackers, Edit tracker or Rename did nothing; now it goes in, and a tracker list pasted one to a line goes in side by side
 
 ## [0.19.0] - 2027-01-01

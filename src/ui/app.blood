@@ -3112,6 +3112,7 @@ pub fn App.paste(mut app: App, text: str) -> batatui.Action {
     let t = std.text.trim(text)
     if app.dialog == .Add {
         app.type_text(t)
+        app.add_files_due()
     } else if app.dialog == .Automation {
         app.auto_inputs[app.auto_field].push(t)
     } else if app.dialog == .IpFilter {

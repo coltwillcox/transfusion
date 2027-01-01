@@ -3346,3 +3346,11 @@ test "a paste goes into the one-line prompt: a tracker list one to a line side b
     let _ = r.handle(.Paste("/srv/films\n/elsewhere"))
     assert r.app.prompt_text == "/srv/films"
 }
+
+test "a .torrent path pasted into the open Add dialog lists its files" {
+    let r = transfusion.Runner.new()
+    r.app.open_add("")
+    let _ = r.handle(.Paste("/home/demo/big-film.torrent"))
+    let _ = r.handle(.Tick)
+    assert r.app.add_source == "/home/demo/big-film.torrent" && r.app.add_extra() == 1 && r.app.add_skip.len() == 3
+}
