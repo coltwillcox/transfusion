@@ -9,7 +9,7 @@ All notable changes to Transfusion will be documented in this file.
 ## [Unreleased]
 
 ### ✨ Added
-- 📱 **Layout for upright screens** - F11's Layout row stacks the filters, the list and the details on a screen taller than wide (Automatic, the default), or always, or never (`layout` under `[ui]`)
+- 📱 **Layout for upright screens** - F11's Layout row stacks the filters, the list and the details on a screen taller than wide (Automatic, the default), or always, or never (`layout` under `[ui]`). Stacked, the filters are a band over the list: a click on a status chooses it, and Tab or a click under the statuses drops all the filters down over the list (Enter or Esc puts them away)
 - 📐 **Dialogs on narrow screens** - a dialog's keys that do not fit go on a second line, F11 puts its sections in a strip over the rows, and the RSS dialogs put their two lists one over the other
 
 ## [0.19.2] - 2027-01-01

@@ -411,6 +411,11 @@ pub struct App {
     pub env_language: str = "en",
     pub l: transfusion.i18n.Lang = transfusion.i18n.Lang {},
     pub outbox: Vec<transfusion.model.Command> = [],
+    /// Stacked: the band of filters over the list, and where in it each
+    /// status is (its key the item's place in `side_items`; "more" for the
+    /// line that opens them all).
+    pub band_area: batatui.Rect = batatui.Rect {},
+    pub band_spots: Vec<ToolSpot> = [],
     pub sidebar_area: batatui.Rect = batatui.Rect {},
     pub table_area: batatui.Rect = batatui.Rect {},
     pub tabs_area: batatui.Rect = batatui.Rect {},
@@ -1022,6 +1027,8 @@ pub fn App.key(mut app: App, raw: str) -> batatui.Action {
         }
     }
     let page: i64 = batatui.max(1, batatui.sub(app.table_area.h, 2)).to_i64()
+    // Stacked, the filters drop down over the list: Enter or Esc puts them away.
+    if app.tall_now && app.focus == .Sidebar && (k == "Enter" || k == "Esc") { app.focus = .List; return .Redraw }
     let list = app.focus != .Sidebar
     match k {
         "q" | "Q" | "F10" => {
@@ -3381,7 +3388,24 @@ priv fn App.mouse_at(mut app: App, button: u64, x: u64, y: u64, released: bool) 
     }
     if button == 64 || button == 65 {
         let delta: i64 = if button == 64 { -3 } else { 3 }
-        if app.sidebar_area.contains(x, y) { app.move_side(delta) } else { app.move_list(delta) }
+        if app.sidebar_area.contains(x, y) || app.band_area.contains(x, y) { app.move_side(delta) } else { app.move_list(delta) }
+        return .Redraw
+    }
+    // The band of filters: a status chosen, or the rest of them dropped down.
+    if (button == 0 || button == 2) && app.band_area.contains(x, y) && !app.sidebar_area.contains(x, y) {
+        for s in app.band_spots {
+            if y == s.y && x >= s.x && x < s.x + s.w && s.key != "more" {
+                let i = std.text.parse_u64(s.key) ?? 0
+                let items = app.side_items()
+                if i < items.len() {
+                    app.side_cursor = i
+                    app.choose(items[i].clone())
+                    if button == 2 { app.open_menu(app.t(items[i].label), app.side_menu(items[i].clone()), x, y + 1) }
+                }
+                return .Redraw
+            }
+        }
+        app.focus = if app.focus == .Sidebar { .List } else { .Sidebar }
         return .Redraw
     }
     // A right click on a filter chooses it and opens its menu.

@@ -3481,7 +3481,7 @@ test "the layout: automatic stacks the filters, list and details on a screen tal
     assert !r.app.tall_now && r.app.sidebar_area.y == r.app.table_area.y && r.app.sidebar_area.x < r.app.table_area.x
     // Tall: over it, as wide as the screen, and the details a share of the height.
     let _ = screen(mut r, 60, 90)
-    assert r.app.tall_now && r.app.sidebar_area.y < r.app.table_area.y && r.app.sidebar_area.w == r.app.table_area.w
+    assert r.app.tall_now && r.app.band_area.y < r.app.table_area.y && r.app.band_area.w == 60 && r.app.sidebar_area.w == 0
     assert r.app.details_area.w == 60 && r.app.details_area.h >= 30
     // Chosen in F11: stacked on a wide screen, side by side on a tall one.
     r.app.change_option(LAYOUT_ROW, 1)
@@ -3551,4 +3551,40 @@ test "RSS on a narrow screen: the feeds over the items, and the chosen feed kept
     // Wide: side by side.
     let _ = screen(mut r, 150, 42)
     assert r.app.rss_items_area.x > r.app.rss_feeds_area.x + r.app.rss_feeds_area.w
+}
+
+test "stacked, the filters are a band: a status chip chooses, the rest drop down over the list and go with Esc" {
+    let r = transfusion.Runner.new()
+    for _ in 0..2 { let _ = r.handle(.Tick) }
+    let s = screen(mut r, 60, 50)
+    assert r.app.tall_now && r.app.band_area.h <= 5 && s.contains("Transfusing 3")
+    // A click on a chip: that status, the focus where it was.
+    let spot = r.app.band_spots[1].clone()
+    assert spot.key != "more"
+    let _ = r.handle(.Mouse { button: 0, x: spot.x + 1, y: spot.y, released: false })
+    assert r.app.status_filter == 1 && r.app.focus == .List
+    let _ = screen(mut r, 60, 50)
+    // A click on the line under them drops them all down, in the sidebar's
+    // own list, where a click chooses as it does there.
+    let more = r.app.band_spots[r.app.band_spots.len() - 1].clone()
+    assert more.key == "more"
+    let _ = r.handle(.Mouse { button: 0, x: more.x + 1, y: more.y, released: false })
+    assert r.app.focus == .Sidebar
+    let s = screen(mut r, 60, 50)
+    let sa = r.app.sidebar_area
+    assert sa.y > r.app.band_area.y + r.app.band_area.h - 1 && s.contains("Categories")
+    let items = r.app.side_items()
+    let linux: u64 = 0
+    for i in 0..items.len() { if items[i].value is .Some(v) && v == "linux" { linux = i } }
+    let _ = r.handle(.Mouse { button: 0, x: sa.x + 2, y: sa.y + linux - r.app.side_offset, released: false })
+    assert r.app.category is .Some(c) && c == "linux"
+    // Esc puts them away; Tab brings them back, as it focuses the filters.
+    press(mut r, ["\x1b"])
+    assert r.app.focus == .List
+    let _ = screen(mut r, 60, 50)
+    assert r.app.sidebar_area.w == 0 && r.app.band_spots[r.app.band_spots.len() - 1].key == "more"
+    r.app.show_details = false
+    press(mut r, ["\t"])
+    let _ = screen(mut r, 60, 50)
+    assert r.app.focus == .Sidebar && r.app.sidebar_area.w > 0
 }
