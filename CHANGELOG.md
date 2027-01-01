@@ -8,6 +8,8 @@ All notable changes to Transfusion will be documented in this file.
 
 ## [Unreleased]
 
+## [0.19.1] - 2027-01-01
+
 ### 🐛 Fixed
 - ✏️ **Messages about a renamed torrent** - the status bar named it by its old name (seeded to its limit, could not move, busy, and others) while the list showed the new one
 - 🔁 **Adding a torrent already in the list** - it did nothing without a word, after the Add dialog had said it was added; now the status bar says it is in the list already
@@ -326,7 +328,8 @@ Released again, with no changes to the program.
 - 📄 **`transfusion info`** describes a .torrent file, and **`transfusion check`** hashes its data on every core and says what is there
 - 📦 **Release binaries** for Linux, macOS and Windows, built when a tag is pushed
 
-[Unreleased]: https://github.com/coltwillcox/transfusion/compare/v0.19.0...HEAD
+[Unreleased]: https://github.com/coltwillcox/transfusion/compare/v0.19.1...HEAD
+[0.19.1]: https://github.com/coltwillcox/transfusion/compare/v0.19.0...v0.19.1
 [0.19.0]: https://github.com/coltwillcox/transfusion/compare/v0.18.0...v0.19.0
 [0.18.0]: https://github.com/coltwillcox/transfusion/compare/v0.17.0...v0.18.0
 [0.17.0]: https://github.com/coltwillcox/transfusion/compare/v0.16.0...v0.17.0
