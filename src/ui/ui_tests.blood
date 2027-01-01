@@ -3396,3 +3396,21 @@ test "the same .torrent opened again in the Add dialog starts with all its files
     let _ = r.handle(.Tick)
     assert r.app.add_skip == [false, false, false] && r.app.add_file_cursor == 0
 }
+
+test "searching ignores case beyond ASCII: the list, the palette and a menu's letters" {
+    let r = transfusion.Runner.new()
+    r.app.search = "čeština"
+    assert r.app.passes(transfusion.model.Row { id: 99, name: "Film ČEŠTINA dabing" })
+    assert !r.app.passes(transfusion.model.Row { id: 99, name: "Film cestina" })
+    // The palette lights the letters it found, where they are.
+    assert match_positions("ÜBER alles", "über") == .Some([0, 1, 2, 3, 4])
+    assert match_positions("Čekanje", "čk") is .Some(_)
+    // A letter beyond ASCII jumps in a menu.
+    r.app.open_menu("x", [
+        transfusion.ui.MenuItem { label: "Pause", act: .Key("F4") },
+        transfusion.ui.MenuItem { label: "Čekanje", act: .Key("F5") },
+    ], 0, 0)
+    r.app.menu_cursor = 0
+    let _ = r.app.key("č")
+    assert r.app.menu_cursor == 1
+}

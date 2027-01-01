@@ -468,7 +468,7 @@ pub fn App.passes(app: App, r: transfusion.model.Row) -> bool {
         else if !r.tags.contains(t) { return false }
     }
     if app.tracker is .Some(h) && r.tracker != h { return false }
-    if app.search != "" && std.text.find_sub_in(std.text.ascii_lower_str(r.name), 0, r.name.len(), std.text.ascii_lower_str(app.search)) is .None { return false }
+    if app.search != "" && !fold(r.name).contains(fold(app.search)) { return false }
     true
 }
 
@@ -2275,12 +2275,20 @@ pub fn App.palette_items(app: App) -> Vec<PaletteItem> {
     out
 }
 
-/// Where `query` matches `text`, ignoring ASCII case: byte offsets of the
+/// `s` in lower case, to match in any case: every script's letters where
+/// that keeps its length in bytes (so offsets into it are those of `s`),
+/// else only ASCII's.
+pub fn fold(s: str) -> str {
+    let l = std.text.lower(s)
+    if l.len() == s.len() { l } else { std.text.ascii_lower_str(s) }
+}
+
+/// Where `query` matches `text`, ignoring case: byte offsets of the
 /// matched characters, a run where it appears whole, else the letters in
 /// order. `None` when it does not match.
 pub fn match_positions(text: str, query: str) -> Option<Vec<u64>> {
-    let t = std.text.ascii_lower_str(text)
-    let q = std.text.ascii_lower_str(query)
+    let t = fold(text)
+    let q = fold(query)
     let out: Vec<u64> = []
     if q.len() == 0 { return .Some(out) }
     if std.text.find_sub_in(t, 0, t.len(), q) is .Some(p) {

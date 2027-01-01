@@ -68,13 +68,13 @@ pub fn App.menu_key(mut app: App, k: str) -> batatui.Action {
         "Home" => { app.menu_cursor = app.menu_items.len() - 1; app.menu_step(1) }
         "End" => { app.menu_cursor = 0; app.menu_step(-1) }
         "Enter" | " " => return app.menu_run(app.menu_cursor),
-        _ => if k.len() == 1 {
-            // A letter jumps to the next entry it starts.
-            let want = std.text.ascii_lower_str(k)
+        _ => if printable(k) && std.text.next_grapheme(k, 0) == k.len() {
+            // A letter (any script's) jumps to the next entry it starts.
+            let want = fold(k)
             let n = app.menu_items.len()
             for d in 1..n + 1 {
                 let i = (app.menu_cursor + d) % n
-                if app.menu_usable(i) && std.text.ascii_lower_str(app.menu_label(app.menu_items[i])).starts_with(want) { app.menu_cursor = i; break }
+                if app.menu_usable(i) && fold(app.menu_label(app.menu_items[i])).starts_with(want) { app.menu_cursor = i; break }
             }
         },
     }

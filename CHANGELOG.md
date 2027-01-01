@@ -9,6 +9,7 @@ All notable changes to Transfusion will be documented in this file.
 ## [Unreleased]
 
 ### 🐛 Fixed
+- 🔎 **Searching in any case** - the torrent search, the palette and a menu's letter jump ignored case only for plain English letters, so "čeština" did not find "ČEŠTINA", and a letter such as č did not jump in a translated menu
 - 📰 **RSS rules in any case** - a rule's words matched titles in any case only for plain English letters: "über" did not take "ÜBER"
 - ⏹️ **Seeding on past a limit** - a torrent resumed by hand past its seeding limit was paused again at the next start, or when only its speed limits were changed in `L`; now only a changed seeding limit counts again
 - ☑️ **The same .torrent added again** - opened again in the Add dialog after Esc, it kept the files unticked last time instead of starting with all ticked
