@@ -3414,3 +3414,19 @@ test "searching ignores case beyond ASCII: the list, the palette and a menu's le
     let _ = r.app.key("č")
     assert r.app.menu_cursor == 1
 }
+
+test "a paste of several lines: trackers and web seeds one to a line become a list; a one-line field takes the first line" {
+    let r = transfusion.Runner.new()
+    r.app.dialog = .Create
+    r.app.make_field = 1
+    let _ = r.handle(.Paste("udp://a.example:1337/announce\r\nhttps://b.example/announce\n"))
+    assert words_of(r.app.make_inputs[1]) == ["udp://a.example:1337/announce", "https://b.example/announce"]
+    r.app.make_field = 0
+    let _ = r.handle(.Paste("/srv/share\n/elsewhere"))
+    assert r.app.make_inputs[0] == "/srv/share"
+    assert words_of("a\tb\nc") == ["a", "b", "c"]
+    // The Add dialog's source, the palette: the first line.
+    r.app.open_add("")
+    let _ = r.handle(.Paste("magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567\nmore"))
+    assert r.app.add_source == "magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567"
+}

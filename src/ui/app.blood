@@ -2031,7 +2031,7 @@ pub fn piece_text(n: u64) -> str { if n >= 1_048_576 { "${n / 1_048_576} MiB" } 
 /// The words of `s`, split at spaces and commas.
 pub fn words_of(s: str) -> Vec<str> {
     let out: Vec<str> = []
-    for part in std.text.split(std.text.replace(s, ",", " "), " ") {
+    for part in std.text.split(spaced(std.text.replace(s, ",", " ")), " ") {
         let w = std.text.trim(part)
         if w != "" { out.push(w) }
     }
@@ -3128,30 +3128,49 @@ pub fn App.columns_mouse(mut app: App, button: u64, x: u64, y: u64) -> batatui.A
 /// opens it.
 pub fn App.paste(mut app: App, text: str) -> batatui.Action {
     let t = std.text.trim(text)
+    // A field of one line takes the first of several; a list of trackers
+    // or web seeds, one to a line as they come, takes them side by side.
+    let line = first_line(t)
     if app.dialog == .Add {
-        app.type_text(t)
+        app.type_text(line)
         app.add_files_due()
     } else if app.dialog == .Automation {
-        app.auto_inputs[app.auto_field].push(t)
+        app.auto_inputs[app.auto_field].push(line)
     } else if app.dialog == .IpFilter {
-        if app.filter_field == 0 { app.filter_input.push(t) }
+        if app.filter_field == 0 { app.filter_input.push(line) }
     } else if app.dialog == .Create {
-        if make_input(app.make_field) is .Some(i) { app.make_inputs[i].push(t) }
+        if make_input(app.make_field) is .Some(i) {
+            if i == 1 || i == 2 {
+                if app.make_inputs[i] != "" && !app.make_inputs[i].ends_with(" ") { app.make_inputs[i].push(" ") }
+                app.make_inputs[i].push(spaced(t))
+            } else { app.make_inputs[i].push(line) }
+        }
     } else if app.dialog == .Rss {
-        app.rss_paste(t)
+        app.rss_paste(line)
     } else if app.dialog == .RssRules {
-        app.rules_paste(t)
+        app.rules_paste(line)
     } else if app.dialog == .Palette {
-        app.palette_query.push(t)
+        app.palette_query.push(line)
         app.palette_cursor = 0
     } else if app.dialog == .Prompt {
         app.prompt_paste(t)
-    } else if app.dialog == .None && (t.starts_with("magnet:") || t.starts_with("http://") || t.starts_with("https://") || t.ends_with(".torrent")) {
-        app.open_add(t)
+    } else if app.dialog == .None && (line.starts_with("magnet:") || line.starts_with("http://") || line.starts_with("https://") || line.ends_with(".torrent")) {
+        app.open_add(line)
     } else {
         return .Continue
     }
     .Redraw
+}
+
+/// `t` up to its first line break, trimmed.
+pub fn first_line(t: str) -> str {
+    let lines = std.text.split(std.text.replace(t, "\r", "\n"), "\n")
+    if lines.len() == 0 { "" } else { std.text.trim(lines[0]) }
+}
+
+/// `t` with its line breaks and tabs made spaces.
+pub fn spaced(t: str) -> str {
+    std.text.replace(std.text.replace(std.text.replace(t, "\r", " "), "\n", " "), "\t", " ")
 }
 
 /// Button 0 is a left click, 64 and 65 the wheel.
