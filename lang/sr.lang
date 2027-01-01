@@ -724,6 +724,9 @@ msgstr Pomereno na vrh reda: {torrents}
 msgid  Moved up in the queue: {torrents}
 msgstr Pomereno gore u redu: {torrents}
 
+msgid  Moving {torrents} to {folder}
+msgstr Premeštam {torrents} u {folder}
+
 msgid  Must contain
 msgstr Mora sadržati
 
@@ -1239,6 +1242,18 @@ msgstr Redom preuzimanje uključeno: {torrents}
 msgid  Set
 msgstr Postavi
 
+msgid  Set location
+msgstr Postavi lokaciju
+
+msgid  Set Location
+msgstr Postavi lokaciju
+
+msgid  Set location: move the files elsewhere
+msgstr Lokacija: premesti datoteke negde drugde
+
+msgid  Set location: move the selected torrents' files
+msgstr Lokacija: premesti datoteke izabranih torenata
+
 msgid  Set up
 msgstr Podesi
 
@@ -1395,6 +1410,9 @@ msgstr Veza sa telefonom zatvorena posle 5 minuta
 msgid  The ratio is a number such as 2 or 1.5
 msgstr Odnos je broj poput 2 ili 1.5
 
+msgid  Their files move there; a torrent being checked stays
+msgstr Njihove datoteke se premeštaju tamo; torent u proveri ostaje
+
 msgid  Theme
 msgstr Tema
 
@@ -1478,6 +1496,9 @@ msgstr Utorak
 
 msgid  Type
 msgstr Upiši
+
+msgid  Type a folder, or Ctrl+O to browse for one
+msgstr Upišite fasciklu ili Ctrl+O za pregled
 
 msgid  Type to filter by name
 msgstr Kucaj da filtriraš po imenu

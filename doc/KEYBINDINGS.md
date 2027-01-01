@@ -19,6 +19,7 @@ wheel included, and a right-click opens a menu where there is one.
 | `F7` | Automation: move when done, watch folder, command |
 | `F9` / `t` | Speed limits / alternative limits on or off |
 | `L` / `l` | Speed limits of their own for the selected torrents |
+| `m` | Set location: move the selected torrents' files to another folder |
 | `e` / `E` | Category and tags of the selected torrents; on a category in the sidebar (or from its right-click menu), edit or remove it |
 | `F11` | Options |
 | `v` / `V` | Columns |

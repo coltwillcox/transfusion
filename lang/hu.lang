@@ -722,6 +722,9 @@ msgstr A sor elejére: {torrents}
 msgid  Moved up in the queue: {torrents}
 msgstr Feljebb a sorban: {torrents}
 
+msgid  Moving {torrents} to {folder}
+msgstr {torrents} áthelyezése ide: {folder}
+
 msgid  Must contain
 msgstr Tartalmazza
 
@@ -1236,6 +1239,18 @@ msgstr Sorrendi letöltés be: {torrents}
 msgid  Set
 msgstr Beállítás
 
+msgid  Set location
+msgstr Hely beállítása
+
+msgid  Set Location
+msgstr Hely beállítása
+
+msgid  Set location: move the files elsewhere
+msgstr Hely: a fájlok áthelyezése máshová
+
+msgid  Set location: move the selected torrents' files
+msgstr Hely: a kijelölt torrentek fájljainak áthelyezése
+
 msgid  Set up
 msgstr Beállítás
 
@@ -1392,6 +1407,9 @@ msgstr A telefonos kapcsolat 5 perc után bezárult
 msgid  The ratio is a number such as 2 or 1.5
 msgstr Az arány egy szám, például 2 vagy 1.5
 
+msgid  Their files move there; a torrent being checked stays
+msgstr A fájljaik oda kerülnek; az ellenőrzés alatt álló torrent marad
+
 msgid  Theme
 msgstr Téma
 
@@ -1475,6 +1493,9 @@ msgstr Kedd
 
 msgid  Type
 msgstr Beírás
+
+msgid  Type a folder, or Ctrl+O to browse for one
+msgstr Írjon be egy mappát, vagy Ctrl+O a tallózáshoz
 
 msgid  Type to filter by name
 msgstr Gépelj a név szerinti szűréshez

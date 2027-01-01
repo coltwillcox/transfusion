@@ -723,6 +723,9 @@ msgstr Na początek kolejki: {torrents}
 msgid  Moved up in the queue: {torrents}
 msgstr W górę kolejki: {torrents}
 
+msgid  Moving {torrents} to {folder}
+msgstr Przenoszę {torrents} do {folder}
+
 msgid  Must contain
 msgstr Musi zawierać
 
@@ -1238,6 +1241,18 @@ msgstr Pobieranie sekwencyjne włączone: {torrents}
 msgid  Set
 msgstr Ustaw
 
+msgid  Set location
+msgstr Ustaw lokalizację
+
+msgid  Set Location
+msgstr Ustaw lokalizację
+
+msgid  Set location: move the files elsewhere
+msgstr Lokalizacja: przenieś pliki gdzie indziej
+
+msgid  Set location: move the selected torrents' files
+msgstr Lokalizacja: przenieś pliki zaznaczonych torrentów
+
 msgid  Set up
 msgstr Ustaw
 
@@ -1394,6 +1409,9 @@ msgstr Połączenie z telefonem zamknięto po 5 minutach
 msgid  The ratio is a number such as 2 or 1.5
 msgstr Współczynnik to liczba, np. 2 albo 1.5
 
+msgid  Their files move there; a torrent being checked stays
+msgstr Ich pliki zostaną tam przeniesione; sprawdzany torrent zostaje
+
 msgid  Theme
 msgstr Motyw
 
@@ -1477,6 +1495,9 @@ msgstr Wtorek
 
 msgid  Type
 msgstr Wpisz
+
+msgid  Type a folder, or Ctrl+O to browse for one
+msgstr Wpisz folder lub Ctrl+O, aby przeglądać
 
 msgid  Type to filter by name
 msgstr Pisz, aby filtrować po nazwie

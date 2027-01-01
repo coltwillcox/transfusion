@@ -190,7 +190,7 @@ test "help opens with F1 and any key closes it" {
     let r = transfusion.Runner.new()
     press(mut r, ["\x1b[P"])
     assert r.app.dialog == .Help
-    let s = screen(mut r, 140, 36)
+    let s = screen(mut r, 140, 40)
     assert s.contains("┌ Keys ")
     assert s.contains("Any key closes this")
     press(mut r, ["x"])
@@ -1684,11 +1684,13 @@ test "right-click on a row: its menu, at the click; an entry runs its key; Menu 
     // A toggle shows its state; separators are skipped by the keys.
     press(mut r, ["\x1b[29~"])
     assert r.app.dialog == .Menu
-    let seq = r.app.menu_items[10].clone()
+    let seq = r.app.menu_items[11].clone()
     assert seq.label == "Sequential download" && seq.checked == .Some(second.sequential)
     press(mut r, ["\x1b[B", "\x1b[B", "\x1b[B", "\x1b[B", "\x1b[B"])
     assert r.app.menu_cursor == 6 && r.app.menu_items[6].label == "Category and tags"
-    // A letter jumps to the entry it starts; Enter runs it.
+    // A letter jumps to the next entry it starts; Enter runs it.
+    press(mut r, ["s"])
+    assert r.app.menu_items[r.app.menu_cursor].label == "Set location"
     press(mut r, ["s", "\r"])
     assert r.app.dialog == .TorrentLimits
     press(mut r, ["\x1b", "\x1b[21;2~", "\x1b"])
@@ -1814,7 +1816,7 @@ test "reannounce from the row menu, the palette, or one tracker's menu" {
     r.app.reannounce(false)
     assert r.app.notice == "Announcing: 1 torrent"
     press(mut r, ["\x1b[29~"])
-    assert r.app.menu_items[8].label == "Reannounce now"
+    assert r.app.menu_items[9].label == "Reannounce now"
     press(mut r, ["\x1b", "]"])
     assert r.app.tab == .Trackers
     let _ = frame_of(mut r, 140, 40)
@@ -3115,4 +3117,33 @@ test "seeding limits: F11's ratio, time and action rows, and L's own ratio and m
     assert row_named(r, first).own_ratio == 0 && row_named(r, first).own_minutes == 0
     for k in [SEED_RATIO_ROW, SEED_TIME_ROW, SEED_ACTION_ROW] { r.app.reset_option(k) }
     assert r.app.seed_ratio == 0 && r.app.seed_minutes == 0 && !r.app.seed_remove
+}
+
+test "m sets the location: the files of the selected torrents move to the folder typed or browsed for" {
+    let r = transfusion.Runner.new()
+    for _ in 0..4 { let _ = r.handle(.Tick) }
+    let first = selected_name(r)
+    let was = row_named(r, first).save_path
+    press(mut r, ["m"])
+    assert r.app.dialog == .Prompt && r.app.prompt_kind == .Location && r.app.prompt_text == was
+    let s = screen(mut r, 140, 36)
+    assert s.contains("┌ Set Location ") && s.contains(first) && s.contains("Their files move there")
+    // Empty: said, still open.
+    press(mut r, ["\x15", "\r"])
+    assert r.app.dialog == .Prompt && r.app.notice_error
+    // Browsed for: back in the prompt with the folder.
+    press(mut r, ["\x0f"])
+    assert r.app.dialog == .Browse && r.app.pick_dir && r.app.pick_to == .Prompt
+    r.app.pick("/srv/films")
+    assert r.app.dialog == .Prompt && r.app.prompt_text == "/srv/films"
+    press(mut r, ["\r"])
+    assert r.app.dialog == .None && row_named(r, first).save_path == "/srv/films" && r.app.notice.contains("/srv/films")
+    // From the row's menu and the palette too.
+    let labels: Vec<str> = []
+    for it in r.app.row_menu() { labels.push(it.label.clone()) }
+    assert labels.contains("Set location")
+    press(mut r, ["\x10"])
+    type_in(mut r, "set location")
+    press(mut r, ["\r"])
+    assert r.app.dialog == .Prompt
 }

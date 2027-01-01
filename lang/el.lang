@@ -722,6 +722,9 @@ msgstr Στην αρχή της ουράς: {torrents}
 msgid  Moved up in the queue: {torrents}
 msgstr Πάνω στην ουρά: {torrents}
 
+msgid  Moving {torrents} to {folder}
+msgstr Μετακίνηση {torrents} στο {folder}
+
 msgid  Must contain
 msgstr Να περιέχει
 
@@ -1236,6 +1239,18 @@ msgstr Σειριακή λήψη ενεργή: {torrents}
 msgid  Set
 msgstr Ορισμός
 
+msgid  Set location
+msgstr Ορισμός τοποθεσίας
+
+msgid  Set Location
+msgstr Ορισμός τοποθεσίας
+
+msgid  Set location: move the files elsewhere
+msgstr Τοποθεσία: μετακίνηση των αρχείων αλλού
+
+msgid  Set location: move the selected torrents' files
+msgstr Τοποθεσία: μετακίνηση των αρχείων των επιλεγμένων torrent
+
 msgid  Set up
 msgstr Ρύθμιση
 
@@ -1392,6 +1407,9 @@ msgstr Η σύνδεση τηλεφώνου έκλεισε μετά από 5 λ�
 msgid  The ratio is a number such as 2 or 1.5
 msgstr Η αναλογία είναι αριθμός όπως 2 ή 1.5
 
+msgid  Their files move there; a torrent being checked stays
+msgstr Τα αρχεία τους μετακινούνται εκεί· ένα torrent σε έλεγχο μένει
+
 msgid  Theme
 msgstr Θέμα
 
@@ -1475,6 +1493,9 @@ msgstr Τρίτη
 
 msgid  Type
 msgstr Πληκτρολόγηση
+
+msgid  Type a folder, or Ctrl+O to browse for one
+msgstr Πληκτρολογήστε φάκελο ή Ctrl+O για αναζήτηση
 
 msgid  Type to filter by name
 msgstr Πληκτρολογήστε για φιλτράρισμα ονόματος

@@ -722,6 +722,9 @@ msgstr Flyttade först i kön: {torrents}
 msgid  Moved up in the queue: {torrents}
 msgstr Flyttade upp i kön: {torrents}
 
+msgid  Moving {torrents} to {folder}
+msgstr Flyttar {torrents} till {folder}
+
 msgid  Must contain
 msgstr Måste innehålla
 
@@ -1236,6 +1239,18 @@ msgstr Sekventiell nedladdning på: {torrents}
 msgid  Set
 msgstr Ange
 
+msgid  Set location
+msgstr Ange plats
+
+msgid  Set Location
+msgstr Ange plats
+
+msgid  Set location: move the files elsewhere
+msgstr Ange plats: flytta filerna någon annanstans
+
+msgid  Set location: move the selected torrents' files
+msgstr Ange plats: flytta de valda torrenternas filer
+
 msgid  Set up
 msgstr Ställ in
 
@@ -1392,6 +1407,9 @@ msgstr Telefonlänken stängdes efter 5 minuter
 msgid  The ratio is a number such as 2 or 1.5
 msgstr Kvoten är ett tal som 2 eller 1.5
 
+msgid  Their files move there; a torrent being checked stays
+msgstr Deras filer flyttas dit; en torrent som kontrolleras stannar
+
 msgid  Theme
 msgstr Tema
 
@@ -1475,6 +1493,9 @@ msgstr Tisdag
 
 msgid  Type
 msgstr Skriv
+
+msgid  Type a folder, or Ctrl+O to browse for one
+msgstr Skriv en mapp, eller Ctrl+O för att bläddra
 
 msgid  Type to filter by name
 msgstr Skriv för att filtrera på namn

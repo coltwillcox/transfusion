@@ -165,6 +165,7 @@ pub fn App.row_menu(app: App) -> Vec<MenuItem> {
         item("Remove with files", "Shift+Del", "D"),
         separator(),
         item("Category and tags", "e", "e"),
+        item("Set location", "m", "m"),
         item("Speed limits", "L", "L"),
         item("Reannounce now", "", "reannounce"),
         separator(),

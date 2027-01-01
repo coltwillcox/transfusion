@@ -1925,3 +1925,47 @@ test "what a torrent sent, received and seeded is kept between runs, with its ow
     let b = back[0]
     assert b.up_past == 700 && b.down_past == 300 && b.seed_secs == 90 && b.own_ratio == 2500 && b.own_minutes == transfusion.model.NEVER && b.seed_waived && b.up_limit == 4
 }
+
+test "set location: a torrent's files move to another folder on a worker, with no command after" {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc } {
+    provide { std.sys.MemFs, std.tasks.Tasks.Deterministic } {
+        let all = content()
+        std.sys.Fs.write("/t.torrent", torrent_bytes(all))?
+        std.sys.Fs.create_dir("/dl")?
+        std.sys.Fs.write("/dl/movie.bin", all)?
+        let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
+        defer std.sync.Channel.release(move jobs)
+        let answers: std.sync.Channel<Answer> = std.sync.Channel.unbounded()
+        defer std.sync.Channel.release(move answers)
+        let e = engine()
+        e.apply(.SetAutomation(transfusion.model.Automation { run: "notify-send %N" }), jobs)
+        e.apply(.Add { source: "/t.torrent", save_path: "/dl", paused: false }, jobs)
+        settle(mut e, jobs, answers)
+        let got: Vec<Job> = []
+        let _ = jobs.drain(mut got)
+        let id = e.items[0].id
+        // Empty, or where it is already: nothing moves.
+        e.apply(.SetLocation { ids: [id], path: " " }, jobs)
+        e.apply(.SetLocation { ids: [id], path: "/dl" }, jobs)
+        assert e.items[0].moving_to == ""
+        e.apply(.SetLocation { ids: [id], path: "~/films" }, jobs)
+        assert e.items[0].moving_to == "/home/ada/films"
+        // Asked again while it moves: said, not sent twice.
+        e.apply(.SetLocation { ids: [id], path: "/elsewhere" }, jobs)
+        assert e.snapshot().totals.notice == "movie.bin is being moved already"
+        got = []
+        let _ = jobs.drain(mut got)
+        assert got.len() == 1 && got[0].url == MOVE && got[0].from == "/dl" && got[0].to == "/home/ada/films"
+        assert move_files(got[0].from, got[0].to, got[0].name) == ""
+        let _ = answers.send(Answer { torrent: id, url: MOVE, event: .Regular, resp: transfusion.tracker.Response {}, error: "" })
+        e.tick(jobs, answers)
+        assert e.items[0].dir == "/home/ada/films" && e.snapshot().rows[0].save_path == "/home/ada/films"
+        assert std.sys.Fs.read("/home/ada/films/movie.bin")?.len() == all.len()
+        got = []
+        let _ = jobs.drain(mut got)
+        for j in got { assert j.url != RUN }
+        jobs.close()
+        answers.close()
+    }
+    }
+}

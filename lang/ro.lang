@@ -723,6 +723,9 @@ msgstr La începutul cozii: {torrents}
 msgid  Moved up in the queue: {torrents}
 msgstr Mai sus în coadă: {torrents}
 
+msgid  Moving {torrents} to {folder}
+msgstr Mut {torrents} în {folder}
+
 msgid  Must contain
 msgstr Trebuie să conțină
 
@@ -1238,6 +1241,18 @@ msgstr Descărcare secvențială pornită: {torrents}
 msgid  Set
 msgstr Setează
 
+msgid  Set location
+msgstr Setează locația
+
+msgid  Set Location
+msgstr Setează locația
+
+msgid  Set location: move the files elsewhere
+msgstr Locație: mută fișierele în altă parte
+
+msgid  Set location: move the selected torrents' files
+msgstr Locație: mută fișierele torrentelor alese
+
 msgid  Set up
 msgstr Configurează
 
@@ -1394,6 +1409,9 @@ msgstr Legătura cu telefonul s-a închis după 5 minute
 msgid  The ratio is a number such as 2 or 1.5
 msgstr Raportul este un număr ca 2 sau 1.5
 
+msgid  Their files move there; a torrent being checked stays
+msgstr Fișierele lor se mută acolo; un torrent în verificare rămâne
+
 msgid  Theme
 msgstr Temă
 
@@ -1477,6 +1495,9 @@ msgstr Marți
 
 msgid  Type
 msgstr Tastează
+
+msgid  Type a folder, or Ctrl+O to browse for one
+msgstr Scrieți un dosar sau Ctrl+O pentru a răsfoi
 
 msgid  Type to filter by name
 msgstr Scrie ca să filtrezi după nume

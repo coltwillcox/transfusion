@@ -1498,6 +1498,9 @@ pub fn Engine.apply(mut e: Engine, cmd: transfusion.model.Command, jobs: std.syn
         },
         .SetMaxPeers(n) => e.max_peers = std.num.max(n, 1),
         .SetStartPaused(on) => e.start_paused = on,
+        .SetLocation { ids, path } => if std.text.trim(path) != "" {
+            for id in ids { if e.find(id) is .Some(k) { e.relocate(k, path, jobs) } }
+        },
         .SetSeedLimits { ratio, minutes, remove } => {
             e.seed_ratio = ratio
             e.seed_minutes = minutes
@@ -1699,8 +1702,19 @@ priv fn Engine.no_request(e: Engine) -> transfusion.tracker.Request {
 priv fn Engine.set_category(mut e: Engine, k: u64, category: str, move_to: str, jobs: std.sync.Channel<Job>) {
     e.items[k].category = category.clone()
     e.unsaved = true
-    let to = if std.text.trim(move_to) == "" { "" } else { e.expand(move_to) }
-    if to == "" || to == e.items[k].dir || e.items[k].moving_to != "" { return }
+    if std.text.trim(move_to) != "" { e.relocate(k, move_to, jobs) }
+}
+
+/// Torrent `k`'s files to folder `path`, on a worker, unless they are
+/// there, or being checked or moved already; no command after.
+priv fn Engine.relocate(mut e: Engine, k: u64, path: str, jobs: std.sync.Channel<Job>) {
+    let to = e.expand(path)
+    if to == e.items[k].dir { return }
+    if e.items[k].moving_to != "" {
+        e.say("${e.items[k].t.name} is being moved already")
+        return
+    }
+    e.unsaved = true
     if e.items[k].check is .Some(_) {
         e.say("${e.items[k].t.name} is being checked: its files stay in ${e.items[k].dir}")
         return

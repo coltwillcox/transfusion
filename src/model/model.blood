@@ -445,6 +445,8 @@ pub enum Command {
     /// Seeding stops at a share ratio (thousandths) or after minutes (0:
     /// no limit), by pausing or removing the torrent.
     SetSeedLimits { ratio: u64, minutes: u64, remove: bool },
+    /// Torrents' files moved to another folder (`~` allowed).
+    SetLocation { ids: Vec<u64>, path: str },
     /// Torrents' own seeding limits (0 follows the global ones, `NEVER`: none).
     SetTorrentSeedLimits { ids: Vec<u64>, ratio: u64, minutes: u64 },
     /// When the alternative limits switch on and off by themselves.

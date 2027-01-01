@@ -722,6 +722,9 @@ msgstr Flyttet øverst i køen: {torrents}
 msgid  Moved up in the queue: {torrents}
 msgstr Flyttet opp i køen: {torrents}
 
+msgid  Moving {torrents} to {folder}
+msgstr Flytter {torrents} til {folder}
+
 msgid  Must contain
 msgstr Må inneholde
 
@@ -1236,6 +1239,18 @@ msgstr Sekvensiell nedlasting på: {torrents}
 msgid  Set
 msgstr Angi
 
+msgid  Set location
+msgstr Angi plassering
+
+msgid  Set Location
+msgstr Angi plassering
+
+msgid  Set location: move the files elsewhere
+msgstr Angi plassering: flytt filene et annet sted
+
+msgid  Set location: move the selected torrents' files
+msgstr Angi plassering: flytt filene til de valgte torrentene
+
 msgid  Set up
 msgstr Sett opp
 
@@ -1392,6 +1407,9 @@ msgstr Telefonlenken ble lukket etter 5 minutter
 msgid  The ratio is a number such as 2 or 1.5
 msgstr Forholdet er et tall som 2 eller 1.5
 
+msgid  Their files move there; a torrent being checked stays
+msgstr Filene deres flyttes dit; en torrent under kontroll blir
+
 msgid  Theme
 msgstr Tema
 
@@ -1475,6 +1493,9 @@ msgstr Tirsdag
 
 msgid  Type
 msgstr Skriv
+
+msgid  Type a folder, or Ctrl+O to browse for one
+msgstr Skriv en mappe, eller Ctrl+O for å bla
 
 msgid  Type to filter by name
 msgstr Skriv for å filtrere på navn

@@ -233,6 +233,9 @@ pub fn Demo.apply(mut d: Demo, cmd: transfusion.model.Command) {
                 if std.text.trim(move_to) != "" { d.torrents[i].row.save_path = move_to.clone() }
             }
         },
+        .SetLocation { ids, path } => for id in ids {
+            if d.find(id) is .Some(i) && std.text.trim(path) != "" { d.torrents[i].row.save_path = std.text.trim(path) }
+        },
         .SetTags { ids, add, remove } => for id in ids {
             if d.find(id) is .Some(i) {
                 let kept: Vec<str> = []

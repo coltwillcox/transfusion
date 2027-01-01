@@ -722,6 +722,9 @@ msgstr An den Anfang der Warteschlange: {torrents}
 msgid  Moved up in the queue: {torrents}
 msgstr In der Warteschlange nach oben: {torrents}
 
+msgid  Moving {torrents} to {folder}
+msgstr Verschiebe {torrents} nach {folder}
+
 msgid  Must contain
 msgstr Muss enthalten
 
@@ -1236,6 +1239,18 @@ msgstr Sequentieller Download an: {torrents}
 msgid  Set
 msgstr Setzen
 
+msgid  Set location
+msgstr Speicherort festlegen
+
+msgid  Set Location
+msgstr Speicherort festlegen
+
+msgid  Set location: move the files elsewhere
+msgstr Speicherort: die Dateien woandershin verschieben
+
+msgid  Set location: move the selected torrents' files
+msgstr Speicherort: die Dateien der gewählten Torrents verschieben
+
 msgid  Set up
 msgstr Einrichten
 
@@ -1392,6 +1407,9 @@ msgstr Der Telefon-Link wurde nach 5 Minuten geschlossen
 msgid  The ratio is a number such as 2 or 1.5
 msgstr Das Verhältnis ist eine Zahl wie 2 oder 1.5
 
+msgid  Their files move there; a torrent being checked stays
+msgstr Ihre Dateien werden dorthin verschoben; ein Torrent in Prüfung bleibt
+
 msgid  Theme
 msgstr Thema
 
@@ -1475,6 +1493,9 @@ msgstr Dienstag
 
 msgid  Type
 msgstr Tippen
+
+msgid  Type a folder, or Ctrl+O to browse for one
+msgstr Ordner eingeben oder Ctrl+O zum Durchsuchen
 
 msgid  Type to filter by name
 msgstr Tippen, um nach Namen zu filtern

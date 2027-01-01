@@ -722,6 +722,9 @@ msgstr Bovenaan de wachtrij: {torrents}
 msgid  Moved up in the queue: {torrents}
 msgstr Omhoog in de wachtrij: {torrents}
 
+msgid  Moving {torrents} to {folder}
+msgstr {torrents} verplaatsen naar {folder}
+
 msgid  Must contain
 msgstr Moet bevatten
 
@@ -1236,6 +1239,18 @@ msgstr Sequentieel downloaden aan: {torrents}
 msgid  Set
 msgstr Instellen
 
+msgid  Set location
+msgstr Locatie instellen
+
+msgid  Set Location
+msgstr Locatie instellen
+
+msgid  Set location: move the files elsewhere
+msgstr Locatie: de bestanden elders heen verplaatsen
+
+msgid  Set location: move the selected torrents' files
+msgstr Locatie: de bestanden van de gekozen torrents verplaatsen
+
 msgid  Set up
 msgstr Instellen
 
@@ -1392,6 +1407,9 @@ msgstr De telefoonlink sloot na 5 minuten
 msgid  The ratio is a number such as 2 or 1.5
 msgstr De ratio is een getal zoals 2 of 1.5
 
+msgid  Their files move there; a torrent being checked stays
+msgstr Hun bestanden gaan daarheen; een torrent die gecontroleerd wordt blijft
+
 msgid  Theme
 msgstr Thema
 
@@ -1475,6 +1493,9 @@ msgstr Dinsdag
 
 msgid  Type
 msgstr Typen
+
+msgid  Type a folder, or Ctrl+O to browse for one
+msgstr Typ een map, of Ctrl+O om te bladeren
 
 msgid  Type to filter by name
 msgstr Typ om op naam te filteren

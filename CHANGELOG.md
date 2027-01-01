@@ -10,6 +10,7 @@ All notable changes to Transfusion will be documented in this file.
 
 ### ✨ Added
 - ⏹️ **Seeding limits** - stop seeding at a share ratio, after a time, or both, then pause or remove the torrent (F11's Queue section, or `seed_ratio`, `seed_minutes` and `seed_action` under `[queue]`); `L` sets a torrent's own limits, and one resumed by hand past its limit seeds on. What each torrent sent, received and seeded is now kept between runs, so the Ratio column and the General tab count every run
+- 📂 **Set location** - `m`, the row menu or the palette moves the selected torrents' files to another folder, typed or browsed for
 
 ## [0.18.0] - 2027-01-01
 

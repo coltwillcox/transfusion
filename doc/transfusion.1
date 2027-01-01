@@ -283,6 +283,11 @@ top), and a share ratio and minutes to stop seeding at (empty follows
 Options, 0 never stops). Resumed by hand past its limit, a torrent seeds
 on until the limits change.
 .TP
+.B m
+Set location: the marked torrents' files, or the one under the cursor's,
+move to another folder, typed or browsed for (Ctrl+O), on a worker; one
+being checked or moved already stays.
+.TP
 .BR e ", " E
 Category and tags of the marked torrents, or the one under the cursor.
 \(ua\(da choose a category (Ctrl+O lists them), or type a new one; its folder can be changed,
@@ -355,7 +360,7 @@ in
 .TP
 .BR Menu ", " Shift+F10 ", or a right\-click on a transfer"
 Its menu: resume, pause, recheck, remove (with files too), category and
-tags, speed limits, reannounce now, sequential download, first and last pieces first and
+tags, set location, limits, reannounce now, sequential download, first and last pieces first and
 super seeding (ticked when on), its place in the queue, and copying its
 name, magnet link or info\-hash to the clipboard. Copying asks the
 terminal by OSC 52, which works over SSH; a terminal that does not allow

@@ -725,6 +725,9 @@ msgstr Bogtha go barr na scuaine: {torrents}
 msgid  Moved up in the queue: {torrents}
 msgstr Bogtha suas sa scuaine: {torrents}
 
+msgid  Moving {torrents} to {folder}
+msgstr {torrents} á mbogadh go {folder}
+
 msgid  Must contain
 msgstr Ní mór go mbeadh
 
@@ -1242,6 +1245,18 @@ msgstr Íoslódáil seicheamhach ar siúl: {torrents}
 msgid  Set
 msgstr Socraigh
 
+msgid  Set location
+msgstr Socraigh suíomh
+
+msgid  Set Location
+msgstr Socraigh Suíomh
+
+msgid  Set location: move the files elsewhere
+msgstr Suíomh: bog na comhaid áit eile
+
+msgid  Set location: move the selected torrents' files
+msgstr Suíomh: bog comhaid na dtorrents roghnaithe
+
 msgid  Set up
 msgstr Socraigh
 
@@ -1398,6 +1413,9 @@ msgstr Dúnadh an nasc fóin tar éis 5 nóiméad
 msgid  The ratio is a number such as 2 or 1.5
 msgstr Is uimhir é an cóimheas, mar shampla 2 nó 1.5
 
+msgid  Their files move there; a torrent being checked stays
+msgstr Bogtar a gcomhaid ansin; fanann torrent atá á sheiceáil
+
 msgid  Theme
 msgstr Téama
 
@@ -1481,6 +1499,9 @@ msgstr Máirt
 
 msgid  Type
 msgstr Clóscríobh
+
+msgid  Type a folder, or Ctrl+O to browse for one
+msgstr Clóscríobh fillteán, nó Ctrl+O chun brabhsáil
 
 msgid  Type to filter by name
 msgstr Clóscríobh chun scagadh de réir ainm

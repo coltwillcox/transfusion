@@ -11,7 +11,11 @@ pub enum Focus { Sidebar, List, Details }
 pub enum Section { Status, Category, Tag, Tracker }
 
 @derive(Copy, Eq)
-pub enum DialogKind { None, Add, Remove, Help, Limits, Palette, Options, Columns, Donor, Automation, Browse, Quit, TorrentLimits, Create, IpFilter, Tags, EditCategory, Intake, Rss, RssRules, Menu, StatusBar }
+pub enum DialogKind { None, Add, Remove, Help, Limits, Palette, Options, Columns, Donor, Automation, Browse, Quit, TorrentLimits, Create, IpFilter, Tags, EditCategory, Intake, Rss, RssRules, Menu, StatusBar, Prompt }
+
+/// What the one-line prompt asks for.
+@derive(Copy, Eq)
+pub enum PromptKind { Location }
 
 /// Status filters. As in qBittorrent they overlap: Full bag counts every
 /// complete torrent, so it includes Donating.
@@ -282,6 +286,11 @@ pub struct App {
     pub limit_inputs: Vec<str> = ["", "", "", ""],
     /// The torrent limits dialog: its two rates, the field, and for whom.
     pub own_inputs: Vec<str> = ["", "", "", ""],
+    /// The one-line prompt: what it asks, what is typed, and the torrents
+    /// it is for.
+    pub prompt_kind: PromptKind = .Location,
+    pub prompt_text: str = "",
+    pub prompt_ids: Vec<u64> = [],
     pub own_field: u64 = 0,
     pub own_ids: Vec<u64> = [],
     /// The Create Torrent dialog: path, trackers, web seeds, comment and
@@ -825,6 +834,7 @@ pub fn App.key(mut app: App, raw: str) -> batatui.Action {
         .IpFilter => { app.filter_key(k); return .Redraw }
         .Tags => { app.tags_key(k); return .Redraw }
         .EditCategory => { app.edit_category_key(k); return .Redraw }
+        .Prompt => { app.prompt_key(k); return .Redraw }
         .Intake => { app.intake_key(k); return .Redraw }
         .Rss => { app.rss_key(k); return .Redraw }
         .RssRules => { app.rules_key(k); return .Redraw }
@@ -906,6 +916,7 @@ pub fn App.key(mut app: App, raw: str) -> batatui.Action {
         "copy-hash" => app.copy_out("hash"),
         "F3" | "C-O" => app.open_browse(false),
         "C-N" => { app.dialog = .Create }
+        "m" => app.open_location(),
         "F4" | "p" => app.act("pause"),
         "F5" | "s" => app.act("resume"),
         "F6" | "c" | "C" => app.act("recheck"),
@@ -1171,6 +1182,41 @@ pub fn App.apply_tags(mut app: App) {
 }
 
 /// The Edit Category dialog, from the sidebar.
+/// Set location: the marked torrents' files, or the one under the
+/// cursor's, to another folder; it starts from the first one's.
+pub fn App.open_location(mut app: App) {
+    let ids = app.targets()
+    if ids.len() == 0 { app.say("Nothing selected", true); return }
+    app.prompt_text = match app.row_index(ids[0]) { .Some(i) => app.snap.rows[i].save_path.clone(), .None => "" }
+    app.prompt_ids = ids
+    app.prompt_kind = .Location
+    app.dialog = .Prompt
+}
+
+pub fn App.prompt_key(mut app: App, k: str) {
+    match k {
+        "Esc" => app.dialog = .None,
+        "Enter" => app.prompt_done(),
+        "C-O" => if app.prompt_kind == .Location { app.pick_folder(app.prompt_text, .Prompt) },
+        "Backspace" => app.prompt_text = drop_last(app.prompt_text),
+        "C-U" => app.prompt_text = "",
+        _ => if printable(k) || k == " " { app.prompt_text.push(k) },
+    }
+}
+
+/// Enter in the prompt.
+pub fn App.prompt_done(mut app: App) {
+    let text = std.text.trim(app.prompt_text)
+    match app.prompt_kind {
+        .Location => {
+            if text == "" { app.say("Type a folder, or Ctrl+O to browse for one", true); return }
+            app.outbox.push(.SetLocation { ids: app.prompt_ids.clone(), path: text.clone() })
+            app.say(app.tf("Moving {torrents} to {folder}", [("torrents", app.count_text(app.prompt_ids.len())), ("folder", text)]), false)
+        },
+    }
+    app.dialog = .None
+}
+
 pub fn App.open_edit_category(mut app: App, name: str) {
     app.edit_cat = name.clone()
     app.edit_name = name.clone()
@@ -1363,6 +1409,7 @@ pub fn App.pick(mut app: App, path: str) {
         match to {
             .Add => app.add_path = path.clone(),
             .EditCategory => app.edit_path = path.clone(),
+            .Prompt => app.prompt_text = path.clone(),
             .Tags => { app.cat_path = path.clone(); app.cat_touched = true }
             .RssRules => app.set_rule_text(4, path),
             .Options => {
@@ -1911,7 +1958,7 @@ pub struct PaletteItem {
 }
 
 /// Label, the key shown, and the key replayed.
-pub const PALETTE_COMMANDS: [str; 114] = [
+pub const PALETTE_COMMANDS: [str; 117] = [
     "Add a torrent", "F2", "F2",
     "Open a .torrent file from a folder", "F3", "F3",
     "Create a torrent from a file or folder", "Ctrl+N", "C-N",
@@ -1935,6 +1982,7 @@ pub const PALETTE_COMMANDS: [str; 114] = [
     "Speed limits", "F9", "F9",
     "Speed limits for the selected torrents", "L", "L",
     "Category and tags of the selected torrents", "e", "e",
+    "Set location: move the selected torrents' files", "m", "m",
     "New category", "", "cat-new",
     "Automation: move when done, watch folder, command", "F7", "F7",
     "Phone link: send a torrent from a phone", "Alt+Shift+Q", "A-Q",

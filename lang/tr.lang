@@ -722,6 +722,9 @@ msgstr Kuyruğun başına taşındı: {torrents}
 msgid  Moved up in the queue: {torrents}
 msgstr Kuyrukta yukarı taşındı: {torrents}
 
+msgid  Moving {torrents} to {folder}
+msgstr {torrents}, {folder} klasörüne taşınıyor
+
 msgid  Must contain
 msgstr İçermeli
 
@@ -1236,6 +1239,18 @@ msgstr Sıralı indirme açık: {torrents}
 msgid  Set
 msgstr Ayarla
 
+msgid  Set location
+msgstr Konumu ayarla
+
+msgid  Set Location
+msgstr Konumu Ayarla
+
+msgid  Set location: move the files elsewhere
+msgstr Konum: dosyaları başka yere taşı
+
+msgid  Set location: move the selected torrents' files
+msgstr Konum: seçili torrentlerin dosyalarını taşı
+
 msgid  Set up
 msgstr Ayarla
 
@@ -1392,6 +1407,9 @@ msgstr Telefon bağlantısı 5 dakika sonra kapandı
 msgid  The ratio is a number such as 2 or 1.5
 msgstr Oran 2 veya 1.5 gibi bir sayıdır
 
+msgid  Their files move there; a torrent being checked stays
+msgstr Dosyaları oraya taşınır; denetlenen bir torrent kalır
+
 msgid  Theme
 msgstr Tema
 
@@ -1475,6 +1493,9 @@ msgstr Salı
 
 msgid  Type
 msgstr Yaz
+
+msgid  Type a folder, or Ctrl+O to browse for one
+msgstr Bir klasör yazın ya da göz atmak için Ctrl+O
 
 msgid  Type to filter by name
 msgstr Ada göre süzmek için yaz

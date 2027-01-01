@@ -723,6 +723,9 @@ msgstr Na začiatok frontu: {torrents}
 msgid  Moved up in the queue: {torrents}
 msgstr Hore vo fronte: {torrents}
 
+msgid  Moving {torrents} to {folder}
+msgstr Presúvam {torrents} do {folder}
+
 msgid  Must contain
 msgstr Musí obsahovať
 
@@ -1238,6 +1241,18 @@ msgstr Postupné sťahovanie zapnuté: {torrents}
 msgid  Set
 msgstr Nastaviť
 
+msgid  Set location
+msgstr Nastaviť umiestnenie
+
+msgid  Set Location
+msgstr Nastaviť umiestnenie
+
+msgid  Set location: move the files elsewhere
+msgstr Umiestnenie: presunúť súbory inam
+
+msgid  Set location: move the selected torrents' files
+msgstr Umiestnenie: presunúť súbory vybraných torrentov
+
 msgid  Set up
 msgstr Nastaviť
 
@@ -1394,6 +1409,9 @@ msgstr Prepojenie s telefónom sa zatvorilo po 5 minútach
 msgid  The ratio is a number such as 2 or 1.5
 msgstr Pomer je číslo, napríklad 2 alebo 1.5
 
+msgid  Their files move there; a torrent being checked stays
+msgstr Ich súbory sa presunú tam; kontrolovaný torrent zostane
+
 msgid  Theme
 msgstr Motív
 
@@ -1477,6 +1495,9 @@ msgstr Utorok
 
 msgid  Type
 msgstr Zadať
+
+msgid  Type a folder, or Ctrl+O to browse for one
+msgstr Napíšte priečinok alebo Ctrl+O na prehliadanie
 
 msgid  Type to filter by name
 msgstr Píšte na filtrovanie podľa názvu
