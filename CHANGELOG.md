@@ -8,6 +8,8 @@ All notable changes to Transfusion will be documented in this file.
 
 ## [Unreleased]
 
+## [0.19.0] - 2027-01-01
+
 ### ✨ Added
 - ⏹️ **Seeding limits** - stop seeding at a share ratio, after a time, or both, then pause or remove the torrent (F11's Queue section, or `seed_ratio`, `seed_minutes` and `seed_action` under `[queue]`); `L` sets a torrent's own limits, and one resumed by hand past its limit seeds on. What each torrent sent, received and seeded is now kept between runs, so the Ratio column and the General tab count every run
 - 📡 **Edit trackers** - add trackers to torrents (row menu, palette or the Trackers tab), and edit or remove one from its menu; kept between runs
@@ -306,7 +308,8 @@ Released again, with no changes to the program.
 - 📄 **`transfusion info`** describes a .torrent file, and **`transfusion check`** hashes its data on every core and says what is there
 - 📦 **Release binaries** for Linux, macOS and Windows, built when a tag is pushed
 
-[Unreleased]: https://github.com/coltwillcox/transfusion/compare/v0.18.0...HEAD
+[Unreleased]: https://github.com/coltwillcox/transfusion/compare/v0.19.0...HEAD
+[0.19.0]: https://github.com/coltwillcox/transfusion/compare/v0.18.0...v0.19.0
 [0.18.0]: https://github.com/coltwillcox/transfusion/compare/v0.17.0...v0.18.0
 [0.17.0]: https://github.com/coltwillcox/transfusion/compare/v0.16.0...v0.17.0
 [0.16.0]: https://github.com/coltwillcox/transfusion/compare/v0.15.0...v0.16.0
