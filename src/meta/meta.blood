@@ -61,9 +61,10 @@ pub struct Torrent {
     /// Read anyway, but worth knowing; renamed files among them.
     pub warnings: Vec<str> = [],
     /// BitTorrent v2 (BEP 52): v2 alone, or a hybrid that v1 peers read too
-    /// (read as v1). `info_hash2` is its whole SHA-256 info-hash; `info_hash`
-    /// is the first 20 bytes of it for a v2-only one, as the wire, trackers
-    /// and the DHT use.
+    /// (its pieces checked by SHA-1; its v2 half read too, when it agrees,
+    /// so v2 peers can be met and answered). `info_hash2` is its whole
+    /// SHA-256 info-hash; `info_hash` is the first 20 bytes of it for a
+    /// v2-only one, as the wire, trackers and the DHT use.
     pub v2: bool = false,
     pub hybrid: bool = false,
     pub info_hash2: Vec<u8> = [],
@@ -104,7 +105,6 @@ pub fn parse(move data: Vec<u8>, rules: Rules) -> Torrent fails { Error } {
     let only_v2 = v2 && d.get(info, "pieces") is .None
     let info_hash2: Vec<u8> = if v2 { std.crypto.sha256(d.data[s..e]).to_vec() } else { [] }
     let info_hash: [u8; 20] = if only_v2 { first20(info_hash2) } else { std.crypto.sha1(d.data[s..e]) }
-    if v2 && !only_v2 { warnings.push("a hybrid v1 and v2 torrent: read as v1") }
 
     let piece_length = match d.get(info, "piece length") {
         .Some(n) => match d.int_of(n) {
@@ -229,6 +229,7 @@ pub fn parse(move data: Vec<u8>, rules: Rules) -> Torrent fails { Error } {
         v2_pieces(d, root, mut t, roots)?
         if t.v2_real.len() != want { fail Error { msg: "${t.v2_real.len()} v2 pieces for $size bytes in pieces of $piece_length: want $want" } }
     }
+    if t.hybrid { hybrid_v2(d, root, info, mut t, want) }
     t.private = d.get(info, "private") is .Some(p) && d.int_of(p) is .Some(1)
     t.trackers = trackers_of(d)
     t.web_seeds = strings_of(d, d.get(root, "url-list"))
@@ -244,6 +245,49 @@ priv fn first20(h: [u8]) -> [u8; 20] {
     let out = [0u8; 20]
     for k in 0..20 { out[k] = h[k] }
     out
+}
+
+/// A hybrid's v2 half, if it agrees with the v1 files it came with: every
+/// file in the same order and size, each starting on a piece, and piece
+/// layers that match their roots. Left out, with a warning, if not: the
+/// torrent is still whole as v1.
+priv fn hybrid_v2(d: transfusion.bencode.Doc, root: u64, info: u64, mut t: Torrent, want: u64) {
+    let why = hybrid_v2_or_why(d, root, info, mut t, want)
+    if why == "" { return }
+    t.warnings.push("its v2 half is not usable ($why): v1 peers only")
+    t.v2_roots = []
+    t.v2_hashes = []
+    t.v2_real = []
+    t.v2_leaves = []
+}
+
+priv fn hybrid_v2_or_why(d: transfusion.bencode.Doc, root: u64, info: u64, mut t: Torrent, want: u64) -> str {
+    if t.piece_length < V2_BLOCK || (t.piece_length & (t.piece_length - 1)) != 0 { return "a piece length that is not a power of two of 16 KiB or more" }
+    let tree = d.get(info, "file tree") ?? return "no file tree"
+    let found: Vec<(Vec<str>, u64, Vec<u8>)> = []
+    let bad = try { walk_tree(d, tree, [], mut found, 0)?; "" } catch { Error { msg } => msg }
+    if bad != "" { return bad }
+    let roots: Vec<Vec<u8>> = []
+    let at: u64 = 0
+    for f in t.files {
+        if f.pad { roots.push([]); continue }
+        if at >= found.len() || found[at].1 != f.size { return "its files differ from the v1 ones" }
+        if f.size > 0 && f.offset % t.piece_length != 0 { return "a file that does not start on a piece" }
+        roots.push(found[at].2.clone())
+        at = at + 1
+    }
+    if at != found.len() { return "its files differ from the v1 ones" }
+    t.v2_roots = roots.clone()
+    let failed = try { v2_pieces(d, root, mut t, roots)?; "" } catch { Error { msg } => msg }
+    if failed != "" { return failed }
+    if t.v2_real.len() != want { return "${t.v2_real.len()} v2 pieces, not $want" }
+    ""
+}
+
+/// Its v2 swarm's name on the wire, for a hybrid whose v2 half is usable:
+/// the first 20 bytes of its SHA-256 info-hash. v2 peers look for it there.
+pub fn Torrent.v2_swarm(t: Torrent) -> Option<[u8; 20]> {
+    if t.hybrid && t.v2_roots.len() > 0 && t.info_hash2.len() == 32 { .Some(first20(t.info_hash2)) } else { .None }
 }
 
 /// One file at the top of the tree: named by the torrent, no folder.
@@ -657,12 +701,12 @@ priv fn last_dot(name: str) -> u64 {
 
 // ---------------------------------------------------------------- pieces
 
-pub fn Torrent.piece_count(t: Torrent) -> u64 { if t.v2_real.len() > 0 { t.v2_real.len() } else { t.hashes.len() / 20 } }
+pub fn Torrent.piece_count(t: Torrent) -> u64 { if t.v2_real.len() > 0 && !t.hybrid { t.v2_real.len() } else { t.hashes.len() / 20 } }
 
 /// Whether `data` is piece `i`: its SHA-1, or for v2 alone its Merkle root
 /// over the file's bytes in it (padding after them left out).
 pub fn Torrent.check_piece(t: Torrent, i: u64, data: [u8]) -> bool {
-    if t.v2_real.len() == 0 { return std.crypto.sha1(data) == t.piece_hash(i) }
+    if t.v2_real.len() == 0 || t.hybrid { return std.crypto.sha1(data) == t.piece_hash(i) }
     if i >= t.v2_real.len() { return false }
     let real = std.num.min(t.v2_real[i], data.len())
     merkle_data(data[0..real], t.v2_leaves[i]) == t.v2_hashes[i * 32..i * 32 + 32].to_vec()

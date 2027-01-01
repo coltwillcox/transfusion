@@ -8,6 +8,9 @@ All notable changes to Transfusion will be documented in this file.
 
 ## [Unreleased]
 
+### ✨ Added
+- 👥 **Hybrid torrents in both swarms** - a hybrid (v1 and v2 in one) is announced to trackers, the DHT and the local network under its v2 info-hash as well as its v1 one, and peers who know it only by the v2 one (a v2 magnet, a v2-only client) are met, greeted by that name, and answered when they ask for piece layers. A hybrid fetched by its v2 magnet becomes the hybrid once its info comes, kept under its v1 name. Tried against libtorrent both ways
+
 ## [0.15.0] - 2027-01-01
 
 ### ✨ Added

@@ -105,6 +105,9 @@ pub struct Peer {
     pub hash_asked: u64 = 0,
     /// When it was last asked for hashes.
     pub hash_when: u64 = 0,
+    /// The info-hash this connection goes by: the torrent's, or for a
+    /// hybrid met in its v2 swarm, that swarm's.
+    pub hash: [u8; 20] = [0u8; 20],
 }
 
 /// How many pieces a peer may ask for while we choke it (BEP 6), and how
@@ -220,6 +223,10 @@ pub struct Session {
     pub hash_plen: u64 = 0,
     pub hash_need: Vec<HashNeed> = [],
     pub layers: Vec<(Vec<u8>, Vec<u8>)> = [],
+    /// A hybrid's v2 swarm (20 bytes; empty for other torrents), and the
+    /// peers heard of there, who are greeted by that name.
+    pub swarm2: Vec<u8> = [],
+    pub v2_found: Vec<std.sys.SocketAddr> = [],
 }
 
 /// A file's piece layer, being fetched: `count` hashes of a layer `width`
@@ -243,7 +250,26 @@ pub const META_WAIT_NS: u64 = 15_000_000_000
 
 pub fn Session.new(t: transfusion.meta.Torrent, dir: str, peer_id: [u8; 20], have: [bool]) -> Session {
     let picker = Picker.new(t.piece_length, t.size, have)
-    Session { t: t.clone(), dir: dir.clone(), peer_id, picker, limits: Limits {} }
+    let s = Session { t: t.clone(), dir: dir.clone(), peer_id, picker, limits: Limits {} }
+    if t.v2_swarm() is .Some(h) { s.swarm2 = h.to_vec() }
+    s
+}
+
+/// Peers heard of in a hybrid's v2 swarm: greeted by its name there.
+pub fn Session.add_v2_addrs(mut s: Session, addrs: [std.sys.SocketAddr]) -> u64 {
+    if s.swarm2.len() != 20 { return 0 }
+    for a in addrs { if !s.v2_found.contains(a) && s.v2_found.len() < 4096 { s.v2_found.push(a) } }
+    s.add_addrs(addrs)
+}
+
+/// The info-hash to greet the peer at `addr` with.
+priv fn Session.hash_for(s: Session, addr: std.sys.SocketAddr) -> [u8; 20] {
+    if s.swarm2.len() == 20 && s.v2_found.contains(addr) {
+        let h = [0u8; 20]
+        for i in 0..20 { h[i] = s.swarm2[i] }
+        return h
+    }
+    s.t.info_hash
 }
 
 /// A session for a magnet: no pieces yet, only the info-hash; peers are
@@ -259,7 +285,7 @@ pub fn Session.done(s: Session) -> bool { !s.needs_meta && s.picker.missing == 0
 
 /// Whether this is a BitTorrent v2 torrent (a v2-only magnet, or a v2
 /// .torrent): our handshake says we speak v2.
-pub fn Session.is_v2(s: Session) -> bool { s.info_hash2.len() > 0 || (s.t.v2 && !s.t.hybrid) }
+pub fn Session.is_v2(s: Session) -> bool { s.info_hash2.len() > 0 || s.t.v2_roots.len() > 0 }
 
 /// How much of the info dictionary is here, in permille (a magnet's).
 pub fn Session.meta_permille(s: Session) -> u64 {
@@ -305,7 +331,7 @@ priv fn Session.connect_more(mut s: Session) needs { std.sys.Net, std.sys.Clock 
         // uTP first, where our DHT socket (IPv4) reaches.
         if s.utp_on && addr.is_v4() && !s.tcp_only.contains(addr) {
             let p = Peer {
-                id: s.next_id, raw: -1, addr, stage: .Connecting, since: std.sys.Clock.now(), via_utp: true,
+                id: s.next_id, raw: -1, addr, stage: .Connecting, since: std.sys.Clock.now(), via_utp: true, hash: s.hash_for(addr),
                 pieces: transfusion.peer.Pieces.empty(s.picker.count()), last_block: std.sys.Clock.now(),
             }
             s.utp_dials.push((s.next_id, addr))
@@ -315,7 +341,7 @@ priv fn Session.connect_more(mut s: Session) needs { std.sys.Net, std.sys.Clock 
         }
         let (raw, now) = transfusion.net.raw_connect(addr) catch { transfusion.net.NetError { .. } => continue }
         let p = Peer {
-            id: s.next_id, raw, addr, stage: .Connecting, since: std.sys.Clock.now(),
+            id: s.next_id, raw, addr, stage: .Connecting, since: std.sys.Clock.now(), hash: s.hash_for(addr),
             pieces: transfusion.peer.Pieces.empty(s.picker.count()), last_block: std.sys.Clock.now(),
         }
         s.next_id = s.next_id + 1
@@ -334,12 +360,14 @@ priv fn start_hello(mut p: Peer, info_hash: [u8; 20], peer_id: [u8; 20], v2: boo
 priv fn Session.begin(mut s: Session, k: u64) needs { std.sys.Clock } {
     let addr = s.peers[k].addr
     if !s.encrypt || s.plain_only.contains(addr) {
-        start_hello(mut s.peers[k], s.t.info_hash, s.peer_id, s.is_v2())
+        let hash = s.peers[k].hash
+        let v2 = s.is_v2()
+        start_hello(mut s.peers[k], hash, s.peer_id, v2)
         return
     }
     let provide = if s.allow_plain { transfusion.peer.PROVIDE_RC4 | transfusion.peer.PROVIDE_PLAIN } else { transfusion.peer.PROVIDE_RC4 }
-    let hello = transfusion.peer.handshake_for(s.t.info_hash, s.peer_id, s.is_v2())
-    let (m, first) = transfusion.peer.Mse.initiator(s.t.info_hash, hello, provide, s.random_bytes(40))
+    let hello = transfusion.peer.handshake_for(s.peers[k].hash, s.peer_id, s.is_v2())
+    let (m, first) = transfusion.peer.Mse.initiator(s.peers[k].hash, hello, provide, s.random_bytes(40))
     s.peers[k].stage = .Crypto
     s.peers[k].since = std.sys.Clock.now()
     s.peers[k].mse = .Some(m)
@@ -557,7 +585,7 @@ priv fn Session.read_messages(mut s: Session, k: u64) -> str needs { std.sys.Clo
     if s.peers[k].stage is .Hello {
         let raw = match s.peers[k].inbox.take(transfusion.peer.HANDSHAKE_LEN) { .Some(b) => b, .None => return "" }
         let hello = transfusion.peer.parse_handshake(raw) catch { transfusion.peer.WireError { msg } => return msg }
-        if hello.info_hash != s.t.info_hash { return "it serves another torrent" }
+        if hello.info_hash != s.peers[k].hash { return "it serves another torrent" }
         if hello.peer_id == s.peer_id { return "that is us" }
         s.peers[k].client = transfusion.peer.client_of(hello.peer_id)
         s.peers[k].ext = transfusion.peer.speaks_extensions(hello.reserved)
@@ -1167,11 +1195,11 @@ pub fn Session.add_incoming(mut s: Session, raw: i32, utp: u64, addr: std.sys.So
         id: s.next_id, raw, addr, stage: .Ready, since: now, inbound: true,
         pieces: transfusion.peer.Pieces.empty(s.picker.count()), last_block: now, client: transfusion.peer.client_of(hello.peer_id),
         ext: transfusion.peer.speaks_extensions(hello.reserved), fast: transfusion.peer.speaks_fast(hello.reserved), dht: transfusion.peer.speaks_dht(hello.reserved), cipher: cipher.clone(),
-        via_utp: utp != 0, utp,
+        via_utp: utp != 0, utp, hash: hello.info_hash,
     }
     s.next_id = s.next_id + 1
     p.inbox.push(rest)
-    push_out(mut p, transfusion.peer.handshake_for(s.t.info_hash, s.peer_id, s.is_v2()))
+    push_out(mut p, transfusion.peer.handshake_for(hello.info_hash, s.peer_id, s.is_v2()))
     s.peers.push(p)
     let k = s.peers.len() - 1
     s.greet(k)

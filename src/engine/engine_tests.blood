@@ -1772,3 +1772,99 @@ test "Ctrl+N's v2 and hybrid torrents: made of a folder, then seeded, every piec
     }
     }
 }
+
+/// A hybrid of the v2 fixture's files (at /dl/v2test), made as Ctrl+N would.
+priv fn hybrid_files() -> Vec<u8> needs { std.sys.Fs } fails { std.sys.IoError } {
+    std.sys.Fs.make_dir_all("/dl/v2test/dir")?
+    std.sys.Fs.write("/dl/v2test/a.bin", salted(40000, 1))?
+    std.sys.Fs.write("/dl/v2test/c.bin", salted(5000, 2))?
+    std.sys.Fs.write("/dl/v2test/dir/b.bin", salted(70000, 3))?
+    std.sys.Fs.write("/dl/v2test/e.txt", [])?
+    let m = transfusion.meta.Making { piece_length: 32768, v2: true }
+    let h = transfusion.meta.Hashing.for_making(transfusion.meta.sources("/dl/v2test", false)?, m)
+    while !h.finished() { h.step(8)? }
+    transfusion.meta.made_torrent("v2test", h, m)
+}
+
+test "a hybrid is met in its v2 swarm: greeted by that name both ways, and downloaded" {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc, std.tasks.PoolTasks } {
+        provide { std.sys.MemFs } {
+            std.sys.Fs.write("/h.torrent", hybrid_files()?)?
+            let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
+            defer std.sync.Channel.release(move jobs)
+            let answers: std.sync.Channel<Answer> = std.sync.Channel.unbounded()
+            defer std.sync.Channel.release(move answers)
+            let a = Engine.new("/home/a", [0x61u8; 20])
+            a.listen(48243)
+            a.apply(.Add { source: "/h.torrent", save_path: "/dl", paused: false }, jobs)
+            settle(mut a, jobs, answers)
+            assert a.snapshot().rows[0].status == .Donating
+            let swarm = a.items[0].t.v2_swarm() ?? [0u8; 20]
+            assert swarm != [0u8; 20] && swarm != a.items[0].t.info_hash
+            let b = Engine.new("/home/b", [0x62u8; 20])
+            b.apply(.Add { source: "/h.torrent", save_path: "/dl2", paused: false }, jobs)
+            settle(mut b, jobs, answers)
+            // Heard of in the v2 swarm (as a v2 tracker or DHT lookup finds it).
+            let _ = b.items[0].session.add_v2_addrs([std.sys.SocketAddr.localhost(a.port.to_u16())])
+            let until = transfusion.net.deadline_in(20_000 * transfusion.net.MS)
+            let greeted = false
+            while b.snapshot().rows[0].status != .Donating && std.sys.Clock.now() < until {
+                a.tick(jobs, answers)
+                b.tick(jobs, answers)
+                for p in a.items[0].session.peers { if p.inbound && p.stage is .Ready && p.hash == swarm { greeted = true } }
+            }
+            assert b.snapshot().rows[0].status == .Donating && b.items[0].session.bad == 0 && greeted
+            assert std.sys.Fs.read("/dl2/v2test/dir/b.bin")? == salted(70000, 3)
+            a.close(jobs)
+            b.close(jobs)
+            jobs.close()
+            answers.close()
+        }
+    }
+}
+
+test "a hybrid fetched by its v2 magnet: its info and layers come, it becomes the hybrid, and is kept as one" {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc, std.tasks.PoolTasks } {
+        provide { std.sys.MemFs } {
+            std.sys.Fs.write("/h.torrent", hybrid_files()?)?
+            let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
+            defer std.sync.Channel.release(move jobs)
+            let answers: std.sync.Channel<Answer> = std.sync.Channel.unbounded()
+            defer std.sync.Channel.release(move answers)
+            let a = Engine.new("/home/a", [0x61u8; 20])
+            a.listen(48253)
+            a.apply(.Add { source: "/h.torrent", save_path: "/dl", paused: false }, jobs)
+            settle(mut a, jobs, answers)
+            let v1 = transfusion.meta.hex(a.items[0].t.info_hash)
+            let whole = transfusion.meta.hex(a.items[0].t.info_hash2)
+            let b = Engine.new("/home/b", [0x62u8; 20])
+            b.open_store("/store")
+            b.apply(.Add { source: "magnet:?xt=urn:btmh:1220$whole&dn=v2test&tr=http%3A%2F%2F127.0.0.1%3A1%2Fannounce", save_path: "/dl2", paused: false }, jobs)
+            b.save()
+            assert std.sys.Fs.exists("/store/${whole[0..40].clone()}.magnet")?
+            let _ = b.items[0].session.add_addrs([std.sys.SocketAddr.localhost(a.port.to_u16())])
+            let until = transfusion.net.deadline_in(20_000 * transfusion.net.MS)
+            while b.snapshot().rows[0].status != .Donating && std.sys.Clock.now() < until {
+                a.tick(jobs, answers)
+                b.tick(jobs, answers)
+                // Its info came: dialled again under the v1 name.
+                if b.items[0].t.size > 0 && b.items[0].session.peers.len() == 0 && b.items[0].session.pool.len() == 0 {
+                    let _ = b.items[0].session.add_addrs([std.sys.SocketAddr.localhost(a.port.to_u16())])
+                }
+            }
+            assert b.snapshot().rows[0].status == .Donating && b.items[0].session.bad == 0
+            assert b.items[0].t.hybrid && transfusion.meta.hex(b.items[0].t.info_hash) == v1
+            assert std.sys.Fs.read("/dl2/v2test/a.bin")? == salted(40000, 1)
+            b.save()
+            // Kept as the hybrid, under its v1 name; no magnet left behind.
+            let kept = std.sys.Fs.read("/store/$v1.torrent")?
+            let t = transfusion.meta.parse(kept, transfusion.meta.Rules.host()) catch { transfusion.meta.Error { msg } => { assert msg == ""; return } }
+            assert t.hybrid && t.v2_swarm() is .Some(_) && t.v2_hashes == a.items[0].t.v2_hashes
+            assert !std.sys.Fs.exists("/store/${whole[0..40].clone()}.magnet")? && !std.sys.Fs.exists("/store/$v1.magnet")?
+            a.close(jobs)
+            b.close(jobs)
+            jobs.close()
+            answers.close()
+        }
+    }
+}

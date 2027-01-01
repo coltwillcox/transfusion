@@ -123,3 +123,44 @@ priv fn part(data: Vec<u8>, key: str) -> Vec<u8> {
     let (s, e) = d.span(at)
     data[s..e].to_vec()
 }
+
+test "a hybrid's v2 half is read: its v2 swarm's name, hash replies, SHA-1 still checking pieces" {
+    provide { std.sys.MemFs, std.tasks.PoolTasks } {
+        v2_folder()?
+        let t = parse(made(Making { piece_length: 32768, v2: true })?, Rules.host())?
+        assert t.hybrid && t.warnings.len() == 0
+        let swarm = t.v2_swarm() ?? [0u8; 20]
+        assert swarm.to_vec() == t.info_hash2[0..20].to_vec() && swarm != t.info_hash
+        // dir/b.bin's layer, as a v2 peer would ask for it.
+        let b = t.v2_roots.len()
+        assert b == t.files.len()
+        let served = false
+        for r in t.v2_roots {
+            if t.hash_reply(r, piece_layer(32768), 0, 4, 0) is .Some(h) { served = hashes_prove(r, 0, 4, 4, h) }
+        }
+        assert served
+        assert t.piece_count() == t.hashes.len() / 20
+        let c = transfusion.storage.Check.start("/src", t)
+        while !c.done() { c.step(t, transfusion.storage.STEP) }
+        assert c.have_count() == t.piece_count()
+        // A v1 torrent has no v2 swarm.
+        assert parse(made(Making { piece_length: 32768 })?, Rules.host())?.v2_swarm() is .None
+    }
+}
+
+test "a hybrid whose v2 half disagrees with its v1 files is read as v1 alone, and says so" {
+    let root32: Vec<u8> = Vec.filled(32, 7u8)
+    let leaf = transfusion.bencode.Value.dict([("length", transfusion.bencode.Value.Int { v: 99 }), ("pieces root", transfusion.bencode.Value.Bytes { v: root32 })])
+    let tree = transfusion.bencode.Value.dict([("x", transfusion.bencode.Value.dict([("", leaf)]))])
+    let info = transfusion.bencode.Value.dict([
+        ("name", transfusion.bencode.Value.str("x")),
+        ("piece length", transfusion.bencode.Value.Int { v: 16384 }),
+        ("pieces", transfusion.bencode.Value.Bytes { v: Vec.filled(20, 1u8) }),
+        ("length", transfusion.bencode.Value.Int { v: 100 }),
+        ("meta version", transfusion.bencode.Value.Int { v: 2 }),
+        ("file tree", tree),
+    ])
+    let t = parse(transfusion.bencode.encode(transfusion.bencode.Value.dict([("info", info)])), Rules.host())?
+    assert t.hybrid && t.v2_swarm() is .None && t.v2_roots.len() == 0
+    assert t.warnings == ["its v2 half is not usable (its files differ from the v1 ones): v1 peers only"]
+}

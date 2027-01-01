@@ -56,6 +56,9 @@ pub struct Job {
     pub making: transfusion.meta.Making = transfusion.meta.Making {},
     /// A scrape of the tracker at `url` for `req.info_hash`.
     pub scrape: bool = false,
+    /// An announce in a hybrid's v2 swarm (`req.info_hash` names it): its
+    /// peers go in as v2 ones, and the tracker's standing is the v1 one's.
+    pub v2: bool = false,
     /// A read of the RSS feed at `url`.
     pub feed: bool = false,
     /// A .torrent file to fetch from `url`.
@@ -78,6 +81,8 @@ pub struct Answer {
     pub done: u64 = 0,
     /// A scrape's answer: the counts, unless `error` says why not.
     pub scrape: bool = false,
+    /// The answer to a `v2` announce.
+    pub v2: bool = false,
     pub counts: transfusion.tracker.Scrape = transfusion.tracker.Scrape {},
     /// An RSS feed's read: the feed, unless `error` says why not.
     pub feed: bool = false,
@@ -158,9 +163,9 @@ pub fn worker(jobs: std.sync.Channel<Job>, answers: std.sync.Channel<Answer>)
             continue
         }
         let a = try {
-            Answer { torrent: job.torrent, url: job.url.clone(), event, resp: transfusion.tracker.announce_to(job.url, job.req)?, error: "" }
+            Answer { torrent: job.torrent, url: job.url.clone(), event, resp: transfusion.tracker.announce_to(job.url, job.req)?, error: "", v2: job.v2 }
         } catch {
-            transfusion.tracker.TrackerError { msg, .. } => Answer { torrent: job.torrent, url: job.url.clone(), event, resp: transfusion.tracker.Response {}, error: msg },
+            transfusion.tracker.TrackerError { msg, .. } => Answer { torrent: job.torrent, url: job.url.clone(), event, resp: transfusion.tracker.Response {}, error: msg, v2: job.v2 },
         }
         let _ = answers.send(a)
     }
@@ -698,6 +703,7 @@ priv fn Engine.lsd_turn(mut e: Engine, now: u64) needs { std.sys.Net } {
     for h in e.lsd.hear() {
         for k in 0..e.items.len() {
             if e.lsd_wants(k) && h.hashes.contains(e.items[k].t.info_hash) { let _ = e.items[k].session.add_addrs([h.from]) }
+            if e.lsd_wants(k) && e.items[k].t.v2_swarm() is .Some(v) && h.hashes.contains(v) { let _ = e.items[k].session.add_v2_addrs([h.from]) }
         }
     }
     if e.listener < 0 { return }
@@ -706,6 +712,7 @@ priv fn Engine.lsd_turn(mut e: Engine, now: u64) needs { std.sys.Net } {
         if !e.lsd_wants(k) || now < e.items[k].lsd_next { continue }
         e.items[k].lsd_next = now + transfusion.net.LSD_EVERY_NS
         due.push(e.items[k].t.info_hash)
+        if e.items[k].t.v2_swarm() is .Some(v) { due.push(v) }
     }
     if due.len() > 0 { e.lsd.announce(e.port, due) }
 }
@@ -1001,9 +1008,12 @@ priv fn Engine.got_info(mut e: Engine, k: u64) needs { std.sys.Fs, std.sys.Net }
         },
     }
     let hash = transfusion.meta.hex(t.info_hash)
+    // A hybrid met by its v2 magnet goes by its v1 info-hash from now on.
+    let was = transfusion.meta.hex(e.items[k].t.info_hash)
     if e.store != "" {
         std.sys.Fs.write_atomic(transfusion.meta.join_kept(e.store, "$hash.torrent"), data) ?? ()
         std.sys.Fs.remove(transfusion.meta.join_kept(e.store, "$hash.magnet")) ?? ()
+        if was != hash { std.sys.Fs.remove(transfusion.meta.join_kept(e.store, "$was.magnet")) ?? () }
     }
     let known = e.items[k].session.known.clone()
     e.items[k].session.close()
@@ -1229,11 +1239,24 @@ priv fn Engine.halt(mut e: Engine, k: u64, jobs: std.sync.Channel<Job>) needs { 
     e.items[k].down_rate = 0
     for j in 0..e.items[k].trackers.len() {
         if e.items[k].trackers[j].started {
-            let _ = jobs.send(Job { torrent: e.items[k].id, url: e.items[k].trackers[j].url.clone(), req: e.request(k, j, .Stopped) })
+            e.announce(k, j, .Stopped, jobs)
             e.items[k].trackers[j].started = false
         }
         e.items[k].trackers[j].next_ns = 0
         if e.items[k].trackers[j].status != "Not working" { e.items[k].trackers[j].status = "Not contacted" }
+    }
+}
+
+/// Announce `k` to its tracker `j`: a hybrid in its v2 swarm too, so v2
+/// peers find it there.
+priv fn Engine.announce(e: Engine, k: u64, j: u64, event: transfusion.tracker.Event, jobs: std.sync.Channel<Job>) {
+    let url = e.items[k].trackers[j].url.clone()
+    let _ = jobs.send(Job { torrent: e.items[k].id, url: url.clone(), req: e.request(k, j, event) })
+    if e.items[k].t.v2_swarm() is .Some(h) {
+        let req = e.request(k, j, event)
+        req.info_hash = h
+        req.tracker_id = ""
+        let _ = jobs.send(Job { torrent: e.items[k].id, url, req, v2: true })
     }
 }
 
@@ -1684,6 +1707,11 @@ priv fn Engine.take_answers(mut e: Engine, answers: std.sync.Channel<Answer>, jo
             continue
         }
         let k = match e.find(a.torrent) { .Some(k) => k, .None => continue }
+        // The v2 swarm's answer: its peers, nothing more.
+        if a.v2 {
+            if a.error == "" { let _ = e.items[k].session.add_v2_addrs(a.resp.peers) }
+            continue
+        }
         for j in 0..e.items[k].trackers.len() {
             if e.items[k].trackers[j].url != a.url { continue }
             e.items[k].trackers[j].busy = false
@@ -1775,7 +1803,7 @@ priv fn Engine.announce_due(mut e: Engine, k: u64, jobs: std.sync.Channel<Job>) 
         let soon = short && tr.status == "Working" && now + RETRY_NS / 2 < tr.next_ns && tr.next_ns > 0
         if now < tr.next_ns && !soon { continue }
         let event: transfusion.tracker.Event = if tr.started { .Regular } else { .Started }
-        let _ = jobs.send(Job { torrent: e.items[k].id, url: tr.url.clone(), req: e.request(k, j, event) })
+        e.announce(k, j, event, jobs)
         e.items[k].trackers[j].busy = true
         e.items[k].trackers[j].status = "Updating"
         e.items[k].trackers[j].next_ns = now + RETRY_NS / 2
@@ -1991,7 +2019,7 @@ pub fn Engine.tick(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync
             e.items[k].completed_sent = true
             for j in 0..e.items[k].trackers.len() {
                 if e.items[k].trackers[j].started {
-                    let _ = jobs.send(Job { torrent: e.items[k].id, url: e.items[k].trackers[j].url.clone(), req: e.request(k, j, .Completed) })
+                    e.announce(k, j, .Completed, jobs)
                     e.items[k].trackers[j].busy = true
                 }
             }
@@ -2057,10 +2085,17 @@ priv fn Engine.ask_dht(mut e: Engine, k: u64) needs { std.sys.Net, std.sys.Clock
     let hash = e.items[k].t.info_hash
     let found = e.dht.take_peers(hash)
     if found.len() > 0 { let _ = e.items[k].session.add_addrs(found) }
+    // A hybrid is looked for, and announced, in its v2 swarm too.
+    let swarm2 = e.items[k].t.v2_swarm()
+    if swarm2 is .Some(h) {
+        let more = e.dht.take_peers(h)
+        if more.len() > 0 { let _ = e.items[k].session.add_v2_addrs(more) }
+    }
     let now = std.sys.Clock.now()
     if now < e.items[k].dht_next { return }
     e.items[k].dht_next = now + if e.items[k].session.done() { DHT_SEEDING_NS } else { DHT_FETCHING_NS }
     e.dht.lookup(hash, e.port, now)
+    if swarm2 is .Some(h) { e.dht.lookup(h, e.port, now) }
 }
 
 /// The schedule's turn, at minute `m` of weekday `d`: crossing an edge of
@@ -2169,7 +2204,12 @@ priv fn Engine.take_incoming(mut e: Engine) needs { std.sys.Net, std.sys.Clock, 
         }
     }
     let hashes: Vec<[u8; 20]> = []
-    for it in e.items { if (it.t.size > 0 || it.magnet != "") && !it.paused && !it.queued && it.error == "" { hashes.push(it.t.info_hash) } }
+    for it in e.items {
+        if (it.t.size > 0 || it.magnet != "") && !it.paused && !it.queued && it.error == "" {
+            hashes.push(it.t.info_hash)
+            if it.t.v2_swarm() is .Some(v) { hashes.push(v) }
+        }
+    }
     let keep: Vec<Incoming> = []
     let us = now / 1000
     for n0 in e.incoming {
@@ -2209,7 +2249,8 @@ priv fn Engine.take_incoming(mut e: Engine) needs { std.sys.Net, std.sys.Clock, 
         let home: Option<u64> = .None
         for k in 0..e.items.len() {
             let it = e.items[k]
-            if (it.t.size > 0 || it.magnet != "") && it.t.info_hash == hello.info_hash && !it.paused && !it.queued && it.error == "" && it.check.is_none() { home = .Some(k) }
+            let named = it.t.info_hash == hello.info_hash || (it.t.v2_swarm() is .Some(v) && v == hello.info_hash)
+            if (it.t.size > 0 || it.magnet != "") && named && !it.paused && !it.queued && it.error == "" && it.check.is_none() { home = .Some(k) }
         }
         match home {
             .Some(k) => {
