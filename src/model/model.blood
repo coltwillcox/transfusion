@@ -445,6 +445,10 @@ pub enum Command {
     /// Seeding stops at a share ratio (thousandths) or after minutes (0:
     /// no limit), by pausing or removing the torrent.
     SetSeedLimits { ratio: u64, minutes: u64, remove: bool },
+    /// More trackers for torrents: each a tier of its own, after the rest.
+    AddTrackers { ids: Vec<u64>, urls: Vec<str> },
+    /// A torrent's tracker `url` changed to `to`, or removed (`to` empty).
+    EditTracker { id: u64, url: str, to: str },
     /// Torrents' files moved to another folder (`~` allowed).
     SetLocation { ids: Vec<u64>, path: str },
     /// Torrents' own seeding limits (0 follows the global ones, `NEVER`: none).

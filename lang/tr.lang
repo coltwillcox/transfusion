@@ -61,6 +61,15 @@ msgstr Şuraya gelen .torrent dosyalarını ekle:
 msgid  Add Torrent
 msgstr Torrent ekle
 
+msgid  Add Trackers
+msgstr İzleyici ekle
+
+msgid  Add trackers
+msgstr İzleyici ekle
+
+msgid  Add trackers to the selected torrents
+msgstr Seçili torrentlere izleyici ekle
+
 msgid  Added .torrent files are renamed to .torrent.added
 msgstr Eklenen .torrent dosyaları .torrent.added olarak yeniden adlandırılır
 
@@ -75,6 +84,9 @@ msgstr Eklendi: {torrents}
 
 msgid  Address
 msgstr Adres
+
+msgid  Addresses
+msgstr Adresler
 
 msgid  All
 msgstr Tümü
@@ -105,6 +117,9 @@ msgstr Alternatif sınırlar açık: ↓ {down}  ↑ {up}
 
 msgid  Alternative upload
 msgstr Alternatif yükleme
+
+msgid  Announced to at the new address from now on
+msgstr Artık yeni adrese duyurulur
 
 msgid  Any
 msgstr Herhangi biri
@@ -144,6 +159,12 @@ msgstr İndirmeler
 
 msgid  Downloads in the home folder
 msgstr Ev klasöründeki Downloads
+
+msgid  Edit the address
+msgstr Adresi düzenle
+
+msgid  Edit Tracker
+msgstr İzleyiciyi düzenle
 
 msgid  Encryption
 msgstr Şifreleme
@@ -821,6 +842,9 @@ msgstr Normal
 msgid  Not a torrent: {why}
 msgstr Torrent değil: {why}
 
+msgid  Not a tracker's address: {name}
+msgstr İzleyici adresi değil: {name}
+
 msgid  Not contacted
 msgstr Bağlanılmadı
 
@@ -880,6 +904,9 @@ msgstr Aç/kapat
 
 msgid  On: ↓ {down}  ↑ {up}
 msgstr Açık: ↓ {down}  ↑ {up}
+
+msgid  One or more, between spaces: http, https or udp
+msgstr Bir ya da daha fazla, aralarında boşlukla: http, https veya udp
 
 msgid  Only for files
 msgstr Yalnızca dosyalarla
@@ -1100,6 +1127,9 @@ msgstr Kategoriyi kaldır
 msgid  Remove the torrent
 msgstr Torrenti kaldır
 
+msgid  Remove the tracker
+msgstr İzleyiciyi kaldır
+
 msgid  Remove this torrent from the list?
 msgstr[one]   Bu torrent listeden kaldırılsın mı?
 msgstr[other] Bu {count} torrent listeden kaldırılsın mı?
@@ -1118,6 +1148,9 @@ msgstr {name} beslemesi kaldırıldı
 
 msgid  Removed the rule {name}
 msgstr {name} kuralı kaldırıldı
+
+msgid  Removed the tracker {name}
+msgstr {name} izleyicisi kaldırıldı
 
 msgid  Removed {torrents}
 msgstr Kaldırıldı: {torrents}
@@ -1467,6 +1500,9 @@ msgstr İzleyicisiz
 msgid  Trackers
 msgstr İzleyiciler
 
+msgid  Trackers added: {count}
+msgstr Eklenen izleyiciler: {count}
+
 msgid  Trackers and web seeds: URLs, with spaces between
 msgstr İzleyiciler ve web kaynakları: URL'ler, aralarında boşlukla
 
@@ -1496,6 +1532,9 @@ msgstr Yaz
 
 msgid  Type a folder, or Ctrl+O to browse for one
 msgstr Bir klasör yazın ya da göz atmak için Ctrl+O
+
+msgid  Type a tracker's address: http, https or udp
+msgstr Bir izleyici adresi yazın: http, https veya udp
 
 msgid  Type to filter by name
 msgstr Ada göre süzmek için yaz

@@ -61,6 +61,15 @@ msgstr Az ide érkező .torrent fájlok hozzáadása:
 msgid  Add Torrent
 msgstr Torrent hozzáadása
 
+msgid  Add Trackers
+msgstr Trackerek hozzáadása
+
+msgid  Add trackers
+msgstr Trackerek hozzáadása
+
+msgid  Add trackers to the selected torrents
+msgstr Trackerek hozzáadása a kijelölt torrentekhez
+
 msgid  Added .torrent files are renamed to .torrent.added
 msgstr A hozzáadott .torrent fájlok új neve .torrent.added
 
@@ -75,6 +84,9 @@ msgstr Hozzáadva: {torrents}
 
 msgid  Address
 msgstr Cím
+
+msgid  Addresses
+msgstr Címek
 
 msgid  All
 msgstr Mind
@@ -105,6 +117,9 @@ msgstr Alternatív korlátok be: ↓ {down}  ↑ {up}
 
 msgid  Alternative upload
 msgstr Alternatív feltöltés
+
+msgid  Announced to at the new address from now on
+msgstr Mostantól az új címre jelent
 
 msgid  Any
 msgstr Bármelyik
@@ -144,6 +159,12 @@ msgstr Letöltések
 
 msgid  Downloads in the home folder
 msgstr Downloads a saját mappában
+
+msgid  Edit the address
+msgstr Cím szerkesztése
+
+msgid  Edit Tracker
+msgstr Tracker szerkesztése
 
 msgid  Encryption
 msgstr Titkosítás
@@ -821,6 +842,9 @@ msgstr Normál
 msgid  Not a torrent: {why}
 msgstr Nem torrent: {why}
 
+msgid  Not a tracker's address: {name}
+msgstr Nem tracker-cím: {name}
+
 msgid  Not contacted
 msgstr Nem keresett
 
@@ -880,6 +904,9 @@ msgstr Be/ki
 
 msgid  On: ↓ {down}  ↑ {up}
 msgstr Be: ↓ {down}  ↑ {up}
+
+msgid  One or more, between spaces: http, https or udp
+msgstr Egy vagy több, szóközzel elválasztva: http, https vagy udp
 
 msgid  Only for files
 msgstr Csak fájlokkal
@@ -1100,6 +1127,9 @@ msgstr Kategória eltávolítása
 msgid  Remove the torrent
 msgstr Torrent eltávolítása
 
+msgid  Remove the tracker
+msgstr Tracker eltávolítása
+
 msgid  Remove this torrent from the list?
 msgstr[one]   Eltávolítja ezt a torrentet a listáról?
 msgstr[other] Eltávolítja ezt a(z) {count} torrentet a listáról?
@@ -1118,6 +1148,9 @@ msgstr {name} hírcsatorna eltávolítva
 
 msgid  Removed the rule {name}
 msgstr {name} szabály eltávolítva
+
+msgid  Removed the tracker {name}
+msgstr A(z) {name} tracker eltávolítva
 
 msgid  Removed {torrents}
 msgstr Eltávolítva: {torrents}
@@ -1467,6 +1500,9 @@ msgstr Tracker nélkül
 msgid  Trackers
 msgstr Trackerek
 
+msgid  Trackers added: {count}
+msgstr Hozzáadott trackerek: {count}
+
 msgid  Trackers and web seeds: URLs, with spaces between
 msgstr Trackerek és webes források: URL-ek, szóközzel elválasztva
 
@@ -1496,6 +1532,9 @@ msgstr Beírás
 
 msgid  Type a folder, or Ctrl+O to browse for one
 msgstr Írjon be egy mappát, vagy Ctrl+O a tallózáshoz
+
+msgid  Type a tracker's address: http, https or udp
+msgstr Írja be egy tracker címét: http, https vagy udp
 
 msgid  Type to filter by name
 msgstr Gépelj a név szerinti szűréshez

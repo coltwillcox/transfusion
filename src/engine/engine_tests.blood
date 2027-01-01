@@ -1969,3 +1969,54 @@ test "set location: a torrent's files move to another folder on a worker, with n
     }
     }
 }
+
+test "trackers added, edited and removed by hand; kept between runs as they are" {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc } {
+    provide { std.sys.MemFs } {
+        let all = content()
+        std.sys.Fs.write("/t.torrent", torrent_bytes(all))?
+        let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
+        defer std.sync.Channel.release(move jobs)
+        let e = engine()
+        e.apply(.Add { source: "/t.torrent", save_path: "/dl", paused: true }, jobs)
+        let id = e.items[0].id
+        let first = e.items[0].trackers[0].url.clone()
+        let n = e.items[0].trackers.len()
+        assert !e.items[0].trackers_edited
+        // Not trackers, or one it has: left out; the rest after the last tier.
+        e.apply(.AddTrackers { ids: [id], urls: ["ftp://x/a", first.clone(), " udp://new.example:6969/announce ", "https://two.example/a"] }, jobs)
+        assert e.items[0].trackers.len() == n + 2 && e.items[0].trackers_edited
+        let last = e.items[0].trackers[n + 1]
+        assert last.url == "https://two.example/a" && last.tier == e.items[0].trackers[n].tier + 1
+        assert e.items[0].trackers[n].url == "udp://new.example:6969/announce"
+        // Edited in its place, then removed.
+        e.apply(.EditTracker { id, url: first.clone(), to: "https://edited.example/a" }, jobs)
+        assert e.items[0].trackers[0].url == "https://edited.example/a" && e.items[0].trackers[0].tier == 0
+        e.apply(.EditTracker { id, url: "udp://new.example:6969/announce", to: "" }, jobs)
+        assert e.items[0].trackers.len() == n + 1
+        // Not a tracker: nothing changes.
+        e.apply(.EditTracker { id, url: "https://edited.example/a", to: "mailto:x" }, jobs)
+        assert e.items[0].trackers[0].url == "https://edited.example/a"
+        // No more than it can hold.
+        let many: Vec<str> = []
+        for i in 0..20 { many.push("https://t$i.example/announce") }
+        e.apply(.AddTrackers { ids: [id], urls: many }, jobs)
+        assert e.items[0].trackers.len() == MAX_TRACKERS && e.snapshot().totals.notice.contains("as many as it can")
+        // Kept: the session file says them, and a new engine reads them back.
+        e.store = "/store"
+        std.sys.Fs.create_dir("/store")?
+        std.sys.Fs.write("/store/${transfusion.meta.hex(e.items[0].t.info_hash)}.torrent", torrent_bytes(all))?
+        e.unsaved = true
+        e.save()
+        let urls: Vec<str> = []
+        for t in e.items[0].trackers { urls.push(t.url.clone()) }
+        let e2 = engine()
+        e2.open_store("/store")
+        assert e2.items.len() == 1 && e2.items[0].trackers_edited
+        let back: Vec<str> = []
+        for t in e2.items[0].trackers { back.push(t.url.clone()) }
+        assert back == urls
+        jobs.close()
+    }
+    }
+}

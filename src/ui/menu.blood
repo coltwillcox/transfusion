@@ -166,6 +166,7 @@ pub fn App.row_menu(app: App) -> Vec<MenuItem> {
         separator(),
         item("Category and tags", "e", "e"),
         item("Set location", "m", "m"),
+        item("Add trackers", "", "add-trackers"),
         item("Speed limits", "L", "L"),
         item("Reannounce now", "", "reannounce"),
         separator(),
@@ -272,7 +273,19 @@ pub fn App.detail_menu(mut app: App, x: u64, y: u64) -> bool {
     app.menu_target = i
     if app.tab == .Trackers && i < d.trackers.len() {
         let web = d.trackers[i].web
-        app.open_menu(d.trackers[i].url, [MenuItem { label: "Reannounce now", act: .Key("reannounce-tracker"), enabled: !web }, item("Copy the URL", "", "copy-tracker")], x, y + 1)
+        app.open_menu(d.trackers[i].url, [
+            MenuItem { label: "Reannounce now", act: .Key("reannounce-tracker"), enabled: !web },
+            item("Copy the URL", "", "copy-tracker"),
+            separator(),
+            MenuItem { label: "Edit the address", act: .Key("edit-tracker"), enabled: !web },
+            MenuItem { label: "Remove the tracker", act: .Key("remove-tracker"), enabled: !web },
+            item("Add trackers", "", "add-trackers-here"),
+        ], x, y + 1)
+        return true
+    }
+    // Below the list: only adding (a torrent may have none to click).
+    if app.tab == .Trackers {
+        app.open_menu(app.t("Trackers"), [item("Add trackers", "", "add-trackers-here")], x, y + 1)
         return true
     }
     if app.tab == .Peers && i < d.peers.len() {

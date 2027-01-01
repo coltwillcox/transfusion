@@ -1684,7 +1684,7 @@ test "right-click on a row: its menu, at the click; an entry runs its key; Menu 
     // A toggle shows its state; separators are skipped by the keys.
     press(mut r, ["\x1b[29~"])
     assert r.app.dialog == .Menu
-    let seq = r.app.menu_items[11].clone()
+    let seq = r.app.menu_items[12].clone()
     assert seq.label == "Sequential download" && seq.checked == .Some(second.sequential)
     press(mut r, ["\x1b[B", "\x1b[B", "\x1b[B", "\x1b[B", "\x1b[B"])
     assert r.app.menu_cursor == 6 && r.app.menu_items[6].label == "Category and tags"
@@ -1816,7 +1816,7 @@ test "reannounce from the row menu, the palette, or one tracker's menu" {
     r.app.reannounce(false)
     assert r.app.notice == "Announcing: 1 torrent"
     press(mut r, ["\x1b[29~"])
-    assert r.app.menu_items[9].label == "Reannounce now"
+    assert r.app.menu_items[10].label == "Reannounce now"
     press(mut r, ["\x1b", "]"])
     assert r.app.tab == .Trackers
     let _ = frame_of(mut r, 140, 40)
@@ -3146,4 +3146,59 @@ test "m sets the location: the files of the selected torrents move to the folder
     type_in(mut r, "set location")
     press(mut r, ["\r"])
     assert r.app.dialog == .Prompt
+}
+
+priv fn tracker_urls(r: transfusion.Runner) -> Vec<str> {
+    let out: Vec<str> = []
+    match r.app.snap.detail { .Some(d) => for t in d.trackers { if !t.web { out.push(t.url.clone()) } }, .None => {} }
+    out
+}
+
+test "trackers: added from the row menu or the Trackers tab, edited and removed from a tracker's menu" {
+    let r = transfusion.Runner.new()
+    press(mut r, ["\x1b", "]"])
+    assert r.app.tab == .Trackers
+    for _ in 0..2 { let _ = r.handle(.Tick) }
+    let before = tracker_urls(r)
+    assert before.len() == 2
+    // From the palette: a word that is not a tracker keeps it open.
+    press(mut r, ["\x10"])
+    type_in(mut r, "add trackers")
+    press(mut r, ["\r"])
+    assert r.app.dialog == .Prompt && r.app.prompt_kind == .AddTrackers
+    assert screen(mut r, 140, 40).contains("┌ Add Trackers ")
+    type_in(mut r, "udp://a.example:80/announce ftp://nope")
+    press(mut r, ["\r"])
+    assert r.app.dialog == .Prompt && r.app.notice == "Not a tracker's address: ftp://nope"
+    for _ in 0..10 { press(mut r, ["\x7f"]) }
+    type_in(mut r, " https://b.example/announce")
+    press(mut r, ["\r"])
+    assert r.app.dialog == .None && r.app.notice == "Trackers added: 2"
+    for _ in 0..2 { let _ = r.handle(.Tick) }
+    let now = tracker_urls(r)
+    assert now.len() == 4 && now.contains("udp://a.example:80/announce") && now.contains("https://b.example/announce")
+    // A tracker's menu: edit its address.
+    let _ = frame_of(mut r, 140, 40)
+    let _ = r.handle(.Mouse { button: 2, x: r.app.detail_rows.x + 5, y: r.app.detail_rows.y + 1, released: false })
+    let labels: Vec<str> = []
+    for it in r.app.menu_items { labels.push(it.label.clone()) }
+    assert labels.contains("Edit the address") && labels.contains("Remove the tracker") && labels.contains("Add trackers")
+    r.app.dialog = .None
+    r.app.open_edit_tracker()
+    assert r.app.dialog == .Prompt && r.app.prompt_text == before[0]
+    press(mut r, ["\x15"])
+    type_in(mut r, "https://c.example/announce")
+    press(mut r, ["\r"])
+    for _ in 0..2 { let _ = r.handle(.Tick) }
+    assert tracker_urls(r)[0] == "https://c.example/announce" && !tracker_urls(r).contains(before[0])
+    // And remove it.
+    r.app.remove_tracker()
+    for _ in 0..2 { let _ = r.handle(.Tick) }
+    assert !tracker_urls(r).contains("https://c.example/announce") && tracker_urls(r).len() == 3
+    // Below the list: a menu to add them, for the torrent shown.
+    let _ = frame_of(mut r, 140, 40)
+    let _ = r.handle(.Mouse { button: 2, x: r.app.detail_rows.x + 5, y: r.app.detail_rows.y + 7, released: false })
+    assert r.app.dialog == .Menu && r.app.menu_items.len() == 1 && r.app.menu_items[0].label == "Add trackers"
+    press(mut r, ["\r"])
+    assert r.app.dialog == .Prompt && r.app.prompt_ids.len() == 1
 }

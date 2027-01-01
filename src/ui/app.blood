@@ -15,7 +15,7 @@ pub enum DialogKind { None, Add, Remove, Help, Limits, Palette, Options, Columns
 
 /// What the one-line prompt asks for.
 @derive(Copy, Eq)
-pub enum PromptKind { Location }
+pub enum PromptKind { Location, AddTrackers, EditTracker }
 
 /// Status filters. As in qBittorrent they overlap: Full bag counts every
 /// complete torrent, so it includes Donating.
@@ -291,6 +291,8 @@ pub struct App {
     pub prompt_kind: PromptKind = .Location,
     pub prompt_text: str = "",
     pub prompt_ids: Vec<u64> = [],
+    /// The tracker being edited.
+    pub prompt_url: str = "",
     pub own_field: u64 = 0,
     pub own_ids: Vec<u64> = [],
     /// The Create Torrent dialog: path, trackers, web seeds, comment and
@@ -917,6 +919,10 @@ pub fn App.key(mut app: App, raw: str) -> batatui.Action {
         "F3" | "C-O" => app.open_browse(false),
         "C-N" => { app.dialog = .Create }
         "m" => app.open_location(),
+        "add-trackers" => app.open_add_trackers(false),
+        "add-trackers-here" => app.open_add_trackers(true),
+        "edit-tracker" => app.open_edit_tracker(),
+        "remove-tracker" => app.remove_tracker(),
         "F4" | "p" => app.act("pause"),
         "F5" | "s" => app.act("resume"),
         "F6" | "c" | "C" => app.act("recheck"),
@@ -1204,10 +1210,59 @@ pub fn App.prompt_key(mut app: App, k: str) {
     }
 }
 
+/// Add trackers: to the torrent whose details are shown (`here`, from a
+/// menu in its Trackers tab), or to the marked torrents or the one under
+/// the cursor.
+pub fn App.open_add_trackers(mut app: App, here: bool) {
+    let ids: Vec<u64> = if here { match app.snap.detail { .Some(d) => [d.id], .None => [] } } else { app.targets() }
+    if ids.len() == 0 { app.say("Nothing selected", true); return }
+    app.prompt_text = ""
+    app.prompt_ids = ids
+    app.prompt_kind = .AddTrackers
+    app.dialog = .Prompt
+}
+
+/// The tracker the details menu was opened on: `None` for a web seed.
+pub fn App.menu_tracker(app: App) -> Option<(u64, str)> {
+    let d = app.snap.detail ?? return .None
+    if app.menu_target >= d.trackers.len() || d.trackers[app.menu_target].web { return .None }
+    .Some((d.id, d.trackers[app.menu_target].url.clone()))
+}
+
+pub fn App.open_edit_tracker(mut app: App) {
+    let (id, url) = app.menu_tracker() ?? return
+    app.prompt_text = url.clone()
+    app.prompt_url = url
+    app.prompt_ids = [id]
+    app.prompt_kind = .EditTracker
+    app.dialog = .Prompt
+}
+
+pub fn App.remove_tracker(mut app: App) {
+    let (id, url) = app.menu_tracker() ?? return
+    app.outbox.push(.EditTracker { id, url: url.clone(), to: "" })
+    app.say(app.tf("Removed the tracker {name}", [("name", url)]), false)
+}
+
 /// Enter in the prompt.
 pub fn App.prompt_done(mut app: App) {
     let text = std.text.trim(app.prompt_text)
     match app.prompt_kind {
+        .AddTrackers => {
+            let urls: Vec<str> = []
+            for w in std.text.split(text, " ") {
+                if w == "" { continue }
+                if !transfusion.engine.tracker_url_ok(w) { app.say(app.tf("Not a tracker's address: {name}", [("name", w.clone())]), true); return }
+                if !urls.contains(w) { urls.push(w.clone()) }
+            }
+            if urls.len() == 0 { app.say("Type a tracker's address: http, https or udp", true); return }
+            app.outbox.push(.AddTrackers { ids: app.prompt_ids.clone(), urls: urls.clone() })
+            app.say(app.tf("Trackers added: {count}", [("count", "${urls.len()}")]), false)
+        },
+        .EditTracker => {
+            if !transfusion.engine.tracker_url_ok(text) { app.say("Type a tracker's address: http, https or udp", true); return }
+            if text != app.prompt_url { app.outbox.push(.EditTracker { id: app.prompt_ids[0], url: app.prompt_url.clone(), to: text.clone() }) }
+        },
         .Location => {
             if text == "" { app.say("Type a folder, or Ctrl+O to browse for one", true); return }
             app.outbox.push(.SetLocation { ids: app.prompt_ids.clone(), path: text.clone() })
@@ -1958,7 +2013,7 @@ pub struct PaletteItem {
 }
 
 /// Label, the key shown, and the key replayed.
-pub const PALETTE_COMMANDS: [str; 117] = [
+pub const PALETTE_COMMANDS: [str; 120] = [
     "Add a torrent", "F2", "F2",
     "Open a .torrent file from a folder", "F3", "F3",
     "Create a torrent from a file or folder", "Ctrl+N", "C-N",
@@ -1983,6 +2038,7 @@ pub const PALETTE_COMMANDS: [str; 117] = [
     "Speed limits for the selected torrents", "L", "L",
     "Category and tags of the selected torrents", "e", "e",
     "Set location: move the selected torrents' files", "m", "m",
+    "Add trackers to the selected torrents", "", "add-trackers",
     "New category", "", "cat-new",
     "Automation: move when done, watch folder, command", "F7", "F7",
     "Phone link: send a torrent from a phone", "Alt+Shift+Q", "A-Q",

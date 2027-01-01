@@ -61,6 +61,15 @@ msgstr Dodawaj pliki .torrent, które trafią do:
 msgid  Add Torrent
 msgstr Dodawanie torrenta
 
+msgid  Add Trackers
+msgstr Dodaj trackery
+
+msgid  Add trackers
+msgstr Dodaj trackery
+
+msgid  Add trackers to the selected torrents
+msgstr Dodaj trackery do zaznaczonych torrentów
+
 msgid  Added .torrent files are renamed to .torrent.added
 msgstr Dodane pliki .torrent dostają nazwę .torrent.added
 
@@ -75,6 +84,9 @@ msgstr Dodano: {torrents}
 
 msgid  Address
 msgstr Adres
+
+msgid  Addresses
+msgstr Adresy
 
 msgid  All
 msgstr Wszystkie
@@ -105,6 +117,9 @@ msgstr Limity alternatywne włączone: ↓ {down}  ↑ {up}
 
 msgid  Alternative upload
 msgstr Wysyłanie alternatywne
+
+msgid  Announced to at the new address from now on
+msgstr Od teraz ogłaszany pod nowym adresem
 
 msgid  Any
 msgstr Dowolny
@@ -144,6 +159,12 @@ msgstr Pobieranie
 
 msgid  Downloads in the home folder
 msgstr Downloads w folderze domowym
+
+msgid  Edit the address
+msgstr Edytuj adres
+
+msgid  Edit Tracker
+msgstr Edytuj tracker
 
 msgid  Encryption
 msgstr Szyfrowanie
@@ -822,6 +843,9 @@ msgstr Normalny
 msgid  Not a torrent: {why}
 msgstr To nie torrent: {why}
 
+msgid  Not a tracker's address: {name}
+msgstr To nie adres trackera: {name}
+
 msgid  Not contacted
 msgstr Bez kontaktu
 
@@ -881,6 +905,9 @@ msgstr Wł./wył.
 
 msgid  On: ↓ {down}  ↑ {up}
 msgstr Włączone: ↓ {down}  ↑ {up}
+
+msgid  One or more, between spaces: http, https or udp
+msgstr Jeden lub więcej, oddzielone spacjami: http, https lub udp
 
 msgid  Only for files
 msgstr Tylko z plikami
@@ -1101,6 +1128,9 @@ msgstr Usuń kategorię
 msgid  Remove the torrent
 msgstr Usuń torrent
 
+msgid  Remove the tracker
+msgstr Usuń tracker
+
 msgid  Remove this torrent from the list?
 msgstr[one]   Usunąć ten torrent z listy?
 msgstr[few]   Usunąć te {count} torrenty z listy?
@@ -1120,6 +1150,9 @@ msgstr Usunięto kanał {name}
 
 msgid  Removed the rule {name}
 msgstr Usunięto regułę {name}
+
+msgid  Removed the tracker {name}
+msgstr Usunięto tracker {name}
 
 msgid  Removed {torrents}
 msgstr Usunięto: {torrents}
@@ -1469,6 +1502,9 @@ msgstr Bez trackera
 msgid  Trackers
 msgstr Trackery
 
+msgid  Trackers added: {count}
+msgstr Dodane trackery: {count}
+
 msgid  Trackers and web seeds: URLs, with spaces between
 msgstr Trackery i źródła web: adresy URL oddzielone spacjami
 
@@ -1498,6 +1534,9 @@ msgstr Wpisz
 
 msgid  Type a folder, or Ctrl+O to browse for one
 msgstr Wpisz folder lub Ctrl+O, aby przeglądać
+
+msgid  Type a tracker's address: http, https or udp
+msgstr Wpisz adres trackera: http, https lub udp
 
 msgid  Type to filter by name
 msgstr Pisz, aby filtrować po nazwie

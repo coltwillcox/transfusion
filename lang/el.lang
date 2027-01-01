@@ -61,6 +61,15 @@ msgstr Προσθήκη των αρχείων .torrent που φτάνουν σ�
 msgid  Add Torrent
 msgstr Προσθήκη torrent
 
+msgid  Add Trackers
+msgstr Προσθήκη trackers
+
+msgid  Add trackers
+msgstr Προσθήκη trackers
+
+msgid  Add trackers to the selected torrents
+msgstr Προσθήκη trackers στα επιλεγμένα torrent
+
 msgid  Added .torrent files are renamed to .torrent.added
 msgstr Τα αρχεία .torrent που προστέθηκαν μετονομάζονται σε .torrent.added
 
@@ -75,6 +84,9 @@ msgstr Προστέθηκαν: {torrents}
 
 msgid  Address
 msgstr Διεύθυνση
+
+msgid  Addresses
+msgstr Διευθύνσεις
 
 msgid  All
 msgstr Όλα
@@ -105,6 +117,9 @@ msgstr Εναλλακτικά όρια ενεργά: ↓ {down}  ↑ {up}
 
 msgid  Alternative upload
 msgstr Εναλλακτική αποστολή
+
+msgid  Announced to at the new address from now on
+msgstr Από τώρα ανακοινώνεται στη νέα διεύθυνση
 
 msgid  Any
 msgstr Οποιαδήποτε
@@ -144,6 +159,12 @@ msgstr Λήψεις
 
 msgid  Downloads in the home folder
 msgstr Downloads στον προσωπικό φάκελο
+
+msgid  Edit the address
+msgstr Επεξεργασία διεύθυνσης
+
+msgid  Edit Tracker
+msgstr Επεξεργασία tracker
 
 msgid  Encryption
 msgstr Κρυπτογράφηση
@@ -821,6 +842,9 @@ msgstr Κανονική
 msgid  Not a torrent: {why}
 msgstr Δεν είναι torrent: {why}
 
+msgid  Not a tracker's address: {name}
+msgstr Δεν είναι διεύθυνση tracker: {name}
+
 msgid  Not contacted
 msgstr Χωρίς επαφή
 
@@ -880,6 +904,9 @@ msgstr Ναι/όχι
 
 msgid  On: ↓ {down}  ↑ {up}
 msgstr Ενεργά: ↓ {down}  ↑ {up}
+
+msgid  One or more, between spaces: http, https or udp
+msgstr Μία ή περισσότερες, με κενά ανάμεσα: http, https ή udp
 
 msgid  Only for files
 msgstr Μόνο με αρχεία
@@ -1100,6 +1127,9 @@ msgstr Αφαίρεση της κατηγορίας
 msgid  Remove the torrent
 msgstr Αφαίρεση του torrent
 
+msgid  Remove the tracker
+msgstr Αφαίρεση του tracker
+
 msgid  Remove this torrent from the list?
 msgstr[one]   Αφαίρεση αυτού του torrent από τη λίστα;
 msgstr[other] Αφαίρεση αυτών των {count} torrent από τη λίστα;
@@ -1118,6 +1148,9 @@ msgstr Αφαιρέθηκε η ροή {name}
 
 msgid  Removed the rule {name}
 msgstr Αφαιρέθηκε ο κανόνας {name}
+
+msgid  Removed the tracker {name}
+msgstr Αφαιρέθηκε ο tracker {name}
 
 msgid  Removed {torrents}
 msgstr Αφαιρέθηκε: {torrents}
@@ -1467,6 +1500,9 @@ msgstr Χωρίς tracker
 msgid  Trackers
 msgstr Trackers
 
+msgid  Trackers added: {count}
+msgstr Προστέθηκαν trackers: {count}
+
 msgid  Trackers and web seeds: URLs, with spaces between
 msgstr Trackers και πηγές web: URL, με κενά ανάμεσα
 
@@ -1496,6 +1532,9 @@ msgstr Πληκτρολόγηση
 
 msgid  Type a folder, or Ctrl+O to browse for one
 msgstr Πληκτρολογήστε φάκελο ή Ctrl+O για αναζήτηση
+
+msgid  Type a tracker's address: http, https or udp
+msgstr Πληκτρολογήστε διεύθυνση tracker: http, https ή udp
 
 msgid  Type to filter by name
 msgstr Πληκτρολογήστε για φιλτράρισμα ονόματος

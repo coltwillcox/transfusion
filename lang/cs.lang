@@ -61,6 +61,15 @@ msgstr Přidat soubory .torrent, které přijdou do:
 msgid  Add Torrent
 msgstr Přidání torrentu
 
+msgid  Add Trackers
+msgstr Přidat trackery
+
+msgid  Add trackers
+msgstr Přidat trackery
+
+msgid  Add trackers to the selected torrents
+msgstr Přidat trackery k vybraným torrentům
+
 msgid  Added .torrent files are renamed to .torrent.added
 msgstr Přidané soubory .torrent se přejmenují na .torrent.added
 
@@ -75,6 +84,9 @@ msgstr Přidáno: {torrents}
 
 msgid  Address
 msgstr Adresa
+
+msgid  Addresses
+msgstr Adresy
 
 msgid  All
 msgstr Vše
@@ -105,6 +117,9 @@ msgstr Alternativní limity zapnuty: ↓ {down}  ↑ {up}
 
 msgid  Alternative upload
 msgstr Alternativní odesílání
+
+msgid  Announced to at the new address from now on
+msgstr Od teď se oznamuje na novou adresu
 
 msgid  Any
 msgstr Libovolné
@@ -144,6 +159,12 @@ msgstr Stahování
 
 msgid  Downloads in the home folder
 msgstr Downloads v domovské složce
+
+msgid  Edit the address
+msgstr Upravit adresu
+
+msgid  Edit Tracker
+msgstr Upravit tracker
 
 msgid  Encryption
 msgstr Šifrování
@@ -822,6 +843,9 @@ msgstr Normální
 msgid  Not a torrent: {why}
 msgstr Není torrent: {why}
 
+msgid  Not a tracker's address: {name}
+msgstr Není adresa trackeru: {name}
+
 msgid  Not contacted
 msgstr Nekontaktováno
 
@@ -881,6 +905,9 @@ msgstr Zap./vyp.
 
 msgid  On: ↓ {down}  ↑ {up}
 msgstr Zapnuto: ↓ {down}  ↑ {up}
+
+msgid  One or more, between spaces: http, https or udp
+msgstr Jedna nebo více, oddělené mezerami: http, https nebo udp
 
 msgid  Only for files
 msgstr Jen se soubory
@@ -1101,6 +1128,9 @@ msgstr Odebrat kategorii
 msgid  Remove the torrent
 msgstr Odebrat torrent
 
+msgid  Remove the tracker
+msgstr Odebrat tracker
+
 msgid  Remove this torrent from the list?
 msgstr[one]   Odebrat tento torrent ze seznamu?
 msgstr[few]   Odebrat tyto {count} torrenty ze seznamu?
@@ -1120,6 +1150,9 @@ msgstr Kanál {name} odebrán
 
 msgid  Removed the rule {name}
 msgstr Pravidlo {name} odebráno
+
+msgid  Removed the tracker {name}
+msgstr Tracker {name} odebrán
 
 msgid  Removed {torrents}
 msgstr Odebráno: {torrents}
@@ -1469,6 +1502,9 @@ msgstr Bez trackeru
 msgid  Trackers
 msgstr Trackery
 
+msgid  Trackers added: {count}
+msgstr Přidané trackery: {count}
+
 msgid  Trackers and web seeds: URLs, with spaces between
 msgstr Trackery a webové zdroje: URL oddělené mezerami
 
@@ -1498,6 +1534,9 @@ msgstr Zadat
 
 msgid  Type a folder, or Ctrl+O to browse for one
 msgstr Napište složku, nebo Ctrl+O pro procházení
+
+msgid  Type a tracker's address: http, https or udp
+msgstr Napište adresu trackeru: http, https nebo udp
 
 msgid  Type to filter by name
 msgstr Pište pro filtrování podle názvu

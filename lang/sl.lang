@@ -61,6 +61,15 @@ msgstr Dodaj datoteke .torrent, ki pristanejo v:
 msgid  Add Torrent
 msgstr Dodajanje torrenta
 
+msgid  Add Trackers
+msgstr Dodaj sledilnike
+
+msgid  Add trackers
+msgstr Dodaj sledilnike
+
+msgid  Add trackers to the selected torrents
+msgstr Dodaj sledilnike izbranim torrentom
+
 msgid  Added .torrent files are renamed to .torrent.added
 msgstr Dodane datoteke .torrent se preimenujejo v .torrent.added
 
@@ -75,6 +84,9 @@ msgstr Dodano: {torrents}
 
 msgid  Address
 msgstr Naslov
+
+msgid  Addresses
+msgstr Naslovi
 
 msgid  All
 msgstr Vsi
@@ -105,6 +117,9 @@ msgstr Nadomestne omejitve vklopljene: ↓ {down}  ↑ {up}
 
 msgid  Alternative upload
 msgstr Nadomestni prenos gor
+
+msgid  Announced to at the new address from now on
+msgstr Odslej se oglaša na novem naslovu
 
 msgid  Any
 msgstr Kateri koli
@@ -144,6 +159,12 @@ msgstr Prenosi
 
 msgid  Downloads in the home folder
 msgstr Downloads v domači mapi
+
+msgid  Edit the address
+msgstr Uredi naslov
+
+msgid  Edit Tracker
+msgstr Uredi sledilnik
 
 msgid  Encryption
 msgstr Šifriranje
@@ -823,6 +844,9 @@ msgstr Običajna
 msgid  Not a torrent: {why}
 msgstr Ni torrent: {why}
 
+msgid  Not a tracker's address: {name}
+msgstr Ni naslov sledilnika: {name}
+
 msgid  Not contacted
 msgstr Ni stika
 
@@ -882,6 +906,9 @@ msgstr Vklop/izklop
 
 msgid  On: ↓ {down}  ↑ {up}
 msgstr Vklopljeno: ↓ {down}  ↑ {up}
+
+msgid  One or more, between spaces: http, https or udp
+msgstr Eden ali več, ločeni s presledki: http, https ali udp
 
 msgid  Only for files
 msgstr Samo z datotekami
@@ -1102,6 +1129,9 @@ msgstr Odstrani kategorijo
 msgid  Remove the torrent
 msgstr Odstrani torrent
 
+msgid  Remove the tracker
+msgstr Odstrani sledilnik
+
 msgid  Remove this torrent from the list?
 msgstr[one]   Odstranim {count} torrent s seznama?
 msgstr[two]   Odstranim {count} torrenta s seznama?
@@ -1122,6 +1152,9 @@ msgstr Odstranjen vir {name}
 
 msgid  Removed the rule {name}
 msgstr Odstranjeno pravilo {name}
+
+msgid  Removed the tracker {name}
+msgstr Sledilnik {name} odstranjen
 
 msgid  Removed {torrents}
 msgstr Odstranjeno: {torrents}
@@ -1471,6 +1504,9 @@ msgstr Brez sledilnika
 msgid  Trackers
 msgstr Sledilniki
 
+msgid  Trackers added: {count}
+msgstr Dodani sledilniki: {count}
+
 msgid  Trackers and web seeds: URLs, with spaces between
 msgstr Sledilniki in spletni viri: URL-ji, ločeni s presledki
 
@@ -1500,6 +1536,9 @@ msgstr Vpiši
 
 msgid  Type a folder, or Ctrl+O to browse for one
 msgstr Vpišite mapo ali Ctrl+O za brskanje
+
+msgid  Type a tracker's address: http, https or udp
+msgstr Vpišite naslov sledilnika: http, https ali udp
 
 msgid  Type to filter by name
 msgstr Tipkajte za filtriranje po imenu

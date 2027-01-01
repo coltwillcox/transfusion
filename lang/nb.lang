@@ -61,6 +61,15 @@ msgstr Legg til .torrent-filene som havner i:
 msgid  Add Torrent
 msgstr Legg til torrent
 
+msgid  Add Trackers
+msgstr Legg til trackere
+
+msgid  Add trackers
+msgstr Legg til trackere
+
+msgid  Add trackers to the selected torrents
+msgstr Legg til trackere for de valgte torrentene
+
 msgid  Added .torrent files are renamed to .torrent.added
 msgstr Lagte til .torrent-filer får nytt navn: .torrent.added
 
@@ -75,6 +84,9 @@ msgstr La til {torrents}
 
 msgid  Address
 msgstr Adresse
+
+msgid  Addresses
+msgstr Adresser
 
 msgid  All
 msgstr Alle
@@ -105,6 +117,9 @@ msgstr Alternative grenser på: ↓ {down}  ↑ {up}
 
 msgid  Alternative upload
 msgstr Alternativ opplasting
+
+msgid  Announced to at the new address from now on
+msgstr Annonseres til den nye adressen fra nå av
 
 msgid  Any
 msgstr Alle
@@ -144,6 +159,12 @@ msgstr Nedlastinger
 
 msgid  Downloads in the home folder
 msgstr Downloads i hjemmemappen
+
+msgid  Edit the address
+msgstr Rediger adressen
+
+msgid  Edit Tracker
+msgstr Rediger tracker
 
 msgid  Encryption
 msgstr Kryptering
@@ -821,6 +842,9 @@ msgstr Normal
 msgid  Not a torrent: {why}
 msgstr Ikke en torrent: {why}
 
+msgid  Not a tracker's address: {name}
+msgstr Ikke en trackeradresse: {name}
+
 msgid  Not contacted
 msgstr Ikke kontaktet
 
@@ -880,6 +904,9 @@ msgstr På/av
 
 msgid  On: ↓ {down}  ↑ {up}
 msgstr På: ↓ {down}  ↑ {up}
+
+msgid  One or more, between spaces: http, https or udp
+msgstr Én eller flere, med mellomrom mellom: http, https eller udp
 
 msgid  Only for files
 msgstr Bare med filer
@@ -1100,6 +1127,9 @@ msgstr Fjern kategorien
 msgid  Remove the torrent
 msgstr Fjern torrenten
 
+msgid  Remove the tracker
+msgstr Fjern trackeren
+
 msgid  Remove this torrent from the list?
 msgstr[one]   Fjerne denne torrenten fra listen?
 msgstr[other] Fjerne disse {count} torrentene fra listen?
@@ -1118,6 +1148,9 @@ msgstr Fjernet kanalen {name}
 
 msgid  Removed the rule {name}
 msgstr Fjernet regelen {name}
+
+msgid  Removed the tracker {name}
+msgstr Fjernet trackeren {name}
 
 msgid  Removed {torrents}
 msgstr Fjernet {torrents}
@@ -1467,6 +1500,9 @@ msgstr Uten tracker
 msgid  Trackers
 msgstr Trackere
 
+msgid  Trackers added: {count}
+msgstr Trackere lagt til: {count}
+
 msgid  Trackers and web seeds: URLs, with spaces between
 msgstr Trackere og nettkilder: URL-er, med mellomrom mellom
 
@@ -1496,6 +1532,9 @@ msgstr Skriv
 
 msgid  Type a folder, or Ctrl+O to browse for one
 msgstr Skriv en mappe, eller Ctrl+O for å bla
+
+msgid  Type a tracker's address: http, https or udp
+msgstr Skriv en trackeradresse: http, https eller udp
 
 msgid  Type to filter by name
 msgstr Skriv for å filtrere på navn

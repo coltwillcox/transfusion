@@ -61,6 +61,15 @@ msgstr Cuir leis na comhaid .torrent a thagann i:
 msgid  Add Torrent
 msgstr Cuir torrent leis
 
+msgid  Add Trackers
+msgstr Cuir rianairí leis
+
+msgid  Add trackers
+msgstr Cuir rianairí leis
+
+msgid  Add trackers to the selected torrents
+msgstr Cuir rianairí leis na torrents roghnaithe
+
 msgid  Added .torrent files are renamed to .torrent.added
 msgstr Athainmnítear comhaid .torrent curtha leis mar .torrent.added
 
@@ -75,6 +84,9 @@ msgstr Curtha leis: {torrents}
 
 msgid  Address
 msgstr Seoladh
+
+msgid  Addresses
+msgstr Seoltaí
 
 msgid  All
 msgstr Iad uile
@@ -105,6 +117,9 @@ msgstr Teorainneacha malartacha ar siúl: ↓ {down}  ↑ {up}
 
 msgid  Alternative upload
 msgstr Uaslódáil mhalartach
+
+msgid  Announced to at the new address from now on
+msgstr Fógraítear chuig an seoladh nua as seo amach
 
 msgid  Any
 msgstr Aon cheann
@@ -144,6 +159,12 @@ msgstr Íoslódálacha
 
 msgid  Downloads in the home folder
 msgstr Downloads san fhillteán baile
+
+msgid  Edit the address
+msgstr Cuir an seoladh in eagar
+
+msgid  Edit Tracker
+msgstr Cuir rianaire in eagar
 
 msgid  Encryption
 msgstr Criptiúchán
@@ -824,6 +845,9 @@ msgstr Gnáth
 msgid  Not a torrent: {why}
 msgstr Ní torrent é: {why}
 
+msgid  Not a tracker's address: {name}
+msgstr Ní seoladh rianaire é: {name}
+
 msgid  Not contacted
 msgstr Gan teagmháil
 
@@ -883,6 +907,9 @@ msgstr Ar siúl/as
 
 msgid  On: ↓ {down}  ↑ {up}
 msgstr Ar siúl: ↓ {down}  ↑ {up}
+
+msgid  One or more, between spaces: http, https or udp
+msgstr Ceann amháin nó níos mó, spásanna eatarthu: http, https nó udp
 
 msgid  Only for files
 msgstr Le comhaid amháin
@@ -1103,6 +1130,9 @@ msgstr Bain an chatagóir
 msgid  Remove the torrent
 msgstr Bain an torrent
 
+msgid  Remove the tracker
+msgstr Bain an rianaire
+
 msgid  Remove this torrent from the list?
 msgstr[one]   An torrent seo a bhaint den liosta?
 msgstr[two]   An {count} thorrent seo a bhaint den liosta?
@@ -1124,6 +1154,9 @@ msgstr Baineadh an fotha {name}
 
 msgid  Removed the rule {name}
 msgstr Baineadh an riail {name}
+
+msgid  Removed the tracker {name}
+msgstr Baineadh an rianaire {name}
 
 msgid  Removed {torrents}
 msgstr Bainte: {torrents}
@@ -1473,6 +1506,9 @@ msgstr Gan rianaire
 msgid  Trackers
 msgstr Rianairí
 
+msgid  Trackers added: {count}
+msgstr Rianairí curtha leis: {count}
+
 msgid  Trackers and web seeds: URLs, with spaces between
 msgstr Rianairí agus síolta gréasáin: URLanna, le spásanna eatarthu
 
@@ -1502,6 +1538,9 @@ msgstr Clóscríobh
 
 msgid  Type a folder, or Ctrl+O to browse for one
 msgstr Clóscríobh fillteán, nó Ctrl+O chun brabhsáil
+
+msgid  Type a tracker's address: http, https or udp
+msgstr Clóscríobh seoladh rianaire: http, https nó udp
 
 msgid  Type to filter by name
 msgstr Clóscríobh chun scagadh de réir ainm

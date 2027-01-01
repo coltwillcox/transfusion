@@ -61,6 +61,15 @@ msgstr Добавяй .torrent файловете, които попаднат �
 msgid  Add Torrent
 msgstr Добавяне на торент
 
+msgid  Add Trackers
+msgstr Добавяне на тракери
+
+msgid  Add trackers
+msgstr Добави тракери
+
+msgid  Add trackers to the selected torrents
+msgstr Добави тракери към избраните торенти
+
 msgid  Added .torrent files are renamed to .torrent.added
 msgstr Добавените .torrent файлове се преименуват на .torrent.added
 
@@ -75,6 +84,9 @@ msgstr Добавено: {torrents}
 
 msgid  Address
 msgstr Адрес
+
+msgid  Addresses
+msgstr Адреси
 
 msgid  All
 msgstr Всички
@@ -105,6 +117,9 @@ msgstr Алтернативните ограничения са включени
 
 msgid  Alternative upload
 msgstr Алтернативно качване
+
+msgid  Announced to at the new address from now on
+msgstr Отсега обявява на новия адрес
 
 msgid  Any
 msgstr Всеки
@@ -144,6 +159,12 @@ msgstr Изтегляния
 
 msgid  Downloads in the home folder
 msgstr Downloads в домашната папка
+
+msgid  Edit the address
+msgstr Редактирай адреса
+
+msgid  Edit Tracker
+msgstr Редактиране на тракер
 
 msgid  Encryption
 msgstr Шифроване
@@ -821,6 +842,9 @@ msgstr Нормален
 msgid  Not a torrent: {why}
 msgstr Не е торент: {why}
 
+msgid  Not a tracker's address: {name}
+msgstr Не е адрес на тракер: {name}
+
 msgid  Not contacted
 msgstr Без връзка
 
@@ -880,6 +904,9 @@ msgstr Вкл./изкл.
 
 msgid  On: ↓ {down}  ↑ {up}
 msgstr Вкл.: ↓ {down}  ↑ {up}
+
+msgid  One or more, between spaces: http, https or udp
+msgstr Един или повече, разделени с интервали: http, https или udp
 
 msgid  Only for files
 msgstr Само с файлове
@@ -1100,6 +1127,9 @@ msgstr Премахни категорията
 msgid  Remove the torrent
 msgstr Премахване на торента
 
+msgid  Remove the tracker
+msgstr Премахни тракера
+
 msgid  Remove this torrent from the list?
 msgstr[one]   Да се премахне ли този торент от списъка?
 msgstr[other] Да се премахнат ли тези {count} торента от списъка?
@@ -1118,6 +1148,9 @@ msgstr Премахната е емисията {name}
 
 msgid  Removed the rule {name}
 msgstr Премахнато е правилото {name}
+
+msgid  Removed the tracker {name}
+msgstr Тракерът {name} е премахнат
 
 msgid  Removed {torrents}
 msgstr Премахнато: {torrents}
@@ -1467,6 +1500,9 @@ msgstr Без тракер
 msgid  Trackers
 msgstr Тракери
 
+msgid  Trackers added: {count}
+msgstr Добавени тракери: {count}
+
 msgid  Trackers and web seeds: URLs, with spaces between
 msgstr Тракери и уеб източници: URL адреси, разделени с интервали
 
@@ -1496,6 +1532,9 @@ msgstr Въведи
 
 msgid  Type a folder, or Ctrl+O to browse for one
 msgstr Въведете папка или Ctrl+O, за да изберете
+
+msgid  Type a tracker's address: http, https or udp
+msgstr Въведете адрес на тракер: http, https или udp
 
 msgid  Type to filter by name
 msgstr Пиши, за да филтрираш по име

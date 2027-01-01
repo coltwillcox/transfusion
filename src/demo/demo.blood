@@ -233,6 +233,18 @@ pub fn Demo.apply(mut d: Demo, cmd: transfusion.model.Command) {
                 if std.text.trim(move_to) != "" { d.torrents[i].row.save_path = move_to.clone() }
             }
         },
+        .AddTrackers { ids, urls } => for id in ids {
+            if d.find(id) is .Some(i) {
+                for u in urls { if transfusion.engine.tracker_url_ok(u) { d.torrents[i].trackers.push(transfusion.model.TrackerRow { url: std.text.trim(u), tier: d.torrents[i].trackers.len() }) } }
+            }
+        },
+        .EditTracker { id, url, to } => if d.find(id) is .Some(i) {
+            let kept: Vec<transfusion.model.TrackerRow> = []
+            for tr in d.torrents[i].trackers {
+                if tr.url != url { kept.push(tr.clone()) } else if std.text.trim(to) != "" { kept.push(transfusion.model.TrackerRow { url: std.text.trim(to), tier: tr.tier }) }
+            }
+            d.torrents[i].trackers = kept
+        },
         .SetLocation { ids, path } => for id in ids {
             if d.find(id) is .Some(i) && std.text.trim(path) != "" { d.torrents[i].row.save_path = std.text.trim(path) }
         },
