@@ -112,6 +112,9 @@ msgstr Οποιαδήποτε
 msgid  Appearance
 msgstr Εμφάνιση
 
+msgid  as in F11
+msgstr όπως στο F11
+
 msgid  Automatic ({port})
 msgstr Αυτόματα ({port})
 
@@ -926,6 +929,9 @@ msgstr Παύση (στον πάγο)
 msgid  Pause all shown
 msgstr Παύση όλων όσων εμφανίζονται
 
+msgid  Pause the torrent
+msgstr Παύση του torrent
+
 msgid  Paused
 msgstr Σε παύση
 
@@ -1088,6 +1094,9 @@ msgstr Αφαίρεση (D ή Shift+Del: με τα αρχεία)
 msgid  Remove the category
 msgstr Αφαίρεση της κατηγορίας
 
+msgid  Remove the torrent
+msgstr Αφαίρεση του torrent
+
 msgid  Remove this torrent from the list?
 msgstr[one]   Αφαίρεση αυτού του torrent από τη λίστα;
 msgstr[other] Αφαίρεση αυτών των {count} torrent από τη λίστα;
@@ -1193,6 +1202,9 @@ msgstr Διαμοιρασμός μόλις γίνει
 
 msgid  Seeding
 msgstr Διαμοιρασμός
+
+msgid  Seeding: empty follows F11 (Queue), 0 never stops
+msgstr Διαμοιρασμός: κενό ακολουθεί το F11 (Ουρά), 0 δεν σταματά ποτέ
 
 msgid  Seeds
 msgstr Πηγές
@@ -1320,6 +1332,18 @@ msgstr Βήμα
 msgid  Still making {name}
 msgstr Ακόμα δημιουργείται το {name}
 
+msgid  Stop after (minutes)
+msgstr Διακοπή μετά από (λεπτά)
+
+msgid  Stop at ratio
+msgstr Διακοπή σε αναλογία
+
+msgid  Stop seeding after
+msgstr Διακοπή διαμοιρασμού μετά
+
+msgid  Stop seeding at ratio
+msgstr Διακοπή διαμοιρασμού σε αναλογία
+
 msgid  Sunday
 msgstr Κυριακή
 
@@ -1365,6 +1389,9 @@ msgstr Το όνομα φαίνεται πάντα
 msgid  The phone link closed after 5 minutes
 msgstr Η σύνδεση τηλεφώνου έκλεισε μετά από 5 λεπτά
 
+msgid  The ratio is a number such as 2 or 1.5
+msgstr Η αναλογία είναι αριθμός όπως 2 ή 1.5
+
 msgid  Theme
 msgstr Θέμα
 
@@ -1406,6 +1433,9 @@ msgstr Η ετικέτα {name} αφαιρέθηκε από: {torrents}
 
 msgid  Toolbar
 msgstr Γραμμή εργαλείων
+
+msgid  Torrent Limits
+msgstr Όρια torrent
 
 msgid  Torrent Speed Limits
 msgstr Όρια ταχύτητας torrent
@@ -1530,6 +1560,9 @@ msgstr Όταν τελειώνει μια λήψη, μετακίνησέ τη σ
 msgid  When a download finishes, run:
 msgstr Όταν τελειώνει μια λήψη, εκτέλεσε:
 
+msgid  When seeding stops
+msgstr Όταν σταματά ο διαμοιρασμός
+
 msgid  Words in any case; spaces mean all of them, | means either side
 msgstr Λέξεις με κεφαλαία ή πεζά· τα κενά σημαίνουν όλες, το | τη μία ή την άλλη
 
@@ -1594,6 +1627,18 @@ msgstr {shown} από {count} εμφανίζονται
 
 msgid  {size} received
 msgstr {size} ελήφθησαν
+
+msgid  {time} of {limit}
+msgstr {time} από {limit}
+
+msgid  {time}, no limit
+msgstr {time}, χωρίς όριο
+
+msgid  {time}, until ratio {ratio}
+msgstr {time}, έως αναλογία {ratio}
+
+msgid  {time}, until ratio {ratio} or {limit}
+msgstr {time}, έως αναλογία {ratio} ή {limit}
 
 msgid  {torrents} in it; their files stay where they are
 msgstr Torrent μέσα: {torrents}· τα αρχεία μένουν όπου είναι

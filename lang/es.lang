@@ -112,6 +112,9 @@ msgstr Cualquiera
 msgid  Appearance
 msgstr Apariencia
 
+msgid  as in F11
+msgstr como en F11
+
 msgid  Automatic ({port})
 msgstr Automático ({port})
 
@@ -926,6 +929,9 @@ msgstr Pausa (en hielo)
 msgid  Pause all shown
 msgstr Pausar todos los mostrados
 
+msgid  Pause the torrent
+msgstr Pausar el torrent
+
 msgid  Paused
 msgstr En pausa
 
@@ -1088,6 +1094,9 @@ msgstr Quitar (D o Shift+Del: con los archivos)
 msgid  Remove the category
 msgstr Quitar la categoría
 
+msgid  Remove the torrent
+msgstr Quitar el torrent
+
 msgid  Remove this torrent from the list?
 msgstr[one]   ¿Quitar este torrent de la lista?
 msgstr[other] ¿Quitar estos {count} torrents de la lista?
@@ -1193,6 +1202,9 @@ msgstr Compartirlo al terminar
 
 msgid  Seeding
 msgstr Sembrando
+
+msgid  Seeding: empty follows F11 (Queue), 0 never stops
+msgstr Compartir: vacío sigue a F11 (Cola), 0 nunca para
 
 msgid  Seeds
 msgstr Semillas
@@ -1320,6 +1332,18 @@ msgstr Paso
 msgid  Still making {name}
 msgstr Aún se está creando {name}
 
+msgid  Stop after (minutes)
+msgstr Parar tras (minutos)
+
+msgid  Stop at ratio
+msgstr Parar en la proporción
+
+msgid  Stop seeding after
+msgstr Dejar de compartir tras
+
+msgid  Stop seeding at ratio
+msgstr Dejar de compartir en la proporción
+
 msgid  Sunday
 msgstr Domingo
 
@@ -1365,6 +1389,9 @@ msgstr El nombre siempre se muestra
 msgid  The phone link closed after 5 minutes
 msgstr El enlace con el teléfono se cerró tras 5 minutos
 
+msgid  The ratio is a number such as 2 or 1.5
+msgstr La proporción es un número como 2 o 1.5
+
 msgid  Theme
 msgstr Tema
 
@@ -1406,6 +1433,9 @@ msgstr Etiqueta {name} quitada de: {torrents}
 
 msgid  Toolbar
 msgstr Barra de herramientas
+
+msgid  Torrent Limits
+msgstr Límites del torrent
 
 msgid  Torrent Speed Limits
 msgstr Límites de velocidad del torrent
@@ -1530,6 +1560,9 @@ msgstr Al terminar una descarga, moverla a:
 msgid  When a download finishes, run:
 msgstr Al terminar una descarga, ejecutar:
 
+msgid  When seeding stops
+msgstr Cuando deja de compartir
+
 msgid  Words in any case; spaces mean all of them, | means either side
 msgstr Palabras en mayúsculas o minúsculas; los espacios piden todas, | una u otra
 
@@ -1594,6 +1627,18 @@ msgstr {shown} de {count} visibles
 
 msgid  {size} received
 msgstr {size} recibidos
+
+msgid  {time} of {limit}
+msgstr {time} de {limit}
+
+msgid  {time}, no limit
+msgstr {time}, sin límite
+
+msgid  {time}, until ratio {ratio}
+msgstr {time}, hasta proporción {ratio}
+
+msgid  {time}, until ratio {ratio} or {limit}
+msgstr {time}, hasta proporción {ratio} o {limit}
 
 msgid  {torrents} in it; their files stay where they are
 msgstr {torrents} dentro; sus archivos se quedan donde están

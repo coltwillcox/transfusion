@@ -1244,9 +1244,9 @@ test "L gives the selected torrents speed limits of their own" {
     for _ in 0..4 { let _ = r.handle(.Tick) }
     let first = selected_name(r)
     press(mut r, ["L"])
-    assert r.app.dialog == .TorrentLimits && r.app.own_inputs == ["", ""]
+    assert r.app.dialog == .TorrentLimits && r.app.own_inputs == ["", "", "", ""]
     let s = screen(mut r, 140, 36)
-    assert s.contains("┌ Torrent Speed Limits ") && s.contains(first) && s.contains("KiB/s; empty is unlimited")
+    assert s.contains("┌ Torrent Limits ") && s.contains(first) && s.contains("KiB/s; empty is unlimited")
     // Digits only, seven at most.
     press(mut r, ["5", "x", "0", "0", "\t", "1", "2", "3", "4", "5", "6", "7", "8", "\r"])
     assert r.app.dialog == .None
@@ -1256,7 +1256,7 @@ test "L gives the selected torrents speed limits of their own" {
     assert screen(mut r, 140, 36).contains("Limits      ↓ 500.00 KiB/s   ↑ 1.18 GiB/s")
     // Opening it again starts from its limits; Esc keeps them.
     press(mut r, ["l"])
-    assert r.app.dialog == .TorrentLimits && r.app.own_inputs == ["500", "1234567"]
+    assert r.app.dialog == .TorrentLimits && r.app.own_inputs == ["500", "1234567", "", ""]
     press(mut r, ["\x1b"])
     assert row_named(r, first).down_limit == 500 * 1024
     // All marked: 64 KiB/s down each, upload free again.
@@ -3073,4 +3073,46 @@ test "F11's start paused, magnet links, RSS interval and peer exchange rows" {
     assert r.app.register_want == .Some(true)
     r.app.registered("could not tell where this program is", false, true)
     assert r.app.option_value(REGISTER_ROW) == "Could not be set up"
+}
+
+test "seeding limits: F11's ratio, time and action rows, and L's own ratio and minutes" {
+    let r = transfusion.Runner.new()
+    for _ in 0..4 { let _ = r.handle(.Tick) }
+    for k in [SEED_RATIO_ROW, SEED_TIME_ROW, SEED_ACTION_ROW] { assert !r.app.option_changed(k) && section_of(k) == 3 }
+    assert r.app.option_value(SEED_RATIO_ROW) == "No limit" && r.app.option_value(SEED_ACTION_ROW) == "Pause the torrent"
+    r.app.outbox.clear()
+    r.app.change_option(SEED_RATIO_ROW, 1)
+    r.app.change_option(SEED_RATIO_ROW, 1)
+    assert r.app.seed_ratio == 1000 && r.app.option_value(SEED_RATIO_ROW) == "1"
+    r.app.change_option(SEED_RATIO_ROW, 1)
+    assert r.app.option_value(SEED_RATIO_ROW) == "1.5"
+    r.app.change_option(SEED_TIME_ROW, -1)
+    assert r.app.seed_minutes == 43200 && r.app.option_value(SEED_TIME_ROW) == "30 d"
+    r.app.change_option(SEED_ACTION_ROW, 1)
+    assert r.app.seed_remove && r.app.option_changed(SEED_ACTION_ROW)
+    match r.app.outbox[r.app.outbox.len() - 1] {
+        .SetSeedLimits { ratio, minutes, remove } => assert ratio == 1500 && minutes == 43200 && remove,
+        _ => assert false,
+    }
+    let text = transfusion.config.encode(r.app.settings())
+    assert text.contains("seed_ratio = \"1.5\"\n") && text.contains("seed_minutes = 43200\n") && text.contains("seed_action = \"remove\"\n")
+    // The General tab says what it seeds to.
+    let first = selected_name(r)
+    r.app.show_details = true
+    assert screen(mut r, 160, 40).contains("until ratio 1.5 or 30 d")
+    // Its own: a ratio of 3, and never by time.
+    press(mut r, ["L", "\t", "\t", "3", "x", ".", ".", "2", "\t", "0", "\r"])
+    let row = row_named(r, first)
+    assert row.own_ratio == 3200 && row.own_minutes == transfusion.model.NEVER
+    assert screen(mut r, 160, 40).contains(", until ratio 3.2 ") && !screen(mut r, 160, 40).contains("or 30 d")
+    press(mut r, ["L"])
+    assert r.app.own_inputs[2] == "3.2" && r.app.own_inputs[3] == "0"
+    // A ratio that is not one keeps the dialog open at it.
+    press(mut r, ["\t", "\t", "\x15", ".", "\r"])
+    assert r.app.dialog == .TorrentLimits && r.app.own_field == 2
+    // Emptied: back to F11's.
+    press(mut r, ["\x15", "\t", "\x15", "\r"])
+    assert row_named(r, first).own_ratio == 0 && row_named(r, first).own_minutes == 0
+    for k in [SEED_RATIO_ROW, SEED_TIME_ROW, SEED_ACTION_ROW] { r.app.reset_option(k) }
+    assert r.app.seed_ratio == 0 && r.app.seed_minutes == 0 && !r.app.seed_remove
 }

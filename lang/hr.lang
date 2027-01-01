@@ -112,6 +112,9 @@ msgstr Bilo koje
 msgid  Appearance
 msgstr Izgled
 
+msgid  as in F11
+msgstr kao u F11
+
 msgid  Automatic ({port})
 msgstr Automatski ({port})
 
@@ -927,6 +930,9 @@ msgstr Pauza (na led)
 msgid  Pause all shown
 msgstr Pauziraj sve prikazane
 
+msgid  Pause the torrent
+msgstr Pauziraj torrent
+
 msgid  Paused
 msgstr Pauziran
 
@@ -1089,6 +1095,9 @@ msgstr Ukloni (D ili Shift+Del: s datotekama)
 msgid  Remove the category
 msgstr Ukloni kategoriju
 
+msgid  Remove the torrent
+msgstr Ukloni torrent
+
 msgid  Remove this torrent from the list?
 msgstr[one]   Ukloniti {count} torrent s popisa?
 msgstr[few]   Ukloniti {count} torrenta s popisa?
@@ -1195,6 +1204,9 @@ msgstr Dijeli ga kad bude gotov
 
 msgid  Seeding
 msgstr Dijeli
+
+msgid  Seeding: empty follows F11 (Queue), 0 never stops
+msgstr Dijeljenje: prazno prati F11 (Red čekanja), 0 nikad ne staje
 
 msgid  Seeds
 msgstr Seedovi
@@ -1322,6 +1334,18 @@ msgstr Korak
 msgid  Still making {name}
 msgstr Još se stvara {name}
 
+msgid  Stop after (minutes)
+msgstr Zaustavi nakon (minuta)
+
+msgid  Stop at ratio
+msgstr Zaustavi pri omjeru
+
+msgid  Stop seeding after
+msgstr Zaustavi dijeljenje nakon
+
+msgid  Stop seeding at ratio
+msgstr Zaustavi dijeljenje pri omjeru
+
 msgid  Sunday
 msgstr Nedjelja
 
@@ -1367,6 +1391,9 @@ msgstr Ime se uvijek prikazuje
 msgid  The phone link closed after 5 minutes
 msgstr Veza s telefonom zatvorena nakon 5 minuta
 
+msgid  The ratio is a number such as 2 or 1.5
+msgstr Omjer je broj poput 2 ili 1.5
+
 msgid  Theme
 msgstr Tema
 
@@ -1408,6 +1435,9 @@ msgstr Oznaka {name} skinuta s: {torrents}
 
 msgid  Toolbar
 msgstr Alatna traka
+
+msgid  Torrent Limits
+msgstr Ograničenja torrenta
 
 msgid  Torrent Speed Limits
 msgstr Ograničenja brzine torrenta
@@ -1532,6 +1562,9 @@ msgstr Kad preuzimanje završi, premjesti ga u:
 msgid  When a download finishes, run:
 msgstr Kad preuzimanje završi, pokreni:
 
+msgid  When seeding stops
+msgstr Kad dijeljenje stane
+
 msgid  Words in any case; spaces mean all of them, | means either side
 msgstr Riječi u bilo kojoj veličini slova; razmaci znače sve, | znači jedno ili drugo
 
@@ -1598,6 +1631,18 @@ msgstr Prikazano {shown} od {count}
 
 msgid  {size} received
 msgstr primljeno {size}
+
+msgid  {time} of {limit}
+msgstr {time} od {limit}
+
+msgid  {time}, no limit
+msgstr {time}, bez ograničenja
+
+msgid  {time}, until ratio {ratio}
+msgstr {time}, do omjera {ratio}
+
+msgid  {time}, until ratio {ratio} or {limit}
+msgstr {time}, do omjera {ratio} ili {limit}
 
 msgid  {torrents} in it; their files stay where they are
 msgstr {torrents} u njoj; datoteke ostaju gdje jesu

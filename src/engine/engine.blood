@@ -457,6 +457,17 @@ pub struct Item {
     /// The move under way is for a new category, not a finished download:
     /// no command after it.
     pub moving_by_hand: bool = false,
+    /// Payload sent and received in earlier runs, and the time spent seeding
+    /// in all of them, this one included.
+    pub up_past: u64 = 0,
+    pub down_past: u64 = 0,
+    pub seed_ns: u64 = 0,
+    /// Its own seeding limits: a share ratio in thousandths and minutes;
+    /// 0 follows the global ones, `transfusion.model.NEVER` has none.
+    pub own_ratio: u64 = 0,
+    pub own_minutes: u64 = 0,
+    /// Resumed by hand past its limit: seeds on until the limits change.
+    pub seed_waived: bool = false,
 }
 
 /// A web seed of a torrent, and how it is doing.
@@ -551,6 +562,14 @@ pub struct Kept {
     pub up_limit: u64 = 0,
     pub category: str = "",
     pub tags: Vec<str> = [],
+    /// Payload sent and received over every run, and seconds spent seeding.
+    pub up_past: u64 = 0,
+    pub down_past: u64 = 0,
+    pub seed_secs: u64 = 0,
+    /// Its own seeding limits (as `Item`'s), and whether it seeds past them.
+    pub own_ratio: u64 = 0,
+    pub own_minutes: u64 = 0,
+    pub seed_waived: bool = false,
 }
 
 pub struct Engine {
@@ -609,6 +628,11 @@ pub struct Engine {
     /// long between reads of each RSS feed.
     pub start_paused: bool = false,
     pub pex_on: bool = true,
+    /// Seeding stops at this share ratio (thousandths) or after these
+    /// minutes (0: no limit), by pausing or, with `seed_remove`, removing.
+    pub seed_ratio: u64 = 0,
+    pub seed_minutes: u64 = 0,
+    pub seed_remove: bool = false,
     pub feed_ns: u64 = FEED_NS,
     pub lsd_port: u64 = 0,
     pub opened_with: Vec<u8> = [],
@@ -1108,6 +1132,12 @@ pub fn session_text(kept: [Kept]) -> str {
         if k.super_seed { opts.push(" super") }
         if k.down_limit > 0 { opts.push(" dl${k.down_limit}") }
         if k.up_limit > 0 { opts.push(" ul${k.up_limit}") }
+        if k.up_past > 0 { opts.push(" up${k.up_past}") }
+        if k.down_past > 0 { opts.push(" dn${k.down_past}") }
+        if k.seed_secs > 0 { opts.push(" st${k.seed_secs}") }
+        if k.own_ratio > 0 { opts.push(" rl${k.own_ratio}") }
+        if k.own_minutes > 0 { opts.push(" tl${k.own_minutes}") }
+        if k.seed_waived { opts.push(" sw") }
         // Names may have spaces: percent-encoded, tags joined by commas.
         if k.category != "" { opts.push(" c:${word_of(k.category)}") }
         if k.tags.len() > 0 {
@@ -1147,6 +1177,12 @@ pub fn session_of(text: str) -> Vec<Kept> {
                 if word == "super" { k.super_seed = true }
                 if word.starts_with("dl") { k.down_limit = std.text.parse_u64(word[2..word.len()].clone()) ?? 0 }
                 if word.starts_with("ul") { k.up_limit = std.text.parse_u64(word[2..word.len()].clone()) ?? 0 }
+                if word.starts_with("up") { k.up_past = std.text.parse_u64(word[2..word.len()].clone()) ?? 0 }
+                if word.starts_with("dn") { k.down_past = std.text.parse_u64(word[2..word.len()].clone()) ?? 0 }
+                if word.starts_with("st") { k.seed_secs = std.text.parse_u64(word[2..word.len()].clone()) ?? 0 }
+                if word.starts_with("rl") { k.own_ratio = std.text.parse_u64(word[2..word.len()].clone()) ?? 0 }
+                if word.starts_with("tl") { k.own_minutes = std.text.parse_u64(word[2..word.len()].clone()) ?? 0 }
+                if word == "sw" { k.seed_waived = true }
                 if word.starts_with("c:") { k.category = transfusion.meta.percent_decoded(word[2..word.len()].clone()) }
                 if word.starts_with("t:") {
                     for t in std.text.split(word[2..word.len()].clone(), ",") { if t != "" { k.tags.push(transfusion.meta.percent_decoded(t)) } }
@@ -1234,6 +1270,12 @@ pub fn Engine.open_store(mut e: Engine, store: str) needs { std.sys.Fs, std.sys.
             e.items[n - 1].up_limit = k.up_limit
             e.items[n - 1].category = k.category.clone()
             e.items[n - 1].tags = k.tags.clone()
+            e.items[n - 1].up_past = k.up_past
+            e.items[n - 1].down_past = k.down_past
+            e.items[n - 1].seed_ns = k.seed_secs * 1_000_000_000
+            e.items[n - 1].own_ratio = k.own_ratio
+            e.items[n - 1].own_minutes = k.own_minutes
+            e.items[n - 1].seed_waived = k.seed_waived
         }
         let n = e.items.len()
         if n > 0 && e.items[n - 1].t.size > 0 && transfusion.meta.hex(e.items[n - 1].t.info_hash) == k.hash {
@@ -1263,6 +1305,8 @@ pub fn Engine.save(mut e: Engine) needs { std.sys.Fs } {
             hash: transfusion.meta.hex(it.t.info_hash), save_path: it.dir.clone(), paused: it.paused, added: it.added, prios: if any { digits } else { "" },
             queue_pos: it.queue_pos, sequential: it.sequential, first_last: it.first_last, super_seed: it.super_seed,
             down_limit: it.down_limit, up_limit: it.up_limit, category: it.category.clone(), tags: it.tags.clone(),
+            up_past: it.up_past + it.uploaded_earlier + it.session.uploaded, down_past: it.down_past + it.received_earlier + it.session.received,
+            seed_secs: it.seed_ns / 1_000_000_000, own_ratio: it.own_ratio, own_minutes: it.own_minutes, seed_waived: it.seed_waived,
         })
     }
     let file = transfusion.meta.join_kept(e.store, "session.txt")
@@ -1364,6 +1408,8 @@ pub fn Engine.apply(mut e: Engine, cmd: transfusion.model.Command, jobs: std.syn
         .Resume(ids) => for id in ids {
             if e.find(id) is .Some(k) {
                 if e.items[k].t.size == 0 && e.items[k].magnet == "" { continue }
+                // Past its limit: it seeds on, as asked, until they change.
+                if e.seed_limit_hit(k) { e.items[k].seed_waived = true }
                 e.items[k].paused = false
                 e.unsaved = true
                 if e.items[k].error != "" {
@@ -1452,6 +1498,21 @@ pub fn Engine.apply(mut e: Engine, cmd: transfusion.model.Command, jobs: std.syn
         },
         .SetMaxPeers(n) => e.max_peers = std.num.max(n, 1),
         .SetStartPaused(on) => e.start_paused = on,
+        .SetSeedLimits { ratio, minutes, remove } => {
+            e.seed_ratio = ratio
+            e.seed_minutes = minutes
+            e.seed_remove = remove
+            for k in 0..e.items.len() { e.items[k].seed_waived = false }
+            e.unsaved = true
+        },
+        .SetTorrentSeedLimits { ids, ratio, minutes } => for id in ids {
+            if e.find(id) is .Some(k) {
+                e.items[k].own_ratio = ratio
+                e.items[k].own_minutes = minutes
+                e.items[k].seed_waived = false
+                e.unsaved = true
+            }
+        },
         .SetPex(on) => e.pex_on = on,
         .SetFeedEvery(m) => {
             let ns = std.num.max(m, 5) * 60_000_000_000
@@ -2167,9 +2228,60 @@ pub fn Engine.tick(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync
             e.items[k].session.measure(elapsed)
             e.items[k].history.push(e.items[k].down_rate)
             if e.items[k].history.len() > HISTORY { e.items[k].history = e.items[k].history[1..e.items[k].history.len()].to_vec() }
+            let it = e.items[k]
+            if !it.paused && !it.queued && it.error == "" && it.check.is_none() && it.t.size > 0 && it.session.done() && !e.dark {
+                let before = it.seed_ns / 60_000_000_000
+                e.items[k].seed_ns = it.seed_ns + elapsed
+                // Kept once a minute, not every second.
+                if e.items[k].seed_ns / 60_000_000_000 != before { e.unsaved = true }
+            }
         }
         e.last_second = now
+        let over: Vec<u64> = []
+        for k in 0..e.items.len() { if !e.items[k].paused && e.seed_limit_hit(k) { over.push(e.items[k].id) } }
+        if over.len() > 0 {
+            let name = match e.find(over[0]) { .Some(k) => e.items[k].t.name.clone(), .None => "" }
+            let more = if over.len() > 1 { " and ${over.len() - 1} more" } else { "" }
+            e.tell("Seeded to its limit: $name$more ${if e.seed_remove { "removed" } else { "paused" }}")
+            e.apply(if e.seed_remove { .Remove { ids: over, with_files: false } } else { .Pause(over) }, jobs)
+        }
     }
+}
+
+/// Torrent `k`'s payload sent and received, over every run.
+pub fn Engine.all_up(e: Engine, k: u64) -> u64 { e.items[k].up_past + e.items[k].uploaded_earlier + e.items[k].session.uploaded }
+pub fn Engine.all_down(e: Engine, k: u64) -> u64 { e.items[k].down_past + e.items[k].received_earlier + e.items[k].session.received }
+
+/// What torrent `k`'s share ratio is taken against: what it received, or
+/// what it has if that is more (a torrent seeded from data already there).
+pub fn Engine.ratio_base(e: Engine, k: u64) -> u64 {
+    let have = if e.items[k].t.size == 0 { 0 } else { e.items[k].session.picker.have_bytes() }
+    std.num.max(e.all_down(k), have)
+}
+
+/// Torrent `k`'s share ratio in thousandths; `None` with nothing to take
+/// it against.
+pub fn Engine.share_ratio(e: Engine, k: u64) -> Option<u64> {
+    let base = e.ratio_base(k)
+    if base == 0 { .None } else { .Some(e.all_up(k) * 1000 / base) }
+}
+
+/// The ratio (thousandths) and minutes torrent `k` seeds to; 0 for none.
+pub fn Engine.seed_limits(e: Engine, k: u64) -> (u64, u64) {
+    let it = e.items[k]
+    let r = if it.own_ratio == 0 { e.seed_ratio } else if it.own_ratio == transfusion.model.NEVER { 0 } else { it.own_ratio }
+    let m = if it.own_minutes == 0 { e.seed_minutes } else if it.own_minutes == transfusion.model.NEVER { 0 } else { it.own_minutes }
+    (r, m)
+}
+
+/// Torrent `k` is whole and has seeded as far as its limits say (and was
+/// not resumed by hand past them).
+pub fn Engine.seed_limit_hit(e: Engine, k: u64) -> bool {
+    let it = e.items[k]
+    if it.seed_waived || it.t.size == 0 || it.magnet != "" || it.check is .Some(_) || it.error != "" || !it.session.done() { return false }
+    let (r, m) = e.seed_limits(k)
+    let by_ratio = r > 0 && match e.share_ratio(k) { .Some(x) => x >= r, .None => false }
+    by_ratio || (m > 0 && it.seed_ns >= m * 60_000_000_000)
 }
 
 /// Torrent `k`'s turn with the DHT: peers found go to its session, and a
@@ -2726,6 +2838,9 @@ priv fn Engine.row(e: Engine, it: Item) -> transfusion.model.Row {
         info_hash2: transfusion.meta.hex(it.t.info_hash2),
         added: it.added, error: it.error.clone(), sequential: it.sequential, first_last: it.first_last, super_seed: it.super_seed,
         down_limit: it.down_limit, up_limit: it.up_limit, category: it.category.clone(), tags: it.tags.clone(),
+        up_all: it.up_past + it.uploaded_earlier + it.session.uploaded,
+        ratio_base: std.num.max(it.down_past + it.received_earlier + it.session.received, if it.t.size == 0 { 0 } else { it.session.picker.have_bytes() }),
+        seeded: it.seed_ns / 1_000_000_000, own_ratio: it.own_ratio, own_minutes: it.own_minutes,
     }
     if status == .Transfusing && r.down_rate > 0 && r.size > r.done { r.eta = .Some((r.size - r.done) / r.down_rate) }
     r

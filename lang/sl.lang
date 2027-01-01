@@ -112,6 +112,9 @@ msgstr Kateri koli
 msgid  Appearance
 msgstr Videz
 
+msgid  as in F11
+msgstr kot v F11
+
 msgid  Automatic ({port})
 msgstr Samodejno ({port})
 
@@ -928,6 +931,9 @@ msgstr Ustavi (na led)
 msgid  Pause all shown
 msgstr Ustavi vse prikazane
 
+msgid  Pause the torrent
+msgstr Zaustavi torrent
+
 msgid  Paused
 msgstr Ustavljen
 
@@ -1090,6 +1096,9 @@ msgstr Odstrani (D ali Shift+Del: z datotekami)
 msgid  Remove the category
 msgstr Odstrani kategorijo
 
+msgid  Remove the torrent
+msgstr Odstrani torrent
+
 msgid  Remove this torrent from the list?
 msgstr[one]   Odstranim {count} torrent s seznama?
 msgstr[two]   Odstranim {count} torrenta s seznama?
@@ -1197,6 +1206,9 @@ msgstr Deli, ko bo ustvarjen
 
 msgid  Seeding
 msgstr Deli
+
+msgid  Seeding: empty follows F11 (Queue), 0 never stops
+msgstr Sejanje: prazno sledi F11 (Čakalna vrsta), 0 se nikoli ne ustavi
 
 msgid  Seeds
 msgstr Seedi
@@ -1324,6 +1336,18 @@ msgstr Korak
 msgid  Still making {name}
 msgstr {name} se še ustvarja
 
+msgid  Stop after (minutes)
+msgstr Ustavi po (minutah)
+
+msgid  Stop at ratio
+msgstr Ustavi pri razmerju
+
+msgid  Stop seeding after
+msgstr Ustavi sejanje po
+
+msgid  Stop seeding at ratio
+msgstr Ustavi sejanje pri razmerju
+
 msgid  Sunday
 msgstr Nedelja
 
@@ -1369,6 +1393,9 @@ msgstr Ime je vedno prikazano
 msgid  The phone link closed after 5 minutes
 msgstr Povezava s telefonom se je zaprla po 5 minutah
 
+msgid  The ratio is a number such as 2 or 1.5
+msgstr Razmerje je število, na primer 2 ali 1.5
+
 msgid  Theme
 msgstr Tema
 
@@ -1410,6 +1437,9 @@ msgstr Oznaka {name} odstranjena z: {torrents}
 
 msgid  Toolbar
 msgstr Orodna vrstica
+
+msgid  Torrent Limits
+msgstr Omejitve torrenta
 
 msgid  Torrent Speed Limits
 msgstr Omejitve hitrosti torrenta
@@ -1534,6 +1564,9 @@ msgstr Ko se prenos konča, ga premakni v:
 msgid  When a download finishes, run:
 msgstr Ko se prenos konča, zaženi:
 
+msgid  When seeding stops
+msgstr Ko se sejanje ustavi
+
 msgid  Words in any case; spaces mean all of them, | means either side
 msgstr Besede z velikimi ali malimi črkami; presledki pomenijo vse, | eno ali drugo
 
@@ -1602,6 +1635,18 @@ msgstr Prikazano {shown} od {count}
 
 msgid  {size} received
 msgstr prejeto {size}
+
+msgid  {time} of {limit}
+msgstr {time} od {limit}
+
+msgid  {time}, no limit
+msgstr {time}, brez omejitve
+
+msgid  {time}, until ratio {ratio}
+msgstr {time}, do razmerja {ratio}
+
+msgid  {time}, until ratio {ratio} or {limit}
+msgstr {time}, do razmerja {ratio} ali {limit}
 
 msgid  {torrents} in it; their files stay where they are
 msgstr {torrents} v njej; datoteke ostanejo, kjer so

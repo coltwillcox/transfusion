@@ -1868,3 +1868,60 @@ test "a hybrid fetched by its v2 magnet: its info and layers come, it becomes th
         }
     }
 }
+
+test "seeding limits: a ratio or a time reached pauses (or removes) a seed; resumed by hand it seeds on" {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc } {
+    provide { std.sys.MemFs, std.tasks.Tasks.Deterministic } {
+        let all = content()
+        std.sys.Fs.write("/t.torrent", torrent_bytes(all))?
+        std.sys.Fs.create_dir("/dl")?
+        std.sys.Fs.write("/dl/movie.bin", all)?
+        let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
+        defer std.sync.Channel.release(move jobs)
+        let answers: std.sync.Channel<Answer> = std.sync.Channel.unbounded()
+        defer std.sync.Channel.release(move answers)
+        let e = engine()
+        e.apply(.Add { source: "/t.torrent", save_path: "/dl", paused: false }, jobs)
+        settle(mut e, jobs, answers)
+        assert e.snapshot().rows[0].status == .Donating
+        // Seeded from data already there: the ratio is taken against its size.
+        e.items[0].up_past = all.len() * 2
+        assert e.share_ratio(0) == .Some(2000) && !e.seed_limit_hit(0)
+        // A second's measure is due at once (`last_second = 1`).
+        e.apply(.SetSeedLimits { ratio: 1500, minutes: 0, remove: false }, jobs)
+        e.last_second = 1
+        e.tick(jobs, answers)
+        assert e.items[0].paused && e.snapshot().totals.notice.contains("paused")
+        // Resumed by hand: it seeds on.
+        e.apply(.Resume([e.items[0].id]), jobs)
+        e.last_second = 1
+        e.tick(jobs, answers)
+        assert !e.items[0].paused && e.items[0].seed_waived
+        // Its own limit, higher: not reached; none at all: never.
+        e.apply(.SetTorrentSeedLimits { ids: [e.items[0].id], ratio: 3000, minutes: 0 }, jobs)
+        assert !e.items[0].seed_waived && !e.seed_limit_hit(0)
+        e.apply(.SetTorrentSeedLimits { ids: [e.items[0].id], ratio: transfusion.model.NEVER, minutes: 0 }, jobs)
+        assert !e.seed_limit_hit(0)
+        // By time: an hour seeded against a limit of an hour.
+        e.apply(.SetTorrentSeedLimits { ids: [e.items[0].id], ratio: 0, minutes: 0 }, jobs)
+        e.items[0].up_past = 0
+        e.items[0].seed_ns = 3_600_000_000_000
+        e.apply(.SetSeedLimits { ratio: 0, minutes: 60, remove: true }, jobs)
+        e.last_second = 1
+        e.tick(jobs, answers)
+        assert e.items.len() == 0
+        // Its files stay.
+        assert std.sys.Fs.read("/dl/movie.bin")?.len() == all.len()
+        jobs.close()
+        answers.close()
+    }
+    }
+}
+
+test "what a torrent sent, received and seeded is kept between runs, with its own seeding limits" {
+    let k = Kept { hash: "0123456789abcdef0123456789abcdef01234567", save_path: "/dl", paused: false, added: 5, up_past: 700, down_past: 300, seed_secs: 90, own_ratio: 2500, own_minutes: transfusion.model.NEVER, seed_waived: true, up_limit: 4 }
+    let back = session_of(session_text([k]))
+    assert back.len() == 1
+    let b = back[0]
+    assert b.up_past == 700 && b.down_past == 300 && b.seed_secs == 90 && b.own_ratio == 2500 && b.own_minutes == transfusion.model.NEVER && b.seed_waived && b.up_limit == 4
+}

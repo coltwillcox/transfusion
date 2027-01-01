@@ -277,8 +277,11 @@ Speed limits, normal and alternative, and their schedule.
 Alternative limits on or off.
 .TP
 .BR L ", " l
-Speed limits of their own for the marked torrents, or the one under the
-cursor, in KiB/s; empty is none. The global limits still apply on top.
+Limits of their own for the marked torrents, or the one under the
+cursor: speeds in KiB/s (empty is none; the global limits still apply on
+top), and a share ratio and minutes to stop seeding at (empty follows
+Options, 0 never stops). Resumed by hand past its limit, a torrent seeds
+on until the limits change.
 .TP
 .BR e ", " E
 Category and tags of the marked torrents, or the one under the cursor.
@@ -304,6 +307,8 @@ hints, the toolbar (with labels, icons only, or off), what the status bar
 shows (Enter on that row opens a checklist: port, DHT, download and upload
 speed, downloaded and uploaded; the ALT LIMITS badge always shows), the startup screen (a BIOS\-style POST, off by default; any key
 skips it, Del opens Options), asking before removing and before quitting, language, queueing,
+seeding limits (stop at a share ratio, after a time, or both, then pause or
+remove the torrent, its files kept),
 whether added torrents start paused (F2's switch starts that way, and the
 watched folder's torrents do), a Magnet links row that does what
 .B transfusion register
@@ -418,6 +423,19 @@ A connection without the token is hung up on.
 The settings: theme, language, columns, sort, queueing, the schedule,
 the folder the Open Torrent browser starts in, automation and the IP
 filter. Under
+.BR [queue] ,
+.B seed_ratio
+(a string such as
+.BR \(dq2\(dq ;
+empty by default, for none) and
+.B seed_minutes
+(0 for none) stop seeding, and
+.B seed_action
+is
+.B pause
+(the default) or
+.BR remove .
+Under
 .BR [automation] ,
 .B move_done_to
 is where a finished download moves (a rename, or on another drive a copy
@@ -540,7 +558,8 @@ and
 files named by info\-hash, with
 .I session.txt
 (each one's save path, whether it is paused, its file priorities, queue
-place, piece order, super seeding, limits, category and tags),
+place, piece order, super seeding, limits, category and tags, and what it
+sent, received and seeded over every run),
 .I dht.txt
 (the DHT's id and nodes),
 .I donor.txt

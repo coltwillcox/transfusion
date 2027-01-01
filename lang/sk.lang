@@ -112,6 +112,9 @@ msgstr Ľubovoľné
 msgid  Appearance
 msgstr Vzhľad
 
+msgid  as in F11
+msgstr ako v F11
+
 msgid  Automatic ({port})
 msgstr Automaticky ({port})
 
@@ -927,6 +930,9 @@ msgstr Pozastaviť (k ľadu)
 msgid  Pause all shown
 msgstr Pozastaviť všetky zobrazené
 
+msgid  Pause the torrent
+msgstr Pozastaviť torrent
+
 msgid  Paused
 msgstr Pozastavené
 
@@ -1089,6 +1095,9 @@ msgstr Odobrať (D alebo Shift+Del: so súbormi)
 msgid  Remove the category
 msgstr Odstrániť kategóriu
 
+msgid  Remove the torrent
+msgstr Odobrať torrent
+
 msgid  Remove this torrent from the list?
 msgstr[one]   Odobrať tento torrent zo zoznamu?
 msgstr[few]   Odobrať tieto {count} torrenty zo zoznamu?
@@ -1195,6 +1204,9 @@ msgstr Zdieľať po vytvorení
 
 msgid  Seeding
 msgstr Zdieľa
+
+msgid  Seeding: empty follows F11 (Queue), 0 never stops
+msgstr Zdieľanie: prázdne podľa F11 (Front), 0 nikdy nezastaví
 
 msgid  Seeds
 msgstr Seedy
@@ -1322,6 +1334,18 @@ msgstr Krok
 msgid  Still making {name}
 msgstr {name} sa ešte vytvára
 
+msgid  Stop after (minutes)
+msgstr Zastaviť po (minútach)
+
+msgid  Stop at ratio
+msgstr Zastaviť pri pomere
+
+msgid  Stop seeding after
+msgstr Zastaviť zdieľanie po
+
+msgid  Stop seeding at ratio
+msgstr Zastaviť zdieľanie pri pomere
+
 msgid  Sunday
 msgstr Nedeľa
 
@@ -1367,6 +1391,9 @@ msgstr Názov je vždy zobrazený
 msgid  The phone link closed after 5 minutes
 msgstr Prepojenie s telefónom sa zatvorilo po 5 minútach
 
+msgid  The ratio is a number such as 2 or 1.5
+msgstr Pomer je číslo, napríklad 2 alebo 1.5
+
 msgid  Theme
 msgstr Motív
 
@@ -1408,6 +1435,9 @@ msgstr Štítok {name} odobratý z: {torrents}
 
 msgid  Toolbar
 msgstr Panel nástrojov
+
+msgid  Torrent Limits
+msgstr Limity torrentu
 
 msgid  Torrent Speed Limits
 msgstr Limity rýchlosti torrentu
@@ -1532,6 +1562,9 @@ msgstr Po dokončení sťahovania ho presunúť do:
 msgid  When a download finishes, run:
 msgstr Po dokončení sťahovania spustiť:
 
+msgid  When seeding stops
+msgstr Keď zdieľanie skončí
+
 msgid  Words in any case; spaces mean all of them, | means either side
 msgstr Slová s veľkými aj malými písmenami; medzery znamenajú všetky, | jedno alebo druhé
 
@@ -1598,6 +1631,18 @@ msgstr Zobrazené {shown} z {count}
 
 msgid  {size} received
 msgstr prijaté {size}
+
+msgid  {time} of {limit}
+msgstr {time} z {limit}
+
+msgid  {time}, no limit
+msgstr {time}, bez limitu
+
+msgid  {time}, until ratio {ratio}
+msgstr {time}, do pomeru {ratio}
+
+msgid  {time}, until ratio {ratio} or {limit}
+msgstr {time}, do pomeru {ratio} alebo {limit}
 
 msgid  {torrents} in it; their files stay where they are
 msgstr {torrents} v nej; súbory zostanú, kde sú

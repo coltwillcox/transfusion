@@ -112,6 +112,9 @@ msgstr Elke
 msgid  Appearance
 msgstr Uiterlijk
 
+msgid  as in F11
+msgstr zoals in F11
+
 msgid  Automatic ({port})
 msgstr Automatisch ({port})
 
@@ -926,6 +929,9 @@ msgstr Pauzeren (op ijs)
 msgid  Pause all shown
 msgstr Alle getoonde pauzeren
 
+msgid  Pause the torrent
+msgstr Torrent pauzeren
+
 msgid  Paused
 msgstr Gepauzeerd
 
@@ -1088,6 +1094,9 @@ msgstr Verwijderen (D of Shift+Del: met bestanden)
 msgid  Remove the category
 msgstr Categorie verwijderen
 
+msgid  Remove the torrent
+msgstr Torrent verwijderen
+
 msgid  Remove this torrent from the list?
 msgstr[one]   Deze torrent uit de lijst verwijderen?
 msgstr[other] Deze {count} torrents uit de lijst verwijderen?
@@ -1193,6 +1202,9 @@ msgstr Delen zodra hij klaar is
 
 msgid  Seeding
 msgstr Seedt
+
+msgid  Seeding: empty follows F11 (Queue), 0 never stops
+msgstr Seeden: leeg volgt F11 (Wachtrij), 0 stopt nooit
 
 msgid  Seeds
 msgstr Seeds
@@ -1320,6 +1332,18 @@ msgstr Stap
 msgid  Still making {name}
 msgstr {name} wordt nog gemaakt
 
+msgid  Stop after (minutes)
+msgstr Stoppen na (minuten)
+
+msgid  Stop at ratio
+msgstr Stoppen bij ratio
+
+msgid  Stop seeding after
+msgstr Seeden stoppen na
+
+msgid  Stop seeding at ratio
+msgstr Seeden stoppen bij ratio
+
 msgid  Sunday
 msgstr Zondag
 
@@ -1365,6 +1389,9 @@ msgstr De naam staat er altijd
 msgid  The phone link closed after 5 minutes
 msgstr De telefoonlink sloot na 5 minuten
 
+msgid  The ratio is a number such as 2 or 1.5
+msgstr De ratio is een getal zoals 2 of 1.5
+
 msgid  Theme
 msgstr Thema
 
@@ -1406,6 +1433,9 @@ msgstr Label {name} gehaald van: {torrents}
 
 msgid  Toolbar
 msgstr Werkbalk
+
+msgid  Torrent Limits
+msgstr Torrentlimieten
 
 msgid  Torrent Speed Limits
 msgstr Snelheidslimieten van torrent
@@ -1530,6 +1560,9 @@ msgstr Als een download klaar is, verplaatsen naar:
 msgid  When a download finishes, run:
 msgstr Als een download klaar is, uitvoeren:
 
+msgid  When seeding stops
+msgstr Als het seeden stopt
+
 msgid  Words in any case; spaces mean all of them, | means either side
 msgstr Woorden in hoofd- of kleine letters; spaties betekenen alle, | het een of het ander
 
@@ -1594,6 +1627,18 @@ msgstr {shown} van {count} getoond
 
 msgid  {size} received
 msgstr {size} ontvangen
+
+msgid  {time} of {limit}
+msgstr {time} van {limit}
+
+msgid  {time}, no limit
+msgstr {time}, geen limiet
+
+msgid  {time}, until ratio {ratio}
+msgstr {time}, tot ratio {ratio}
+
+msgid  {time}, until ratio {ratio} or {limit}
+msgstr {time}, tot ratio {ratio} of {limit}
 
 msgid  {torrents} in it; their files stay where they are
 msgstr {torrents} erin; hun bestanden blijven waar ze zijn

@@ -121,6 +121,11 @@ pub struct App {
     /// 2 undone, 3 failed).
     pub register_want: Option<bool> = .None,
     pub register_state: u64 = 0,
+    /// Seeding stops at a share ratio (thousandths) or after minutes, 0 for
+    /// none; then the torrent is paused or, with `seed_remove`, removed.
+    pub seed_ratio: u64 = 0,
+    pub seed_minutes: u64 = 0,
+    pub seed_remove: bool = false,
     /// Ask before quitting (q, F10): quitting stops every transfer.
     pub confirm_quit: bool = true,
     /// The Triage POST screen at the start (F11), and while it shows, for
@@ -276,7 +281,7 @@ pub struct App {
     /// upload (KiB/s as typed), then the "use alternative" box.
     pub limit_inputs: Vec<str> = ["", "", "", ""],
     /// The torrent limits dialog: its two rates, the field, and for whom.
-    pub own_inputs: Vec<str> = ["", ""],
+    pub own_inputs: Vec<str> = ["", "", "", ""],
     pub own_field: u64 = 0,
     pub own_ids: Vec<u64> = [],
     /// The Create Torrent dialog: path, trackers, web seeds, comment and
@@ -1605,6 +1610,37 @@ pub fn limit_text(rate: u64) -> str { if rate == 0 { "none" } else { "${bytes(ra
 
 pub fn App.limit_text(app: App, rate: u64) -> str { if rate == 0 { app.t("none") } else { "${bytes(rate)}/s" } }
 
+/// How long a torrent has seeded, and the limits it seeds to: its own, or
+/// F11's.
+pub fn App.seeding_text(app: App, r: transfusion.model.Row) -> str {
+    let ratio = if r.own_ratio == 0 { app.seed_ratio } else if r.own_ratio == transfusion.model.NEVER { 0 } else { r.own_ratio }
+    let minutes = if r.own_minutes == 0 { app.seed_minutes } else if r.own_minutes == transfusion.model.NEVER { 0 } else { r.own_minutes }
+    let time = if r.seeded >= 100 * 86400 { "${r.seeded / 86400}d" } else { transfusion.ui.eta(.Some(r.seeded)) }
+    let args: Vec<(str, str)> = [("time", time), ("ratio", transfusion.model.ratio_text(ratio)), ("limit", minutes_text(minutes))]
+    if ratio > 0 && minutes > 0 { app.tf("{time}, until ratio {ratio} or {limit}", args) }
+    else if ratio > 0 { app.tf("{time}, until ratio {ratio}", args) }
+    else if minutes > 0 { app.tf("{time} of {limit}", args) }
+    else { app.tf("{time}, no limit", args) }
+}
+
+pub fn App.push_seed_limits(mut app: App) {
+    app.outbox.push(.SetSeedLimits { ratio: app.seed_ratio, minutes: app.seed_minutes, remove: app.seed_remove })
+}
+
+/// The next of `choices` after `now` (or before it, for a negative step),
+/// around; one not among them steps from the first.
+pub fn step_in(choices: [u64], now: u64, step: i64) -> u64 {
+    let n = choices.len()
+    let at: u64 = 0
+    for i in 0..n { if choices[i] == now { at = i } }
+    choices[if step < 0 { (at + n - 1) % n } else { (at + 1) % n }]
+}
+
+/// "30 min", "2 h", "3 d": a time in minutes, in its largest whole unit.
+pub fn minutes_text(m: u64) -> str {
+    if m % 1440 == 0 { "${m / 1440} d" } else if m % 60 == 0 { "${m / 60} h" } else { "$m min" }
+}
+
 /// How making Transfusion open magnet links went: said, and shown in F11.
 pub fn App.registered(mut app: App, said: str, ok: bool, undo: bool) {
     app.register_state = if !ok { 3 } else if undo { 2 } else { 1 }
@@ -1635,19 +1671,40 @@ pub fn App.open_own_limits(mut app: App) {
     app.from_options = false
     let ids = app.targets()
     if ids.len() == 0 { app.say("Nothing selected", true); return }
-    let (down, up): (u64, u64) = match app.row_index(ids[0]) { .Some(i) => (app.snap.rows[i].down_limit, app.snap.rows[i].up_limit), .None => (0, 0) }
-    app.own_inputs = [kib_text(down), kib_text(up)]
+    let row = match app.row_index(ids[0]) { .Some(i) => app.snap.rows[i].clone(), .None => transfusion.model.Row { id: 0, name: "" } }
+    app.own_inputs = [kib_text(row.down_limit), kib_text(row.up_limit), own_text(row.own_ratio, true), own_text(row.own_minutes, false)]
     app.own_ids = ids
     app.own_field = 0
     app.dialog = .TorrentLimits
 }
 
+/// A torrent's own seeding limit as the `L` dialog shows it: "" follows
+/// F11, "0" is none.
+pub fn own_text(v: u64, ratio: bool) -> str {
+    if v == 0 { "" } else if v == transfusion.model.NEVER { "0" } else if ratio { transfusion.model.ratio_text(v) } else { "$v" }
+}
+
+/// The `L` dialog's fields: two speeds, a share ratio and minutes.
+pub const OWN_FIELDS: u64 = 4
+
 pub fn App.own_limits_key(mut app: App, k: str) {
     let f = app.own_field
     match k {
         "Esc" => app.dialog = .None,
-        "Tab" | "Down" | "BackTab" | "Up" => app.own_field = 1 - f,
+        "Tab" | "Down" => app.own_field = (f + 1) % OWN_FIELDS,
+        "BackTab" | "Up" => app.own_field = (f + OWN_FIELDS - 1) % OWN_FIELDS,
         "Enter" => {
+            let r = std.text.trim(app.own_inputs[2])
+            let ratio: u64 = if r == "" { 0 } else {
+                match transfusion.model.ratio_of(r) {
+                    .Some(0) => transfusion.model.NEVER,
+                    .Some(v) => v,
+                    .None => { app.say("The ratio is a number such as 2 or 1.5", true); app.own_field = 2; return },
+                }
+            }
+            let m = std.text.trim(app.own_inputs[3])
+            let minutes: u64 = if m == "" { 0 } else { match std.text.parse_u64(m) ?? 0 { 0 => transfusion.model.NEVER, v => v } }
+            app.outbox.push(.SetTorrentSeedLimits { ids: app.own_ids.clone(), ratio, minutes })
             let down = kib_value(app.own_inputs[0])
             let up = kib_value(app.own_inputs[1])
             app.outbox.push(.SetTorrentLimits { ids: app.own_ids.clone(), down, up })
@@ -1658,8 +1715,11 @@ pub fn App.own_limits_key(mut app: App, k: str) {
         "Backspace" => app.own_inputs[f] = drop_last(app.own_inputs[f]),
         "C-U" => app.own_inputs[f] = "",
         _ => {
-            // Digits only, up to ten million KiB/s.
-            if k.len() == 1 && k.byte(0) >= 48 && k.byte(0) <= 57 && app.own_inputs[f].len() < 7 { app.own_inputs[f].push(k) }
+            // Digits only (a ratio may have a point), up to ten million
+            // KiB/s, a ratio of 1000 and a year of minutes.
+            let digit = k.len() == 1 && k.byte(0) >= 48 && k.byte(0) <= 57
+            let point = f == 2 && k == "." && !app.own_inputs[f].contains(".")
+            if (digit || point) && app.own_inputs[f].len() < (if f == 3 { 6 } else { 7 }) { app.own_inputs[f].push(k) }
         }
     }
 }
@@ -2053,7 +2113,7 @@ pub fn App.palette_mouse(mut app: App, button: u64, x: u64, y: u64) -> batatui.A
 
 // ---------------------------------------------------------------- options
 
-pub const OPTION_ROWS: u64 = 36
+pub const OPTION_ROWS: u64 = 39
 /// The startup screen's, the language's and the IP filter's option rows
 /// (Enter on the IP filter's opens its dialog).
 pub const POST_ROW: u64 = 7
@@ -2098,6 +2158,14 @@ pub const START_PAUSED_ROW: u64 = 32
 pub const REGISTER_ROW: u64 = 33
 pub const FEED_ROW: u64 = 34
 pub const PEX_ROW: u64 = 35
+/// Seeding stops at a share ratio, after a time, and then pauses or
+/// removes the torrent.
+pub const SEED_RATIO_ROW: u64 = 36
+pub const SEED_TIME_ROW: u64 = 37
+pub const SEED_ACTION_ROW: u64 = 38
+/// Share ratios (thousandths) and minutes to stop seeding at; 0 is none.
+pub const SEED_RATIOS: [u64; 9] = [0, 500, 1000, 1500, 2000, 3000, 5000, 10000, 20000]
+pub const SEED_MINUTES: [u64; 10] = [0, 30, 60, 120, 360, 720, 1440, 4320, 10080, 43200]
 /// Minutes between RSS reads to choose from.
 pub const FEED_MINUTES: [u64; 6] = [15, 30, 60, 120, 360, 720]
 /// The encryption choices, in `transfusion.config.ENCRYPTIONS`' order.
@@ -2113,7 +2181,7 @@ pub fn section_rows(s: u64) -> Vec<u64> {
         0 => [0, 1, 2, 3, TOOLBAR_ROW, STATUS_ROW, 4, DETAILS_ROW, COLUMNS_ROW],
         1 => [LANGUAGE_ROW, POST_ROW, 8, 9, START_PAUSED_ROW, REGISTER_ROW],
         2 => [SAVE_ROW, PREALLOCATE_ROW, AUTOMATION_ROW, FEED_ROW],
-        3 => [QUEUE_ROW, 13, 14, ACTIVE_ROW],
+        3 => [QUEUE_ROW, 13, 14, ACTIVE_ROW, SEED_RATIO_ROW, SEED_TIME_ROW, SEED_ACTION_ROW],
         4 => [LIMITS_ROW, ALT_ROW, SCHEDULE_ROW],
         5 => [PORT_ROW, PORTMAP_ROW, IFACE_ROW, UTP_ROW, PEERS_ROW],
         _ => [ENCRYPT_ROW, FILTER_ROW, DHT_ROW, LSD_ROW, PEX_ROW],
@@ -2215,6 +2283,9 @@ pub fn App.option_value(app: App, k: u64) -> str {
             if !s.on { app.t("Off") } else { app.tf("{from} to {to}, {days}", [("from", transfusion.model.clock_text(s.from)), ("to", transfusion.model.clock_text(s.to)), ("days", app.t(transfusion.model.SCHEDULE_DAYS[s.days]))]) }
         },
         32 => app.t(if app.start_paused { "Start paused" } else { "Start at once" }),
+        36 => if app.seed_ratio == 0 { app.t("No limit") } else { transfusion.model.ratio_text(app.seed_ratio) },
+        37 => if app.seed_minutes == 0 { app.t("No limit") } else { minutes_text(app.seed_minutes) },
+        38 => app.t(if app.seed_remove { "Remove the torrent" } else { "Pause the torrent" }),
         33 => app.t(match app.register_state { 1 => "Open here", 2 => "No longer open here", 3 => "Could not be set up", _ => "Enter sets it up" }),
         34 => app.tf("Every {count} minutes", [("count", "${app.feed_every}")]),
         35 => app.t(if app.pex { "On" } else { "Off" }),
@@ -2387,6 +2458,18 @@ pub fn App.change_option(mut app: App, k: u64, step: i64) {
             app.start_paused = !app.start_paused
             app.outbox.push(.SetStartPaused(app.start_paused))
         },
+        36 => {
+            app.seed_ratio = step_in(SEED_RATIOS, app.seed_ratio, step)
+            app.push_seed_limits()
+        },
+        37 => {
+            app.seed_minutes = step_in(SEED_MINUTES, app.seed_minutes, step)
+            app.push_seed_limits()
+        },
+        38 => {
+            app.seed_remove = !app.seed_remove
+            app.push_seed_limits()
+        },
         // Enter (or →) sets it up, ← undoes it.
         33 => app.register_want = .Some(step < 0),
         34 => {
@@ -2461,6 +2544,9 @@ pub fn App.option_changed(app: App, k: u64) -> bool {
         29 => app.snap.totals.alt_speed,
         30 => s.schedule != d.schedule || s.schedule_from != d.schedule_from || s.schedule_to != d.schedule_to || s.schedule_days != d.schedule_days,
         32 => s.start_paused != d.start_paused,
+        36 => s.seed_ratio != d.seed_ratio,
+        37 => s.seed_minutes != d.seed_minutes,
+        38 => s.seed_remove != d.seed_remove,
         // Not a setting: nothing to put back.
         33 => false,
         34 => s.feed_every != d.feed_every,
@@ -2555,6 +2641,18 @@ pub fn App.reset_option(mut app: App, k: u64) {
         32 => {
             app.start_paused = d.start_paused
             app.outbox.push(.SetStartPaused(app.start_paused))
+        },
+        36 => {
+            app.seed_ratio = d.seed_ratio
+            app.push_seed_limits()
+        },
+        37 => {
+            app.seed_minutes = d.seed_minutes
+            app.push_seed_limits()
+        },
+        38 => {
+            app.seed_remove = d.seed_remove
+            app.push_seed_limits()
         },
         33 => {},
         34 => {

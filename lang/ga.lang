@@ -112,6 +112,9 @@ msgstr Aon cheann
 msgid  Appearance
 msgstr Cuma
 
+msgid  as in F11
+msgstr mar atá in F11
+
 msgid  Automatic ({port})
 msgstr Uathoibríoch ({port})
 
@@ -929,6 +932,9 @@ msgstr Sos (ar oighear)
 msgid  Pause all shown
 msgstr Cuir sos ar gach a thaispeántar
 
+msgid  Pause the torrent
+msgstr Cuir an torrent ar sos
+
 msgid  Paused
 msgstr Ar sos
 
@@ -1091,6 +1097,9 @@ msgstr Bain (D nó Shift+Del: leis na comhaid)
 msgid  Remove the category
 msgstr Bain an chatagóir
 
+msgid  Remove the torrent
+msgstr Bain an torrent
+
 msgid  Remove this torrent from the list?
 msgstr[one]   An torrent seo a bhaint den liosta?
 msgstr[two]   An {count} thorrent seo a bhaint den liosta?
@@ -1199,6 +1208,9 @@ msgstr Síolaigh é nuair a bheidh sé déanta
 
 msgid  Seeding
 msgstr Ag síolú
+
+msgid  Seeding: empty follows F11 (Queue), 0 never stops
+msgstr Síolú: folamh = F11 (Scuaine), 0 = ní stopann
 
 msgid  Seeds
 msgstr Síolta
@@ -1326,6 +1338,18 @@ msgstr Céim
 msgid  Still making {name}
 msgstr {name} á chruthú fós
 
+msgid  Stop after (minutes)
+msgstr Stop tar éis (nóiméid)
+
+msgid  Stop at ratio
+msgstr Stop ag cóimheas
+
+msgid  Stop seeding after
+msgstr Stop an síolú tar éis
+
+msgid  Stop seeding at ratio
+msgstr Stop an síolú ag cóimheas
+
 msgid  Sunday
 msgstr Domhnach
 
@@ -1371,6 +1395,9 @@ msgstr Bíonn an t-ainm le feiceáil i gcónaí
 msgid  The phone link closed after 5 minutes
 msgstr Dúnadh an nasc fóin tar éis 5 nóiméad
 
+msgid  The ratio is a number such as 2 or 1.5
+msgstr Is uimhir é an cóimheas, mar shampla 2 nó 1.5
+
 msgid  Theme
 msgstr Téama
 
@@ -1412,6 +1439,9 @@ msgstr Baineadh an chlib {name} de: {torrents}
 
 msgid  Toolbar
 msgstr Barra uirlisí
+
+msgid  Torrent Limits
+msgstr Teorainneacha torrent
 
 msgid  Torrent Speed Limits
 msgstr Teorainneacha luais an torrent
@@ -1536,6 +1566,9 @@ msgstr Nuair a chríochnaíonn íoslódáil, bog í go:
 msgid  When a download finishes, run:
 msgstr Nuair a chríochnaíonn íoslódáil, rith:
 
+msgid  When seeding stops
+msgstr Nuair a stopann an síolú
+
 msgid  Words in any case; spaces mean all of them, | means either side
 msgstr Focail i gcás ar bith; ciallaíonn spásanna iad go léir, | ceann amháin acu
 
@@ -1606,6 +1639,18 @@ msgstr {shown} as {count} ar taispeáint
 
 msgid  {size} received
 msgstr {size} faighte
+
+msgid  {time} of {limit}
+msgstr {time} as {limit}
+
+msgid  {time}, no limit
+msgstr {time}, gan teorainn
+
+msgid  {time}, until ratio {ratio}
+msgstr {time}, go cóimheas {ratio}
+
+msgid  {time}, until ratio {ratio} or {limit}
+msgstr {time}, go cóimheas {ratio} nó {limit}
 
 msgid  {torrents} in it; their files stay where they are
 msgstr {torrents} inti; fanann a gcomhaid mar a bhfuil siad

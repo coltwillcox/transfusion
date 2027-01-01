@@ -113,6 +113,9 @@ msgstr Било који
 msgid  Appearance
 msgstr Изглед
 
+msgid  as in F11
+msgstr као у F11
+
 msgid  Automatic ({port})
 msgstr Аутоматски ({port})
 
@@ -928,6 +931,9 @@ msgstr Пауза (на лед)
 msgid  Pause all shown
 msgstr Паузирај све приказане
 
+msgid  Pause the torrent
+msgstr Паузирај торент
+
 msgid  Paused
 msgstr Паузиран
 
@@ -1090,6 +1096,9 @@ msgstr Уклони (D или Shift+Del: са датотекама)
 msgid  Remove the category
 msgstr Уклони категорију
 
+msgid  Remove the torrent
+msgstr Уклони торент
+
 msgid  Remove this torrent from the list?
 msgstr[one] Уклонити {count} торент са листе?
 msgstr[few] Уклонити {count} торента са листе?
@@ -1196,6 +1205,9 @@ msgstr Дели га кад буде готов
 
 msgid  Seeding
 msgstr Дели
+
+msgid  Seeding: empty follows F11 (Queue), 0 never stops
+msgstr Дељење: празно прати F11 (Ред чекања), 0 никад не стаје
 
 msgid  Seeds
 msgstr Seedови
@@ -1323,6 +1335,18 @@ msgstr Корак
 msgid  Still making {name}
 msgstr Још се прави {name}
 
+msgid  Stop after (minutes)
+msgstr Заустави после (минута)
+
+msgid  Stop at ratio
+msgstr Заустави при односу
+
+msgid  Stop seeding after
+msgstr Заустави дељење после
+
+msgid  Stop seeding at ratio
+msgstr Заустави дељење при односу
+
 msgid  Sunday
 msgstr Недеља
 
@@ -1368,6 +1392,9 @@ msgstr Име се увек приказује
 msgid  The phone link closed after 5 minutes
 msgstr Веза са телефоном затворена после 5 минута
 
+msgid  The ratio is a number such as 2 or 1.5
+msgstr Однос је број попут 2 или 1.5
+
 msgid  Theme
 msgstr Тема
 
@@ -1409,6 +1436,9 @@ msgstr Ознака {name} скинута са: {torrents}
 
 msgid  Toolbar
 msgstr Трака алата
+
+msgid  Torrent Limits
+msgstr Ограничења торента
 
 msgid  Torrent Speed Limits
 msgstr Ограничења брзине торента
@@ -1533,6 +1563,9 @@ msgstr Кад се преузимање заврши, премести га у:
 msgid  When a download finishes, run:
 msgstr Кад се преузимање заврши, покрени:
 
+msgid  When seeding stops
+msgstr Кад дељење стане
+
 msgid  Words in any case; spaces mean all of them, | means either side
 msgstr Речи у било којој величини слова; размаци значе све, | значи једно или друго
 
@@ -1599,6 +1632,18 @@ msgstr Приказано {shown} од {count}
 
 msgid  {size} received
 msgstr примљено {size}
+
+msgid  {time} of {limit}
+msgstr {time} од {limit}
+
+msgid  {time}, no limit
+msgstr {time}, без ограничења
+
+msgid  {time}, until ratio {ratio}
+msgstr {time}, до односа {ratio}
+
+msgid  {time}, until ratio {ratio} or {limit}
+msgstr {time}, до односа {ratio} или {limit}
 
 msgid  {torrents} in it; their files stay where they are
 msgstr {torrents} у њој; фајлови остају где јесу

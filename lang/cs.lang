@@ -112,6 +112,9 @@ msgstr Libovolné
 msgid  Appearance
 msgstr Vzhled
 
+msgid  as in F11
+msgstr jako v F11
+
 msgid  Automatic ({port})
 msgstr Automaticky ({port})
 
@@ -927,6 +930,9 @@ msgstr Pozastavit (k ledu)
 msgid  Pause all shown
 msgstr Pozastavit všechny zobrazené
 
+msgid  Pause the torrent
+msgstr Pozastavit torrent
+
 msgid  Paused
 msgstr Pozastaveno
 
@@ -1089,6 +1095,9 @@ msgstr Odebrat (D nebo Shift+Del: se soubory)
 msgid  Remove the category
 msgstr Odebrat kategorii
 
+msgid  Remove the torrent
+msgstr Odebrat torrent
+
 msgid  Remove this torrent from the list?
 msgstr[one]   Odebrat tento torrent ze seznamu?
 msgstr[few]   Odebrat tyto {count} torrenty ze seznamu?
@@ -1195,6 +1204,9 @@ msgstr Sdílet po vytvoření
 
 msgid  Seeding
 msgstr Sdílí
+
+msgid  Seeding: empty follows F11 (Queue), 0 never stops
+msgstr Sdílení: prázdné podle F11 (Fronta), 0 nikdy nezastaví
 
 msgid  Seeds
 msgstr Seedy
@@ -1322,6 +1334,18 @@ msgstr Krok
 msgid  Still making {name}
 msgstr {name} se ještě vytváří
 
+msgid  Stop after (minutes)
+msgstr Zastavit po (minutách)
+
+msgid  Stop at ratio
+msgstr Zastavit při poměru
+
+msgid  Stop seeding after
+msgstr Zastavit sdílení po
+
+msgid  Stop seeding at ratio
+msgstr Zastavit sdílení při poměru
+
 msgid  Sunday
 msgstr Neděle
 
@@ -1367,6 +1391,9 @@ msgstr Název je vždy zobrazen
 msgid  The phone link closed after 5 minutes
 msgstr Propojení s telefonem se zavřelo po 5 minutách
 
+msgid  The ratio is a number such as 2 or 1.5
+msgstr Poměr je číslo, třeba 2 nebo 1.5
+
 msgid  Theme
 msgstr Motiv
 
@@ -1408,6 +1435,9 @@ msgstr Štítek {name} odebrán z: {torrents}
 
 msgid  Toolbar
 msgstr Panel nástrojů
+
+msgid  Torrent Limits
+msgstr Limity torrentu
 
 msgid  Torrent Speed Limits
 msgstr Limity rychlosti torrentu
@@ -1532,6 +1562,9 @@ msgstr Po dokončení stahování ho přesunout do:
 msgid  When a download finishes, run:
 msgstr Po dokončení stahování spustit:
 
+msgid  When seeding stops
+msgstr Když sdílení skončí
+
 msgid  Words in any case; spaces mean all of them, | means either side
 msgstr Slova s velkými i malými písmeny; mezery znamenají všechna, | jedno nebo druhé
 
@@ -1598,6 +1631,18 @@ msgstr Zobrazeno {shown} z {count}
 
 msgid  {size} received
 msgstr přijato {size}
+
+msgid  {time} of {limit}
+msgstr {time} z {limit}
+
+msgid  {time}, no limit
+msgstr {time}, bez limitu
+
+msgid  {time}, until ratio {ratio}
+msgstr {time}, do poměru {ratio}
+
+msgid  {time}, until ratio {ratio} or {limit}
+msgstr {time}, do poměru {ratio} nebo {limit}
 
 msgid  {torrents} in it; their files stay where they are
 msgstr {torrents} v ní; soubory zůstanou, kde jsou

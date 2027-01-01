@@ -98,6 +98,47 @@ pub struct Row {
     /// limits still apply).
     pub down_limit: u64 = 0,
     pub up_limit: u64 = 0,
+    /// Payload sent over every run, and what its share ratio is taken
+    /// against (received over every run, or what it has if more).
+    pub up_all: u64 = 0,
+    pub ratio_base: u64 = 0,
+    /// Seconds spent seeding, over every run.
+    pub seeded: u64 = 0,
+    /// Its own seeding limits: ratio in thousandths and minutes; 0 follows
+    /// the global ones, `NEVER` has none.
+    pub own_ratio: u64 = 0,
+    pub own_minutes: u64 = 0,
+}
+
+/// A torrent's own seeding limit that is no limit at all.
+pub const NEVER: u64 = 999_999_999
+
+/// A share ratio in thousandths as written: "2", "1.5", "0.25".
+pub fn ratio_text(permille: u64) -> str {
+    let frac = permille % 1000
+    if frac == 0 { return "${permille / 1000}" }
+    let f = if frac < 10 { "00$frac" } else if frac < 100 { "0$frac" } else { "$frac" }
+    let cut = if f.ends_with("00") { f[0..1].clone() } else if f.ends_with("0") { f[0..2].clone() } else { f }
+    "${permille / 1000}.$cut"
+}
+
+/// A share ratio written as "2" or "1.5" (up to three places, at most
+/// 1000), in thousandths.
+pub fn ratio_of(text: str) -> Option<u64> {
+    let t = std.text.trim(text)
+    if t == "" { return .None }
+    let parts = std.text.split(t, ".")
+    if parts.len() > 2 { return .None }
+    let whole = parts[0].clone()
+    let frac = if parts.len() == 2 { parts[1].clone() } else { "" }
+    if frac.len() > 3 || (whole == "" && frac == "") { return .None }
+    for i in 0..whole.len() { if whole.byte(i) < '0' || whole.byte(i) > '9' { return .None } }
+    for i in 0..frac.len() { if frac.byte(i) < '0' || frac.byte(i) > '9' { return .None } }
+    let w = if whole == "" { 0 } else { std.text.parse_u64(whole) ?? return .None }
+    if w > 1000 { return .None }
+    let f = if frac == "" { 0 } else { std.text.parse_u64(frac) ?? 0 }
+    let scale: u64 = if frac.len() == 1 { 100 } else if frac.len() == 2 { 10 } else { 1 }
+    .Some(w * 1000 + f * scale)
 }
 
 /// Progress in tenths of a percent, 0 to 1000.
@@ -401,6 +442,11 @@ pub enum Command {
     SetPex(bool),
     /// Minutes between reads of each RSS feed.
     SetFeedEvery(u64),
+    /// Seeding stops at a share ratio (thousandths) or after minutes (0:
+    /// no limit), by pausing or removing the torrent.
+    SetSeedLimits { ratio: u64, minutes: u64, remove: bool },
+    /// Torrents' own seeding limits (0 follows the global ones, `NEVER`: none).
+    SetTorrentSeedLimits { ids: Vec<u64>, ratio: u64, minutes: u64 },
     /// When the alternative limits switch on and off by themselves.
     SetSchedule(Schedule),
     /// What happens without being asked: see `Automation`.

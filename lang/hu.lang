@@ -112,6 +112,9 @@ msgstr Bármelyik
 msgid  Appearance
 msgstr Megjelenés
 
+msgid  as in F11
+msgstr ahogy az F11-ben
+
 msgid  Automatic ({port})
 msgstr Automatikus ({port})
 
@@ -926,6 +929,9 @@ msgstr Szünet (jégre)
 msgid  Pause all shown
 msgstr Minden látható szüneteltetése
 
+msgid  Pause the torrent
+msgstr Torrent szüneteltetése
+
 msgid  Paused
 msgstr Szüneteltetve
 
@@ -1088,6 +1094,9 @@ msgstr Eltávolítás (D vagy Shift+Del: a fájlokkal)
 msgid  Remove the category
 msgstr Kategória eltávolítása
 
+msgid  Remove the torrent
+msgstr Torrent eltávolítása
+
 msgid  Remove this torrent from the list?
 msgstr[one]   Eltávolítja ezt a torrentet a listáról?
 msgstr[other] Eltávolítja ezt a(z) {count} torrentet a listáról?
@@ -1193,6 +1202,9 @@ msgstr Megosztás, ha elkészült
 
 msgid  Seeding
 msgstr Seedel
+
+msgid  Seeding: empty follows F11 (Queue), 0 never stops
+msgstr Seedelés: üres = F11 (Sor), 0 = sosem áll le
 
 msgid  Seeds
 msgstr Seedek
@@ -1320,6 +1332,18 @@ msgstr Léptetés
 msgid  Still making {name}
 msgstr Még készül: {name}
 
+msgid  Stop after (minutes)
+msgstr Leállítás ennyi után (perc)
+
+msgid  Stop at ratio
+msgstr Leállítás aránynál
+
+msgid  Stop seeding after
+msgstr Seedelés leállítása ennyi után
+
+msgid  Stop seeding at ratio
+msgstr Seedelés leállítása aránynál
+
 msgid  Sunday
 msgstr Vasárnap
 
@@ -1365,6 +1389,9 @@ msgstr A név mindig látszik
 msgid  The phone link closed after 5 minutes
 msgstr A telefonos kapcsolat 5 perc után bezárult
 
+msgid  The ratio is a number such as 2 or 1.5
+msgstr Az arány egy szám, például 2 vagy 1.5
+
 msgid  Theme
 msgstr Téma
 
@@ -1406,6 +1433,9 @@ msgstr {name} címke levéve: {torrents}
 
 msgid  Toolbar
 msgstr Eszköztár
+
+msgid  Torrent Limits
+msgstr Torrent korlátai
 
 msgid  Torrent Speed Limits
 msgstr Torrent sebességkorlátai
@@ -1530,6 +1560,9 @@ msgstr Ha egy letöltés befejeződik, áthelyezés ide:
 msgid  When a download finishes, run:
 msgstr Ha egy letöltés befejeződik, futtatás:
 
+msgid  When seeding stops
+msgstr Amikor a seedelés leáll
+
 msgid  Words in any case; spaces mean all of them, | means either side
 msgstr Szavak kis- és nagybetűtől függetlenül; a szóköz mindet, a | valamelyiket jelenti
 
@@ -1594,6 +1627,18 @@ msgstr {shown}/{count} látható
 
 msgid  {size} received
 msgstr {size} fogadva
+
+msgid  {time} of {limit}
+msgstr {time} / {limit}
+
+msgid  {time}, no limit
+msgstr {time}, nincs korlát
+
+msgid  {time}, until ratio {ratio}
+msgstr {time}, {ratio} arányig
+
+msgid  {time}, until ratio {ratio} or {limit}
+msgstr {time}, {ratio} arányig vagy {limit}
 
 msgid  {torrents} in it; their files stay where they are
 msgstr Benne: {torrents}; a fájlok maradnak a helyükön

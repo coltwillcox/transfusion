@@ -259,7 +259,7 @@ pub fn App.cells(app: App, r: transfusion.model.Row, columns: Vec<u64>) -> Vec<b
             6 => cell([batatui.span(speed(r.down_rate), batatui.fg(app.ink(lit, app.p.info)))], true),
             7 => cell([batatui.span(speed(r.up_rate), batatui.fg(app.ink(lit, app.p.highlight)))], true),
             8 => app.ink_cell(if r.status.wants_data() { eta(r.eta) } else { "" }, lit),
-            9 => app.ink_cell(ratio(r.uploaded, r.downloaded), lit),
+            9 => app.ink_cell(ratio(r.up_all, r.ratio_base), lit),
             // Seeds have no place in the queue: qBittorrent shows a star.
             _ => app.ink_cell(match r.queue { .Some(n) => "$n", .None => "*" }, lit),
         })
@@ -381,9 +381,10 @@ pub fn App.draw_general(app: App, mut f: batatui.Frame, inner: batatui.Rect, r: 
     let left = [
         status,
         app.field("Transfused", app.tf("{done} of {size}", [("done", bytes(r.done)), ("size", bytes(r.size))])),
-        app.field("Donated", app.tf("{bytes}   ratio {ratio}", [("bytes", bytes(r.uploaded)), ("ratio", ratio(r.uploaded, r.downloaded))])),
+        app.field("Donated", app.tf("{bytes}   ratio {ratio}", [("bytes", bytes(r.up_all)), ("ratio", ratio(r.up_all, r.ratio_base))])),
         app.field("Speed", "↓ ${speed_or_zero(r.down_rate)}   ↑ ${speed_or_zero(r.up_rate)}"),
         app.field("Limits", "↓ ${app.limit_text(r.down_limit)}   ↑ ${app.limit_text(r.up_limit)}"),
+        app.field("Seeding", app.seeding_text(r)),
         app.field("ETA", if r.status.wants_data() { eta(r.eta) } else { "-" }),
         app.field("Peers", app.tf("{seeds} donors, {peers} connected", [("seeds", "${r.seeds}"), ("peers", "${r.peers}")])),
     ]
@@ -929,16 +930,19 @@ pub fn App.draw_create(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
 }
 
 pub fn App.draw_own_limits(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
-    let inner = app.dialog_box(mut f, "Torrent Speed Limits", centered(area, 56, 9))
-    if inner.h < 7 { return }
+    let inner = app.dialog_box(mut f, "Torrent Limits", centered(area, 60, 12))
+    if inner.h < 10 { return }
     f.render_widget(batatui.span(fit(app.some_names(app.own_ids), inner.w), bold(app.p.emphasis)), inner.row(0))
     f.render_widget(app.muted_line("KiB/s; empty is unlimited"), inner.row(1))
-    let at = std.num.max(batatui.width(app.t(LIMIT_LABELS[0])), batatui.width(app.t(LIMIT_LABELS[1]))) + 2
-    for k in 0..2 {
-        let y = inner.row(3 + k)
-        f.render_widget(batatui.span(app.t(LIMIT_LABELS[k]), if app.own_field == k { bold(app.p.highlight) } else { batatui.fg(app.p.info) }), y)
+    f.render_widget(app.muted_line("Seeding: empty follows F11 (Queue), 0 never stops"), inner.row(5))
+    let at: u64 = 0
+    for l in OWN_LABELS { at = std.num.max(at, batatui.width(app.t(l))) }
+    at = at + 2
+    for k in 0..OWN_FIELDS {
+        let y = inner.row(if k < 2 { 2 + k } else { 4 + k })
+        f.render_widget(batatui.span(app.t(OWN_LABELS[k]), if app.own_field == k { bold(app.p.highlight) } else { batatui.fg(app.p.info) }), y)
         app.label_spot(batatui.rect(y.x, y.y, at, 1), k, false)
-        app.input_field(mut f, batatui.rect(y.x + at, y.y, batatui.min(14, batatui.sub(y.w, at)), 1), app.own_inputs[k], "unlimited", app.own_field == k, k)
+        app.input_field(mut f, batatui.rect(y.x + at, y.y, batatui.min(14, batatui.sub(y.w, at)), 1), app.own_inputs[k], OWN_EMPTY[k], app.own_field == k, k)
     }
     app.keys_row(mut f, ["Enter", "Apply", "Tab", "Next", "Esc", "Cancel"], inner.row(inner.h - 1))
 }
@@ -993,6 +997,9 @@ pub fn App.limits_label(app: App, n: u64, text: str) -> batatui.Span {
 
 /// The four limits the Speed Limits dialog edits, in its order.
 pub const LIMIT_LABELS: [str; 4] = ["Download", "Upload", "Alternative download", "Alternative upload"]
+/// The `L` dialog's labels, and what an empty field means.
+pub const OWN_LABELS: [str; 4] = ["Download", "Upload", "Stop at ratio", "Stop after (minutes)"]
+pub const OWN_EMPTY: [str; 4] = ["unlimited", "unlimited", "as in F11", "as in F11"]
 
 pub fn App.draw_limits(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
     let inner = app.dialog_box(mut f, "Speed Limits", centered(area, 56, 17))
@@ -1238,7 +1245,7 @@ pub fn App.border_kind(app: App) -> batatui.BorderType { if app.rounded { .Round
 
 pub fn App.back(app: App) -> batatui.Color { if app.paint_bg { app.p.bg } else { .Reset } }
 
-pub const OPTION_LABELS: [str; 36] = ["Theme", "Background", "Progress", "Corners", "Key hints", "Toolbar", "Status bar", "Startup screen", "Before removing", "Before quitting", "IP filter", "Language", "Queueing", "Active downloads", "Active uploads", "Active torrents", "Preallocate files", "uTP", "Listening port", "Network interface", "Encryption", "Port forwarding", "DHT", "Local peers", "Peers per torrent", "Default save folder", "Details panel", "Columns", "Speed limits", "Alternative limits", "Schedule", "Automation", "Added torrents", "Magnet links", "RSS feeds", "Peer exchange"]
+pub const OPTION_LABELS: [str; 39] = ["Theme", "Background", "Progress", "Corners", "Key hints", "Toolbar", "Status bar", "Startup screen", "Before removing", "Before quitting", "IP filter", "Language", "Queueing", "Active downloads", "Active uploads", "Active torrents", "Preallocate files", "uTP", "Listening port", "Network interface", "Encryption", "Port forwarding", "DHT", "Local peers", "Peers per torrent", "Default save folder", "Details panel", "Columns", "Speed limits", "Alternative limits", "Schedule", "Automation", "Added torrents", "Magnet links", "RSS feeds", "Peer exchange", "Stop seeding at ratio", "Stop seeding after", "When seeding stops"]
 
 pub fn App.draw_options(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
     // The labels' column, as wide as the language's longest needs; the

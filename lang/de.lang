@@ -112,6 +112,9 @@ msgstr Beliebig
 msgid  Appearance
 msgstr Aussehen
 
+msgid  as in F11
+msgstr wie in F11
+
 msgid  Automatic ({port})
 msgstr Automatisch ({port})
 
@@ -926,6 +929,9 @@ msgstr Pause (auf Eis)
 msgid  Pause all shown
 msgstr Alle angezeigten anhalten
 
+msgid  Pause the torrent
+msgstr Torrent pausieren
+
 msgid  Paused
 msgstr Pausiert
 
@@ -1088,6 +1094,9 @@ msgstr Entfernen (D oder Shift+Del: mit Dateien)
 msgid  Remove the category
 msgstr Kategorie entfernen
 
+msgid  Remove the torrent
+msgstr Torrent entfernen
+
 msgid  Remove this torrent from the list?
 msgstr[one]   Diesen Torrent aus der Liste entfernen?
 msgstr[other] Diese {count} Torrents aus der Liste entfernen?
@@ -1193,6 +1202,9 @@ msgstr Nach dem Erstellen seeden
 
 msgid  Seeding
 msgstr Seedet
+
+msgid  Seeding: empty follows F11 (Queue), 0 never stops
+msgstr Seeden: leer folgt F11 (Warteschlange), 0 hört nie auf
 
 msgid  Seeds
 msgstr Seeds
@@ -1320,6 +1332,18 @@ msgstr Schritt
 msgid  Still making {name}
 msgstr {name} wird noch erstellt
 
+msgid  Stop after (minutes)
+msgstr Stoppen nach (Minuten)
+
+msgid  Stop at ratio
+msgstr Stoppen bei Verhältnis
+
+msgid  Stop seeding after
+msgstr Seeden beenden nach
+
+msgid  Stop seeding at ratio
+msgstr Seeden beenden bei Verhältnis
+
 msgid  Sunday
 msgstr Sonntag
 
@@ -1365,6 +1389,9 @@ msgstr Der Name wird immer angezeigt
 msgid  The phone link closed after 5 minutes
 msgstr Der Telefon-Link wurde nach 5 Minuten geschlossen
 
+msgid  The ratio is a number such as 2 or 1.5
+msgstr Das Verhältnis ist eine Zahl wie 2 oder 1.5
+
 msgid  Theme
 msgstr Thema
 
@@ -1406,6 +1433,9 @@ msgstr Tag {name} entfernt von: {torrents}
 
 msgid  Toolbar
 msgstr Werkzeugleiste
+
+msgid  Torrent Limits
+msgstr Torrent-Limits
 
 msgid  Torrent Speed Limits
 msgstr Torrent-Geschwindigkeitslimits
@@ -1530,6 +1560,9 @@ msgstr Nach einem fertigen Download verschieben nach:
 msgid  When a download finishes, run:
 msgstr Nach einem fertigen Download ausführen:
 
+msgid  When seeding stops
+msgstr Wenn das Seeden endet
+
 msgid  Words in any case; spaces mean all of them, | means either side
 msgstr Wörter in beliebiger Schreibung; Leerzeichen heißt alle, | heißt eines davon
 
@@ -1594,6 +1627,18 @@ msgstr {shown} von {count} angezeigt
 
 msgid  {size} received
 msgstr {size} empfangen
+
+msgid  {time} of {limit}
+msgstr {time} von {limit}
+
+msgid  {time}, no limit
+msgstr {time}, kein Limit
+
+msgid  {time}, until ratio {ratio}
+msgstr {time}, bis Verhältnis {ratio}
+
+msgid  {time}, until ratio {ratio} or {limit}
+msgstr {time}, bis Verhältnis {ratio} oder {limit}
 
 msgid  {torrents} in it; their files stay where they are
 msgstr {torrents} darin; ihre Dateien bleiben, wo sie sind

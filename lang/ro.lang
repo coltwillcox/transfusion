@@ -112,6 +112,9 @@ msgstr Oricare
 msgid  Appearance
 msgstr Aspect
 
+msgid  as in F11
+msgstr ca în F11
+
 msgid  Automatic ({port})
 msgstr Automat ({port})
 
@@ -927,6 +930,9 @@ msgstr Pauză (la gheață)
 msgid  Pause all shown
 msgstr Pune pe pauză tot ce se arată
 
+msgid  Pause the torrent
+msgstr Pune torrentul pe pauză
+
 msgid  Paused
 msgstr În pauză
 
@@ -1089,6 +1095,9 @@ msgstr Elimină (D sau Shift+Del: cu fișierele)
 msgid  Remove the category
 msgstr Elimină categoria
 
+msgid  Remove the torrent
+msgstr Elimină torrentul
+
 msgid  Remove this torrent from the list?
 msgstr[one]   Eliminați acest torrent din listă?
 msgstr[few]   Eliminați aceste {count} torrente din listă?
@@ -1195,6 +1204,9 @@ msgstr Partajează-l când e gata
 
 msgid  Seeding
 msgstr Distribuie
+
+msgid  Seeding: empty follows F11 (Queue), 0 never stops
+msgstr Distribuire: gol urmează F11 (Coadă), 0 nu se oprește
 
 msgid  Seeds
 msgstr Surse
@@ -1322,6 +1334,18 @@ msgstr Pas
 msgid  Still making {name}
 msgstr Încă se creează {name}
 
+msgid  Stop after (minutes)
+msgstr Oprește după (minute)
+
+msgid  Stop at ratio
+msgstr Oprește la raport
+
+msgid  Stop seeding after
+msgstr Oprește distribuirea după
+
+msgid  Stop seeding at ratio
+msgstr Oprește distribuirea la raport
+
 msgid  Sunday
 msgstr Duminică
 
@@ -1367,6 +1391,9 @@ msgstr Numele se vede mereu
 msgid  The phone link closed after 5 minutes
 msgstr Legătura cu telefonul s-a închis după 5 minute
 
+msgid  The ratio is a number such as 2 or 1.5
+msgstr Raportul este un număr ca 2 sau 1.5
+
 msgid  Theme
 msgstr Temă
 
@@ -1408,6 +1435,9 @@ msgstr Eticheta {name} scoasă de pe: {torrents}
 
 msgid  Toolbar
 msgstr Bară de instrumente
+
+msgid  Torrent Limits
+msgstr Limitele torrentului
 
 msgid  Torrent Speed Limits
 msgstr Limite de viteză ale torrentului
@@ -1532,6 +1562,9 @@ msgstr Când o descărcare se termină, mut-o în:
 msgid  When a download finishes, run:
 msgstr Când o descărcare se termină, rulează:
 
+msgid  When seeding stops
+msgstr Când distribuirea se oprește
+
 msgid  Words in any case; spaces mean all of them, | means either side
 msgstr Cuvinte cu majuscule sau minuscule; spațiile cer toate, | unul sau altul
 
@@ -1598,6 +1631,18 @@ msgstr {shown} din {count} afișate
 
 msgid  {size} received
 msgstr {size} primiți
+
+msgid  {time} of {limit}
+msgstr {time} din {limit}
+
+msgid  {time}, no limit
+msgstr {time}, fără limită
+
+msgid  {time}, until ratio {ratio}
+msgstr {time}, până la raportul {ratio}
+
+msgid  {time}, until ratio {ratio} or {limit}
+msgstr {time}, până la raportul {ratio} sau {limit}
 
 msgid  {torrents} in it; their files stay where they are
 msgstr {torrents} în ea; fișierele rămân unde sunt

@@ -112,6 +112,9 @@ msgstr Alla
 msgid  Appearance
 msgstr Utseende
 
+msgid  as in F11
+msgstr som i F11
+
 msgid  Automatic ({port})
 msgstr Automatiskt ({port})
 
@@ -926,6 +929,9 @@ msgstr Pausa (på is)
 msgid  Pause all shown
 msgstr Pausa alla som visas
 
+msgid  Pause the torrent
+msgstr Pausa torrenten
+
 msgid  Paused
 msgstr Pausad
 
@@ -1088,6 +1094,9 @@ msgstr Ta bort (D eller Shift+Del: med filer)
 msgid  Remove the category
 msgstr Ta bort kategorin
 
+msgid  Remove the torrent
+msgstr Ta bort torrenten
+
 msgid  Remove this torrent from the list?
 msgstr[one]   Ta bort den här torrenten från listan?
 msgstr[other] Ta bort de här {count} torrenterna från listan?
@@ -1193,6 +1202,9 @@ msgstr Dela den när den är klar
 
 msgid  Seeding
 msgstr Seedar
+
+msgid  Seeding: empty follows F11 (Queue), 0 never stops
+msgstr Delning: tomt följer F11 (Kö), 0 slutar aldrig
 
 msgid  Seeds
 msgstr Seeds
@@ -1320,6 +1332,18 @@ msgstr Steg
 msgid  Still making {name}
 msgstr Skapar fortfarande {name}
 
+msgid  Stop after (minutes)
+msgstr Stoppa efter (minuter)
+
+msgid  Stop at ratio
+msgstr Stoppa vid kvot
+
+msgid  Stop seeding after
+msgstr Sluta dela efter
+
+msgid  Stop seeding at ratio
+msgstr Sluta dela vid kvot
+
 msgid  Sunday
 msgstr Söndag
 
@@ -1365,6 +1389,9 @@ msgstr Namnet visas alltid
 msgid  The phone link closed after 5 minutes
 msgstr Telefonlänken stängdes efter 5 minuter
 
+msgid  The ratio is a number such as 2 or 1.5
+msgstr Kvoten är ett tal som 2 eller 1.5
+
 msgid  Theme
 msgstr Tema
 
@@ -1406,6 +1433,9 @@ msgstr Tog bort taggen {name} från {torrents}
 
 msgid  Toolbar
 msgstr Verktygsfält
+
+msgid  Torrent Limits
+msgstr Torrentgränser
 
 msgid  Torrent Speed Limits
 msgstr Hastighetsgränser för torrent
@@ -1530,6 +1560,9 @@ msgstr När en nedladdning är klar, flytta den till:
 msgid  When a download finishes, run:
 msgstr När en nedladdning är klar, kör:
 
+msgid  When seeding stops
+msgstr När delningen slutar
+
 msgid  Words in any case; spaces mean all of them, | means either side
 msgstr Ord i valfritt skiftläge; mellanslag betyder alla, | det ena eller andra
 
@@ -1594,6 +1627,18 @@ msgstr {shown} av {count} visas
 
 msgid  {size} received
 msgstr {size} mottaget
+
+msgid  {time} of {limit}
+msgstr {time} av {limit}
+
+msgid  {time}, no limit
+msgstr {time}, ingen gräns
+
+msgid  {time}, until ratio {ratio}
+msgstr {time}, till kvot {ratio}
+
+msgid  {time}, until ratio {ratio} or {limit}
+msgstr {time}, till kvot {ratio} eller {limit}
 
 msgid  {torrents} in it; their files stay where they are
 msgstr {torrents} i den; filerna stannar där de är

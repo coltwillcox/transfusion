@@ -55,6 +55,11 @@ pub struct Settings {
     pub max_downloads: u64 = 3,
     pub max_uploads: u64 = 3,
     pub max_active: u64 = 5,
+    /// Seeding stops at this share ratio (thousandths) or after these
+    /// minutes, 0 for none; then the torrent is paused, or removed.
+    pub seed_ratio: u64 = 0,
+    pub seed_minutes: u64 = 0,
+    pub seed_remove: bool = false,
     /// The alternative limits' schedule: from and to as "HH:MM", days as
     /// `SCHEDULE_DAY_KEYS` names them.
     pub schedule: bool = false,
@@ -165,6 +170,26 @@ pub fn decode(text: str) -> Loaded {
             if read_count(q, "max_downloads", mut out.problems) is .Some(v) { out.settings.max_downloads = v }
             if read_count(q, "max_uploads", mut out.problems) is .Some(v) { out.settings.max_uploads = v }
             if read_count(q, "max_active", mut out.problems) is .Some(v) { out.settings.max_active = v }
+            match q.get("seed_ratio") {
+                .Some(.Str { v }) => if std.text.trim(v) == "" { out.settings.seed_ratio = 0 } else {
+                    match transfusion.model.ratio_of(v) {
+                        .Some(r) => out.settings.seed_ratio = r,
+                        .None => out.problems.push("queue.seed_ratio must be a ratio such as \"2\" or \"1.5\", or \"\""),
+                    }
+                },
+                .Some(_) => out.problems.push("queue.seed_ratio must be a ratio such as \"2\" or \"1.5\", or \"\""),
+                .None => {},
+            }
+            match q.get("seed_minutes") {
+                .Some(.Int { v }) => if v >= 0 && v <= 525_600 { out.settings.seed_minutes = v.to_u64() } else { out.problems.push("queue.seed_minutes must be 0 to 525600") },
+                .Some(_) => out.problems.push("queue.seed_minutes must be a number"),
+                .None => {},
+            }
+            match q.get("seed_action") {
+                .Some(.Str { v }) => if v == "pause" { out.settings.seed_remove = false } else if v == "remove" { out.settings.seed_remove = true } else { out.problems.push("queue.seed_action must be pause or remove") },
+                .Some(_) => out.problems.push("queue.seed_action must be pause or remove"),
+                .None => {},
+            }
         } else {
             out.problems.push("queue must be a table")
         }
@@ -475,7 +500,12 @@ pub fn encode(s: Settings) -> str {
     out.push("enabled = ${s.queueing}\n")
     out.push("max_downloads = ${s.max_downloads}\n")
     out.push("max_uploads = ${s.max_uploads}\n")
-    out.push("max_active = ${s.max_active}\n\n")
+    out.push("max_active = ${s.max_active}\n")
+    out.push("# Seeding stops at this share ratio (\"\" for none) or after these minutes\n")
+    out.push("# (0 for none): the torrent is paused, or with \"remove\", removed (its files kept).\n")
+    out.push("seed_ratio = ${quote(if s.seed_ratio == 0 { "" } else { transfusion.model.ratio_text(s.seed_ratio) })}\n")
+    out.push("seed_minutes = ${s.seed_minutes}\n")
+    out.push("seed_action = ${quote(if s.seed_remove { "remove" } else { "pause" })}\n\n")
     out.push("[schedule]\n")
     out.push("# The alternative speed limits from one time to another (local, \"HH:MM\";\n")
     out.push("# past midnight if \"to\" is earlier) on: every, weekdays, weekends, mon...sun.\n")

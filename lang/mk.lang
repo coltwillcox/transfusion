@@ -112,6 +112,9 @@ msgstr Кој било
 msgid  Appearance
 msgstr Изглед
 
+msgid  as in F11
+msgstr како во F11
+
 msgid  Automatic ({port})
 msgstr Автоматски ({port})
 
@@ -926,6 +929,9 @@ msgstr Пауза (на мраз)
 msgid  Pause all shown
 msgstr Паузирај ги сите прикажани
 
+msgid  Pause the torrent
+msgstr Паузирај го торентот
+
 msgid  Paused
 msgstr Паузиран
 
@@ -1088,6 +1094,9 @@ msgstr Отстрани (D или Shift+Del: со датотеките)
 msgid  Remove the category
 msgstr Отстрани ја категоријата
 
+msgid  Remove the torrent
+msgstr Отстрани го торентот
+
 msgid  Remove this torrent from the list?
 msgstr[one]   Да се отстрани {count} торент од листата?
 msgstr[other] Да се отстранат {count} торенти од листата?
@@ -1193,6 +1202,9 @@ msgstr Сподели го кога ќе биде готов
 
 msgid  Seeding
 msgstr Споделува
+
+msgid  Seeding: empty follows F11 (Queue), 0 never stops
+msgstr Споделување: празно го следи F11 (Редица), 0 никогаш не запира
 
 msgid  Seeds
 msgstr Сидови
@@ -1320,6 +1332,18 @@ msgstr Чекор
 msgid  Still making {name}
 msgstr Сè уште се создава {name}
 
+msgid  Stop after (minutes)
+msgstr Запри по (минути)
+
+msgid  Stop at ratio
+msgstr Запри при сооднос
+
+msgid  Stop seeding after
+msgstr Запри споделување по
+
+msgid  Stop seeding at ratio
+msgstr Запри споделување при сооднос
+
 msgid  Sunday
 msgstr Недела
 
@@ -1365,6 +1389,9 @@ msgstr Името секогаш се прикажува
 msgid  The phone link closed after 5 minutes
 msgstr Врската со телефонот се затвори по 5 минути
 
+msgid  The ratio is a number such as 2 or 1.5
+msgstr Соодносот е број како 2 или 1.5
+
 msgid  Theme
 msgstr Тема
 
@@ -1406,6 +1433,9 @@ msgstr Ознаката {name} е тргната од: {torrents}
 
 msgid  Toolbar
 msgstr Лента со алатки
+
+msgid  Torrent Limits
+msgstr Ограничувања на торентот
 
 msgid  Torrent Speed Limits
 msgstr Ограничувања на брзина на торент
@@ -1530,6 +1560,9 @@ msgstr Кога преземањето ќе заврши, премести го 
 msgid  When a download finishes, run:
 msgstr Кога преземањето ќе заврши, изврши:
 
+msgid  When seeding stops
+msgstr Кога споделувањето ќе запре
+
 msgid  Words in any case; spaces mean all of them, | means either side
 msgstr Зборови со големи или мали букви; празно место значи сите, | значи едното или другото
 
@@ -1594,6 +1627,18 @@ msgstr Прикажани {shown} од {count}
 
 msgid  {size} received
 msgstr примено {size}
+
+msgid  {time} of {limit}
+msgstr {time} од {limit}
+
+msgid  {time}, no limit
+msgstr {time}, без ограничување
+
+msgid  {time}, until ratio {ratio}
+msgstr {time}, до сооднос {ratio}
+
+msgid  {time}, until ratio {ratio} or {limit}
+msgstr {time}, до сооднос {ratio} или {limit}
 
 msgid  {torrents} in it; their files stay where they are
 msgstr {torrents} во неа; датотеките остануваат каде што се

@@ -112,6 +112,9 @@ msgstr Dowolny
 msgid  Appearance
 msgstr Wygląd
 
+msgid  as in F11
+msgstr jak w F11
+
 msgid  Automatic ({port})
 msgstr Automatycznie ({port})
 
@@ -927,6 +930,9 @@ msgstr Wstrzymaj (na lód)
 msgid  Pause all shown
 msgstr Wstrzymaj wszystkie pokazane
 
+msgid  Pause the torrent
+msgstr Wstrzymaj torrent
+
 msgid  Paused
 msgstr Wstrzymany
 
@@ -1089,6 +1095,9 @@ msgstr Usuń (D lub Shift+Del: z plikami)
 msgid  Remove the category
 msgstr Usuń kategorię
 
+msgid  Remove the torrent
+msgstr Usuń torrent
+
 msgid  Remove this torrent from the list?
 msgstr[one]   Usunąć ten torrent z listy?
 msgstr[few]   Usunąć te {count} torrenty z listy?
@@ -1195,6 +1204,9 @@ msgstr Udostępniaj po utworzeniu
 
 msgid  Seeding
 msgstr Seedowanie
+
+msgid  Seeding: empty follows F11 (Queue), 0 never stops
+msgstr Seedowanie: puste według F11 (Kolejka), 0 nigdy nie kończy
 
 msgid  Seeds
 msgstr Seedy
@@ -1322,6 +1334,18 @@ msgstr Krok
 msgid  Still making {name}
 msgstr Wciąż trwa tworzenie: {name}
 
+msgid  Stop after (minutes)
+msgstr Zatrzymaj po (minutach)
+
+msgid  Stop at ratio
+msgstr Zatrzymaj przy współczynniku
+
+msgid  Stop seeding after
+msgstr Zakończ seedowanie po
+
+msgid  Stop seeding at ratio
+msgstr Zakończ seedowanie przy współczynniku
+
 msgid  Sunday
 msgstr Niedziela
 
@@ -1367,6 +1391,9 @@ msgstr Nazwa jest zawsze widoczna
 msgid  The phone link closed after 5 minutes
 msgstr Połączenie z telefonem zamknięto po 5 minutach
 
+msgid  The ratio is a number such as 2 or 1.5
+msgstr Współczynnik to liczba, np. 2 albo 1.5
+
 msgid  Theme
 msgstr Motyw
 
@@ -1408,6 +1435,9 @@ msgstr Zdjęto etykietę {name} z: {torrents}
 
 msgid  Toolbar
 msgstr Pasek narzędzi
+
+msgid  Torrent Limits
+msgstr Limity torrenta
 
 msgid  Torrent Speed Limits
 msgstr Limity prędkości torrenta
@@ -1532,6 +1562,9 @@ msgstr Po zakończeniu pobierania przenieś do:
 msgid  When a download finishes, run:
 msgstr Po zakończeniu pobierania uruchom:
 
+msgid  When seeding stops
+msgstr Gdy seedowanie się kończy
+
 msgid  Words in any case; spaces mean all of them, | means either side
 msgstr Słowa w dowolnej wielkości liter; spacje znaczą wszystkie, | jedno albo drugie
 
@@ -1598,6 +1631,18 @@ msgstr Widoczne {shown} z {count}
 
 msgid  {size} received
 msgstr odebrano {size}
+
+msgid  {time} of {limit}
+msgstr {time} z {limit}
+
+msgid  {time}, no limit
+msgstr {time}, bez limitu
+
+msgid  {time}, until ratio {ratio}
+msgstr {time}, do współczynnika {ratio}
+
+msgid  {time}, until ratio {ratio} or {limit}
+msgstr {time}, do współczynnika {ratio} lub {limit}
 
 msgid  {torrents} in it; their files stay where they are
 msgstr W niej: {torrents}; pliki zostają, gdzie są

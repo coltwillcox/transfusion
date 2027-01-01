@@ -171,6 +171,19 @@ test "start paused, peer exchange and the RSS interval round-trip; wrong ones re
     assert decode("[rss]\nevery = \"x\"\n").problems == ["rss.every must be a number"]
 }
 
+test "seeding limits round-trip; wrong ones reported" {
+    let d = decode(encode(Settings {})).settings
+    assert d.seed_ratio == 0 && d.seed_minutes == 0 && !d.seed_remove
+    let back = decode(encode(Settings { seed_ratio: 1250, seed_minutes: 90, seed_remove: true })).settings
+    assert back.seed_ratio == 1250 && back.seed_minutes == 90 && back.seed_remove
+    assert decode("[queue]\nseed_ratio = \"two\"\n").problems.len() == 1
+    assert decode("[queue]\nseed_minutes = -1\n").problems == ["queue.seed_minutes must be 0 to 525600"]
+    assert decode("[queue]\nseed_action = \"delete\"\n").problems == ["queue.seed_action must be pause or remove"]
+    assert transfusion.model.ratio_of("1.5") == .Some(1500) && transfusion.model.ratio_of(".25") == .Some(250) && transfusion.model.ratio_of("2") == .Some(2000)
+    assert transfusion.model.ratio_of("1.2345").is_none() && transfusion.model.ratio_of("1.2.3").is_none() && transfusion.model.ratio_of("x").is_none() && transfusion.model.ratio_of(".").is_none()
+    assert transfusion.model.ratio_text(1500) == "1.5" && transfusion.model.ratio_text(250) == "0.25" && transfusion.model.ratio_text(3000) == "3" && transfusion.model.ratio_text(1005) == "1.005"
+}
+
 test "the save folder round-trips, Downloads by default" {
     assert decode(encode(Settings {})).settings.save_to == ""
     assert decode(encode(Settings { save_to: "~/Movies" })).settings.save_to == "~/Movies"

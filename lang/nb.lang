@@ -112,6 +112,9 @@ msgstr Alle
 msgid  Appearance
 msgstr Utseende
 
+msgid  as in F11
+msgstr som i F11
+
 msgid  Automatic ({port})
 msgstr Automatisk ({port})
 
@@ -926,6 +929,9 @@ msgstr Pause (på is)
 msgid  Pause all shown
 msgstr Sett alle viste på pause
 
+msgid  Pause the torrent
+msgstr Sett torrenten på pause
+
 msgid  Paused
 msgstr På pause
 
@@ -1088,6 +1094,9 @@ msgstr Fjern (D eller Shift+Del: med filer)
 msgid  Remove the category
 msgstr Fjern kategorien
 
+msgid  Remove the torrent
+msgstr Fjern torrenten
+
 msgid  Remove this torrent from the list?
 msgstr[one]   Fjerne denne torrenten fra listen?
 msgstr[other] Fjerne disse {count} torrentene fra listen?
@@ -1193,6 +1202,9 @@ msgstr Del den når den er laget
 
 msgid  Seeding
 msgstr Seeder
+
+msgid  Seeding: empty follows F11 (Queue), 0 never stops
+msgstr Deling: tom følger F11 (Kø), 0 stopper aldri
 
 msgid  Seeds
 msgstr Seeds
@@ -1320,6 +1332,18 @@ msgstr Steg
 msgid  Still making {name}
 msgstr Lager fortsatt {name}
 
+msgid  Stop after (minutes)
+msgstr Stopp etter (minutter)
+
+msgid  Stop at ratio
+msgstr Stopp ved forhold
+
+msgid  Stop seeding after
+msgstr Stopp deling etter
+
+msgid  Stop seeding at ratio
+msgstr Stopp deling ved forhold
+
 msgid  Sunday
 msgstr Søndag
 
@@ -1365,6 +1389,9 @@ msgstr Navnet vises alltid
 msgid  The phone link closed after 5 minutes
 msgstr Telefonlenken ble lukket etter 5 minutter
 
+msgid  The ratio is a number such as 2 or 1.5
+msgstr Forholdet er et tall som 2 eller 1.5
+
 msgid  Theme
 msgstr Tema
 
@@ -1406,6 +1433,9 @@ msgstr Tok etiketten {name} av {torrents}
 
 msgid  Toolbar
 msgstr Verktøylinje
+
+msgid  Torrent Limits
+msgstr Torrentgrenser
 
 msgid  Torrent Speed Limits
 msgstr Fartsgrenser for torrent
@@ -1530,6 +1560,9 @@ msgstr Når en nedlasting er ferdig, flytt den til:
 msgid  When a download finishes, run:
 msgstr Når en nedlasting er ferdig, kjør:
 
+msgid  When seeding stops
+msgstr Når delingen stopper
+
 msgid  Words in any case; spaces mean all of them, | means either side
 msgstr Ord i alle former for store og små bokstaver; mellomrom betyr alle, | betyr enten eller
 
@@ -1594,6 +1627,18 @@ msgstr {shown} av {count} vist
 
 msgid  {size} received
 msgstr {size} mottatt
+
+msgid  {time} of {limit}
+msgstr {time} av {limit}
+
+msgid  {time}, no limit
+msgstr {time}, ingen grense
+
+msgid  {time}, until ratio {ratio}
+msgstr {time}, til forhold {ratio}
+
+msgid  {time}, until ratio {ratio} or {limit}
+msgstr {time}, til forhold {ratio} eller {limit}
 
 msgid  {torrents} in it; their files stay where they are
 msgstr {torrents} i den; filene blir der de er
