@@ -574,7 +574,7 @@ test "F11 options change in place: the theme repaints at once" {
 test "options keep the terminal background, hide hints and skip the remove question" {
     let r = transfusion.Runner.new()
     // Background; down Appearance to the key hints; into Behavior, to removing.
-    press(mut r, ["\x1b[23~", "j", " ", "j", "j", "j", "j", "j", "\r", "j", "j", "j", "j", "j", "l"])
+    press(mut r, ["\x1b[23~", "j", " ", "j", "j", "j", "j", "j", "j", "\r", "j", "j", "j", "j", "j", "l"])
     assert !r.app.paint_bg
     assert !r.app.show_hints
     assert !r.app.confirm_remove
@@ -3470,4 +3470,27 @@ test "a tag, tracker or category the list no longer has is no filter left on: ba
     r.app.category = .Some("Empty")
     let _ = r.handle(.Tick)
     assert r.app.category == .Some("Empty")
+}
+
+test "the layout: automatic stacks the filters, list and details on a screen taller than wide; F11 chooses either" {
+    let r = transfusion.Runner.new()
+    for _ in 0..2 { let _ = r.handle(.Tick) }
+    r.app.show_details = true
+    // Wide: the filters beside the list.
+    let _ = screen(mut r, 160, 40)
+    assert !r.app.tall_now && r.app.sidebar_area.y == r.app.table_area.y && r.app.sidebar_area.x < r.app.table_area.x
+    // Tall: over it, as wide as the screen, and the details a share of the height.
+    let _ = screen(mut r, 60, 90)
+    assert r.app.tall_now && r.app.sidebar_area.y < r.app.table_area.y && r.app.sidebar_area.w == r.app.table_area.w
+    assert r.app.details_area.w == 60 && r.app.details_area.h >= 30
+    // Chosen in F11: stacked on a wide screen, side by side on a tall one.
+    r.app.change_option(LAYOUT_ROW, 1)
+    assert r.app.layout == 1 && r.app.option_value(LAYOUT_ROW) == "Side by side"
+    let _ = screen(mut r, 60, 90)
+    assert !r.app.tall_now
+    r.app.change_option(LAYOUT_ROW, 1)
+    let _ = screen(mut r, 160, 40)
+    assert r.app.tall_now && r.app.option_changed(LAYOUT_ROW)
+    r.app.reset_option(LAYOUT_ROW)
+    assert r.app.layout == 0 && !r.app.option_changed(LAYOUT_ROW)
 }

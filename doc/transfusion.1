@@ -327,8 +327,8 @@ before; a click on a section's name opens it; \(ua and \(da go on from the
 last row of one to the first of the next; a dot marks a section with a row
 changed.
 The rows: theme, background, progress as plain bars (the default) or blood bags,
-square (the default) or rounded corners on panels and dialogs, key
-hints, the toolbar (with labels, icons only, or off), what the status bar
+square (the default) or rounded corners on panels and dialogs, the
+layout, key hints, the toolbar (with labels, icons only, or off), what the status bar
 shows (Enter on that row opens a checklist: port, DHT, download and upload
 speed, downloaded and uploaded; the ALT LIMITS badge always shows), the startup screen (a BIOS\-style POST, off by default; any key
 skips it, Del opens Options), asking before removing and before quitting, language, queueing,
@@ -377,6 +377,14 @@ under
 .B [ui]
 in
 .IR config.toml ).
+F11's Layout row puts the filters beside the list (Side by side), or over
+it with the details under it, each as wide as the screen (Stacked), for a
+screen turned upright; Automatic, the default, stacks them when the
+terminal is taller than it is wide, and changes as it is resized
+.RB ( layout
+under
+.BR [ui] :
+.BR auto ", " wide " or " tall ).
 .TP
 .BR Menu ", " Shift+F10 ", or a right\-click on a transfer"
 Its menu: resume, pause, recheck, remove (with files too), category and

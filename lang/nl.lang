@@ -671,6 +671,9 @@ msgstr Taal
 msgid  last {seconds} s
 msgstr laatste {seconds} s
 
+msgid  Layout
+msgstr Indeling
+
 msgid  Leave it where it is
 msgstr Laten staan waar het staat
 
@@ -1353,6 +1356,9 @@ msgstr getoond
 msgid  Shown
 msgstr Getoond
 
+msgid  Side by side
+msgstr Naast elkaar
+
 msgid  Silver
 msgstr Zilver
 
@@ -1391,6 +1397,9 @@ msgstr Snelheidslimieten van de gekozen torrents
 
 msgid  Square
 msgstr Recht
+
+msgid  Stacked
+msgstr Onder elkaar
 
 msgid  Stalled
 msgstr Vastgelopen

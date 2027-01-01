@@ -671,6 +671,9 @@ msgstr Език
 msgid  last {seconds} s
 msgstr последни {seconds} s
 
+msgid  Layout
+msgstr Подредба
+
 msgid  Leave it where it is
 msgstr Остави го, където е
 
@@ -1353,6 +1356,9 @@ msgstr показана
 msgid  Shown
 msgstr Показани
 
+msgid  Side by side
+msgstr Една до друга
+
 msgid  Silver
 msgstr Сребро
 
@@ -1391,6 +1397,9 @@ msgstr Ограничения на скоростта за избраните т
 
 msgid  Square
 msgstr Остри
+
+msgid  Stacked
+msgstr Една над друга
 
 msgid  Stalled
 msgstr Застой

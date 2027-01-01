@@ -671,6 +671,9 @@ msgstr Språk
 msgid  last {seconds} s
 msgstr siste {seconds} s
 
+msgid  Layout
+msgstr Oppsett
+
 msgid  Leave it where it is
 msgstr La den ligge
 
@@ -1353,6 +1356,9 @@ msgstr vist
 msgid  Shown
 msgstr Viste
 
+msgid  Side by side
+msgstr Side om side
+
 msgid  Silver
 msgstr Sølv
 
@@ -1391,6 +1397,9 @@ msgstr Fartsgrenser for valgte torrenter
 
 msgid  Square
 msgstr Skarpe
+
+msgid  Stacked
+msgstr Stablet
 
 msgid  Stalled
 msgstr Står stille

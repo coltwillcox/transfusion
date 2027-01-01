@@ -122,15 +122,29 @@ pub fn App.draw(mut app: App, mut f: batatui.Frame) {
         return
     }
     let rows = batatui.split(area, .Vertical, [.Length(1), .Fill(1), .Length(1)], 0)
+    app.tall_now = app.stacked(area.w, area.h)
     app.draw_title(mut f, rows[0])
-    let cols = batatui.split(rows[1], .Horizontal, [.Length(batatui.min(SIDEBAR_WIDTH, area.w / 3)), .Fill(1)], 0)
-    app.draw_sidebar(mut f, cols[0])
-    let details = if app.show_details && rows[1].h >= DETAILS_HEIGHT + 6 { DETAILS_HEIGHT } else { 0 }
-    let main = batatui.split(cols[1], .Vertical, [.Fill(1), .Length(details)], 0)
-    app.draw_list(mut f, main[0])
     app.tabs_area = batatui.Rect {}
     app.details_area = batatui.Rect {}
-    if details > 0 { app.draw_details(mut f, main[1]) }
+    if app.tall_now {
+        // Stacked: the filters over the list, the details under it, each as
+        // wide as the screen; the details take a share of the height.
+        let body = rows[1]
+        let filters = batatui.min(TALL_FILTERS, body.h / 4)
+        let share = std.num.max(DETAILS_HEIGHT, body.h * 2 / 5)
+        let details = if app.show_details && body.h >= filters + share + 6 { share } else { 0 }
+        let parts = batatui.split(body, .Vertical, [.Length(filters), .Fill(1), .Length(details)], 0)
+        app.draw_sidebar(mut f, parts[0])
+        app.draw_list(mut f, parts[1])
+        if details > 0 { app.draw_details(mut f, parts[2]) }
+    } else {
+        let cols = batatui.split(rows[1], .Horizontal, [.Length(batatui.min(SIDEBAR_WIDTH, area.w / 3)), .Fill(1)], 0)
+        app.draw_sidebar(mut f, cols[0])
+        let details = if app.show_details && rows[1].h >= DETAILS_HEIGHT + 6 { DETAILS_HEIGHT } else { 0 }
+        let main = batatui.split(cols[1], .Vertical, [.Fill(1), .Length(details)], 0)
+        app.draw_list(mut f, main[0])
+        if details > 0 { app.draw_details(mut f, main[1]) }
+    }
     app.status_y = rows[2].y
     app.draw_status(mut f, rows[2])
     match app.dialog {
@@ -168,6 +182,9 @@ pub fn App.draw(mut app: App, mut f: batatui.Frame) {
         .None => {}
     }
 }
+
+/// Rows the filters take over the list when stacked, borders and all.
+pub const TALL_FILTERS: u64 = 8
 
 pub fn App.draw_title(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
     f.buffer.paint(area, batatui.Style { bg: app.p.surface })
@@ -1323,7 +1340,7 @@ pub fn App.border_kind(app: App) -> batatui.BorderType { if app.rounded { .Round
 
 pub fn App.back(app: App) -> batatui.Color { if app.paint_bg { app.p.bg } else { .Reset } }
 
-pub const OPTION_LABELS: [str; 39] = ["Theme", "Background", "Progress", "Corners", "Key hints", "Toolbar", "Status bar", "Startup screen", "Before removing", "Before quitting", "IP filter", "Language", "Queueing", "Active downloads", "Active uploads", "Active torrents", "Preallocate files", "uTP", "Listening port", "Network interface", "Encryption", "Port forwarding", "DHT", "Local peers", "Peers per torrent", "Default save folder", "Details panel", "Columns", "Speed limits", "Alternative limits", "Schedule", "Automation", "Added torrents", "Magnet links", "RSS feeds", "Peer exchange", "Stop seeding at ratio", "Stop seeding after", "When seeding stops"]
+pub const OPTION_LABELS: [str; 40] = ["Theme", "Background", "Progress", "Corners", "Key hints", "Toolbar", "Status bar", "Startup screen", "Before removing", "Before quitting", "IP filter", "Language", "Queueing", "Active downloads", "Active uploads", "Active torrents", "Preallocate files", "uTP", "Listening port", "Network interface", "Encryption", "Port forwarding", "DHT", "Local peers", "Peers per torrent", "Default save folder", "Details panel", "Columns", "Speed limits", "Alternative limits", "Schedule", "Automation", "Added torrents", "Magnet links", "RSS feeds", "Peer exchange", "Stop seeding at ratio", "Stop seeding after", "When seeding stops", "Layout"]
 
 pub fn App.draw_options(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
     // The labels' column, as wide as the language's longest needs; the

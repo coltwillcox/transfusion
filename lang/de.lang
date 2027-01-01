@@ -671,6 +671,9 @@ msgstr Sprache
 msgid  last {seconds} s
 msgstr letzte {seconds} s
 
+msgid  Layout
+msgstr Anordnung
+
 msgid  Leave it where it is
 msgstr Dort lassen, wo er ist
 
@@ -1353,6 +1356,9 @@ msgstr angezeigt
 msgid  Shown
 msgstr Angezeigt
 
+msgid  Side by side
+msgstr Nebeneinander
+
 msgid  Silver
 msgstr Silber
 
@@ -1391,6 +1397,9 @@ msgstr Geschwindigkeitslimits der gewählten Torrents
 
 msgid  Square
 msgstr Eckig
+
+msgid  Stacked
+msgstr Übereinander
 
 msgid  Stalled
 msgstr Stockt

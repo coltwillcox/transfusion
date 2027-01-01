@@ -31,6 +31,7 @@ pub fn App.settings(app: App) -> transfusion.config.Settings {
         rounded_corners: app.rounded,
         key_hints: app.show_hints,
         toolbar: TOOLBAR_KEYS[app.toolbar_mode].clone(),
+        layout: LAYOUT_KEYS[app.layout].clone(),
         status_bar: app.status_keys(),
         language: app.language.clone(),
         confirm_remove: app.confirm_remove,
@@ -95,6 +96,7 @@ pub fn App.apply_settings(mut app: App, s: transfusion.config.Settings) -> Vec<s
     app.rounded = s.rounded_corners
     app.show_hints = s.key_hints
     app.toolbar_mode = index_of_key(["on", "icons", "off"], s.toolbar) ?? 0
+    app.layout = index_of_key(["auto", "wide", "tall"], s.layout) ?? 0
     app.status_shown = Vec.filled(STATUS_KEYS.len(), false)
     for name in s.status_bar {
         let known = false

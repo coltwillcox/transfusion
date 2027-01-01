@@ -30,6 +30,9 @@ pub struct Settings {
     pub key_hints: bool = true,
     /// The toolbar: "on" (with labels), "icons" or "off".
     pub toolbar: str = "on",
+    /// The screen's layout: "auto" (stacked on a screen taller than wide),
+    /// "wide" (side by side) or "tall" (stacked).
+    pub layout: str = "auto",
     /// What the status bar shows on its right, in any order.
     pub status_bar: Vec<str> = ["port", "dht", "down", "downloaded", "up", "uploaded"],
     /// "auto" (the environment's) or a language's code.
@@ -370,6 +373,9 @@ pub fn decode(text: str) -> Loaded {
     if read_str(ui, "toolbar", mut out.problems) is .Some(v) {
         if v == "on" || v == "icons" || v == "off" { out.settings.toolbar = v } else { out.problems.push("ui.toolbar must be \"on\", \"icons\" or \"off\"") }
     }
+    if read_str(ui, "layout", mut out.problems) is .Some(v) {
+        if v == "auto" || v == "wide" || v == "tall" { out.settings.layout = v } else { out.problems.push("ui.layout must be \"auto\", \"wide\" or \"tall\"") }
+    }
     if read_str(ui, "language", mut out.problems) is .Some(v) {
         let known = v == "auto"
         for c in transfusion.i18n.CODES { if c == v { known = true } }
@@ -481,6 +487,8 @@ pub fn encode(s: Settings) -> str {
     out.push("status_bar = ${quote_list(s.status_bar)}\n")
     out.push("# The title row's buttons: \"on\" with labels, \"icons\" only, or \"off\".\n")
     out.push("toolbar = ${quote(s.toolbar)}\n")
+    out.push("# \"auto\" stacks the list and its filters on a screen taller than wide; \"wide\" side by side, \"tall\" stacked.\n")
+    out.push("layout = ${quote(s.layout)}\n")
     out.push("# \"auto\" follows LANGUAGE, LC_ALL, LC_MESSAGES and LANG; or ${std.text.join(transfusion.i18n.CODES.to_vec(), ", ")}.\n")
     out.push("language = ${quote(s.language)}\n")
     out.push("# Ask before removing torrents; removing their files always asks.\n")

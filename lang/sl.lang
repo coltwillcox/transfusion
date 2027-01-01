@@ -673,6 +673,9 @@ msgstr Jezik
 msgid  last {seconds} s
 msgstr zadnjih {seconds} s
 
+msgid  Layout
+msgstr Postavitev
+
 msgid  Leave it where it is
 msgstr Pusti, kjer je
 
@@ -1357,6 +1360,9 @@ msgstr prikazan
 msgid  Shown
 msgstr Prikazani
 
+msgid  Side by side
+msgstr Drug ob drugem
+
 msgid  Silver
 msgstr Srebro
 
@@ -1395,6 +1401,9 @@ msgstr Omejitve hitrosti za izbrane torrente
 
 msgid  Square
 msgstr Ostri
+
+msgid  Stacked
+msgstr Drug pod drugim
 
 msgid  Stalled
 msgstr Zastal

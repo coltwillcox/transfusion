@@ -672,6 +672,9 @@ msgstr Limbă
 msgid  last {seconds} s
 msgstr ultimele {seconds} s
 
+msgid  Layout
+msgstr Aranjare
+
 msgid  Leave it where it is
 msgstr Lasă-l unde este
 
@@ -1355,6 +1358,9 @@ msgstr afișată
 msgid  Shown
 msgstr Afișate
 
+msgid  Side by side
+msgstr Alăturate
+
 msgid  Silver
 msgstr Argint
 
@@ -1393,6 +1399,9 @@ msgstr Limite de viteză pentru torrentele alese
 
 msgid  Square
 msgstr Drepte
+
+msgid  Stacked
+msgstr Unul sub altul
 
 msgid  Stalled
 msgstr Blocat

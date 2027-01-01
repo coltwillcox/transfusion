@@ -297,3 +297,10 @@ test "seed_ratio written as a number, not a string: 2 and 1.5 as \"2\" and \"1.5
     assert decode("[queue]\nseed_ratio = 1001\n").problems.len() == 1
     assert decode("[queue]\nseed_ratio = 2.5e9\n").problems.len() == 1
 }
+
+test "layout: auto by default, wide or tall, kept; anything else is a problem" {
+    assert decode("").settings.layout == "auto"
+    assert decode(encode(Settings { layout: "tall" })).settings.layout == "tall"
+    assert decode("[ui]\nlayout = \"wide\"\n").settings.layout == "wide"
+    assert decode("[ui]\nlayout = \"portrait\"\n").problems.len() == 1
+}

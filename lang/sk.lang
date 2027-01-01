@@ -672,6 +672,9 @@ msgstr Jazyk
 msgid  last {seconds} s
 msgstr posledných {seconds} s
 
+msgid  Layout
+msgstr Rozloženie
+
 msgid  Leave it where it is
 msgstr Nechať tam, kde je
 
@@ -1355,6 +1358,9 @@ msgstr zobrazený
 msgid  Shown
 msgstr Zobrazené
 
+msgid  Side by side
+msgstr Vedľa seba
+
 msgid  Silver
 msgstr Striebro
 
@@ -1393,6 +1399,9 @@ msgstr Limity rýchlosti vybraných torrentov
 
 msgid  Square
 msgstr Ostré
+
+msgid  Stacked
+msgstr Pod sebou
 
 msgid  Stalled
 msgstr Viazne

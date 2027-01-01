@@ -671,6 +671,9 @@ msgstr Dil
 msgid  last {seconds} s
 msgstr son {seconds} sn
 
+msgid  Layout
+msgstr Yerleşim
+
 msgid  Leave it where it is
 msgstr Olduğu yerde bırak
 
@@ -1353,6 +1356,9 @@ msgstr gösteriliyor
 msgid  Shown
 msgstr Gösteriliyor
 
+msgid  Side by side
+msgstr Yan yana
+
 msgid  Silver
 msgstr Gümüş
 
@@ -1391,6 +1397,9 @@ msgstr Seçili torrentlerin hız sınırları
 
 msgid  Square
 msgstr Köşeli
+
+msgid  Stacked
+msgstr Üst üste
 
 msgid  Stalled
 msgstr Takıldı

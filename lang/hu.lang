@@ -671,6 +671,9 @@ msgstr Nyelv
 msgid  last {seconds} s
 msgstr utolsó {seconds} mp
 
+msgid  Layout
+msgstr Elrendezés
+
 msgid  Leave it where it is
 msgstr Maradjon a helyén
 
@@ -1353,6 +1356,9 @@ msgstr látható
 msgid  Shown
 msgstr Látható
 
+msgid  Side by side
+msgstr Egymás mellett
+
 msgid  Silver
 msgstr Ezüst
 
@@ -1391,6 +1397,9 @@ msgstr A kijelölt torrentek sebességkorlátai
 
 msgid  Square
 msgstr Szögletes
+
+msgid  Stacked
+msgstr Egymás alatt
 
 msgid  Stalled
 msgstr Elakadt

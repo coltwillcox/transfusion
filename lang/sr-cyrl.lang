@@ -673,6 +673,9 @@ msgstr Језик
 msgid  last {seconds} s
 msgstr последњих {seconds} с
 
+msgid  Layout
+msgstr Распоред
+
 msgid  Leave it where it is
 msgstr Остави где јесте
 
@@ -1356,6 +1359,9 @@ msgstr приказано
 msgid  Shown
 msgstr Приказани
 
+msgid  Side by side
+msgstr Једно уз друго
+
 msgid  Silver
 msgstr Сребро
 
@@ -1394,6 +1400,9 @@ msgstr Ограничења брзине за изабране торенте
 
 msgid  Square
 msgstr Оштри
+
+msgid  Stacked
+msgstr Једно испод другог
 
 msgid  Stalled
 msgstr Застао

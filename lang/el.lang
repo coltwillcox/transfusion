@@ -671,6 +671,9 @@ msgstr Γλώσσα
 msgid  last {seconds} s
 msgstr τελευταία {seconds} s
 
+msgid  Layout
+msgstr Διάταξη
+
 msgid  Leave it where it is
 msgstr Να μείνει εκεί που είναι
 
@@ -1353,6 +1356,9 @@ msgstr εμφανής
 msgid  Shown
 msgstr Εμφανείς
 
+msgid  Side by side
+msgstr Δίπλα-δίπλα
+
 msgid  Silver
 msgstr Ασημένιο
 
@@ -1391,6 +1397,9 @@ msgstr Όρια ταχύτητας για τα επιλεγμένα torrent
 
 msgid  Square
 msgstr Ορθές
+
+msgid  Stacked
+msgstr Το ένα πάνω στο άλλο
 
 msgid  Stalled
 msgstr Κολλημένο

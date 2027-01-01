@@ -674,6 +674,9 @@ msgstr Teanga
 msgid  last {seconds} s
 msgstr na {seconds} s deiridh
 
+msgid  Layout
+msgstr Leagan amach
+
 msgid  Leave it where it is
 msgstr Fág é mar atá sé
 
@@ -1359,6 +1362,9 @@ msgstr le feiceáil
 msgid  Shown
 msgstr Le feiceáil
 
+msgid  Side by side
+msgstr Taobh le taobh
+
 msgid  Silver
 msgstr Airgead
 
@@ -1397,6 +1403,9 @@ msgstr Teorainneacha luais na dtorrent roghnaithe
 
 msgid  Square
 msgstr Cearnach
+
+msgid  Stacked
+msgstr I gcruach
 
 msgid  Stalled
 msgstr Stoptha

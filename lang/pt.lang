@@ -671,6 +671,9 @@ msgstr Idioma
 msgid  last {seconds} s
 msgstr últimos {seconds} s
 
+msgid  Layout
+msgstr Disposição
+
 msgid  Leave it where it is
 msgstr Deixar onde está
 
@@ -1353,6 +1356,9 @@ msgstr visível
 msgid  Shown
 msgstr Visíveis
 
+msgid  Side by side
+msgstr Lado a lado
+
 msgid  Silver
 msgstr Prata
 
@@ -1391,6 +1397,9 @@ msgstr Limites de velocidade dos torrents escolhidos
 
 msgid  Square
 msgstr Retos
+
+msgid  Stacked
+msgstr Empilhado
 
 msgid  Stalled
 msgstr Parado
