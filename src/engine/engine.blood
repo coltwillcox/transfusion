@@ -1841,12 +1841,25 @@ priv fn Engine.rename_file(mut e: Engine, k: u64, f: u64, name: str) needs { std
     for g in 0..it.t.files.len() {
         if g != f && transfusion.storage.path_of(it.dir, it.t, g) == new { e.say("Not renamed: the torrent has a file named $safe there"); return }
     }
-    if std.sys.Fs.exists(new) ?? false { e.say("Not renamed: there is a file named $safe there already"); return }
+    // The name taken already, unless by the file itself: only its case
+    // changed, on a system that ignores case (macOS, Windows).
+    if (std.sys.Fs.exists(new) ?? false) && !same_file(old, new) { e.say("Not renamed: there is a file named $safe there already"); return }
     if std.sys.Fs.exists(old) ?? false {
         std.sys.Fs.rename(old, new) catch { std.sys.IoError { kind, .. } => { e.say("Not renamed: $kind"); return } }
     }
     e.name_file(k, f, safe)
     e.unsaved = true
+}
+
+/// `a` and `b` are one file on disk (the same device and inode), as two
+/// names differing in case are where case is ignored.
+pub fn same_file(a: str, b: str) -> bool needs { std.sys.Fs } {
+    let x: Option<std.sys.Stat> = try { Option.Some(std.sys.Fs.stat(a)?) } catch { std.sys.IoError { .. } => Option.None }
+    let y: Option<std.sys.Stat> = try { Option.Some(std.sys.Fs.stat(b)?) } catch { std.sys.IoError { .. } => Option.None }
+    match (x, y) {
+        (.Some(p), .Some(q)) => (p.inode != 0 || p.inode_hi != 0) && p.inode == q.inode && p.inode_hi == q.inode_hi && p.dev == q.dev,
+        _ => false,
+    }
 }
 
 /// Torrent `k`'s file `f` known by `name` from now on (its folder kept),

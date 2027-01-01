@@ -9,6 +9,7 @@ All notable changes to Transfusion will be documented in this file.
 ## [Unreleased]
 
 ### 🐛 Fixed
+- 🔠 **Renaming a file by its case only** - on macOS and Windows, which ignore case, "Movie.mkv" to "movie.mkv" was refused as a file there already
 - 📏 **The Add dialog's files on a short terminal** - with room for fewer than eight, the cursor could move past the last one shown
 - ⏸️ **Waiting for a magnet's files across a restart** - quit before its files were known, a magnet asked to wait downloaded everything on the next start
 - 📡 **A magnet waiting for its files** - paused once its files were known, it did not tell its trackers it had stopped, so they kept counting it in the swarm

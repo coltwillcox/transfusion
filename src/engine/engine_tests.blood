@@ -2237,3 +2237,15 @@ test "a magnet asked to wait for its files still waits after a restart" {
         }
     }
 }
+
+test "same_file: one file by the same name is itself; two files, or a missing one, are not" {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc } {
+        provide { std.sys.MemFs } {
+            std.sys.Fs.write("/Movie.mkv", [1u8])?
+            std.sys.Fs.write("/other.mkv", [1u8])?
+            assert same_file("/Movie.mkv", "/Movie.mkv")
+            assert !same_file("/Movie.mkv", "/other.mkv")
+            assert !same_file("/Movie.mkv", "/movie.mkv")
+        }
+    }
+}
