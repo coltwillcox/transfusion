@@ -121,8 +121,8 @@ pub fn App.draw(mut app: App, mut f: batatui.Frame) {
         f.render_widget(batatui.span("TRANSFUSION", bold(app.p.accent)), area)
         return
     }
-    let rows = batatui.split(area, .Vertical, [.Length(1), .Fill(1), .Length(1)], 0)
     app.tall_now = app.stacked(area.w, area.h)
+    let rows = batatui.split(area, .Vertical, [.Length(1), .Fill(1), .Length(app.status_height(area.w))], 0)
     app.draw_title(mut f, rows[0])
     app.tabs_area = batatui.Rect {}
     app.details_area = batatui.Rect {}
@@ -157,7 +157,6 @@ pub fn App.draw(mut app: App, mut f: batatui.Frame) {
         app.draw_list(mut f, main[0])
         if details > 0 { app.draw_details(mut f, main[1]) }
     }
-    app.status_y = rows[2].y
     app.draw_status(mut f, rows[2])
     match app.dialog {
         .Add => app.draw_add(mut f, area),
@@ -802,11 +801,29 @@ pub fn hint_key(shown: str) -> str {
     match shown { "^P" => "C-P", "^S" => "\x13", "Space" => " ", _ => shown.clone() }
 }
 
-pub fn App.draw_status(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
+/// Cells the status bar keeps for hints beside its right side.
+pub const STATUS_HINTS_MIN: u64 = 30
+
+/// Rows the status bar takes in `w` columns: two when stacked and its
+/// right side and some hints do not fit in one, the hints under it.
+pub fn App.status_height(app: App, w: u64) -> u64 {
+    if !app.tall_now { return 1 }
+    let right: u64 = 0
+    for sp in app.status_right() { right = right + batatui.width(sp.content) }
+    if right > 0 && right + STATUS_HINTS_MIN > w { 2 } else { 1 }
+}
+
+pub fn App.draw_status(mut app: App, mut f: batatui.Frame, whole: batatui.Rect) {
     app.hint_spots = []
-    f.buffer.paint(area, batatui.Style { bg: app.p.surface })
-    let right = line_at(app.status_right(), .Right)
-    let room = if right.width() + 2 < area.w { area.w - right.width() - 1 } else { area.w }
+    f.buffer.paint(whole, batatui.Style { bg: app.p.surface })
+    // Two rows: the right side over the hints, as much of it as fits.
+    if whole.h >= 2 {
+        f.render_widget(line_at(app.status_right_in(whole.w), .Right), whole.row(0))
+    }
+    let area = whole.row(whole.h - 1)
+    app.status_y = area.y
+    let right = if whole.h >= 2 { batatui.Line {} } else { line_at(app.status_right_in(batatui.sub(area.w, 2)), .Right) }
+    let room = if right.width() > 0 && right.width() + 2 < area.w { area.w - right.width() - 1 } else { area.w }
     if app.notice != "" {
         // A notice replaces the hints.
         f.render_widget(batatui.span(fit(" ${app.notice}", room), batatui.fg(if app.notice_error { app.p.error } else { app.p.emphasis })), area)

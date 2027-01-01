@@ -332,7 +332,8 @@ The rows: theme, background, progress as plain bars (the default) or blood bags,
 square (the default) or rounded corners on panels and dialogs, the
 layout, key hints, the toolbar (with labels, icons only, or off), what the status bar
 shows (Enter on that row opens a checklist: port, DHT, download and upload
-speed, downloaded and uploaded; the ALT LIMITS badge always shows), the startup screen (a BIOS\-style POST, off by default; any key
+speed, downloaded and uploaded; the ALT LIMITS badge always shows; short
+of room, the DHT goes first, then the port and the upload), the startup screen (a BIOS\-style POST, off by default; any key
 skips it, Del opens Options), asking before removing and before quitting, language, queueing,
 seeding limits (stop at a share ratio, after a time, or both, then pause or
 remove the torrent, its files kept),
@@ -396,6 +397,8 @@ and status, then its progress, speeds, ETA, size, ratio, seeds and peers,
 as many as fit; the header names the sort, and a click on it reverses it.
 The details take two fifths of the height, the General tab in one column,
 and the tabs other than the current one are cut short when they do not fit.
+The status bar takes two rows, the speeds over the key hints, when they do
+not fit in one.
 .TP
 .BR Menu ", " Shift+F10 ", or a right\-click on a transfer"
 Its menu: resume, pause, recheck, remove (with files too), category and

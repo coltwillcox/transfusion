@@ -3639,3 +3639,25 @@ test "stacked details: General in one column, the tabs cut short to fit, each st
     let s = screen(mut r, 160, 50)
     assert s.contains(" Trackers │ Peers │")
 }
+
+test "stacked, the status bar takes two rows: speeds over the hints; short of room, the DHT and port go first" {
+    let r = transfusion.Runner.new()
+    for _ in 0..3 { let _ = r.handle(.Tick) }
+    let s = screen(mut r, 60, 50)
+    let lines = std.text.split(s, "\n")
+    assert r.app.status_y == 49 && lines[48].contains("↓ ") && lines[49].contains("F1 Help")
+    // A hint is still a button, on its row.
+    let help = r.app.hint_spots[0].clone()
+    let _ = r.handle(.Mouse { button: 0, x: help.x, y: r.app.status_y, released: false })
+    assert r.app.dialog == .Help
+    press(mut r, ["\x1b"])
+    // What does not fit is left out, the least wanted first.
+    let all = ""
+    for sp in r.app.status_right() { all.push(sp.content) }
+    let some = ""
+    for sp in r.app.status_right_in(30) { some.push(sp.content) }
+    assert all.contains("DHT") && all.contains("↑") && !some.contains("DHT") && !some.contains("Port") && some.contains("↓")
+    // Wide: one row, as before.
+    let _ = screen(mut r, 160, 40)
+    assert r.app.status_y == 39
+}
