@@ -23,10 +23,10 @@ pub struct Rule {
 
 /// Does `expr` take `title`? An empty one takes nothing.
 pub fn takes(expr: str, title: str) -> bool {
-    let t = std.text.ascii_lower_str(title)
+    let t = std.text.lower(title)
     for group in std.text.split(expr, "|") {
         let words: Vec<str> = []
-        for w in std.text.split(group, " ") { if std.text.trim(w) != "" { words.push(std.text.ascii_lower_str(std.text.trim(w))) } }
+        for w in std.text.split(group, " ") { if std.text.trim(w) != "" { words.push(std.text.lower(std.text.trim(w))) } }
         if words.len() == 0 { continue }
         let all = true
         for w in words { if !t.contains(w) { all = false } }

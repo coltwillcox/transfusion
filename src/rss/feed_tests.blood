@@ -82,3 +82,10 @@ test "rules: words in any case, all of a group, any group; must not wins" {
     assert rule_for([off.clone(), r.clone(), all.clone()], "Sintel") == .Some(2)
     assert rule_for([off.clone(), r.clone()], "Sintel") == .None
 }
+
+test "rules take words in any case beyond ASCII too" {
+    assert takes("über", "ÜBER ALLES 1080p")
+    assert takes("Ελληνικά", "ελληνικά υπότιτλοι")
+    assert takes("čeština", "Film ČEŠTINA dabing")
+    assert !takes("über", "uber alles")
+}
