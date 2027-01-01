@@ -797,6 +797,11 @@ pub fn App.draw_add(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
         ]), inner.row(11))
         app.label_spot(inner.row(11), 4, false)
         let on = app.add_field == 4
+        // As many as fit (a short terminal has room for fewer), the cursor
+        // among them.
+        let shown = std.num.min(rows, batatui.sub(inner.h, 13))
+        if shown > 0 && app.add_file_cursor >= app.add_file_offset + shown { app.add_file_offset = app.add_file_cursor + 1 - shown }
+        if app.add_file_cursor < app.add_file_offset { app.add_file_offset = app.add_file_cursor }
         for r in 0..rows {
             let i = app.add_file_offset + r
             if i >= count || 12 + r >= inner.h - 1 { break }

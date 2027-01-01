@@ -3354,3 +3354,14 @@ test "a .torrent path pasted into the open Add dialog lists its files" {
     let _ = r.handle(.Tick)
     assert r.app.add_source == "/home/demo/big-film.torrent" && r.app.add_extra() == 1 && r.app.add_skip.len() == 3
 }
+
+test "on a short terminal the Add dialog's file list scrolls to keep the cursor in sight" {
+    let r = transfusion.Runner.new()
+    r.app.open_add("/home/demo/big-film.torrent")
+    let _ = r.handle(.Tick)
+    for _ in 0..4 { r.app.add_key("Tab") }
+    r.app.add_key("End")
+    let s = screen(mut r, 100, 18)
+    assert s.contains("Files:")
+    assert s.contains("poster.jpg")
+}
