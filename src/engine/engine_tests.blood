@@ -2102,3 +2102,46 @@ test "a file's priority goes to the file the Content tab shows there, pad files 
         }
     }
 }
+
+test "force start: a queued torrent runs and takes no place; a paused one starts; resume or pause ends it; kept" {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc, std.tasks.PoolTasks } {
+        provide { std.sys.MemFs } {
+            let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
+            defer std.sync.Channel.release(move jobs)
+            let answers: std.sync.Channel<Answer> = std.sync.Channel.unbounded()
+            defer std.sync.Channel.release(move answers)
+            let e = engine()
+            e.apply(.SetQueueing(transfusion.model.Queueing { downloads: 1, active: 5 }), jobs)
+            three(mut e, jobs, answers)?
+            e.tick(jobs, answers)
+            assert statuses(e)[1] == .Triage && statuses(e)[2] == .Triage
+            let ids: Vec<u64> = []
+            for r in e.snapshot().rows { ids.push(r.id) }
+            // The last forced: it runs, and the first keeps its place.
+            e.apply(.SetForced { ids: [ids[2]], on: true }, jobs)
+            e.tick(jobs, answers)
+            assert statuses(e)[2] != .Triage && statuses(e)[0] != .Triage && statuses(e)[1] == .Triage
+            assert e.snapshot().rows[2].forced
+            // Back to the queue: it waits again.
+            e.apply(.SetForced { ids: [ids[2]], on: false }, jobs)
+            e.tick(jobs, answers)
+            assert statuses(e)[2] == .Triage
+            // A paused one forced starts; pausing ends it, and so does a resume.
+            e.apply(.Pause([ids[1]]), jobs)
+            e.apply(.SetForced { ids: [ids[1]], on: true }, jobs)
+            e.tick(jobs, answers)
+            assert statuses(e)[1] != .OnIce && statuses(e)[1] != .Triage
+            e.apply(.Pause([ids[1]]), jobs)
+            assert !e.items[1].forced
+            e.apply(.SetForced { ids: [ids[1]], on: true }, jobs)
+            e.apply(.Resume([ids[1]]), jobs)
+            assert !e.items[1].forced
+            // Kept between runs.
+            e.apply(.SetForced { ids: [ids[2]], on: true }, jobs)
+            let kept = session_of(session_text([Kept { hash: "0123456789abcdef0123456789abcdef01234567", save_path: "/dl", paused: false, added: 1, forced: e.items[2].forced }]))
+            assert kept[0].forced
+            jobs.close()
+            answers.close()
+        }
+    }
+}

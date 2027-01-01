@@ -136,6 +136,9 @@ msgstr ahogy az F11-ben
 msgid  Automatic ({port})
 msgstr Automatikus ({port})
 
+msgid  Back in the queue: {torrents}
+msgstr Vissza a sorba: {torrents}
+
 msgid  Behavior
 msgstr Viselkedés
 
@@ -177,6 +180,18 @@ msgstr Enter beállítja
 
 msgid  Every {count} minutes
 msgstr {count} percenként
+
+msgid  Force start
+msgstr Kényszerített indítás
+
+msgid  Force start: run whatever the queue says
+msgstr Kényszerített indítás: fut, bármit mond a sor
+
+msgid  Force start: run whatever the queue says (again: back in it)
+msgstr Kényszerített indítás: fut, bármit mond a sor (újra: vissza a sorba)
+
+msgid  forced
+msgstr kényszerítve
 
 msgid  Format
 msgstr Formátum
@@ -1376,6 +1391,9 @@ msgstr Azonnal indul
 
 msgid  Start paused
 msgstr Szüneteltetve indul
+
+msgid  Started by force: {torrents}
+msgstr Kényszerítve elindítva: {torrents}
 
 msgid  Starting...
 msgstr Indul...

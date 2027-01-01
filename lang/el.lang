@@ -136,6 +136,9 @@ msgstr όπως στο F11
 msgid  Automatic ({port})
 msgstr Αυτόματα ({port})
 
+msgid  Back in the queue: {torrents}
+msgstr Πίσω στην ουρά: {torrents}
+
 msgid  Behavior
 msgstr Συμπεριφορά
 
@@ -177,6 +180,18 @@ msgstr Το Enter το ρυθμίζει
 
 msgid  Every {count} minutes
 msgstr Κάθε {count} λεπτά
+
+msgid  Force start
+msgstr Αναγκαστική έναρξη
+
+msgid  Force start: run whatever the queue says
+msgstr Αναγκαστική έναρξη: τρέχει ό,τι κι αν λέει η ουρά
+
+msgid  Force start: run whatever the queue says (again: back in it)
+msgstr Αναγκαστική έναρξη: τρέχει ό,τι κι αν λέει η ουρά (ξανά: πίσω σε αυτήν)
+
+msgid  forced
+msgstr αναγκαστικά
 
 msgid  Format
 msgstr Μορφή
@@ -1376,6 +1391,9 @@ msgstr Έναρξη αμέσως
 
 msgid  Start paused
 msgstr Έναρξη σε παύση
+
+msgid  Started by force: {torrents}
+msgstr Ξεκίνησαν αναγκαστικά: {torrents}
 
 msgid  Starting...
 msgstr Εκκίνηση...

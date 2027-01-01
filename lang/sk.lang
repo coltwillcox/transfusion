@@ -136,6 +136,9 @@ msgstr ako v F11
 msgid  Automatic ({port})
 msgstr Automaticky ({port})
 
+msgid  Back in the queue: {torrents}
+msgstr Späť vo fronte: {torrents}
+
 msgid  Behavior
 msgstr Správanie
 
@@ -177,6 +180,18 @@ msgstr Enter nastaví
 
 msgid  Every {count} minutes
 msgstr Každých {count} minút
+
+msgid  Force start
+msgstr Vynútiť spustenie
+
+msgid  Force start: run whatever the queue says
+msgstr Vynútiť spustenie: beží bez ohľadu na front
+
+msgid  Force start: run whatever the queue says (again: back in it)
+msgstr Vynútiť spustenie: beží bez ohľadu na front (znova: späť doň)
+
+msgid  forced
+msgstr vynútené
 
 msgid  Format
 msgstr Formát
@@ -1378,6 +1393,9 @@ msgstr Spustiť hneď
 
 msgid  Start paused
 msgstr Spustiť pozastavené
+
+msgid  Started by force: {torrents}
+msgstr Spustené vynútene: {torrents}
 
 msgid  Starting...
 msgstr Spúšťa sa...

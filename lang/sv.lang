@@ -136,6 +136,9 @@ msgstr som i F11
 msgid  Automatic ({port})
 msgstr Automatiskt ({port})
 
+msgid  Back in the queue: {torrents}
+msgstr Tillbaka i kön: {torrents}
+
 msgid  Behavior
 msgstr Beteende
 
@@ -177,6 +180,18 @@ msgstr Enter ställer in det
 
 msgid  Every {count} minutes
 msgstr Var {count}:e minut
+
+msgid  Force start
+msgstr Tvinga start
+
+msgid  Force start: run whatever the queue says
+msgstr Tvinga start: kör oavsett vad kön säger
+
+msgid  Force start: run whatever the queue says (again: back in it)
+msgstr Tvinga start: kör oavsett vad kön säger (igen: tillbaka i den)
+
+msgid  forced
+msgstr tvingad
 
 msgid  Format
 msgstr Format
@@ -1376,6 +1391,9 @@ msgstr Starta direkt
 
 msgid  Start paused
 msgstr Starta pausad
+
+msgid  Started by force: {torrents}
+msgstr Startade med tvång: {torrents}
 
 msgid  Starting...
 msgstr Startar...

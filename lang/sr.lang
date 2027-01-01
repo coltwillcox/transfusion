@@ -137,6 +137,9 @@ msgstr kao u F11
 msgid  Automatic ({port})
 msgstr Automatski ({port})
 
+msgid  Back in the queue: {torrents}
+msgstr Nazad u redu čekanja: {torrents}
+
 msgid  Behavior
 msgstr Ponašanje
 
@@ -178,6 +181,18 @@ msgstr Enter podešava
 
 msgid  Every {count} minutes
 msgstr Svakih {count} minuta
+
+msgid  Force start
+msgstr Prinudno pokreni
+
+msgid  Force start: run whatever the queue says
+msgstr Prinudno pokreni: radi bez obzira na red
+
+msgid  Force start: run whatever the queue says (again: back in it)
+msgstr Prinudno pokreni: radi bez obzira na red (ponovo: nazad u red)
+
+msgid  forced
+msgstr prinudno
 
 msgid  Format
 msgstr Format
@@ -1379,6 +1394,9 @@ msgstr Pokreni odmah
 
 msgid  Start paused
 msgstr Pokreni pauzirano
+
+msgid  Started by force: {torrents}
+msgstr Prinudno pokrenuto: {torrents}
 
 msgid  Starting...
 msgstr Pokreće se...

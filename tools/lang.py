@@ -117,7 +117,7 @@ def wanted(s):
 
 # What the patterns above miss: words passed around before they are shown.
 EXTRA = ["PEAK DOWNLOAD", "PEAK UPLOAD", "MOST DONATED", "Working", "Not working", "Updating", "Not contacted",
-         "Categories", "Path", "Priority", "always", "none", "hidden", "shown", "Colors",
+         "Categories", "Path", "Priority", "always", "none", "hidden", "shown", "Colors", "forced",
          "For this session only", "Not saved: no folder for settings (is HOME set?)", "Not saved: fix or remove", "Saved on quit to", "Saved to",
          "F2  a  paste", "v  right-click header", "Mouse", "unlimited", "Type to filter by name", "What it is, for whoever gets it", "Mixed; type or ↑↓ to set one", "None (↑↓ to choose)", "The default folder", "Space or comma between", "Hide",
          "No network address a phone could reach", "Could not listen for the phone", "No random numbers for the link", "Could not keep the phone's file in {path}"]

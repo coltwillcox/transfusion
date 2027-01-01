@@ -136,6 +136,9 @@ msgstr F11'deki gibi
 msgid  Automatic ({port})
 msgstr Otomatik ({port})
 
+msgid  Back in the queue: {torrents}
+msgstr Sıraya geri döndü: {torrents}
+
 msgid  Behavior
 msgstr Davranış
 
@@ -177,6 +180,18 @@ msgstr Enter ayarlar
 
 msgid  Every {count} minutes
 msgstr Her {count} dakikada
+
+msgid  Force start
+msgstr Zorla başlat
+
+msgid  Force start: run whatever the queue says
+msgstr Zorla başlat: sıra ne derse desin çalışır
+
+msgid  Force start: run whatever the queue says (again: back in it)
+msgstr Zorla başlat: sıra ne derse desin çalışır (yine: sıraya döner)
+
+msgid  forced
+msgstr zorla
 
 msgid  Format
 msgstr Biçim
@@ -1376,6 +1391,9 @@ msgstr Hemen başlat
 
 msgid  Start paused
 msgstr Duraklatılmış başlat
+
+msgid  Started by force: {torrents}
+msgstr Zorla başlatıldı: {torrents}
 
 msgid  Starting...
 msgstr Başlatılıyor...

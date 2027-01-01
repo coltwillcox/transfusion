@@ -12,6 +12,7 @@ All notable changes to Transfusion will be documented in this file.
 - ⏹️ **Seeding limits** - stop seeding at a share ratio, after a time, or both, then pause or remove the torrent (F11's Queue section, or `seed_ratio`, `seed_minutes` and `seed_action` under `[queue]`); `L` sets a torrent's own limits, and one resumed by hand past its limit seeds on. What each torrent sent, received and seeded is now kept between runs, so the Ratio column and the General tab count every run
 - 📡 **Edit trackers** - add trackers to torrents (row menu, palette or the Trackers tab), and edit or remove one from its menu; kept between runs
 - ✏️ **Rename** - `n` gives a torrent another name to be shown by, or in the Content tab renames a file on disk; kept between runs
+- ⚡ **Force start** - `S` runs a torrent whatever the queue says, marked F in the # column; again, a resume or a pause puts it back in the queue
 - 📂 **Set location** - `m`, the row menu or the palette moves the selected torrents' files to another folder, typed or browsed for
 
 ### 🐛 Fixed

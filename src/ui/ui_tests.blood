@@ -3244,3 +3244,31 @@ test "n renames the torrent; in the Content tab, the file under the cursor" {
     for it in r.app.row_menu() { labels.push(it.label.clone()) }
     assert labels.contains("Rename")
 }
+
+test "S starts the selected torrent by force: F in the # column, forced in General, ticked in its menu" {
+    let r = transfusion.Runner.new()
+    for _ in 0..2 { let _ = r.handle(.Tick) }
+    // Sintel is on ice: forced, it starts.
+    let i = r.app.row_index(5) ?? 0
+    let name = r.app.snap.rows[i].name.clone()
+    assert r.app.snap.rows[i].status == .OnIce
+    r.app.selected = .Some(5)
+    press(mut r, ["S"])
+    assert r.app.notice == "Started by force: 1 torrent"
+    for _ in 0..2 { let _ = r.handle(.Tick) }
+    let row = row_named(r, name)
+    assert row.forced && row.status == .Transfusing
+    let line = line_with(screen(mut r, 160, 40), name)
+    assert line.contains(" F ") || line.ends_with(" F") || line.contains(" F│")
+    r.app.show_details = true
+    r.app.set_tab(0)
+    assert screen(mut r, 160, 40).contains(", forced")
+    let ticked = false
+    for it in r.app.row_menu() { if it.label == "Force start" { ticked = it.checked == .Some(true) } }
+    assert ticked
+    // Again: back in the queue.
+    press(mut r, ["S"])
+    assert r.app.notice == "Back in the queue: 1 torrent"
+    for _ in 0..2 { let _ = r.handle(.Tick) }
+    assert !row_named(r, name).forced
+}

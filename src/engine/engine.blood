@@ -475,6 +475,9 @@ pub struct Item {
     /// files renamed on disk, by index, to these names.
     pub name_as: str = "",
     pub renames: Vec<(u64, str)> = [],
+    /// Started by force: it runs whatever the queue says, and does not
+    /// count toward its limits.
+    pub forced: bool = false,
 }
 
 /// A web seed of a torrent, and how it is doing.
@@ -582,6 +585,7 @@ pub struct Kept {
     /// The name it is shown by ("" for its own), and files renamed.
     pub name_as: str = "",
     pub renames: Vec<(u64, str)> = [],
+    pub forced: bool = false,
 }
 
 pub struct Engine {
@@ -1037,7 +1041,8 @@ priv fn Engine.schedule(mut e: Engine, jobs: std.sync.Channel<Job>) needs { std.
     for pass in 0..2u64 {
         for k in order {
             let it = e.items[k]
-            if it.paused || it.error != "" || it.check is .Some(_) { continue }
+            // Started by force: it runs, and takes no place from the rest.
+            if it.paused || it.error != "" || it.check is .Some(_) || it.forced { continue }
             let seeding = it.session.done()
             if (pass == 0) == seeding { continue }
             if !q.on { continue }
@@ -1156,6 +1161,7 @@ pub fn session_text(kept: [Kept]) -> str {
             opts.push(" tr:${std.text.join(words, ",")}")
         }
         if k.name_as != "" { opts.push(" nm:${word_of(k.name_as)}") }
+        if k.forced { opts.push(" forced") }
         if k.renames.len() > 0 {
             let words: Vec<str> = []
             for (f, name) in k.renames { words.push(word_of("$f $name")) }
@@ -1206,6 +1212,7 @@ pub fn session_of(text: str) -> Vec<Kept> {
                 if word.starts_with("rl") { k.own_ratio = std.text.parse_u64(word[2..word.len()].clone()) ?? 0 }
                 if word.starts_with("tl") { k.own_minutes = std.text.parse_u64(word[2..word.len()].clone()) ?? 0 }
                 if word == "sw" { k.seed_waived = true }
+                if word == "forced" { k.forced = true }
                 if word.starts_with("nm:") { k.name_as = transfusion.meta.percent_decoded(word[3..word.len()].clone()) }
                 if word.starts_with("fn:") {
                     for w in std.text.split(word[3..word.len()].clone(), ",") {
@@ -1318,6 +1325,7 @@ pub fn Engine.open_store(mut e: Engine, store: str) needs { std.sys.Fs, std.sys.
             e.items[n - 1].own_minutes = k.own_minutes
             e.items[n - 1].seed_waived = k.seed_waived
             e.items[n - 1].name_as = k.name_as.clone()
+            e.items[n - 1].forced = k.forced
             if k.renames.len() > 0 && e.items[n - 1].t.files.len() > 0 {
                 for (f, name) in k.renames { e.name_file(n - 1, f, name) }
                 // Checked by the names they have now.
@@ -1361,7 +1369,7 @@ pub fn Engine.save(mut e: Engine) needs { std.sys.Fs } {
             up_past: it.up_past + it.uploaded_earlier + it.session.uploaded, down_past: it.down_past + it.received_earlier + it.session.received,
             seed_secs: it.seed_ns / 1_000_000_000, own_ratio: it.own_ratio, own_minutes: it.own_minutes, seed_waived: it.seed_waived,
             trackers: if it.trackers_edited { kept_trackers(it) } else { [] },
-            name_as: it.name_as.clone(), renames: it.renames.clone(),
+            name_as: it.name_as.clone(), renames: it.renames.clone(), forced: it.forced,
         })
     }
     let file = transfusion.meta.join_kept(e.store, "session.txt")
@@ -1457,6 +1465,7 @@ pub fn Engine.apply(mut e: Engine, cmd: transfusion.model.Command, jobs: std.syn
             if e.find(id) is .Some(k) {
                 if !e.items[k].paused { e.halt(k, jobs) }
                 e.items[k].paused = true
+                e.items[k].forced = false
                 e.unsaved = true
             }
         },
@@ -1466,6 +1475,7 @@ pub fn Engine.apply(mut e: Engine, cmd: transfusion.model.Command, jobs: std.syn
                 // Past its limit: it seeds on, as asked, until they change.
                 if e.seed_limit_hit(k) { e.items[k].seed_waived = true }
                 e.items[k].paused = false
+                e.items[k].forced = false
                 e.unsaved = true
                 if e.items[k].error != "" {
                     // An error stopped it: look at the disk again before going on.
@@ -1562,6 +1572,18 @@ pub fn Engine.apply(mut e: Engine, cmd: transfusion.model.Command, jobs: std.syn
         },
         .RenameFile { id, file, name } => if e.find(id) is .Some(k) {
             if real_file(e.items[k].t, file) is .Some(f) { e.rename_file(k, f, name) }
+        },
+        .SetForced { ids, on } => for id in ids {
+            if e.find(id) is .Some(k) {
+                if e.items[k].t.size == 0 && e.items[k].magnet == "" { continue }
+                e.items[k].forced = on
+                e.unsaved = true
+                if !on { continue }
+                // Started: as a resume does, past its seeding limit too.
+                if e.items[k].paused && e.seed_limit_hit(k) { e.items[k].seed_waived = true }
+                e.items[k].paused = false
+                if e.items[k].error != "" { e.recheck(k, jobs) }
+            }
         },
         .SetLocation { ids, path } => if std.text.trim(path) != "" {
             for id in ids { if e.find(id) is .Some(k) { e.relocate(k, path, jobs) } }
@@ -3040,6 +3062,7 @@ priv fn Engine.row(e: Engine, it: Item) -> transfusion.model.Row {
         up_all: it.up_past + it.uploaded_earlier + it.session.uploaded,
         ratio_base: std.num.max(it.down_past + it.received_earlier + it.session.received, if it.t.size == 0 { 0 } else { it.session.picker.have_bytes() }),
         seeded: it.seed_ns / 1_000_000_000, own_ratio: it.own_ratio, own_minutes: it.own_minutes,
+        forced: it.forced,
     }
     if status == .Transfusing && r.down_rate > 0 && r.size > r.done { r.eta = .Some((r.size - r.done) / r.down_rate) }
     r

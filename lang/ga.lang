@@ -136,6 +136,9 @@ msgstr mar atá in F11
 msgid  Automatic ({port})
 msgstr Uathoibríoch ({port})
 
+msgid  Back in the queue: {torrents}
+msgstr Ar ais sa scuaine: {torrents}
+
 msgid  Behavior
 msgstr Iompar
 
@@ -177,6 +180,18 @@ msgstr Socraíonn Enter é
 
 msgid  Every {count} minutes
 msgstr Gach {count} nóiméad
+
+msgid  Force start
+msgstr Tosaigh d'fhórsa
+
+msgid  Force start: run whatever the queue says
+msgstr Tosaigh d'fhórsa: rith is cuma cad a deir an scuaine
+
+msgid  Force start: run whatever the queue says (again: back in it)
+msgstr Tosaigh d'fhórsa: rith is cuma cad a deir an scuaine (arís: ar ais inti)
+
+msgid  forced
+msgstr d'fhórsa
 
 msgid  Format
 msgstr Formáid
@@ -1382,6 +1397,9 @@ msgstr Tosaigh láithreach
 
 msgid  Start paused
 msgstr Tosaigh ar sos
+
+msgid  Started by force: {torrents}
+msgstr Tosaithe d'fhórsa: {torrents}
 
 msgid  Starting...
 msgstr Ag tosú...

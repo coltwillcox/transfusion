@@ -262,7 +262,8 @@ pub fn App.cells(app: App, r: transfusion.model.Row, columns: Vec<u64>) -> Vec<b
             8 => app.ink_cell(if r.status.wants_data() { eta(r.eta) } else { "" }, lit),
             9 => app.ink_cell(ratio(r.up_all, r.ratio_base), lit),
             // Seeds have no place in the queue: qBittorrent shows a star.
-            _ => app.ink_cell(match r.queue { .Some(n) => "$n", .None => "*" }, lit),
+            // Started by force: F, whatever its place.
+            _ => app.ink_cell(if r.forced { "F" } else { match r.queue { .Some(n) => "$n", .None => "*" } }, lit),
         })
     }
     out
@@ -374,10 +375,13 @@ pub fn App.draw_general(app: App, mut f: batatui.Frame, inner: batatui.Rect, r: 
     let split: Vec<batatui.Constraint> = if inner.w >= GENERAL_LEFT + 2 + 30 { [.Length(GENERAL_LEFT), .Fill(1)] } else { [.Percentage(50), .Percentage(50)] }
     let parts = batatui.split(room, .Horizontal, split, 2)
     let value_w = batatui.sub(parts[1].w, 12)
+    let word = app.t("forced")
+    let forced = if r.forced { ", $word" } else { "" }
     let status = batatui.rich([
         batatui.span(pad_right(app.t("Status"), 12), batatui.fg(app.p.muted)),
         batatui.span(app.t(r.status.label()), batatui.fg(status_color(app.p, r.status))),
         batatui.span(" (${app.t(r.status.plain())})", batatui.fg(app.p.muted)),
+        batatui.span(forced, batatui.fg(app.p.emphasis)),
     ])
     let left = [
         status,
@@ -989,7 +993,7 @@ pub fn App.draw_remove(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
     app.keys_row(mut f, ["Enter", "Remove", "Tab", "Toggle files", "Esc", "Cancel"], inner.row(inner.h - 1))
 }
 
-pub const HELP_KEYS: [str; 66] = [
+pub const HELP_KEYS: [str; 68] = [
     "Ctrl+P", "Commands: every action, filter, tab and sort",
     "F2  a  paste", "Add a torrent (or just paste a magnet)",
     "F3  Ctrl+O", "Open a .torrent file from a folder",
@@ -1010,6 +1014,7 @@ pub const HELP_KEYS: [str; 66] = [
     "e  right-click category", "Category and tags; on a category: edit it",
     "m", "Set location: move the files elsewhere",
     "n", "Rename the torrent; in the Content tab, the file",
+    "S", "Force start: run whatever the queue says (again: back in it)",
     "F11", "Options: theme, background, hints, removing",
     "v  right-click header", "Columns: show, hide and order",
     "t", "Alternative limits on or off",

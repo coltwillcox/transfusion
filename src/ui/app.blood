@@ -691,6 +691,16 @@ pub fn App.act(mut app: App, what: str) {
     }
 }
 
+/// Force start on for the selected torrents (they run whatever the queue
+/// says), or off, if the cursor's torrent has it already.
+pub fn App.toggle_forced(mut app: App) {
+    let ids = app.targets()
+    if ids.len() == 0 { app.say("Nothing selected", true); return }
+    let on = match app.current() { .Some(r) => !r.forced, .None => true }
+    app.outbox.push(.SetForced { ids: ids.clone(), on })
+    app.say(app.with_count(if on { "Started by force: {torrents}" } else { "Back in the queue: {torrents}" }, ids.len()), false)
+}
+
 /// Move the selected torrents in the queue.
 pub fn App.queue_move(mut app: App, to: transfusion.model.QueueMove) {
     let ids = app.targets()
@@ -921,6 +931,7 @@ pub fn App.key(mut app: App, raw: str) -> batatui.Action {
         "F3" | "C-O" => app.open_browse(false),
         "C-N" => { app.dialog = .Create }
         "m" => app.open_location(),
+        "S" => app.toggle_forced(),
         "add-trackers" => app.open_add_trackers(false),
         "n" => if app.focus == .Details && app.tab == .Content { app.open_rename_file() } else { app.open_rename() },
         "rename" => app.open_rename(),
@@ -2046,7 +2057,7 @@ pub struct PaletteItem {
 }
 
 /// Label, the key shown, and the key replayed.
-pub const PALETTE_COMMANDS: [str; 123] = [
+pub const PALETTE_COMMANDS: [str; 126] = [
     "Add a torrent", "F2", "F2",
     "Open a .torrent file from a folder", "F3", "F3",
     "Create a torrent from a file or folder", "Ctrl+N", "C-N",
@@ -2073,6 +2084,7 @@ pub const PALETTE_COMMANDS: [str; 123] = [
     "Set location: move the selected torrents' files", "m", "m",
     "Add trackers to the selected torrents", "", "add-trackers",
     "Rename the selected torrent", "n", "rename",
+    "Force start: run whatever the queue says", "S", "S",
     "New category", "", "cat-new",
     "Automation: move when done, watch folder, command", "F7", "F7",
     "Phone link: send a torrent from a phone", "Alt+Shift+Q", "A-Q",

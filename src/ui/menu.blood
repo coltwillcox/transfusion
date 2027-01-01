@@ -156,6 +156,7 @@ pub fn App.row_menu(app: App) -> Vec<MenuItem> {
     let seq: Option<bool> = match r { .Some(row) => .Some(row.sequential), .None => .None }
     let ends: Option<bool> = match r { .Some(row) => .Some(row.first_last), .None => .None }
     let sup: Option<bool> = match r { .Some(row) => .Some(row.super_seed), .None => .None }
+    let forced: Option<bool> = match r { .Some(row) => .Some(row.forced), .None => .None }
     let whole = match r { .Some(row) => row.complete(), .None => false }
     let out: Vec<MenuItem> = [
         item("Resume", "F5", "F5"),
@@ -175,6 +176,7 @@ pub fn App.row_menu(app: App) -> Vec<MenuItem> {
         MenuItem { label: "First and last pieces first", act: .Key("ends"), checked: ends },
         MenuItem { label: "Super seeding", act: .Key("super"), checked: sup, enabled: whole || app.marked.len() > 0 },
         separator(),
+        MenuItem { label: "Force start", hint: "S", act: .Key("S"), checked: forced },
         item("Move to the top of the queue", "Ctrl+Home", "C-Home"),
         item("Move up in the queue", "K", "K"),
         item("Move down in the queue", "J", "J"),

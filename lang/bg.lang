@@ -136,6 +136,9 @@ msgstr както в F11
 msgid  Automatic ({port})
 msgstr Автоматично ({port})
 
+msgid  Back in the queue: {torrents}
+msgstr Обратно в опашката: {torrents}
+
 msgid  Behavior
 msgstr Поведение
 
@@ -177,6 +180,18 @@ msgstr Enter го настройва
 
 msgid  Every {count} minutes
 msgstr На всеки {count} минути
+
+msgid  Force start
+msgstr Принудително стартиране
+
+msgid  Force start: run whatever the queue says
+msgstr Принудително стартиране: работи въпреки опашката
+
+msgid  Force start: run whatever the queue says (again: back in it)
+msgstr Принудително стартиране: работи въпреки опашката (отново: обратно в нея)
+
+msgid  forced
+msgstr принудително
 
 msgid  Format
 msgstr Формат
@@ -1376,6 +1391,9 @@ msgstr Стартират веднага
 
 msgid  Start paused
 msgstr Стартират на пауза
+
+msgid  Started by force: {torrents}
+msgstr Стартирани принудително: {torrents}
 
 msgid  Starting...
 msgstr Стартиране...

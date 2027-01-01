@@ -136,6 +136,9 @@ msgstr como no F11
 msgid  Automatic ({port})
 msgstr Automático ({port})
 
+msgid  Back in the queue: {torrents}
+msgstr De volta à fila: {torrents}
+
 msgid  Behavior
 msgstr Comportamento
 
@@ -177,6 +180,18 @@ msgstr Enter configura
 
 msgid  Every {count} minutes
 msgstr A cada {count} minutos
+
+msgid  Force start
+msgstr Forçar início
+
+msgid  Force start: run whatever the queue says
+msgstr Forçar início: roda seja o que for que a fila diga
+
+msgid  Force start: run whatever the queue says (again: back in it)
+msgstr Forçar início: roda seja o que for que a fila diga (de novo: volta para ela)
+
+msgid  forced
+msgstr forçado
 
 msgid  Format
 msgstr Formato
@@ -1376,6 +1391,9 @@ msgstr Começar já
 
 msgid  Start paused
 msgstr Começar em pausa
+
+msgid  Started by force: {torrents}
+msgstr Iniciados à força: {torrents}
 
 msgid  Starting...
 msgstr A iniciar...

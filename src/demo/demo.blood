@@ -245,6 +245,17 @@ pub fn Demo.apply(mut d: Demo, cmd: transfusion.model.Command) {
             }
             d.torrents[i].trackers = kept
         },
+        .SetForced { ids, on } => for id in ids {
+            if d.find(id) is .Some(i) {
+                d.torrents[i].row.forced = on
+                let r = d.torrents[i].row.clone()
+                // Forced on: going at once, queued or paused.
+                if on && (r.status == .OnIce || r.status == .Triage || r.status == .Hemorrhage) {
+                    d.torrents[i].row.error = ""
+                    d.torrents[i].row.status = if r.size == 0 { .Metadata } else if r.complete() { .Donating } else { .Transfusing }
+                }
+            }
+        },
         .RenameTorrent { id, name } => if d.find(id) is .Some(i) && std.text.trim(name) != "" { d.torrents[i].row.name = std.text.trim(name) },
         .RenameFile { id, file, name } => if d.find(id) is .Some(i) && file < d.torrents[i].files.len() && std.text.trim(name) != "" {
             let parts = std.text.split(d.torrents[i].files[file].path, "/")
@@ -316,12 +327,14 @@ pub fn Demo.apply(mut d: Demo, cmd: transfusion.model.Command) {
         .Pause(ids) => for id in ids {
             if d.find(id) is .Some(i) {
                 d.torrents[i].row.status = .OnIce
+                d.torrents[i].row.forced = false
                 d.torrents[i].row.down_rate = 0
                 d.torrents[i].row.up_rate = 0
             }
         },
         .Resume(ids) => for id in ids {
             if d.find(id) is .Some(i) {
+                d.torrents[i].row.forced = false
                 let r = d.torrents[i].row.clone()
                 if r.status == .OnIce || r.status == .Hemorrhage {
                     d.torrents[i].row.error = ""

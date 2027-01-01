@@ -108,6 +108,8 @@ pub struct Row {
     /// the global ones, `NEVER` has none.
     pub own_ratio: u64 = 0,
     pub own_minutes: u64 = 0,
+    /// Started by force: it runs whatever the queue says.
+    pub forced: bool = false,
 }
 
 /// A torrent's own seeding limit that is no limit at all.
@@ -450,6 +452,8 @@ pub enum Command {
     AddTrackers { ids: Vec<u64>, urls: Vec<str> },
     /// A torrent's tracker `url` changed to `to`, or removed (`to` empty).
     EditTracker { id: u64, url: str, to: str },
+    /// Torrents started by force (and resumed), or back to the queue's say.
+    SetForced { ids: Vec<u64>, on: bool },
     /// A torrent shown by another name ("" or its own: back to its own).
     RenameTorrent { id: u64, name: str },
     /// A torrent's file renamed on disk; `file` counts as the Content tab

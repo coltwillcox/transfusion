@@ -12,6 +12,7 @@ wheel included, and a right-click opens a menu where there is one.
 | `Ctrl+N` | Create a torrent from a file or folder |
 | `Alt+Shift+Q` | Phone link: send a torrent from a phone |
 | `R` | RSS feeds: read them and download from them |
+| `S` | Force start: run whatever the queue says (again: back in it) |
 | `F4` / `p` | Pause (on ice) |
 | `F5` / `s` | Resume |
 | `F6` / `c` | Recheck (blood test) |
