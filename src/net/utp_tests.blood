@@ -287,3 +287,12 @@ test "a uTP hub turns SYNs away past its limit" {
     h.take(std.sys.SocketAddr.localhost(10001), UtpPacket { kind: UTP_SYN, conn_id: 5, seq: 1, ack: 0 }.bytes(), 1, 0)
     assert h.links.len() == UTP_MAX_LINKS && h.resets.len() == 1
 }
+
+test "a uTP hub that is refusing resets a SYN, and the dialer sees it refused" {
+    let h = UtpHub { refusing: true }
+    let d = Utp.connect(7, 0)
+    for p in d.out(0) { h.take(std.sys.SocketAddr.localhost(10000), p, 1, 0) }
+    assert h.links.len() == 0 && h.arrived.len() == 0 && h.resets.len() == 1
+    for (_, r) in h.out(0) { match utp_parse(r) { .Some(p) => d.take(p, 0), .None => assert false } }
+    assert d.state == .Reset
+}

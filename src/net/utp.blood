@@ -509,6 +509,9 @@ pub struct UtpHub {
     pub next_key: u64 = 1,
     /// Resets owed to packets that came for no connection.
     pub resets: Vec<(std.sys.SocketAddr, Vec<u8>)> = [],
+    /// uTP is off: new connections are refused with a reset, which tells a
+    /// dialer to try TCP, where taking one and closing it would not.
+    pub refusing: bool = false,
     /// Keys of connections that came in, for the owner to greet.
     pub arrived: Vec<u64> = [],
 }
@@ -551,7 +554,7 @@ pub fn UtpHub.take(mut h: UtpHub, addr: std.sys.SocketAddr, d: [u8], seq: u64, n
         }
     }
     if p.kind == UTP_SYN {
-        if h.links.len() >= UTP_MAX_LINKS { h.resets.push((addr, utp_reset_for(p, now))); return }
+        if h.refusing || h.links.len() >= UTP_MAX_LINKS { h.resets.push((addr, utp_reset_for(p, now))); return }
         let key = h.next_key
         h.next_key = key + 1
         h.links.push(UtpLink { key, addr, conn: Utp.accept(p, seq, now), heard: now })

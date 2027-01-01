@@ -2277,6 +2277,7 @@ priv fn Engine.random16(mut e: Engine) -> u64 needs { std.sys.Clock } {
 /// ones to the newcomers; then bytes, connects and ends to the sessions.
 priv fn Engine.utp_in(mut e: Engine, now: u64) needs { std.sys.Clock } {
     let us = now / 1000
+    e.utp.refusing = !e.utp_on
     for (a, d) in std.mem.take(mut e.dht.other) {
         if e.keeps_out(a) { continue }
         let seq = e.random16()
