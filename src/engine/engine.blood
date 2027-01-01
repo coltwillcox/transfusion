@@ -1611,9 +1611,10 @@ pub fn Engine.apply(mut e: Engine, cmd: transfusion.model.Command, jobs: std.syn
             e.sched_next = 0
         },
         .SetPriority { id, file, priority } => {
-            if e.find(id) is .Some(k) {
-                if file < e.items[k].prios.len() {
-                    e.items[k].prios[file] = priority
+            // `file` counts as the Content tab shows them, pad files left out.
+            if e.find(id) is .Some(k) && real_file(e.items[k].t, file) is .Some(f) {
+                if f < e.items[k].prios.len() {
+                    e.items[k].prios[f] = priority
                     e.apply_prios(k)
                     e.allocate(k)
                     e.unsaved = true

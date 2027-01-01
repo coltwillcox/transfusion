@@ -2072,3 +2072,33 @@ test "renamed: a torrent shown by another name, and a file on disk; both kept be
     }
     }
 }
+
+test "a file's priority goes to the file the Content tab shows there, pad files left out" {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc, std.tasks.PoolTasks } {
+        provide { std.sys.MemFs } {
+            std.sys.Fs.write("/h.torrent", hybrid_files()?)?
+            let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
+            defer std.sync.Channel.release(move jobs)
+            let e = engine()
+            e.apply(.Add { source: "/h.torrent", save_path: "/dl", paused: true }, jobs)
+            let t = e.items[0].t
+            // A hybrid pads its files to whole pieces.
+            let pads: u64 = 0
+            for f in t.files { if f.pad { pads = pads + 1 } }
+            assert pads > 0
+            let shown: Vec<u64> = []
+            for f in 0..t.files.len() { if !t.files[f].pad { shown.push(f) } }
+            assert real_file(t, 0) == .Some(shown[0]) && real_file(t, shown.len()) == .None
+            // The last shown file, whatever pads come before it.
+            let last = shown.len() - 1
+            e.apply(.SetPriority { id: e.items[0].id, file: last, priority: .Skip }, jobs)
+            assert e.items[0].prios[shown[last]] == .Skip
+            e.apply(.Watch { id: e.items[0].id, tab: .Content }, jobs)
+            let d = e.snapshot().detail ?? transfusion.model.Detail { id: 0, tab: .General }
+            let rows = d.files
+            assert rows[last].priority == .Skip
+            for i in 0..last { assert rows[i].priority == .Normal }
+            jobs.close()
+        }
+    }
+}

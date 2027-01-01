@@ -384,6 +384,7 @@ pub enum Command {
     Watch { id: u64, tab: Tab },
     /// A file's priority; skipped files are not downloaded and do not count
     /// toward the torrent's size and progress.
+    /// `file` counts as the Content tab shows them (pad files left out).
     SetPriority { id: u64, file: u64, priority: Priority },
     /// Global limits in bytes per second, normal and alternative; 0 is none.
     SetLimits { down: u64, up: u64, alt_down: u64, alt_up: u64 },

@@ -14,6 +14,9 @@ All notable changes to Transfusion will be documented in this file.
 - ✏️ **Rename** - `n` gives a torrent another name to be shown by, or in the Content tab renames a file on disk; kept between runs
 - 📂 **Set location** - `m`, the row menu or the palette moves the selected torrents' files to another folder, typed or browsed for
 
+### 🐛 Fixed
+- 🎯 **File priorities in hybrid torrents** - a priority set in the Content tab went to the wrong file when pad files came before it (v2 and hybrid torrents pad their files)
+
 ## [0.18.0] - 2027-01-01
 
 ### ✨ Added
