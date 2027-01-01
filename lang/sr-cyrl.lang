@@ -98,6 +98,18 @@ msgstr Алтернативна ограничења укључена: ↓ {down
 msgid  Alternative upload
 msgstr Алтернативно слање
 
+msgid  BitTorrent v1
+msgstr BitTorrent v1
+
+msgid  BitTorrent v2
+msgstr BitTorrent v2
+
+msgid  Format
+msgstr Формат
+
+msgid  Hybrid: v1 and v2
+msgstr Хибридни: v1 и v2
+
 msgid  Info hash v2
 msgstr Инфо хеш v2
 

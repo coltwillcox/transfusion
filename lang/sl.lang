@@ -97,6 +97,18 @@ msgstr Nadomestne omejitve vklopljene: ↓ {down}  ↑ {up}
 msgid  Alternative upload
 msgstr Nadomestni prenos gor
 
+msgid  BitTorrent v1
+msgstr BitTorrent v1
+
+msgid  BitTorrent v2
+msgstr BitTorrent v2
+
+msgid  Format
+msgstr Oblika
+
+msgid  Hybrid: v1 and v2
+msgstr Hibridni: v1 in v2
+
 msgid  Info hash v2
 msgstr Info hash v2
 

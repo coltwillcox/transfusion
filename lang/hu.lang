@@ -97,6 +97,18 @@ msgstr Alternatív korlátok be: ↓ {down}  ↑ {up}
 msgid  Alternative upload
 msgstr Alternatív feltöltés
 
+msgid  BitTorrent v1
+msgstr BitTorrent v1
+
+msgid  BitTorrent v2
+msgstr BitTorrent v2
+
+msgid  Format
+msgstr Formátum
+
+msgid  Hybrid: v1 and v2
+msgstr Hibrid: v1 és v2
+
 msgid  Info hash v2
 msgstr Info hash v2
 

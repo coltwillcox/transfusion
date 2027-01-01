@@ -1,7 +1,9 @@
 namespace transfusion.meta
 
 // Making a .torrent from a file or a folder (BEP 3, with BEP 12 tiers,
-// BEP 19 web seeds and BEP 27's private flag).
+// BEP 19 web seeds and BEP 27's private flag), as BitTorrent v1, v2 (BEP
+// 52) or a hybrid of both, whose v1 half pads each file out to a piece
+// (BEP 47) so the two agree on where every piece is.
 
 /// What the new torrent should say besides its data.
 pub struct Making {
@@ -17,6 +19,9 @@ pub struct Making {
     pub created_by: str = "",
     /// Files and folders whose names start with a dot are left out.
     pub hidden: bool = false,
+    /// Which BitTorrent: v1 alone (the default), v2 alone, or both (a hybrid).
+    pub v1: bool = true,
+    pub v2: bool = false,
 }
 
 /// One file to put in: its path inside the torrent, where it is, its size.
@@ -84,7 +89,14 @@ priv fn walk(dir: str, parts: Vec<str>, hidden: bool, mut out: Vec<Source>) need
 pub struct Hashing {
     pub files: Vec<Source>,
     pub piece_length: u64,
+    /// SHA-1 pieces (v1 and hybrids), and v2's per-file Merkle trees.
+    pub v1: bool = true,
+    pub v2: bool = false,
     pub hashes: Vec<u8> = [],
+    /// v2: each file's pieces root (empty for an empty file), and its piece
+    /// layer (empty for a file of one piece).
+    pub roots: Vec<Vec<u8>> = [],
+    pub layers: Vec<Vec<u8>> = [],
     /// Bytes hashed so far, and where reading is: file and offset.
     pub done: u64 = 0,
     pub file: u64 = 0,
@@ -93,8 +105,14 @@ pub struct Hashing {
 
 pub fn Hashing.finished(h: Hashing) -> bool { h.file >= h.files.len() }
 
+/// Hashing for `files` as `m` says: its piece length and which BitTorrent.
+pub fn Hashing.for_making(files: Vec<Source>, m: Making) -> Hashing {
+    Hashing { files: files.clone(), piece_length: m.piece_length, v1: m.v1, v2: m.v2 }
+}
+
 /// Hash up to `pieces` more pieces (the last one may be short).
 pub fn Hashing.step(mut h: Hashing, pieces: u64) needs { std.sys.Fs } fails { std.sys.IoError } {
+    if h.v2 { return h.step_aligned(pieces)? }
     for _ in 0..pieces {
         if h.finished() { return }
         let piece = std.bytes.Bytes.with_capacity(h.piece_length)
@@ -120,6 +138,57 @@ pub fn Hashing.step(mut h: Hashing, pieces: u64) needs { std.sys.Fs } fails { st
     }
 }
 
+/// v2 and hybrids: each file on pieces of its own. A piece's SHA-256 tree
+/// is over its 16 KiB blocks; a hybrid's SHA-1 of it counts the padding
+/// after it as zeros (the last file's too, as libtorrent pads it), but for
+/// a torrent of one file alone, which has no list to pad in.
+priv fn Hashing.step_aligned(mut h: Hashing, pieces: u64) needs { std.sys.Fs } fails { std.sys.IoError } {
+    let per = h.piece_length / V2_BLOCK
+    for _ in 0..pieces {
+        if h.finished() { return }
+        let f = h.files[h.file].clone()
+        if h.at == 0 && h.roots.len() == h.file {
+            h.roots.push([])
+            h.layers.push([])
+        }
+        if h.at >= f.size {
+            // Its root: over its piece layer padded with whole pieces of
+            // zeros, or, one piece or less, over its blocks alone.
+            if f.size > h.piece_length {
+                let layer: Vec<Vec<u8>> = []
+                let l = h.layers[h.file].clone()
+                for i in 0..l.len() / 32 { layer.push(l[i * 32..i * 32 + 32].to_vec()) }
+                let zero_piece = merkle_up([], [0u8; 32], per)
+                h.roots[h.file] = merkle_up(layer, zero_piece, pow2_at_least(layer.len()))
+            }
+            h.file = h.file + 1
+            h.at = 0
+            continue
+        }
+        let want = std.num.min(h.piece_length, f.size - h.at)
+        let piece = std.bytes.Bytes.with_capacity(h.piece_length)
+        let fd = std.sys.Fs.open(f.path, .Read)?
+        defer std.sys.Fs.close_quiet(move fd)
+        while piece.len() < want {
+            let got = std.sys.Fs.read_at(fd, h.at + piece.len(), want - piece.len(), mut piece)?
+            if got == 0 { fail std.sys.IoError { kind: .UnexpectedEof, path: f.path.clone() } }
+        }
+        let data = piece.view_of().to_vec()
+        if f.size <= h.piece_length {
+            h.roots[h.file] = merkle_data(data, 1)
+        } else {
+            for b in merkle_data(data, per) { h.layers[h.file].push(b) }
+        }
+        if h.v1 {
+            let alone = h.files.len() == 1 && h.files[0].parts.len() == 0
+            if !alone { while data.len() < h.piece_length { data.push(0u8) } }
+            for b in std.crypto.sha1(data) { h.hashes.push(b) }
+        }
+        h.at = h.at + want
+        h.done = h.done + want
+    }
+}
+
 /// All of it at once.
 pub fn hash_pieces(files: Vec<Source>, piece_length: u64) -> Vec<u8> needs { std.sys.Fs } fails { std.sys.IoError } {
     let h = Hashing { files: files.clone(), piece_length }
@@ -127,29 +196,60 @@ pub fn hash_pieces(files: Vec<Source>, piece_length: u64) -> Vec<u8> needs { std
     h.hashes
 }
 
-/// The .torrent for `files` named `name`, with `hashes` from `hash_pieces`.
-pub fn torrent_bytes(name: str, files: Vec<Source>, piece_length: u64, hashes: Vec<u8>, m: Making) -> Vec<u8> {
+/// The .torrent `h` was hashed for, named `name`: v1, v2 or a hybrid, as
+/// `m` says (and `h` was made with).
+pub fn made_torrent(name: str, h: Hashing, m: Making) -> Vec<u8> {
+    let files = h.files.clone()
+    let piece_length = h.piece_length
     let info: Vec<(str, transfusion.bencode.Value)> = [
         ("name", transfusion.bencode.Value.str(name)),
         ("piece length", transfusion.bencode.Value.Int { v: piece_length.to_i64() }),
-        ("pieces", transfusion.bencode.Value.Bytes { v: hashes.clone() }),
     ]
-    if files.len() == 1 && files[0].parts.len() == 0 {
-        info.push(("length", transfusion.bencode.Value.Int { v: files[0].size.to_i64() }))
-    } else {
-        let list: Vec<transfusion.bencode.Value> = []
-        for f in files {
-            let path: Vec<transfusion.bencode.Value> = []
-            for p in f.parts { path.push(transfusion.bencode.Value.str(p)) }
-            list.push(transfusion.bencode.Value.dict([
-                ("length", transfusion.bencode.Value.Int { v: f.size.to_i64() }),
-                ("path", transfusion.bencode.Value.List { items: path }),
-            ]))
+    if m.v1 {
+        info.push(("pieces", transfusion.bencode.Value.Bytes { v: h.hashes.clone() }))
+        if files.len() == 1 && files[0].parts.len() == 0 {
+            info.push(("length", transfusion.bencode.Value.Int { v: files[0].size.to_i64() }))
+        } else {
+            let list: Vec<transfusion.bencode.Value> = []
+            for i in 0..files.len() {
+                let f = files[i].clone()
+                let path: Vec<transfusion.bencode.Value> = []
+                for p in f.parts { path.push(transfusion.bencode.Value.str(p)) }
+                list.push(transfusion.bencode.Value.dict([
+                    ("length", transfusion.bencode.Value.Int { v: f.size.to_i64() }),
+                    ("path", transfusion.bencode.Value.List { items: path }),
+                ]))
+                // A hybrid: padding out to a whole piece after each file.
+                let rest = f.size % piece_length
+                if m.v2 && rest != 0 {
+                    let pad = piece_length - rest
+                    list.push(transfusion.bencode.Value.dict([
+                        ("attr", transfusion.bencode.Value.str("p")),
+                        ("length", transfusion.bencode.Value.Int { v: pad.to_i64() }),
+                        ("path", transfusion.bencode.Value.List { items: [transfusion.bencode.Value.str(".pad"), transfusion.bencode.Value.str("$pad")] }),
+                    ]))
+                }
+            }
+            info.push(("files", transfusion.bencode.Value.List { items: list }))
         }
-        info.push(("files", transfusion.bencode.Value.List { items: list }))
+    }
+    if m.v2 {
+        info.push(("meta version", transfusion.bencode.Value.Int { v: 2 }))
+        info.push(("file tree", file_tree(files, h.roots, name)))
     }
     if m.private { info.push(("private", transfusion.bencode.Value.Int { v: 1 })) }
     let top: Vec<(str, transfusion.bencode.Value)> = [("info", transfusion.bencode.Value.dict(info))]
+    if m.v2 {
+        let keys: Vec<Vec<u8>> = []
+        let values: Vec<transfusion.bencode.Value> = []
+        for i in 0..files.len() {
+            if i < h.layers.len() && h.layers[i].len() > 0 && !keys.contains(h.roots[i]) {
+                keys.push(h.roots[i].clone())
+                values.push(transfusion.bencode.Value.Bytes { v: h.layers[i].clone() })
+            }
+        }
+        top.push(("piece layers", transfusion.bencode.Value.Dict { keys, values }))
+    }
     if m.trackers.len() > 0 {
         top.push(("announce", transfusion.bencode.Value.str(m.trackers[0])))
         if m.trackers.len() > 1 {
@@ -167,4 +267,39 @@ pub fn torrent_bytes(name: str, files: Vec<Source>, piece_length: u64, hashes: V
     if m.created_by != "" { top.push(("created by", transfusion.bencode.Value.str(m.created_by))) }
     if m.created > 0 { top.push(("creation date", transfusion.bencode.Value.Int { v: m.created.to_i64() })) }
     transfusion.bencode.encode(transfusion.bencode.Value.dict(top))
+}
+
+/// v2's file tree: each file's path as nested dictionaries, its length and
+/// pieces root under the key "". One file alone sits under its own name.
+priv fn file_tree(files: Vec<Source>, roots: Vec<Vec<u8>>, name: str) -> transfusion.bencode.Value {
+    let tree = transfusion.bencode.Value.Dict { keys: [], values: [] }
+    for i in 0..files.len() {
+        let f = files[i].clone()
+        let leaf: Vec<(str, transfusion.bencode.Value)> = [("length", transfusion.bencode.Value.Int { v: f.size.to_i64() })]
+        if f.size > 0 && i < roots.len() { leaf.push(("pieces root", transfusion.bencode.Value.Bytes { v: roots[i].clone() })) }
+        let parts: Vec<str> = if f.parts.len() == 0 { [name.clone()] } else { f.parts.clone() }
+        tree = put_path(tree, parts, transfusion.bencode.Value.dict([("", transfusion.bencode.Value.dict(leaf))]))
+    }
+    tree
+}
+
+/// `tree` with `value` at `parts` under it, the dictionaries on the way made.
+priv fn put_path(move tree: transfusion.bencode.Value, parts: Vec<str>, value: transfusion.bencode.Value) -> transfusion.bencode.Value {
+    match tree {
+        transfusion.bencode.Value.Dict { keys, values } => {
+            let key = std.bytes.of_str(parts[0])
+            let at = keys.len()
+            for i in 0..keys.len() { if keys[i] == key { at = i } }
+            let inner = if parts.len() == 1 { value.clone() } else {
+                let below = if at < keys.len() { values[at].clone() } else { transfusion.bencode.Value.Dict { keys: [], values: [] } }
+                put_path(below, parts[1..parts.len()].to_vec(), value)
+            }
+            if at < keys.len() { values[at] = inner } else {
+                keys.push(key)
+                values.push(inner)
+            }
+            transfusion.bencode.Value.Dict { keys, values }
+        },
+        other => other,
+    }
 }

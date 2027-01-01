@@ -175,6 +175,9 @@ test "create's arguments" {
         },
         _ => assert false,
     }
+    match command_of(["create", "a", "--v2"]) { .Create { what } => assert !what.making.v1 && what.making.v2, _ => assert false }
+    match command_of(["create", "a", "--hybrid"]) { .Create { what } => assert what.making.v1 && what.making.v2, _ => assert false }
+    match command_of(["create", "a"]) { .Create { what } => assert what.making.v1 && !what.making.v2, _ => assert false }
     assert command_of(["create"]) is .Wrong { .. }
     assert command_of(["create", "a", "b"]) is .Wrong { .. }
     assert command_of(["create", "a", "-s", "100"]) is .Wrong { msg } && msg.contains("power of two")
@@ -196,6 +199,11 @@ test "create writes the torrent, describes it, and will not overwrite" {
         assert std.sys.Stdio.CaptureControl.stderr_text()?.contains("already there")
         std.sys.Stdio.CaptureControl.clear_stderr()
         std.sys.Fs.make_dir_all("/w/empty")?
+        // A hybrid: both hashes, and which it is.
+        std.sys.Stdio.CaptureControl.clear_stdout()
+        assert run_create(Creating { path: "/w/show", out: "/w/h.torrent", making: transfusion.meta.Making { v2: true } }, "T", 1) == 0
+        let h = std.sys.Stdio.CaptureControl.stdout_text()?
+        assert h.contains("\nv2 hash:    ") && h.contains("\nFormat:     hybrid, BitTorrent v1 and v2\n")
         assert run_create(Creating { path: "/w/empty", out: "/w/e.torrent" }, "T", 1) == 1
         assert std.sys.Stdio.CaptureControl.stderr_text()?.contains("nothing to share")
     }

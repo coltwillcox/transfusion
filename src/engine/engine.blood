@@ -227,7 +227,7 @@ pub fn make_torrent(job: Job, answers: std.sync.Channel<Answer>) -> str needs { 
     if std.sys.Fs.exists(job.to) ?? false { return "${job.to} is already there" }
     let m = job.making.clone()
     if m.piece_length == 0 { m.piece_length = transfusion.meta.piece_length_for(size) }
-    let h = transfusion.meta.Hashing { files: files.clone(), piece_length: m.piece_length }
+    let h = transfusion.meta.Hashing.for_making(files.clone(), m)
     let told: u64 = 0
     let _ = answers.send(Answer { torrent: job.torrent, url: MADE_SOME, event: job.req.event, resp: transfusion.tracker.Response {}, error: "", size })
     while !h.finished() {
@@ -240,7 +240,7 @@ pub fn make_torrent(job: Job, answers: std.sync.Channel<Answer>) -> str needs { 
             let _ = answers.send(Answer { torrent: job.torrent, url: MADE_SOME, event: job.req.event, resp: transfusion.tracker.Response {}, error: "", done: h.done, size })
         }
     }
-    let data = transfusion.meta.torrent_bytes(job.name, files, m.piece_length, h.hashes.clone(), m)
+    let data = transfusion.meta.made_torrent(job.name, h, m)
     std.sys.Fs.write(job.to, data) catch {
         std.sys.IoError { kind, .. } => return "${job.to}: ${kind.message()}",
     }
@@ -1511,6 +1511,7 @@ priv fn Engine.start_making(mut e: Engine, n: transfusion.model.NewTorrent, jobs
     let m = transfusion.meta.Making {
         trackers: n.trackers.clone(), web_seeds: n.web_seeds.clone(), comment: n.comment.clone(), private: n.private,
         piece_length: n.piece_length, created: (std.sys.Clock.wall().ns / 1_000_000_000).to_u64(), created_by: e.created_by.clone(),
+        v1: n.v1 || !n.v2, v2: n.v2,
     }
     e.making = name.clone()
     e.making_done = 0

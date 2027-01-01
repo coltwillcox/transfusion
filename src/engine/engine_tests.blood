@@ -1739,3 +1739,36 @@ test "a BitTorrent v2-only magnet: its info and piece layers come from a peer, p
         }
     }
 }
+
+test "Ctrl+N's v2 and hybrid torrents: made of a folder, then seeded, every piece good" {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc } {
+    provide { std.sys.MemFs, std.tasks.Tasks.Deterministic } {
+        std.sys.Fs.make_dir_all("/dl/v2test/dir")?
+        std.sys.Fs.write("/dl/v2test/a.bin", salted(40000, 1))?
+        std.sys.Fs.write("/dl/v2test/c.bin", salted(5000, 2))?
+        std.sys.Fs.write("/dl/v2test/dir/b.bin", salted(70000, 3))?
+        std.sys.Fs.write("/dl/v2test/e.txt", [])?
+        let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
+        defer std.sync.Channel.release(move jobs)
+        let answers: std.sync.Channel<Answer> = std.sync.Channel.unbounded()
+        defer std.sync.Channel.release(move answers)
+        let e = engine()
+        for (out, v1) in [("/v2.torrent", false), ("/hybrid.torrent", true)] {
+            e.apply(.Create(transfusion.model.NewTorrent { path: "/dl/v2test", out: out.clone(), piece_length: 32768, v1, v2: true }), jobs)
+            let job = jobs.recv() catch { std.sync.ChannelClosed { .. } => return }
+            assert make_torrent(job, answers) == ""
+            let _ = answers.send(Answer { torrent: 0, url: MAKE, event: job.req.event, resp: transfusion.tracker.Response {}, error: "" })
+            settle(mut e, jobs, answers)
+            let data = std.sys.Fs.read(out)?
+            let t = transfusion.meta.parse(data, transfusion.meta.Rules.host()) catch { transfusion.meta.Error { .. } => { assert false; return } }
+            assert t.v2 && t.hybrid == v1
+        }
+        // The v2 one is the independent maker's, to the byte of its info.
+        let s = e.snapshot()
+        assert s.rows.len() == 2 && s.rows[0].info_hash2 == "2568b01d52eb14633d1f88a748ef81a946c2ba272875c46ae3806cc72b740545"
+        assert s.rows[0].status == .Donating && s.rows[1].status == .Donating && s.rows[1].info_hash2 != ""
+        jobs.close()
+        answers.close()
+    }
+    }
+}

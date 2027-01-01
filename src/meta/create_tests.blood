@@ -42,7 +42,7 @@ test "a made torrent reads back, and its pieces check against the files" {
         // 70001 bytes: four full pieces and a short one.
         assert hashes.len() == 5 * 20
         let m = Making { trackers: ["http://t.example/announce", "udp://u.example:1337"], web_seeds: ["http://w.example/"], comment: "hi", private: true, created: 1_700_000_000, created_by: "Transfusion test" }
-        let t = parse(torrent_bytes("album", fs, 16_384, hashes, m), Rules.host())?
+        let t = parse(made_torrent("album", Hashing { files: fs.clone(), piece_length: 16_384, hashes }, m), Rules.host())?
         assert t.name == "album" && t.size == 70_001 && t.piece_length == 16_384 && t.private
         assert t.trackers == [["http://t.example/announce"], ["udp://u.example:1337"]]
         assert t.web_seeds == ["http://w.example/"] && t.comment == "hi" && t.created == .Some(1_700_000_000)
@@ -52,7 +52,74 @@ test "a made torrent reads back, and its pieces check against the files" {
         assert c.have_count() == 5
         // One file alone: a single-file torrent.
         let solo = sources("/dl/album/one.flac", false)?
-        let s = parse(torrent_bytes("one.flac", solo, 16_384, hash_pieces(solo, 16_384)?, Making {}), Rules.host())?
+        let s = parse(made_torrent("one.flac", Hashing { files: solo.clone(), piece_length: 16_384, hashes: hash_pieces(solo, 16_384)? }, Making {}), Rules.host())?
         assert s.files.len() == 1 && s.files[0].path == ["one.flac"] && s.size == 40_000 && s.trackers.len() == 0 && !s.private
     }
+}
+
+/// The bytes the v2 fixture's files hold.
+priv fn ramp(n: u64, salt: u64) -> Vec<u8> {
+    let out: Vec<u8> = []
+    for k in 0..n { out.push(((k * 7 + salt) % 251).to_u8()) }
+    out
+}
+
+priv fn v2_folder() needs { std.sys.Fs } fails { std.sys.IoError } {
+    std.sys.Fs.make_dir_all("/src/v2test/dir")?
+    std.sys.Fs.write("/src/v2test/a.bin", ramp(40000, 1))?
+    std.sys.Fs.write("/src/v2test/c.bin", ramp(5000, 2))?
+    std.sys.Fs.write("/src/v2test/dir/b.bin", ramp(70000, 3))?
+    std.sys.Fs.write("/src/v2test/e.txt", [])?
+}
+
+priv fn made(m: Making) -> Vec<u8> needs { std.sys.Fs } fails { std.sys.IoError } {
+    let h = Hashing.for_making(sources("/src/v2test", false)?, m)
+    while !h.finished() { h.step(3)? }
+    made_torrent("v2test", h, m)
+}
+
+test "a made v2 torrent is byte for byte the one an independent maker made of the same files" {
+    provide { std.sys.MemFs, std.tasks.PoolTasks } {
+        v2_folder()?
+        let m = Making { piece_length: 32768, v1: false, v2: true, trackers: ["http://tracker.example/announce"] }
+        let t = parse(made(m)?, Rules.host())?
+        assert t.v2 && !t.hybrid
+        assert hex(t.info_hash2) == "2568b01d52eb14633d1f88a748ef81a946c2ba272875c46ae3806cc72b740545"
+        // It checks against the files it was made of.
+        let c = transfusion.storage.Check.start("/src", t)
+        while !c.done() { c.step(t, transfusion.storage.STEP) }
+        assert c.have_count() == t.piece_count() && t.piece_count() == 6
+    }
+}
+
+test "a made hybrid torrent: v1 with padding that checks, and the same v2 tree" {
+    provide { std.sys.MemFs, std.tasks.PoolTasks } {
+        v2_folder()?
+        let m = Making { piece_length: 32768, v2: true }
+        let data = made(m)?
+        let t = parse(data.clone(), Rules.host())?
+        assert t.hybrid && t.info_hash2.len() == 32
+        // Each file padded out to a whole piece, as libtorrent does.
+        let names: Vec<str> = []
+        for f in t.files { if !f.pad { names.push(std.text.join(f.path, "/")) } }
+        assert names == ["v2test/a.bin", "v2test/c.bin", "v2test/dir/b.bin", "v2test/e.txt"]
+        let pads: u64 = 0
+        for f in t.files { if f.pad { pads = pads + f.size } }
+        assert pads == (65536 - 40000) + (32768 - 5000) + (98304 - 70000)
+        let c = transfusion.storage.Check.start("/src", t)
+        while !c.done() { c.step(t, transfusion.storage.STEP) }
+        assert c.have_count() == t.piece_count() && t.piece_count() == 6
+        // Its v2 half is the v2-only torrent's file tree, and piece layers.
+        let v2 = made(Making { piece_length: 32768, v1: false, v2: true })?
+        assert part(data, "file tree") == part(v2, "file tree") && part(data, "piece layers") == part(v2, "piece layers")
+    }
+}
+
+/// The encoded value under `key` in the info dictionary, or at the top.
+priv fn part(data: Vec<u8>, key: str) -> Vec<u8> {
+    let d = transfusion.bencode.decode(data.clone()) catch { transfusion.bencode.Error { .. } => return [] }
+    let info = d.get(transfusion.bencode.ROOT, "info") ?? return []
+    let at = d.get(info, key) ?? (d.get(transfusion.bencode.ROOT, key) ?? return [])
+    let (s, e) = d.span(at)
+    data[s..e].to_vec()
 }

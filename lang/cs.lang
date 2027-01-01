@@ -97,6 +97,18 @@ msgstr Alternativní limity zapnuty: ↓ {down}  ↑ {up}
 msgid  Alternative upload
 msgstr Alternativní odesílání
 
+msgid  BitTorrent v1
+msgstr BitTorrent v1
+
+msgid  BitTorrent v2
+msgstr BitTorrent v2
+
+msgid  Format
+msgstr Formát
+
+msgid  Hybrid: v1 and v2
+msgstr Hybridní: v1 a v2
+
 msgid  Info hash v2
 msgstr Info hash v2
 

@@ -150,6 +150,13 @@ Take in names that start with a dot.
 .TP
 .B \-\-no\-date
 Leave the creation date out.
+.TP
+.B \-\-v2
+Make a BitTorrent v2 torrent (BEP 52) in place of v1.
+.TP
+.B \-\-hybrid
+Make a hybrid: v1 and v2 in one, each file padded out to a piece, for
+clients of either.
 .RE
 .TP
 .BR \-V ", " \-\-version
@@ -186,7 +193,8 @@ Create a torrent from a file or folder, as
 does. Ctrl+O picks the file or folder in the browser, which then shows
 every file: Enter opens a folder or takes a file, Space takes the entry
 under the cursor, a folder too, and Esc goes back. Then trackers and web seeds (URLs, spaces between), a comment, the
-piece size (\(<- and \(-> change it) and the private flag. It is hashed
+piece size and the format, v1, v2 or a hybrid of both (\(<- and \(-> change
+them), and the private flag. It is hashed
 in the background, with progress shown; Esc hides the dialog and hashing
 goes on. The
 .I .torrent

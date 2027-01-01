@@ -97,6 +97,18 @@ msgstr Alternatieve limieten aan: ↓ {down}  ↑ {up}
 msgid  Alternative upload
 msgstr Alternatieve upload
 
+msgid  BitTorrent v1
+msgstr BitTorrent v1
+
+msgid  BitTorrent v2
+msgstr BitTorrent v2
+
+msgid  Format
+msgstr Formaat
+
+msgid  Hybrid: v1 and v2
+msgstr Hybride: v1 en v2
+
 msgid  Info hash v2
 msgstr Info-hash v2
 

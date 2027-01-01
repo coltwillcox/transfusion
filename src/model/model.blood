@@ -168,6 +168,9 @@ pub struct NewTorrent {
     pub piece_length: u64 = 0,
     /// Add it when made, seeding from where `path` is.
     pub seed: bool = true,
+    /// Which BitTorrent: v1 alone (the default), v2 alone, or both.
+    pub v1: bool = true,
+    pub v2: bool = false,
 }
 
 /// The donor card: totals since `since` (seconds since 1970; 0 not known)

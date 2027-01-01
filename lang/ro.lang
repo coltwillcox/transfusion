@@ -97,6 +97,18 @@ msgstr Limite alternative pornite: ↓ {down}  ↑ {up}
 msgid  Alternative upload
 msgstr Încărcare alternativă
 
+msgid  BitTorrent v1
+msgstr BitTorrent v1
+
+msgid  BitTorrent v2
+msgstr BitTorrent v2
+
+msgid  Format
+msgstr Format
+
+msgid  Hybrid: v1 and v2
+msgstr Hibrid: v1 și v2
+
 msgid  Info hash v2
 msgstr Info hash v2
 

@@ -128,7 +128,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 - **Languages**: fm84's 23: English, Serbian (Latin and Cyrillic), Turkish, Norwegian Bokmål, German, Italian, Greek, French, Slovenian, Croatian, Macedonian, Hungarian, Slovak, Czech, Polish, Swedish, Spanish, Brazilian Portuguese, Dutch, Danish, Irish, Romanian and Bulgarian, picked from `LANGUAGE`, `LC_ALL`, `LC_MESSAGES` and `LANG` or chosen in F11; translations live in `lang/*.lang` (fm84's format), and `tools/lang.py` builds them in
 
 ### 🧪 The first of the engine
-- **Create Torrent** (Ctrl+N): a .torrent of a file or folder (typed, or picked with Ctrl+O in a browser that shows every file; Space there shares a whole folder), with trackers, web seeds, a comment, the piece size and the private flag; it hashes on a worker with a progress bar (Esc hides the dialog, hashing goes on), is written beside the data unless told otherwise, and seeds at once from where the data is
+- **Create Torrent** (Ctrl+N): a .torrent of a file or folder (typed, or picked with Ctrl+O in a browser that shows every file; Space there shares a whole folder), with trackers, web seeds, a comment, the piece size, the format (BitTorrent v1, v2 or a hybrid of both; `create --v2` and `--hybrid` on the command line) and the private flag; it hashes on a worker with a progress bar (Esc hides the dialog, hashing goes on), is written beside the data unless told otherwise, and seeds at once from where the data is
 - **Open Torrent** (F3 or Ctrl+O): a browser for .torrent files, folders first, with a preview of the one under the cursor (name, size, files, trackers, private or not) and why a broken one will not load; type to filter, Space to mark several, the mouse to click and double-click (the line under the pointer is lit; the cursor and preview stay until a click); it opens where it was left
 - **In the interface**, `a` adds a .torrent file: it is checked against what is already in the save path, then downloaded, with live speeds, peers, pieces, files and trackers in the details; pause, resume, recheck and remove (with or without its files) work on it
 - Torrents are kept next to `config.toml`, in `torrents/`, and come back on the next start, checked again, paused or not as they were
@@ -177,7 +177,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 5. ~~**qBittorrent parity** - queueing, sequential download, port mapping, scheduler, creating torrents, moving when done, a watch folder, a command when done, an IP filter, web seeds, RSS feeds and download rules~~ done
 6. ~~**Synthwave theatrics** - an EKG for vitals, a blood bag for progress, a donor card, a POST screen, a phone link~~ done
 7. **Release** - ~~languages (fm84's 23)~~, binaries for Linux, macOS and Windows
-8. **The rest of the swarm** - ~~IPv6, local peers, super seeding, preallocation, the Fast Extension, DHT ports between peers, tracker scrape, uTP~~, BitTorrent v2 (~~.torrent files, magnets~~, creating)
+8. **The rest of the swarm** - ~~IPv6, local peers, super seeding, preallocation, the Fast Extension, DHT ports between peers, tracker scrape, uTP, BitTorrent v2~~
 
 ---
 

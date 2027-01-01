@@ -97,6 +97,18 @@ msgstr Алтернативните ограничения са включени
 msgid  Alternative upload
 msgstr Алтернативно качване
 
+msgid  BitTorrent v1
+msgstr BitTorrent v1
+
+msgid  BitTorrent v2
+msgstr BitTorrent v2
+
+msgid  Format
+msgstr Формат
+
+msgid  Hybrid: v1 and v2
+msgstr Хибриден: v1 и v2
+
 msgid  Info hash v2
 msgstr Info хеш v2
 

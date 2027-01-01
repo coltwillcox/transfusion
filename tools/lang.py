@@ -24,7 +24,7 @@ ONE = dict(zip("ABVGDĐEŽZIJKLMNOPRSTĆUFHCČŠabvgdđežzijklmnoprstćufhcčš
                "АБВГДЂЕЖЗИЈКЛМНОПРСТЋУФХЦЧШабвгдђежзијклмнопрстћуфхцчш"))
 # Kept as written: {names}, key names, units and words that stay Latin.
 KEEP = re.compile(r"\{[a-z_]+\}|\b(?:F\d+|Esc|Ctrl|Shift|Alt|Tab|Enter|Space|Del|Ins|Home|End|PgUp|PgDn|"
-                  r"Backspace|DHT|PEX|UPnP|NAT-PMP|TCP|UDP|uTP|v2|HTTP|BPM|KiB/s|MiB/s|B/s|GiB|MiB|KiB|ETA|"
+                  r"Backspace|DHT|PEX|UPnP|NAT-PMP|TCP|UDP|uTP|v1|v2|BitTorrent|HTTP|BPM|KiB/s|MiB/s|B/s|GiB|MiB|KiB|ETA|"
                   r"IP|URL|UTF-8|Transfusion|qBittorrent|Synthwave|[A-Z])\b|\.torrent\b|\.added\b|\b[Pp]eer|\b[Ss]eed|(?<=  )[a-z](?=  )")
 
 

@@ -97,6 +97,18 @@ msgstr Teorainneacha malartacha ar siúl: ↓ {down}  ↑ {up}
 msgid  Alternative upload
 msgstr Uaslódáil mhalartach
 
+msgid  BitTorrent v1
+msgstr BitTorrent v1
+
+msgid  BitTorrent v2
+msgstr BitTorrent v2
+
+msgid  Format
+msgstr Formáid
+
+msgid  Hybrid: v1 and v2
+msgstr Hibrideach: v1 agus v2
+
 msgid  Info hash v2
 msgstr Info hash v2
 

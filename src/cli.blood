@@ -62,6 +62,8 @@ pub const USAGE: str = "usage: transfusion [command]
       -p, --private     its trackers only: no DHT or peer exchange
       -s KIB            the piece size, a power of two (default: about
                         1500 pieces)
+      --v2              BitTorrent v2 alone (default: v1)
+      --hybrid          v1 and v2 in one, for clients of either
       --hidden          take in files whose names start with a dot
       --no-date         leave the creation date out
   -V, --version       print the version
@@ -152,7 +154,7 @@ priv fn create_of(args: Vec<str>) -> Command {
             let kib = std.text.parse_u64(v) ?? 0
             if !transfusion.meta.good_piece_length(kib * 1024) { return .Wrong { msg: "create: the piece size is KiB, a power of two from 16 to 65536" } }
             c.making.piece_length = kib * 1024
-        } else if a == "-p" || a == "--private" { c.making.private = true } else if a == "--hidden" { c.making.hidden = true } else if a == "--no-date" { c.dated = false } else if a.starts_with("-") && a != "-" {
+        } else if a == "-p" || a == "--private" { c.making.private = true } else if a == "--hidden" { c.making.hidden = true } else if a == "--no-date" { c.dated = false } else if a == "--v2" { c.making.v1 = false; c.making.v2 = true } else if a == "--hybrid" { c.making.v1 = true; c.making.v2 = true } else if a.starts_with("-") && a != "-" {
             return .Wrong { msg: "create: no option \"$a\"" }
         } else if c.path == "" { c.path = a } else {
             return .Wrong { msg: "create takes one file or folder" }
@@ -183,16 +185,15 @@ pub fn run_create(c: Creating, created_by: str, now: u64) -> u8 needs { std.sys.
     let out = if c.out == "" { "$name.torrent" } else { c.out.clone() }
     if std.sys.Fs.exists(out) ?? false { return complain("$out: already there; pick another with -o") }
     let live = std.sys.Stdio.is_tty(2)
-    let h = transfusion.meta.Hashing { files: files.clone(), piece_length: m.piece_length }
+    let h = transfusion.meta.Hashing.for_making(files.clone(), m)
     while !h.finished() {
         h.step(16) catch {
             std.sys.IoError { kind, path } => return complain("$path: ${kind.message()}"),
         }
         if live { std.sys.Stdio.write_err_bytes(std.bytes.of_str("\rHashing $name: ${percent(h.done, size)} ")) catch { std.sys.IoError { .. } => {} } }
     }
-    let hashes = h.hashes.clone()
     if live { std.sys.Stdio.write_err_bytes(std.bytes.of_str("\r\x1b[K")) catch { std.sys.IoError { .. } => {} } }
-    let data = transfusion.meta.torrent_bytes(name, files, m.piece_length, hashes, m)
+    let data = transfusion.meta.made_torrent(name, h, m)
     std.sys.Fs.write(out, data) catch {
         std.sys.IoError { kind, .. } => return complain("$out: ${kind.message()}"),
     }
@@ -209,6 +210,12 @@ pub fn info_text(t: transfusion.meta.Torrent) -> str {
     let out = ""
     out.push(field("Name:", t.name))
     out.push(field("Info-hash:", transfusion.meta.hex(t.info_hash)))
+    // v2 or hybrid: the whole SHA-256 one (the wire uses its first 20 bytes
+    // for v2 alone), and which.
+    if t.info_hash2.len() > 0 {
+        out.push(field("v2 hash:", transfusion.meta.hex(t.info_hash2)))
+        out.push(field("Format:", if t.hybrid { "hybrid, BitTorrent v1 and v2" } else { "BitTorrent v2" }))
+    }
     let pieces = t.piece_count()
     out.push(field("Size:", "${transfusion.ui.bytes(t.size)} in $pieces piece${if pieces == 1 { "" } else { "s" }} of ${transfusion.ui.bytes(t.piece_length)}"))
     out.push(field("Private:", if t.private { "yes: its trackers only, no DHT or peer exchange" } else { "no" }))

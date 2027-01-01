@@ -97,6 +97,18 @@ msgstr Limiti alternativi attivi: ↓ {down}  ↑ {up}
 msgid  Alternative upload
 msgstr Upload alternativo
 
+msgid  BitTorrent v1
+msgstr BitTorrent v1
+
+msgid  BitTorrent v2
+msgstr BitTorrent v2
+
+msgid  Format
+msgstr Formato
+
+msgid  Hybrid: v1 and v2
+msgstr Ibrido: v1 e v2
+
 msgid  Info hash v2
 msgstr Info hash v2
 

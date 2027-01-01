@@ -1288,11 +1288,12 @@ test "Ctrl+N makes a torrent: checked first, hashed with progress, then seeded" 
     assert r.app.notice == "Trackers are URLs that start with http://, https:// or udp://" && r.app.make_field == 1
     press(mut r, ["\x15"])
     type_in(mut r, "udp://tracker.example.org:1337, http://t2.example.org/announce")
-    // Web seeds, comment, then the piece size: two steps right is 32 KiB.
-    press(mut r, ["\t", "\t", "\t", "Right", "Right", "\t", " "])
-    assert r.app.make_private
+    // Web seeds, comment, then the piece size: two steps right is 32 KiB;
+    // the format, two steps right is a hybrid.
+    press(mut r, ["\t", "\t", "\t", "Right", "Right", "\t", "Right", "Right", "\t", " "])
+    assert r.app.make_private && r.app.make_format == 2
     let s2 = screen(mut r, 140, 36)
-    assert s2.contains("◂ 32 KiB ▸") && s2.contains("[x] Private") && s2.contains("~/Videos/holiday.torrent")
+    assert s2.contains("◂ 32 KiB ▸") && s2.contains("◂ Hybrid: v1 and v2 ▸") && s2.contains("[x] Private") && s2.contains("~/Videos/holiday.torrent")
     press(mut r, ["\r"])
     assert r.app.notice == "Making holiday"
     let _ = r.handle(.Tick)
@@ -2389,7 +2390,10 @@ test "a click ticks a checkbox, steps a choice, and a label focuses its field" {
     assert r.app.make_field == 4 && r.app.make_piece == 1
     let _ = frame_of(mut r, 150, 42)
     click(mut r, spot_of(r, 5, true))
-    assert r.app.make_private && r.app.make_field == 5
+    assert r.app.make_format == 1 && r.app.make_field == 5
+    let _ = frame_of(mut r, 150, 42)
+    click(mut r, spot_of(r, 6, true))
+    assert r.app.make_private && r.app.make_field == 6
     let _ = frame_of(mut r, 150, 42)
     click(mut r, first_of(r, 2))
     assert r.app.make_field == 2

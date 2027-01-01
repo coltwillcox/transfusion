@@ -806,7 +806,7 @@ pub fn App.some_names(app: App, ids: [u64]) -> str {
 }
 
 /// The Create Torrent dialog's labels, for the text boxes and the piece size.
-pub const MAKE_LABELS: [str; 6] = ["File or folder", "Trackers", "Web seeds", "Comment", "Piece size", "Save as"]
+pub const MAKE_LABELS: [str; 7] = ["File or folder", "Trackers", "Web seeds", "Comment", "Piece size", "Save as", "Format"]
 pub const MAKE_EMPTY: [str; 4] = ["~/Videos/holiday", "http://tracker.example.org/announce", "https://example.org/files/", "What it is, for whoever gets it"]
 
 pub const TAG_LABELS: [str; 3] = ["Category", "Folder", "Tags"]
@@ -899,14 +899,23 @@ pub fn App.draw_create(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
     ]), inner.row(4))
     // The piece size: a click steps it, as Space does.
     app.label_spot(batatui.rect(inner.x, inner.row(4).y, at + batatui.width(size) + 4, 1), 4, true)
-    app.check_field(mut f, app.make_private, "Private: its trackers only, no DHT or peer exchange", app.make_field == 5, inner.row(6), 5)
-    app.check_field(mut f, app.make_seed, "Seed it when made", app.make_field == 6, inner.row(7), 6)
+    // v1, v2 or both: stepped the same way.
+    let format = app.t(MAKE_FORMATS[app.make_format])
+    f.render_widget(batatui.rich([
+        app.make_label(5, MAKE_LABELS[6], at),
+        batatui.span("◂ ", batatui.fg(app.p.muted)),
+        batatui.span(format.clone(), if app.make_field == 5 { bold(app.p.highlight) } else { batatui.fg(app.p.text) }),
+        batatui.span(" ▸", batatui.fg(app.p.muted)),
+    ]), inner.row(5))
+    app.label_spot(batatui.rect(inner.x, inner.row(5).y, at + batatui.width(format) + 4, 1), 5, true)
+    app.check_field(mut f, app.make_private, "Private: its trackers only, no DHT or peer exchange", app.make_field == 6, inner.row(6), 6)
+    app.check_field(mut f, app.make_seed, "Seed it when made", app.make_field == 7, inner.row(7), 7)
     let y = inner.row(9)
-    f.render_widget(app.make_label(7, MAKE_LABELS[5], at), y)
+    f.render_widget(app.make_label(8, MAKE_LABELS[5], at), y)
     let path = std.text.trim(app.make_inputs[0])
     let beside = if path == "" { app.t("beside the file or folder") } else { transfusion.meta.default_out(path) }
-    app.label_spot(batatui.rect(y.x, y.y, at, 1), 7, false)
-    app.input_field(mut f, batatui.rect(y.x + at, y.y, batatui.sub(y.w, at), 1), app.make_inputs[4], beside, app.make_field == 7, 7)
+    app.label_spot(batatui.rect(y.x, y.y, at, 1), 8, false)
+    app.input_field(mut f, batatui.rect(y.x + at, y.y, batatui.sub(y.w, at), 1), app.make_inputs[4], beside, app.make_field == 8, 8)
     f.render_widget(app.muted_line("Trackers and web seeds: URLs, with spaces between"), inner.row(11))
     let t = app.snap.totals
     if t.making != "" {
