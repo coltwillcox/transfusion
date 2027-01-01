@@ -64,6 +64,9 @@ msgstr Přidání torrentu
 msgid  Added .torrent files are renamed to .torrent.added
 msgstr Přidané soubory .torrent se přejmenují na .torrent.added
 
+msgid  Added torrents
+msgstr Přidané torrenty
+
 msgid  Added {name}
 msgstr Přidáno {name}
 
@@ -124,6 +127,9 @@ msgstr BitTorrent v2
 msgid  Connection
 msgstr Připojení
 
+msgid  Could not be set up
+msgstr Nelze nastavit
+
 msgid  Default save folder
 msgstr Výchozí složka pro ukládání
 
@@ -138,6 +144,12 @@ msgstr Downloads v domovské složce
 
 msgid  Encryption
 msgstr Šifrování
+
+msgid  Enter sets it up
+msgstr Enter nastaví
+
+msgid  Every {count} minutes
+msgstr Každých {count} minut
 
 msgid  Format
 msgstr Formát
@@ -645,6 +657,9 @@ msgstr Kategorie {name} byla vytvořena
 msgid  Magnet link, URL, info hash or .torrent file:
 msgstr Magnet odkaz, URL, info hash nebo soubor .torrent:
 
+msgid  Magnet links
+msgstr Magnet odkazy
+
 msgid  Making {name}
 msgstr Vytváří se {name}
 
@@ -759,6 +774,9 @@ msgstr Nejsou tu složky ani soubory .torrent
 msgid  No limit
 msgstr Bez omezení
 
+msgid  No longer open here
+msgstr Už se zde neotevírají
+
 msgid  No matches
 msgstr Žádné shody
 
@@ -867,6 +885,9 @@ msgstr Otevřít
 msgid  Open a .torrent file from a folder
 msgstr Otevřít soubor .torrent ze složky
 
+msgid  Open here
+msgstr Otevírají se zde
+
 msgid  Open Torrent
 msgstr Otevřít torrent
 
@@ -914,6 +935,9 @@ msgstr NEJRYCHLEJŠÍ STAHOVÁNÍ
 
 msgid  PEAK UPLOAD
 msgstr NEJRYCHLEJŠÍ ODESÍLÁNÍ
+
+msgid  Peer exchange
+msgstr Výměna peerů
 
 msgid  Peers
 msgstr Peeři
@@ -1124,6 +1148,9 @@ msgstr Pravidla stahování RSS
 msgid  RSS Feeds
 msgstr Kanály RSS
 
+msgid  RSS feeds
+msgstr RSS kanály
+
 msgid  RSS feeds: read them and download from them
 msgstr Kanály RSS: čtěte je a stahujte z nich
 
@@ -1199,6 +1226,9 @@ msgstr Postupné stahování zapnuto: {torrents}
 msgid  Set
 msgstr Nastavit
 
+msgid  Set up
+msgstr Nastavit
+
 msgid  Share this
 msgstr Sdílet toto
 
@@ -1258,6 +1288,12 @@ msgstr Ostré
 
 msgid  Stalled
 msgstr Vázne
+
+msgid  Start at once
+msgstr Spustit hned
+
+msgid  Start paused
+msgstr Spustit pozastavené
 
 msgid  Starting...
 msgstr Spouští se...
@@ -1420,6 +1456,9 @@ msgstr Určování krevních skupin dárců...
 
 msgid  Uncategorized
 msgstr Bez kategorie
+
+msgid  Undo
+msgstr Zpět
 
 msgid  uTP
 msgstr uTP

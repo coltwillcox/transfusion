@@ -64,6 +64,9 @@ msgstr Pridanie torrentu
 msgid  Added .torrent files are renamed to .torrent.added
 msgstr Pridané súbory .torrent sa premenujú na .torrent.added
 
+msgid  Added torrents
+msgstr Pridané torrenty
+
 msgid  Added {name}
 msgstr Pridané {name}
 
@@ -124,6 +127,9 @@ msgstr BitTorrent v2
 msgid  Connection
 msgstr Pripojenie
 
+msgid  Could not be set up
+msgstr Nedá sa nastaviť
+
 msgid  Default save folder
 msgstr Predvolený priečinok na ukladanie
 
@@ -138,6 +144,12 @@ msgstr Downloads v domovskom priečinku
 
 msgid  Encryption
 msgstr Šifrovanie
+
+msgid  Enter sets it up
+msgstr Enter nastaví
+
+msgid  Every {count} minutes
+msgstr Každých {count} minút
 
 msgid  Format
 msgstr Formát
@@ -645,6 +657,9 @@ msgstr Kategória {name} bola vytvorená
 msgid  Magnet link, URL, info hash or .torrent file:
 msgstr Magnet odkaz, URL, info hash alebo súbor .torrent:
 
+msgid  Magnet links
+msgstr Magnet odkazy
+
 msgid  Making {name}
 msgstr Vytvára sa {name}
 
@@ -759,6 +774,9 @@ msgstr Nie sú tu priečinky ani súbory .torrent
 msgid  No limit
 msgstr Bez obmedzenia
 
+msgid  No longer open here
+msgstr Už sa tu neotvárajú
+
 msgid  No matches
 msgstr Žiadne zhody
 
@@ -867,6 +885,9 @@ msgstr Otvoriť
 msgid  Open a .torrent file from a folder
 msgstr Otvoriť súbor .torrent z priečinka
 
+msgid  Open here
+msgstr Otvárajú sa tu
+
 msgid  Open Torrent
 msgstr Otvoriť torrent
 
@@ -914,6 +935,9 @@ msgstr NAJRÝCHLEJŠIE SŤAHOVANIE
 
 msgid  PEAK UPLOAD
 msgstr NAJRÝCHLEJŠIE ODOSIELANIE
+
+msgid  Peer exchange
+msgstr Výmena peerov
 
 msgid  Peers
 msgstr Peeri
@@ -1124,6 +1148,9 @@ msgstr Pravidlá sťahovania RSS
 msgid  RSS Feeds
 msgstr Kanály RSS
 
+msgid  RSS feeds
+msgstr RSS kanály
+
 msgid  RSS feeds: read them and download from them
 msgstr Kanály RSS: čítajte ich a sťahujte z nich
 
@@ -1199,6 +1226,9 @@ msgstr Postupné sťahovanie zapnuté: {torrents}
 msgid  Set
 msgstr Nastaviť
 
+msgid  Set up
+msgstr Nastaviť
+
 msgid  Share this
 msgstr Zdieľať toto
 
@@ -1258,6 +1288,12 @@ msgstr Ostré
 
 msgid  Stalled
 msgstr Viazne
+
+msgid  Start at once
+msgstr Spustiť hneď
+
+msgid  Start paused
+msgstr Spustiť pozastavené
 
 msgid  Starting...
 msgstr Spúšťa sa...
@@ -1420,6 +1456,9 @@ msgstr Určovanie krvných skupín darcov...
 
 msgid  Uncategorized
 msgstr Bez kategórie
+
+msgid  Undo
+msgstr Späť
 
 msgid  uTP
 msgstr uTP

@@ -64,6 +64,9 @@ msgstr Dodawanie torrenta
 msgid  Added .torrent files are renamed to .torrent.added
 msgstr Dodane pliki .torrent dostają nazwę .torrent.added
 
+msgid  Added torrents
+msgstr Dodane torrenty
+
 msgid  Added {name}
 msgstr Dodano {name}
 
@@ -124,6 +127,9 @@ msgstr BitTorrent v2
 msgid  Connection
 msgstr Połączenie
 
+msgid  Could not be set up
+msgstr Nie udało się ustawić
+
 msgid  Default save folder
 msgstr Domyślny folder zapisu
 
@@ -138,6 +144,12 @@ msgstr Downloads w folderze domowym
 
 msgid  Encryption
 msgstr Szyfrowanie
+
+msgid  Enter sets it up
+msgstr Enter ustawia
+
+msgid  Every {count} minutes
+msgstr Co {count} minut
 
 msgid  Format
 msgstr Format
@@ -645,6 +657,9 @@ msgstr Utworzono kategorię {name}
 msgid  Magnet link, URL, info hash or .torrent file:
 msgstr Link magnet, URL, info hash lub plik .torrent:
 
+msgid  Magnet links
+msgstr Linki magnet
+
 msgid  Making {name}
 msgstr Tworzenie: {name}
 
@@ -759,6 +774,9 @@ msgstr Brak tu folderów i plików .torrent
 msgid  No limit
 msgstr Bez limitu
 
+msgid  No longer open here
+msgstr Już nie otwierają się tutaj
+
 msgid  No matches
 msgstr Brak wyników
 
@@ -867,6 +885,9 @@ msgstr Otwórz
 msgid  Open a .torrent file from a folder
 msgstr Otwórz plik .torrent z folderu
 
+msgid  Open here
+msgstr Otwierają się tutaj
+
 msgid  Open Torrent
 msgstr Otwórz torrent
 
@@ -914,6 +935,9 @@ msgstr SZCZYT POBIERANIA
 
 msgid  PEAK UPLOAD
 msgstr SZCZYT WYSYŁANIA
+
+msgid  Peer exchange
+msgstr Wymiana peerów
 
 msgid  Peers
 msgstr Peery
@@ -1124,6 +1148,9 @@ msgstr Reguły pobierania RSS
 msgid  RSS Feeds
 msgstr Kanały RSS
 
+msgid  RSS feeds
+msgstr Kanały RSS
+
 msgid  RSS feeds: read them and download from them
 msgstr Kanały RSS: czytaj je i pobieraj z nich
 
@@ -1199,6 +1226,9 @@ msgstr Pobieranie sekwencyjne włączone: {torrents}
 msgid  Set
 msgstr Ustaw
 
+msgid  Set up
+msgstr Ustaw
+
 msgid  Share this
 msgstr Udostępnij to
 
@@ -1258,6 +1288,12 @@ msgstr Proste
 
 msgid  Stalled
 msgstr Zastój
+
+msgid  Start at once
+msgstr Startuj od razu
+
+msgid  Start paused
+msgstr Startuj wstrzymane
 
 msgid  Starting...
 msgstr Uruchamianie...
@@ -1420,6 +1456,9 @@ msgstr Oznaczanie grup krwi dawców...
 
 msgid  Uncategorized
 msgstr Bez kategorii
+
+msgid  Undo
+msgstr Cofnij
 
 msgid  uTP
 msgstr uTP

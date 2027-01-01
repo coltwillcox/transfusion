@@ -66,6 +66,9 @@ pub fn App.settings(app: App) -> transfusion.config.Settings {
         local_peers: app.local_peers,
         max_peers: app.max_peers,
         save_to: app.save_to.clone(),
+        start_paused: app.start_paused,
+        pex: app.pex,
+        feed_every: app.feed_every,
         feeds: app.feeds.clone(),
         rules: app.rules.clone(),
     }
@@ -147,6 +150,12 @@ pub fn App.apply_settings(mut app: App, s: transfusion.config.Settings) -> Vec<s
     app.outbox.push(.SetMaxPeers(app.max_peers))
     app.save_to = s.save_to.clone()
     app.outbox.push(.SetSaveTo(app.save_to.clone()))
+    app.start_paused = s.start_paused
+    app.pex = s.pex
+    app.feed_every = s.feed_every
+    app.outbox.push(.SetStartPaused(app.start_paused))
+    app.outbox.push(.SetPex(app.pex))
+    app.outbox.push(.SetFeedEvery(app.feed_every))
     app.feeds = s.feeds.clone()
     if app.feeds.len() > 0 { app.outbox.push(.SetFeeds(app.feeds.clone())) }
     app.rules = s.rules.clone()

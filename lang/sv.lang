@@ -64,6 +64,9 @@ msgstr Lägg till torrent
 msgid  Added .torrent files are renamed to .torrent.added
 msgstr Tillagda .torrent-filer döps om till .torrent.added
 
+msgid  Added torrents
+msgstr Tillagda torrenter
+
 msgid  Added {name}
 msgstr La till {name}
 
@@ -124,6 +127,9 @@ msgstr BitTorrent v2
 msgid  Connection
 msgstr Anslutning
 
+msgid  Could not be set up
+msgstr Kunde inte ställas in
+
 msgid  Default save folder
 msgstr Standardmapp för att spara
 
@@ -138,6 +144,12 @@ msgstr Downloads i hemmappen
 
 msgid  Encryption
 msgstr Kryptering
+
+msgid  Enter sets it up
+msgstr Enter ställer in det
+
+msgid  Every {count} minutes
+msgstr Var {count}:e minut
 
 msgid  Format
 msgstr Format
@@ -644,6 +656,9 @@ msgstr Kategorin {name} har skapats
 msgid  Magnet link, URL, info hash or .torrent file:
 msgstr Magnetlänk, URL, info-hash eller .torrent-fil:
 
+msgid  Magnet links
+msgstr Magnetlänkar
+
 msgid  Making {name}
 msgstr Skapar {name}
 
@@ -758,6 +773,9 @@ msgstr Inga mappar eller .torrent-filer här
 msgid  No limit
 msgstr Ingen gräns
 
+msgid  No longer open here
+msgstr Öppnas inte längre här
+
 msgid  No matches
 msgstr Inga träffar
 
@@ -866,6 +884,9 @@ msgstr Öppna
 msgid  Open a .torrent file from a folder
 msgstr Öppna en .torrent-fil från en mapp
 
+msgid  Open here
+msgstr Öppnas här
+
 msgid  Open Torrent
 msgstr Öppna torrent
 
@@ -913,6 +934,9 @@ msgstr TOPP NED
 
 msgid  PEAK UPLOAD
 msgstr TOPP UPP
+
+msgid  Peer exchange
+msgstr Peerutbyte
 
 msgid  Peers
 msgstr Peers
@@ -1122,6 +1146,9 @@ msgstr RSS-nedladdningsregler
 msgid  RSS Feeds
 msgstr RSS-flöden
 
+msgid  RSS feeds
+msgstr RSS-flöden
+
 msgid  RSS feeds: read them and download from them
 msgstr RSS-flöden: läs dem och ladda ner från dem
 
@@ -1197,6 +1224,9 @@ msgstr Sekventiell nedladdning på: {torrents}
 msgid  Set
 msgstr Ange
 
+msgid  Set up
+msgstr Ställ in
+
 msgid  Share this
 msgstr Dela detta
 
@@ -1256,6 +1286,12 @@ msgstr Skarpa
 
 msgid  Stalled
 msgstr Står still
+
+msgid  Start at once
+msgstr Starta direkt
+
+msgid  Start paused
+msgstr Starta pausad
 
 msgid  Starting...
 msgstr Startar...
@@ -1418,6 +1454,9 @@ msgstr Blodgrupperar givare...
 
 msgid  Uncategorized
 msgstr Utan kategori
+
+msgid  Undo
+msgstr Ångra
 
 msgid  uTP
 msgstr uTP

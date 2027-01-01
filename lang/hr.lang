@@ -64,6 +64,9 @@ msgstr Dodavanje torrenta
 msgid  Added .torrent files are renamed to .torrent.added
 msgstr Dodane .torrent datoteke preimenuju se u .torrent.added
 
+msgid  Added torrents
+msgstr Dodani torrenti
+
 msgid  Added {name}
 msgstr Dodan {name}
 
@@ -124,6 +127,9 @@ msgstr BitTorrent v2
 msgid  Connection
 msgstr Veza
 
+msgid  Could not be set up
+msgstr Nije se moglo postaviti
+
 msgid  Default save folder
 msgstr Zadana mapa za spremanje
 
@@ -138,6 +144,12 @@ msgstr Downloads u osobnoj mapi
 
 msgid  Encryption
 msgstr Šifriranje
+
+msgid  Enter sets it up
+msgstr Enter postavlja
+
+msgid  Every {count} minutes
+msgstr Svakih {count} minuta
 
 msgid  Format
 msgstr Format
@@ -645,6 +657,9 @@ msgstr Kategorija {name} je stvorena
 msgid  Magnet link, URL, info hash or .torrent file:
 msgstr Magnet poveznica, URL, info hash ili .torrent datoteka:
 
+msgid  Magnet links
+msgstr Magnet poveznice
+
 msgid  Making {name}
 msgstr Stvara se {name}
 
@@ -759,6 +774,9 @@ msgstr Ovdje nema mapa ni .torrent datoteka
 msgid  No limit
 msgstr Bez ograničenja
 
+msgid  No longer open here
+msgstr Više se ne otvaraju ovdje
+
 msgid  No matches
 msgstr Nema podudaranja
 
@@ -867,6 +885,9 @@ msgstr Otvori
 msgid  Open a .torrent file from a folder
 msgstr Otvori .torrent datoteku iz mape
 
+msgid  Open here
+msgstr Otvaraju se ovdje
+
 msgid  Open Torrent
 msgstr Otvori torrent
 
@@ -914,6 +935,9 @@ msgstr NAJBRŽE PREUZIMANJE
 
 msgid  PEAK UPLOAD
 msgstr NAJBRŽE SLANJE
+
+msgid  Peer exchange
+msgstr Razmjena peerova
 
 msgid  Peers
 msgstr Peerovi
@@ -1124,6 +1148,9 @@ msgstr RSS pravila preuzimanja
 msgid  RSS Feeds
 msgstr RSS izvori
 
+msgid  RSS feeds
+msgstr RSS izvori
+
 msgid  RSS feeds: read them and download from them
 msgstr RSS izvori: čitajte ih i preuzimajte iz njih
 
@@ -1199,6 +1226,9 @@ msgstr Preuzimanje redom uključeno: {torrents}
 msgid  Set
 msgstr Postavi
 
+msgid  Set up
+msgstr Postavi
+
 msgid  Share this
 msgstr Dijeli ovo
 
@@ -1258,6 +1288,12 @@ msgstr Oštri
 
 msgid  Stalled
 msgstr Zastao
+
+msgid  Start at once
+msgstr Pokreni odmah
+
+msgid  Start paused
+msgstr Pokreni pauzirano
 
 msgid  Starting...
 msgstr Pokreće se...
@@ -1420,6 +1456,9 @@ msgstr Određivanje krvnih grupa darivatelja...
 
 msgid  Uncategorized
 msgstr Bez kategorije
+
+msgid  Undo
+msgstr Poništi
 
 msgid  uTP
 msgstr uTP

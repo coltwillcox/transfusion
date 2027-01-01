@@ -254,7 +254,12 @@ feed, F5 reads them all again, Tab switches between the lists, and Enter
 on an item opens the Add dialog with its magnet or
 .I .torrent
 link. The line under the pointer is lit apart from the chosen one, which
-only a click or the keys change. A feed is read when added and every half hour after; one that
+only a click or the keys change. A feed is read when added and every half
+hour after (F11's RSS feeds row, or
+.B every
+under
+.BR [rss] ,
+in minutes, 5 to 1440); one that
 fails says why and is tried again after five minutes. e opens the
 download rules: a feed item whose title a rule takes is added by
 itself, once, with the rule's category, folder and start\-paused box.
@@ -299,7 +304,11 @@ hints, the toolbar (with labels, icons only, or off), what the status bar
 shows (Enter on that row opens a checklist: port, DHT, download and upload
 speed, downloaded and uploaded; the ALT LIMITS badge always shows), the startup screen (a BIOS\-style POST, off by default; any key
 skips it, Del opens Options), asking before removing and before quitting, language, queueing,
-the folder torrents are saved in when none is given (Enter browses for
+whether added torrents start paused (F2's switch starts that way, and the
+watched folder's torrents do), a Magnet links row that does what
+.B transfusion register
+does (Enter, or \(<- to undo it), how often RSS feeds are read, peer
+exchange, the folder torrents are saved in when none is given (Enter browses for
 it), the details panel, the columns, the speed limits, the alternative
 limits and their schedule, Automation (the columns, limits, schedule and
 Automation rows open those dialogs, which come back to Options when they
@@ -468,7 +477,9 @@ once as the torrent's error rather than partway through.
 .B save_to
 (empty by default, for
 .IR ~/Downloads )
-is where torrents go when no folder is given. Under
+is where torrents go when no folder is given;
+.B start_paused
+(off by default) starts added torrents paused. Under
 .BR [peers] ,
 .B utp
 (on by default, or F11's uTP row) dials peers over uTP first and takes
@@ -493,6 +504,8 @@ and
 is off too.
 .B max_peers
 (40 by default, 1 to 500) is the connections each torrent keeps.
+.B pex
+(on by default) is peer exchange.
 All of these are rows in F11 too.
 .B interface
 (empty by default: any, or F11's Network interface row) names the network

@@ -119,6 +119,9 @@ pub const MAX_FAST_LIST: u64 = 64
 
 /// How often a peer is told of the peers we met since: once a minute (BEP 11).
 pub const PEX_NS: u64 = 60_000_000_000
+/// Whether a session may exchange peers: not for private torrents, nor
+/// with peer exchange off.
+priv fn Session.pex_ok(s: Session) -> bool { !s.t.private && s.pex_on }
 
 pub struct Limits {
     pub max_peers: u64 = 40,
@@ -190,6 +193,8 @@ pub struct Session {
     /// upload goes out once and spreads among them.
     pub super_seed: bool = false,
     pub allow_plain: bool = true,
+    /// Peer exchange on (it is never for private torrents).
+    pub pex_on: bool = true,
     /// Our DHT node's port, told to peers that run one; 0 when there is no
     /// DHT, or the torrent is private. Set by the engine.
     pub dht_port: u64 = 0,
@@ -889,7 +894,7 @@ priv fn Session.on_extended(mut s: Session, k: u64, which: u64, body: [u8]) -> s
     if which == 0 {
         let h = transfusion.peer.parse_ext_hello(body) catch { transfusion.peer.WireError { msg } => return msg }
         s.peers[k].ut_metadata = h.ut_metadata
-        s.peers[k].ut_pex = if s.t.private { 0 } else { h.ut_pex }
+        s.peers[k].ut_pex = if s.pex_ok() { h.ut_pex } else { 0 }
         // The first exchange comes after a short while, not at once.
         let now = std.sys.Clock.now()
         s.peers[k].pex_next = now + 5_000_000_000
@@ -904,7 +909,7 @@ priv fn Session.on_extended(mut s: Session, k: u64, which: u64, body: [u8]) -> s
         return ""
     }
     if which == transfusion.peer.UT_PEX {
-        if s.t.private { return "" }
+        if !s.pex_ok() { return "" }
         let addrs = transfusion.peer.parse_pex(body) catch { transfusion.peer.WireError { msg } => return msg }
         let _ = s.add_addrs(addrs)
         return ""
@@ -1136,7 +1141,7 @@ priv fn Session.greet(mut s: Session, k: u64) {
     } else if fast {
         queue(mut s.peers[k], .HaveNone)
     }
-    if s.peers[k].ext { queue(mut s.peers[k], transfusion.peer.ext_hello(s.info.len(), "Transfusion", !s.t.private)) }
+    if s.peers[k].ext { queue(mut s.peers[k], transfusion.peer.ext_hello(s.info.len(), "Transfusion", s.pex_ok())) }
     if fast && !s.peers[k].hidden { s.allow_fast(k) }
     if s.peers[k].dht && s.dht_port > 0 && !s.t.private { queue(mut s.peers[k], .Port { port: s.dht_port }) }
     if !s.done() {

@@ -64,6 +64,9 @@ msgstr Ajouter un torrent
 msgid  Added .torrent files are renamed to .torrent.added
 msgstr Les fichiers .torrent ajoutés sont renommés en .torrent.added
 
+msgid  Added torrents
+msgstr Torrents ajoutés
+
 msgid  Added {name}
 msgstr {name} ajouté
 
@@ -124,6 +127,9 @@ msgstr BitTorrent v2
 msgid  Connection
 msgstr Connexion
 
+msgid  Could not be set up
+msgstr Configuration impossible
+
 msgid  Default save folder
 msgstr Dossier d'enregistrement
 
@@ -138,6 +144,12 @@ msgstr Downloads dans le dossier personnel
 
 msgid  Encryption
 msgstr Chiffrement
+
+msgid  Enter sets it up
+msgstr Entrée le configure
+
+msgid  Every {count} minutes
+msgstr Toutes les {count} minutes
 
 msgid  Format
 msgstr Format
@@ -644,6 +656,9 @@ msgstr Catégorie {name} créée
 msgid  Magnet link, URL, info hash or .torrent file:
 msgstr Lien magnet, URL, info-hash ou fichier .torrent :
 
+msgid  Magnet links
+msgstr Liens magnet
+
 msgid  Making {name}
 msgstr Création de {name}
 
@@ -758,6 +773,9 @@ msgstr Aucun dossier ni fichier .torrent ici
 msgid  No limit
 msgstr Sans limite
 
+msgid  No longer open here
+msgstr Ne s'ouvrent plus ici
+
 msgid  No matches
 msgstr Aucun résultat
 
@@ -866,6 +884,9 @@ msgstr Ouvrir
 msgid  Open a .torrent file from a folder
 msgstr Ouvrir un fichier .torrent depuis un dossier
 
+msgid  Open here
+msgstr S'ouvrent ici
+
 msgid  Open Torrent
 msgstr Ouvrir un torrent
 
@@ -913,6 +934,9 @@ msgstr RÉCEPTION MAX
 
 msgid  PEAK UPLOAD
 msgstr ENVOI MAX
+
+msgid  Peer exchange
+msgstr Échange de pairs
 
 msgid  Peers
 msgstr Pairs
@@ -1122,6 +1146,9 @@ msgstr Règles de téléchargement RSS
 msgid  RSS Feeds
 msgstr Flux RSS
 
+msgid  RSS feeds
+msgstr Flux RSS
+
 msgid  RSS feeds: read them and download from them
 msgstr Flux RSS : les lire et en télécharger
 
@@ -1197,6 +1224,9 @@ msgstr Téléchargement séquentiel activé : {torrents}
 msgid  Set
 msgstr Définir
 
+msgid  Set up
+msgstr Configurer
+
 msgid  Share this
 msgstr Partager ceci
 
@@ -1256,6 +1286,12 @@ msgstr Carrés
 
 msgid  Stalled
 msgstr Bloqué
+
+msgid  Start at once
+msgstr Démarrer aussitôt
+
+msgid  Start paused
+msgstr Démarrer en pause
 
 msgid  Starting...
 msgstr Démarrage...
@@ -1418,6 +1454,9 @@ msgstr Groupage des donneurs...
 
 msgid  Uncategorized
 msgstr Sans catégorie
+
+msgid  Undo
+msgstr Annuler
 
 msgid  uTP
 msgstr uTP

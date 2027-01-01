@@ -830,3 +830,40 @@ test "peer exchange works in a machine's first minute, then waits a minute" {
     s.tell_peers(1, boot + PEX_NS)
     assert s.peers[1].pex_told.len() == 2
 }
+
+test "with peer exchange off, addresses heard are not taken and none are told" {
+    provide { std.sys.Host, std.tasks.PoolTasks } {
+        provide { std.sys.MemFs } {
+            let t = torrent(data())
+            let a = std.sys.Net.listen(std.sys.SocketAddr.localhost(0), std.sys.ListenOptions {})?
+            defer std.sys.Net.close_quiet(move a)
+            let pa = std.sys.Net.local_port(a)?
+            let s = Session.new(t, "/dl", [0x55u8; 20], [false, false, false, false, false])
+            s.encrypt = false
+            s.pex_on = false
+            let ready = false
+            let ext = false
+            // A tells of two more, which must not be taken.
+            let told = scope {
+                let ta = fork { gossip(a, [std.sys.SocketAddr.localhost(1), std.sys.SocketAddr.localhost(2)]) }
+                let _ = s.add_addrs([std.sys.SocketAddr.localhost(pa)])
+                let until = transfusion.net.deadline_in(15_000 * transfusion.net.MS)
+                while std.sys.Clock.now() < until && s.ready_count() == 0 { s.turn() }
+                // Time for its exchange to come in, and ours to be due.
+                let settle = transfusion.net.deadline_in(1_000 * transfusion.net.MS)
+                while std.sys.Clock.now() < settle {
+                    s.turn()
+                    for k in 0..s.peers.len() { s.peers[k].pex_next = 0 }
+                }
+                ready = s.ready_count() >= 1
+                for p in s.peers { if p.ut_pex > 0 { ext = true } }
+                s.close()
+                std.tasks.Task.join_ok(move ta)
+            }
+            assert ready
+            assert !ext
+            assert s.known.len() == 1
+            assert told == 0
+        }
+    }
+}

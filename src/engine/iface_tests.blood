@@ -283,3 +283,23 @@ test "where torrents are saved when no folder is given: set, expanded, and back 
     }
     jobs.close()
 }
+
+test "peer exchange, start paused and the RSS interval, switched" {
+    let e = Engine.new("/home/ada", [1u8; 20])
+    let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
+    defer std.sync.Channel.release(move jobs)
+    provide { std.sys.Host, std.sys.FsSys } {
+        provide { std.sys.MemFs } {
+            assert e.pex_on && !e.start_paused && e.feed_ns == FEED_NS
+            e.apply(.SetPex(false), jobs)
+            e.apply(.SetStartPaused(true), jobs)
+            assert !e.pex_on && e.start_paused
+            e.apply(.SetFeedEvery(15), jobs)
+            assert e.feed_ns == 900_000_000_000
+            // Fewer than five minutes is five.
+            e.apply(.SetFeedEvery(1), jobs)
+            assert e.feed_ns == 300_000_000_000
+        }
+    }
+    jobs.close()
+}

@@ -64,6 +64,9 @@ msgstr Torrent ekle
 msgid  Added .torrent files are renamed to .torrent.added
 msgstr Eklenen .torrent dosyaları .torrent.added olarak yeniden adlandırılır
 
+msgid  Added torrents
+msgstr Eklenen torrentler
+
 msgid  Added {name}
 msgstr Eklendi: {name}
 
@@ -124,6 +127,9 @@ msgstr BitTorrent v2
 msgid  Connection
 msgstr Bağlantı
 
+msgid  Could not be set up
+msgstr Ayarlanamadı
+
 msgid  Default save folder
 msgstr Varsayılan kaydetme klasörü
 
@@ -138,6 +144,12 @@ msgstr Ev klasöründeki Downloads
 
 msgid  Encryption
 msgstr Şifreleme
+
+msgid  Enter sets it up
+msgstr Enter ayarlar
+
+msgid  Every {count} minutes
+msgstr Her {count} dakikada
 
 msgid  Format
 msgstr Biçim
@@ -644,6 +656,9 @@ msgstr {name} kategorisi oluşturuldu
 msgid  Magnet link, URL, info hash or .torrent file:
 msgstr Magnet bağlantısı, URL, bilgi özeti veya .torrent dosyası:
 
+msgid  Magnet links
+msgstr Magnet bağlantıları
+
 msgid  Making {name}
 msgstr Oluşturuluyor: {name}
 
@@ -758,6 +773,9 @@ msgstr Burada klasör ya da .torrent dosyası yok
 msgid  No limit
 msgstr Sınır yok
 
+msgid  No longer open here
+msgstr Artık burada açılmaz
+
 msgid  No matches
 msgstr Eşleşme yok
 
@@ -866,6 +884,9 @@ msgstr Aç
 msgid  Open a .torrent file from a folder
 msgstr Bir klasörden .torrent dosyası aç
 
+msgid  Open here
+msgstr Burada açılır
+
 msgid  Open Torrent
 msgstr Torrent Aç
 
@@ -913,6 +934,9 @@ msgstr EN HIZLI İNDİRME
 
 msgid  PEAK UPLOAD
 msgstr EN HIZLI YÜKLEME
+
+msgid  Peer exchange
+msgstr Eş değişimi
 
 msgid  Peers
 msgstr Eşler
@@ -1122,6 +1146,9 @@ msgstr RSS indirme kuralları
 msgid  RSS Feeds
 msgstr RSS Beslemeleri
 
+msgid  RSS feeds
+msgstr RSS beslemeleri
+
 msgid  RSS feeds: read them and download from them
 msgstr RSS beslemeleri: okuyun ve onlardan indirin
 
@@ -1197,6 +1224,9 @@ msgstr Sıralı indirme açık: {torrents}
 msgid  Set
 msgstr Ayarla
 
+msgid  Set up
+msgstr Ayarla
+
 msgid  Share this
 msgstr Bunu paylaş
 
@@ -1256,6 +1286,12 @@ msgstr Köşeli
 
 msgid  Stalled
 msgstr Takıldı
+
+msgid  Start at once
+msgstr Hemen başlat
+
+msgid  Start paused
+msgstr Duraklatılmış başlat
 
 msgid  Starting...
 msgstr Başlatılıyor...
@@ -1418,6 +1454,9 @@ msgstr Bağışçıların kan grubu belirleniyor...
 
 msgid  Uncategorized
 msgstr Kategorisiz
+
+msgid  Undo
+msgstr Geri al
 
 msgid  uTP
 msgstr uTP

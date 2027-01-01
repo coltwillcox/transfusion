@@ -596,7 +596,7 @@ test "options keep the terminal background, hide hints and skip the remove quest
     // Up from the top wraps to the last row (the last section's); Tab on
     // from there is the first section; a click changes a row; outside closes.
     press(mut r, ["\x1b[23~", "k"])
-    assert r.app.options_cursor == LSD_ROW
+    assert r.app.options_cursor == PEX_ROW
     press(mut r, ["\t"])
     assert r.app.options_cursor == 0
     let _ = screen(mut r, 140, 36)
@@ -2908,7 +2908,7 @@ test "F11 in sections: names on the left, the cursor's section on the right, Tab
     press(mut r, ["\x1b[Z", "\x1b[5~"])
     assert r.app.options_cursor == LANGUAGE_ROW
     // Down off a section's last row: the next section's first.
-    r.app.options_cursor = AUTOMATION_ROW
+    r.app.options_cursor = FEED_ROW
     press(mut r, ["j"])
     assert r.app.options_cursor == QUEUE_ROW
     // A click on a section's name.
@@ -3036,4 +3036,41 @@ test "F11's save folder, details panel, columns, speed and automation rows; thei
     assert t.contains("Speed limits") && t.contains("Alternative limits") && t.contains("Schedule")
     press(mut r, ["\r"])
     assert r.app.snap.totals.alt_speed && r.app.option_changed(ALT_ROW)
+}
+
+test "F11's start paused, magnet links, RSS interval and peer exchange rows" {
+    let r = transfusion.Runner.new()
+    for k in [START_PAUSED_ROW, REGISTER_ROW, FEED_ROW, PEX_ROW] { assert !r.app.option_changed(k) }
+    assert section_of(START_PAUSED_ROW) == 1 && section_of(REGISTER_ROW) == 1 && section_of(FEED_ROW) == 2 && section_of(PEX_ROW) == 6
+    assert r.app.option_value(FEED_ROW) == "Every 30 minutes" && r.app.option_value(PEX_ROW) == "On" && r.app.option_value(START_PAUSED_ROW) == "Start at once"
+    r.app.outbox.clear()
+    // Start paused: F2's switch starts that way.
+    r.app.change_option(START_PAUSED_ROW, 1)
+    assert r.app.start_paused && r.app.option_changed(START_PAUSED_ROW) && r.app.outbox[0] is .SetStartPaused(true)
+    r.app.open_add("magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567")
+    assert r.app.add_paused
+    r.app.dialog = .None
+    // The interval steps through its choices, around.
+    r.app.change_option(FEED_ROW, 1)
+    assert r.app.feed_every == 60 && r.app.outbox[1] is .SetFeedEvery(60)
+    r.app.change_option(FEED_ROW, -1)
+    r.app.change_option(FEED_ROW, -1)
+    r.app.change_option(FEED_ROW, -1)
+    assert r.app.feed_every == 720
+    // Peer exchange.
+    r.app.change_option(PEX_ROW, 1)
+    assert !r.app.pex && r.app.option_value(PEX_ROW) == "Off" && r.app.option_changed(PEX_ROW)
+    let text = transfusion.config.encode(r.app.settings())
+    assert text.contains("start_paused = true\n") && text.contains("pex = false\n") && text.contains("every = 720\n")
+    for k in [START_PAUSED_ROW, FEED_ROW, PEX_ROW] { r.app.reset_option(k) }
+    assert !r.app.start_paused && r.app.pex && r.app.feed_every == 30
+    // Magnet links: asked of the runner, the outcome shown.
+    r.app.change_option(REGISTER_ROW, 1)
+    assert r.app.register_want == .Some(false)
+    r.app.registered("Magnet links and .torrent files now open with tf", true, false)
+    assert r.app.option_value(REGISTER_ROW) == "Open here" && !r.app.option_changed(REGISTER_ROW)
+    r.app.change_option(REGISTER_ROW, -1)
+    assert r.app.register_want == .Some(true)
+    r.app.registered("could not tell where this program is", false, true)
+    assert r.app.option_value(REGISTER_ROW) == "Could not be set up"
 }

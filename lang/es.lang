@@ -64,6 +64,9 @@ msgstr Añadir torrent
 msgid  Added .torrent files are renamed to .torrent.added
 msgstr Los archivos .torrent añadidos pasan a llamarse .torrent.added
 
+msgid  Added torrents
+msgstr Torrents añadidos
+
 msgid  Added {name}
 msgstr Añadido {name}
 
@@ -124,6 +127,9 @@ msgstr BitTorrent v2
 msgid  Connection
 msgstr Conexión
 
+msgid  Could not be set up
+msgstr No se pudo configurar
+
 msgid  Default save folder
 msgstr Carpeta de guardado
 
@@ -138,6 +144,12 @@ msgstr Downloads en la carpeta personal
 
 msgid  Encryption
 msgstr Cifrado
+
+msgid  Enter sets it up
+msgstr Enter lo configura
+
+msgid  Every {count} minutes
+msgstr Cada {count} minutos
 
 msgid  Format
 msgstr Formato
@@ -644,6 +656,9 @@ msgstr Categoría {name} creada
 msgid  Magnet link, URL, info hash or .torrent file:
 msgstr Enlace magnet, URL, info hash o archivo .torrent:
 
+msgid  Magnet links
+msgstr Enlaces magnet
+
 msgid  Making {name}
 msgstr Creando {name}
 
@@ -758,6 +773,9 @@ msgstr No hay carpetas ni archivos .torrent aquí
 msgid  No limit
 msgstr Sin límite
 
+msgid  No longer open here
+msgstr Ya no se abren aquí
+
 msgid  No matches
 msgstr Sin resultados
 
@@ -866,6 +884,9 @@ msgstr Abrir
 msgid  Open a .torrent file from a folder
 msgstr Abrir un archivo .torrent de una carpeta
 
+msgid  Open here
+msgstr Se abren aquí
+
 msgid  Open Torrent
 msgstr Abrir torrent
 
@@ -913,6 +934,9 @@ msgstr BAJADA MÁXIMA
 
 msgid  PEAK UPLOAD
 msgstr SUBIDA MÁXIMA
+
+msgid  Peer exchange
+msgstr Intercambio de pares
 
 msgid  Peers
 msgstr Pares
@@ -1122,6 +1146,9 @@ msgstr Reglas de descarga RSS
 msgid  RSS Feeds
 msgstr Canales RSS
 
+msgid  RSS feeds
+msgstr Fuentes RSS
+
 msgid  RSS feeds: read them and download from them
 msgstr Canales RSS: léalos y descargue de ellos
 
@@ -1197,6 +1224,9 @@ msgstr Descarga secuencial activada: {torrents}
 msgid  Set
 msgstr Fijar
 
+msgid  Set up
+msgstr Configurar
+
 msgid  Share this
 msgstr Compartir esto
 
@@ -1256,6 +1286,12 @@ msgstr Rectas
 
 msgid  Stalled
 msgstr Atascado
+
+msgid  Start at once
+msgstr Empezar ya
+
+msgid  Start paused
+msgstr Empezar en pausa
 
 msgid  Starting...
 msgstr Iniciando...
@@ -1418,6 +1454,9 @@ msgstr Tipificando donantes...
 
 msgid  Uncategorized
 msgstr Sin categoría
+
+msgid  Undo
+msgstr Deshacer
 
 msgid  uTP
 msgstr uTP

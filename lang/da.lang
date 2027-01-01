@@ -64,6 +64,9 @@ msgstr Tilføj torrent
 msgid  Added .torrent files are renamed to .torrent.added
 msgstr Tilføjede .torrent-filer omdøbes til .torrent.added
 
+msgid  Added torrents
+msgstr Tilføjede torrents
+
 msgid  Added {name}
 msgstr Tilføjede {name}
 
@@ -124,6 +127,9 @@ msgstr BitTorrent v2
 msgid  Connection
 msgstr Forbindelse
 
+msgid  Could not be set up
+msgstr Kunne ikke sættes op
+
 msgid  Default save folder
 msgstr Standardmappe
 
@@ -138,6 +144,12 @@ msgstr Downloads i hjemmemappen
 
 msgid  Encryption
 msgstr Kryptering
+
+msgid  Enter sets it up
+msgstr Enter sætter det op
+
+msgid  Every {count} minutes
+msgstr Hvert {count}. minut
 
 msgid  Format
 msgstr Format
@@ -644,6 +656,9 @@ msgstr Kategorien {name} er oprettet
 msgid  Magnet link, URL, info hash or .torrent file:
 msgstr Magnetlink, URL, info-hash eller .torrent-fil:
 
+msgid  Magnet links
+msgstr Magnetlinks
+
 msgid  Making {name}
 msgstr Opretter {name}
 
@@ -758,6 +773,9 @@ msgstr Ingen mapper eller .torrent-filer her
 msgid  No limit
 msgstr Ingen grænse
 
+msgid  No longer open here
+msgstr Åbner ikke længere her
+
 msgid  No matches
 msgstr Ingen resultater
 
@@ -866,6 +884,9 @@ msgstr Åbn
 msgid  Open a .torrent file from a folder
 msgstr Åbn en .torrent-fil fra en mappe
 
+msgid  Open here
+msgstr Åbner her
+
 msgid  Open Torrent
 msgstr Åbn torrent
 
@@ -913,6 +934,9 @@ msgstr TOP DOWNLOAD
 
 msgid  PEAK UPLOAD
 msgstr TOP UPLOAD
+
+msgid  Peer exchange
+msgstr Peerudveksling
 
 msgid  Peers
 msgstr Peers
@@ -1122,6 +1146,9 @@ msgstr RSS-downloadregler
 msgid  RSS Feeds
 msgstr RSS-feeds
 
+msgid  RSS feeds
+msgstr RSS-feeds
+
 msgid  RSS feeds: read them and download from them
 msgstr RSS-feeds: læs dem og download fra dem
 
@@ -1197,6 +1224,9 @@ msgstr Sekventiel download til: {torrents}
 msgid  Set
 msgstr Angiv
 
+msgid  Set up
+msgstr Sæt op
+
 msgid  Share this
 msgstr Del dette
 
@@ -1256,6 +1286,12 @@ msgstr Skarpe
 
 msgid  Stalled
 msgstr Går i stå
+
+msgid  Start at once
+msgstr Start straks
+
+msgid  Start paused
+msgstr Start på pause
 
 msgid  Starting...
 msgstr Starter...
@@ -1418,6 +1454,9 @@ msgstr Blodtyper donorer...
 
 msgid  Uncategorized
 msgstr Uden kategori
+
+msgid  Undo
+msgstr Fortryd
 
 msgid  uTP
 msgstr uTP

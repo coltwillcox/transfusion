@@ -64,6 +64,9 @@ msgstr Torrent toevoegen
 msgid  Added .torrent files are renamed to .torrent.added
 msgstr Toegevoegde .torrent-bestanden heten daarna .torrent.added
 
+msgid  Added torrents
+msgstr Toegevoegde torrents
+
 msgid  Added {name}
 msgstr {name} toegevoegd
 
@@ -124,6 +127,9 @@ msgstr BitTorrent v2
 msgid  Connection
 msgstr Verbinding
 
+msgid  Could not be set up
+msgstr Kon niet worden ingesteld
+
 msgid  Default save folder
 msgstr Standaard opslagmap
 
@@ -138,6 +144,12 @@ msgstr Downloads in de thuismap
 
 msgid  Encryption
 msgstr Versleuteling
+
+msgid  Enter sets it up
+msgstr Enter stelt het in
+
+msgid  Every {count} minutes
+msgstr Elke {count} minuten
 
 msgid  Format
 msgstr Formaat
@@ -644,6 +656,9 @@ msgstr Categorie {name} gemaakt
 msgid  Magnet link, URL, info hash or .torrent file:
 msgstr Magnetlink, URL, info-hash of .torrent-bestand:
 
+msgid  Magnet links
+msgstr Magnetlinks
+
 msgid  Making {name}
 msgstr {name} wordt gemaakt
 
@@ -758,6 +773,9 @@ msgstr Geen mappen of .torrent-bestanden hier
 msgid  No limit
 msgstr Geen limiet
 
+msgid  No longer open here
+msgstr Openen hier niet meer
+
 msgid  No matches
 msgstr Geen resultaten
 
@@ -866,6 +884,9 @@ msgstr Openen
 msgid  Open a .torrent file from a folder
 msgstr Een .torrent-bestand uit een map openen
 
+msgid  Open here
+msgstr Openen hier
+
 msgid  Open Torrent
 msgstr Torrent openen
 
@@ -913,6 +934,9 @@ msgstr TOPDOWNLOAD
 
 msgid  PEAK UPLOAD
 msgstr TOPUPLOAD
+
+msgid  Peer exchange
+msgstr Peeruitwisseling
 
 msgid  Peers
 msgstr Peers
@@ -1122,6 +1146,9 @@ msgstr RSS-downloadregels
 msgid  RSS Feeds
 msgstr RSS-feeds
 
+msgid  RSS feeds
+msgstr RSS-feeds
+
 msgid  RSS feeds: read them and download from them
 msgstr RSS-feeds: lees ze en download eruit
 
@@ -1197,6 +1224,9 @@ msgstr Sequentieel downloaden aan: {torrents}
 msgid  Set
 msgstr Instellen
 
+msgid  Set up
+msgstr Instellen
+
 msgid  Share this
 msgstr Dit delen
 
@@ -1256,6 +1286,12 @@ msgstr Recht
 
 msgid  Stalled
 msgstr Vastgelopen
+
+msgid  Start at once
+msgstr Meteen starten
+
+msgid  Start paused
+msgstr Gepauzeerd starten
 
 msgid  Starting...
 msgstr Starten...
@@ -1418,6 +1454,9 @@ msgstr Bloedgroepen van donors bepalen...
 
 msgid  Uncategorized
 msgstr Zonder categorie
+
+msgid  Undo
+msgstr Ongedaan maken
 
 msgid  uTP
 msgstr uTP

@@ -65,6 +65,9 @@ msgstr Додавање торента
 msgid  Added .torrent files are renamed to .torrent.added
 msgstr Додати .torrent фајлови се преименују у .torrent.added
 
+msgid  Added torrents
+msgstr Додати торенти
+
 msgid  Added {name}
 msgstr Додат {name}
 
@@ -125,6 +128,9 @@ msgstr BitTorrent v2
 msgid  Connection
 msgstr Веза
 
+msgid  Could not be set up
+msgstr Није могло да се подеси
+
 msgid  Default save folder
 msgstr Подразумевана фасцикла за чување
 
@@ -139,6 +145,12 @@ msgstr Доwнлоадс у личној фасцикли
 
 msgid  Encryption
 msgstr Шифровање
+
+msgid  Enter sets it up
+msgstr Enter подешава
+
+msgid  Every {count} minutes
+msgstr Сваких {count} минута
 
 msgid  Format
 msgstr Формат
@@ -646,6 +658,9 @@ msgstr Категорија {name} је направљена
 msgid  Magnet link, URL, info hash or .torrent file:
 msgstr Магнет линк, URL, инфо хеш или .torrent датотека:
 
+msgid  Magnet links
+msgstr Магнет везе
+
 msgid  Making {name}
 msgstr Прави се {name}
 
@@ -760,6 +775,9 @@ msgstr Овде нема фасцикли ни .torrent фајлова
 msgid  No limit
 msgstr Без ограничења
 
+msgid  No longer open here
+msgstr Више се не отварају овде
+
 msgid  No matches
 msgstr Нема поклапања
 
@@ -868,6 +886,9 @@ msgstr Отвори
 msgid  Open a .torrent file from a folder
 msgstr Отвори .torrent фајл из фасцикле
 
+msgid  Open here
+msgstr Отварају се овде
+
 msgid  Open Torrent
 msgstr Отвори торент
 
@@ -915,6 +936,9 @@ msgstr НАЈБРЖЕ ПРЕУЗИМАЊЕ
 
 msgid  PEAK UPLOAD
 msgstr НАЈБРЖЕ СЛАЊЕ
+
+msgid  Peer exchange
+msgstr Размена peerова
 
 msgid  Peers
 msgstr Peerови
@@ -1125,6 +1149,9 @@ msgstr РСС правила преузимања
 msgid  RSS Feeds
 msgstr РСС фидови
 
+msgid  RSS feeds
+msgstr РСС извори
+
 msgid  RSS feeds: read them and download from them
 msgstr РСС фидови: читајте их и преузимајте из њих
 
@@ -1200,6 +1227,9 @@ msgstr Редом преузимање укључено: {torrents}
 msgid  Set
 msgstr Постави
 
+msgid  Set up
+msgstr Подеси
+
 msgid  Share this
 msgstr Дели ово
 
@@ -1259,6 +1289,12 @@ msgstr Оштри
 
 msgid  Stalled
 msgstr Застао
+
+msgid  Start at once
+msgstr Покрени одмах
+
+msgid  Start paused
+msgstr Покрени паузирано
 
 msgid  Starting...
 msgstr Покреће се...
@@ -1421,6 +1457,9 @@ msgstr Одређивање крвних група давалаца...
 
 msgid  Uncategorized
 msgstr Без категорије
+
+msgid  Undo
+msgstr Опозови
 
 msgid  uTP
 msgstr uTP

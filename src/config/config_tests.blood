@@ -162,6 +162,15 @@ test "encryption, port forwarding, the DHT, local peers and peers per torrent ro
     assert decode("[peers]\ndht = 1\n").problems == ["peers.dht must be true or false"]
 }
 
+test "start paused, peer exchange and the RSS interval round-trip; wrong ones reported" {
+    let d = decode(encode(Settings {})).settings
+    assert !d.start_paused && d.pex && d.feed_every == 30
+    let back = decode(encode(Settings { start_paused: true, pex: false, feed_every: 120 })).settings
+    assert back.start_paused && !back.pex && back.feed_every == 120
+    assert decode("[rss]\nevery = 2\n").problems == ["rss.every must be 5 to 1440"]
+    assert decode("[rss]\nevery = \"x\"\n").problems == ["rss.every must be a number"]
+}
+
 test "the save folder round-trips, Downloads by default" {
     assert decode(encode(Settings {})).settings.save_to == ""
     assert decode(encode(Settings { save_to: "~/Movies" })).settings.save_to == "~/Movies"

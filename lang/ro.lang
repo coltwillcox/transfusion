@@ -64,6 +64,9 @@ msgstr Adăugare torrent
 msgid  Added .torrent files are renamed to .torrent.added
 msgstr Fișierele .torrent adăugate sunt redenumite în .torrent.added
 
+msgid  Added torrents
+msgstr Torrente adăugate
+
 msgid  Added {name}
 msgstr Adăugat: {name}
 
@@ -124,6 +127,9 @@ msgstr BitTorrent v2
 msgid  Connection
 msgstr Conexiune
 
+msgid  Could not be set up
+msgstr Nu s-a putut configura
+
 msgid  Default save folder
 msgstr Dosar implicit de salvare
 
@@ -138,6 +144,12 @@ msgstr Downloads în dosarul personal
 
 msgid  Encryption
 msgstr Criptare
+
+msgid  Enter sets it up
+msgstr Enter configurează
+
+msgid  Every {count} minutes
+msgstr La fiecare {count} minute
 
 msgid  Format
 msgstr Format
@@ -645,6 +657,9 @@ msgstr Categoria {name} a fost creată
 msgid  Magnet link, URL, info hash or .torrent file:
 msgstr Link magnet, URL, info hash sau fișier .torrent:
 
+msgid  Magnet links
+msgstr Linkuri magnet
+
 msgid  Making {name}
 msgstr Se creează {name}
 
@@ -759,6 +774,9 @@ msgstr Niciun dosar sau fișier .torrent aici
 msgid  No limit
 msgstr Fără limită
 
+msgid  No longer open here
+msgstr Nu se mai deschid aici
+
 msgid  No matches
 msgstr Nicio potrivire
 
@@ -867,6 +885,9 @@ msgstr Deschide
 msgid  Open a .torrent file from a folder
 msgstr Deschide un fișier .torrent dintr-un dosar
 
+msgid  Open here
+msgstr Se deschid aici
+
 msgid  Open Torrent
 msgstr Deschide torrent
 
@@ -914,6 +935,9 @@ msgstr DESCĂRCARE MAXIMĂ
 
 msgid  PEAK UPLOAD
 msgstr ÎNCĂRCARE MAXIMĂ
+
+msgid  Peer exchange
+msgstr Schimb de parteneri
 
 msgid  Peers
 msgstr Parteneri
@@ -1124,6 +1148,9 @@ msgstr Reguli de descărcare RSS
 msgid  RSS Feeds
 msgstr Fluxuri RSS
 
+msgid  RSS feeds
+msgstr Fluxuri RSS
+
 msgid  RSS feeds: read them and download from them
 msgstr Fluxuri RSS: citiți-le și descărcați din ele
 
@@ -1199,6 +1226,9 @@ msgstr Descărcare secvențială pornită: {torrents}
 msgid  Set
 msgstr Setează
 
+msgid  Set up
+msgstr Configurează
+
 msgid  Share this
 msgstr Partajează asta
 
@@ -1258,6 +1288,12 @@ msgstr Drepte
 
 msgid  Stalled
 msgstr Blocat
+
+msgid  Start at once
+msgstr Pornesc imediat
+
+msgid  Start paused
+msgstr Pornesc în pauză
 
 msgid  Starting...
 msgstr Pornire...
@@ -1420,6 +1456,9 @@ msgstr Se determină grupele de sânge ale donatorilor...
 
 msgid  Uncategorized
 msgstr Fără categorie
+
+msgid  Undo
+msgstr Anulează
 
 msgid  uTP
 msgstr uTP

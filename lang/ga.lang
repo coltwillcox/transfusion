@@ -64,6 +64,9 @@ msgstr Cuir torrent leis
 msgid  Added .torrent files are renamed to .torrent.added
 msgstr Athainmnítear comhaid .torrent curtha leis mar .torrent.added
 
+msgid  Added torrents
+msgstr Torrents curtha leis
+
 msgid  Added {name}
 msgstr Curtha leis: {name}
 
@@ -124,6 +127,9 @@ msgstr BitTorrent v2
 msgid  Connection
 msgstr Ceangal
 
+msgid  Could not be set up
+msgstr Níorbh fhéidir é a shocrú
+
 msgid  Default save folder
 msgstr Fillteán sábhála réamhshocraithe
 
@@ -138,6 +144,12 @@ msgstr Downloads san fhillteán baile
 
 msgid  Encryption
 msgstr Criptiúchán
+
+msgid  Enter sets it up
+msgstr Socraíonn Enter é
+
+msgid  Every {count} minutes
+msgstr Gach {count} nóiméad
 
 msgid  Format
 msgstr Formáid
@@ -647,6 +659,9 @@ msgstr Cruthaíodh an chatagóir {name}
 msgid  Magnet link, URL, info hash or .torrent file:
 msgstr Nasc maighnéid, URL, info hash nó comhad .torrent:
 
+msgid  Magnet links
+msgstr Naisc magnet
+
 msgid  Making {name}
 msgstr {name} á chruthú
 
@@ -761,6 +776,9 @@ msgstr Níl fillteán ná comhad .torrent anseo
 msgid  No limit
 msgstr Gan teorainn
 
+msgid  No longer open here
+msgstr Ní osclaíonn anseo a thuilleadh
+
 msgid  No matches
 msgstr Gan toradh
 
@@ -869,6 +887,9 @@ msgstr Oscail
 msgid  Open a .torrent file from a folder
 msgstr Oscail comhad .torrent ó fhillteán
 
+msgid  Open here
+msgstr Osclaíonn anseo
+
 msgid  Open Torrent
 msgstr Oscail Torrent
 
@@ -916,6 +937,9 @@ msgstr BUAICÍOSLÓDÁIL
 
 msgid  PEAK UPLOAD
 msgstr BUAICUASLÓDÁIL
+
+msgid  Peer exchange
+msgstr Malartú piaraí
 
 msgid  Peers
 msgstr Piaraí
@@ -1128,6 +1152,9 @@ msgstr Rialacha íoslódála RSS
 msgid  RSS Feeds
 msgstr Fothaí RSS
 
+msgid  RSS feeds
+msgstr Fothaí RSS
+
 msgid  RSS feeds: read them and download from them
 msgstr Fothaí RSS: léigh iad agus íoslódáil uathu
 
@@ -1203,6 +1230,9 @@ msgstr Íoslódáil seicheamhach ar siúl: {torrents}
 msgid  Set
 msgstr Socraigh
 
+msgid  Set up
+msgstr Socraigh
+
 msgid  Share this
 msgstr Roinn é seo
 
@@ -1262,6 +1292,12 @@ msgstr Cearnach
 
 msgid  Stalled
 msgstr Stoptha
+
+msgid  Start at once
+msgstr Tosaigh láithreach
+
+msgid  Start paused
+msgstr Tosaigh ar sos
 
 msgid  Starting...
 msgstr Ag tosú...
@@ -1424,6 +1460,9 @@ msgstr Ag cineálú deontóirí...
 
 msgid  Uncategorized
 msgstr Gan catagóir
+
+msgid  Undo
+msgstr Cealaigh
 
 msgid  uTP
 msgstr uTP

@@ -72,6 +72,8 @@ pub struct Settings {
     pub preallocate: bool = false,
     /// Where torrents are saved when no folder is given; "" for ~/Downloads.
     pub save_to: str = "",
+    /// Torrents added (F2, a link handed over, the watched folder) start paused.
+    pub start_paused: bool = false,
     /// Peers over uTP as well as TCP.
     pub utp: bool = true,
     /// The port to listen on, TCP and UDP; 0 for 6881 or the next free of ten.
@@ -85,11 +87,15 @@ pub struct Settings {
     pub local_peers: bool = true,
     /// Connections per torrent.
     pub max_peers: u64 = 40,
+    /// Peer exchange (BEP 11).
+    pub pex: bool = true,
     /// The network interface every connection goes by (a name, or an IPv4
     /// address), or "" for any.
     pub interface: str = "",
     /// RSS feeds to read, by URL, and the rules that add their items.
     pub feeds: Vec<str> = [],
+    /// Minutes between reads of each feed.
+    pub feed_every: u64 = 30,
     pub rules: Vec<transfusion.rss.Rule> = [],
     /// In the order made; names are unique.
     pub categories: Vec<Category> = [],
@@ -208,6 +214,7 @@ pub fn decode(text: str) -> Loaded {
     if doc.get("downloads") is .Some(q) {
         if q is .Table { .. } {
             if read_bool_in(q, "downloads", "preallocate", mut out.problems) is .Some(v) { out.settings.preallocate = v }
+            if read_bool_in(q, "downloads", "start_paused", mut out.problems) is .Some(v) { out.settings.start_paused = v }
             match q.get("save_to") {
                 .Some(.Str { v }) => out.settings.save_to = std.text.trim(v),
                 .Some(_) => out.problems.push("downloads.save_to must be text"),
@@ -220,9 +227,9 @@ pub fn decode(text: str) -> Loaded {
     if doc.get("peers") is .Some(q) {
         if q is .Table { .. } {
             if read_bool_in(q, "peers", "utp", mut out.problems) is .Some(v) { out.settings.utp = v }
-            for key in ["port_forwarding", "dht", "local_peers"] {
+            for key in ["port_forwarding", "dht", "local_peers", "pex"] {
                 if read_bool_in(q, "peers", key, mut out.problems) is .Some(v) {
-                    if key == "port_forwarding" { out.settings.port_forwarding = v } else if key == "dht" { out.settings.dht = v } else { out.settings.local_peers = v }
+                    if key == "port_forwarding" { out.settings.port_forwarding = v } else if key == "dht" { out.settings.dht = v } else if key == "pex" { out.settings.pex = v } else { out.settings.local_peers = v }
                 }
             }
             match q.get("encryption") {
@@ -251,6 +258,11 @@ pub fn decode(text: str) -> Loaded {
     }
     if doc.get("rss") is .Some(q) {
         if q is .Table { .. } {
+            match q.get("every") {
+                .Some(.Int { v }) => if v >= 5 && v <= 1440 { out.settings.feed_every = v.to_u64() } else { out.problems.push("rss.every must be 5 to 1440") },
+                .Some(_) => out.problems.push("rss.every must be a number"),
+                .None => {},
+            }
             match q.get("feeds") {
                 .Some(.Array { items }) => {
                     let ok = true
@@ -476,7 +488,9 @@ pub fn encode(s: Settings) -> str {
     out.push("# their pieces come: the space is taken at once, and on Linux reserved.\n")
     out.push("preallocate = ${s.preallocate}\n")
     out.push("# Where torrents are saved when no folder is given; \"\" for ~/Downloads.\n")
-    out.push("save_to = ${quote(s.save_to)}\n\n")
+    out.push("save_to = ${quote(s.save_to)}\n")
+    out.push("# Torrents added (F2, a link handed over, the watched folder) start paused.\n")
+    out.push("start_paused = ${s.start_paused}\n\n")
     out.push("[peers]\n")
     out.push("# Dial peers over uTP first (TCP if that gets no answer), and take those\n")
     out.push("# that come over it; off, TCP only.\n")
@@ -494,13 +508,16 @@ pub fn encode(s: Settings) -> str {
     out.push("local_peers = ${s.local_peers}\n")
     out.push("# Connections per torrent, 1 to 500.\n")
     out.push("max_peers = ${s.max_peers}\n")
+    out.push("# Peer exchange: peers tell each other of more peers.\n")
+    out.push("pex = ${s.pex}\n")
     out.push("# The network interface every connection goes by, by name (\"proton0\",\n")
     out.push("# \"wg0\") or IPv4 address; \"\" for any. While it is down or gone nothing\n")
     out.push("# is sent at all. \"transfusion interfaces\" lists them.\n")
     out.push("interface = ${quote(s.interface)}\n\n")
     out.push("[rss]\n")
-    out.push("# The RSS feeds R lists, by address; each is read every half hour.\n")
+    out.push("# The RSS feeds R lists, by address, and the minutes between reads of each.\n")
     out.push("feeds = ${quote_list(s.feeds)}\n")
+    out.push("every = ${s.feed_every}\n")
     if s.rules.len() > 0 {
         out.push("# Download rules: a feed item whose title one takes is added, once.\n")
         out.push("# Words in any case; spaces mean all of them, \"|\" means either side.\n")

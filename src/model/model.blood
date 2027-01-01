@@ -396,6 +396,11 @@ pub enum Command {
     SetMaxPeers(u64),
     /// Where torrents are saved when no folder is given ("" for ~/Downloads).
     SetSaveTo(str),
+    /// Torrents the engine adds itself (the watched folder) start paused.
+    SetStartPaused(bool),
+    SetPex(bool),
+    /// Minutes between reads of each RSS feed.
+    SetFeedEvery(u64),
     /// When the alternative limits switch on and off by themselves.
     SetSchedule(Schedule),
     /// What happens without being asked: see `Automation`.

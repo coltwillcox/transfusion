@@ -64,6 +64,9 @@ msgstr Додавање торент
 msgid  Added .torrent files are renamed to .torrent.added
 msgstr Додадените .torrent датотеки се преименуваат во .torrent.added
 
+msgid  Added torrents
+msgstr Додадени торенти
+
 msgid  Added {name}
 msgstr Додаден: {name}
 
@@ -124,6 +127,9 @@ msgstr BitTorrent v2
 msgid  Connection
 msgstr Врска
 
+msgid  Could not be set up
+msgstr Не можеше да се постави
+
 msgid  Default save folder
 msgstr Стандардна папка за зачувување
 
@@ -138,6 +144,12 @@ msgstr Downloads во домашната папка
 
 msgid  Encryption
 msgstr Шифрирање
+
+msgid  Enter sets it up
+msgstr Enter го поставува
+
+msgid  Every {count} minutes
+msgstr На секои {count} минути
 
 msgid  Format
 msgstr Формат
@@ -644,6 +656,9 @@ msgstr Категоријата {name} е направена
 msgid  Magnet link, URL, info hash or .torrent file:
 msgstr Магнет врска, URL, info хаш или .torrent датотека:
 
+msgid  Magnet links
+msgstr Magnet врски
+
 msgid  Making {name}
 msgstr Се создава {name}
 
@@ -758,6 +773,9 @@ msgstr Тука нема папки ни .torrent датотеки
 msgid  No limit
 msgstr Без ограничување
 
+msgid  No longer open here
+msgstr Веќе не се отвораат тука
+
 msgid  No matches
 msgstr Нема совпаѓања
 
@@ -866,6 +884,9 @@ msgstr Отвори
 msgid  Open a .torrent file from a folder
 msgstr Отвори .torrent датотека од папка
 
+msgid  Open here
+msgstr Се отвораат тука
+
 msgid  Open Torrent
 msgstr Отвори торент
 
@@ -913,6 +934,9 @@ msgstr НАЈБРЗО ПРЕЗЕМАЊЕ
 
 msgid  PEAK UPLOAD
 msgstr НАЈБРЗО ПРАЌАЊЕ
+
+msgid  Peer exchange
+msgstr Размена на пирови
 
 msgid  Peers
 msgstr Пирови
@@ -1122,6 +1146,9 @@ msgstr RSS правила за преземање
 msgid  RSS Feeds
 msgstr RSS фидови
 
+msgid  RSS feeds
+msgstr RSS извори
+
 msgid  RSS feeds: read them and download from them
 msgstr RSS фидови: читајте ги и преземајте од нив
 
@@ -1197,6 +1224,9 @@ msgstr Преземање по ред вклучено: {torrents}
 msgid  Set
 msgstr Постави
 
+msgid  Set up
+msgstr Постави
+
 msgid  Share this
 msgstr Сподели го ова
 
@@ -1256,6 +1286,12 @@ msgstr Остри
 
 msgid  Stalled
 msgstr Застој
+
+msgid  Start at once
+msgstr Почни веднаш
+
+msgid  Start paused
+msgstr Почни паузирано
 
 msgid  Starting...
 msgstr Се стартува...
@@ -1418,6 +1454,9 @@ msgstr Одредување крвни групи на дарителите...
 
 msgid  Uncategorized
 msgstr Без категорија
+
+msgid  Undo
+msgstr Врати
 
 msgid  uTP
 msgstr uTP

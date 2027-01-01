@@ -1238,7 +1238,7 @@ pub fn App.border_kind(app: App) -> batatui.BorderType { if app.rounded { .Round
 
 pub fn App.back(app: App) -> batatui.Color { if app.paint_bg { app.p.bg } else { .Reset } }
 
-pub const OPTION_LABELS: [str; 32] = ["Theme", "Background", "Progress", "Corners", "Key hints", "Toolbar", "Status bar", "Startup screen", "Before removing", "Before quitting", "IP filter", "Language", "Queueing", "Active downloads", "Active uploads", "Active torrents", "Preallocate files", "uTP", "Listening port", "Network interface", "Encryption", "Port forwarding", "DHT", "Local peers", "Peers per torrent", "Default save folder", "Details panel", "Columns", "Speed limits", "Alternative limits", "Schedule", "Automation"]
+pub const OPTION_LABELS: [str; 36] = ["Theme", "Background", "Progress", "Corners", "Key hints", "Toolbar", "Status bar", "Startup screen", "Before removing", "Before quitting", "IP filter", "Language", "Queueing", "Active downloads", "Active uploads", "Active torrents", "Preallocate files", "uTP", "Listening port", "Network interface", "Encryption", "Port forwarding", "DHT", "Local peers", "Peers per torrent", "Default save folder", "Details panel", "Columns", "Speed limits", "Alternative limits", "Schedule", "Automation", "Added torrents", "Magnet links", "RSS feeds", "Peer exchange"]
 
 pub fn App.draw_options(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
     // The labels' column, as wide as the language's longest needs; the
@@ -1315,6 +1315,7 @@ pub fn App.draw_options(mut app: App, mut f: batatui.Frame, area: batatui.Rect) 
     let keys: Vec<str> = if app.port_edit is .Some(_) { ["0-9", "Port", "Enter", "Set", "Esc", "Cancel"] }
         else if app.options_cursor == PORT_ROW && app.option_changed(PORT_ROW) { ["↑↓", "Move", "0-9 Enter", "Type", "←→", "Step", "r", "Reset", "Esc", "Close"] }
         else if app.options_cursor == PORT_ROW { ["↑↓", "Move", "Tab", "Section", "0-9 Enter", "Type", "←→", "Step", "Esc", "Close"] }
+        else if app.options_cursor == REGISTER_ROW { ["↑↓", "Move", "Tab", "Section", "Enter", "Set up", "←", "Undo", "Esc", "Close"] }
         else if app.option_changed(app.options_cursor) { ["↑↓", "Move", "Tab", "Section", "←→ Enter", "Change", "r", "Reset", "R", "Reset all", "Esc", "Close"] }
         else if app.options_changed() { ["↑↓", "Move", "Tab", "Section", "←→ Enter", "Change", "R", "Reset all", "Esc", "Close"] }
         else { ["↑↓", "Move", "Tab", "Section", "←→ Enter", "Change", "Esc", "Close"] }

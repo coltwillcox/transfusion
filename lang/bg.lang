@@ -64,6 +64,9 @@ msgstr Добавяне на торент
 msgid  Added .torrent files are renamed to .torrent.added
 msgstr Добавените .torrent файлове се преименуват на .torrent.added
 
+msgid  Added torrents
+msgstr Добавени торенти
+
 msgid  Added {name}
 msgstr Добавен: {name}
 
@@ -124,6 +127,9 @@ msgstr BitTorrent v2
 msgid  Connection
 msgstr Връзка
 
+msgid  Could not be set up
+msgstr Не можа да се настрои
+
 msgid  Default save folder
 msgstr Папка за запазване
 
@@ -138,6 +144,12 @@ msgstr Downloads в домашната папка
 
 msgid  Encryption
 msgstr Шифроване
+
+msgid  Enter sets it up
+msgstr Enter го настройва
+
+msgid  Every {count} minutes
+msgstr На всеки {count} минути
 
 msgid  Format
 msgstr Формат
@@ -644,6 +656,9 @@ msgstr Категорията {name} е създадена
 msgid  Magnet link, URL, info hash or .torrent file:
 msgstr Магнитна връзка, URL, info хеш или .torrent файл:
 
+msgid  Magnet links
+msgstr Magnet връзки
+
 msgid  Making {name}
 msgstr Създава се {name}
 
@@ -758,6 +773,9 @@ msgstr Тук няма папки или .torrent файлове
 msgid  No limit
 msgstr Без ограничение
 
+msgid  No longer open here
+msgstr Вече не се отварят тук
+
 msgid  No matches
 msgstr Няма съвпадения
 
@@ -866,6 +884,9 @@ msgstr Отвори
 msgid  Open a .torrent file from a folder
 msgstr Отвори .torrent файл от папка
 
+msgid  Open here
+msgstr Отварят се тук
+
 msgid  Open Torrent
 msgstr Отвори торент
 
@@ -913,6 +934,9 @@ msgstr НАЙ-БЪРЗО ИЗТЕГЛЯНЕ
 
 msgid  PEAK UPLOAD
 msgstr НАЙ-БЪРЗО КАЧВАНЕ
+
+msgid  Peer exchange
+msgstr Обмен на пиъри
 
 msgid  Peers
 msgstr Пиъри
@@ -1122,6 +1146,9 @@ msgstr RSS правила за изтегляне
 msgid  RSS Feeds
 msgstr RSS емисии
 
+msgid  RSS feeds
+msgstr RSS емисии
+
 msgid  RSS feeds: read them and download from them
 msgstr RSS емисии: четете ги и изтегляйте от тях
 
@@ -1197,6 +1224,9 @@ msgstr Последователно изтегляне включено: {torren
 msgid  Set
 msgstr Задай
 
+msgid  Set up
+msgstr Настрой
+
 msgid  Share this
 msgstr Сподели това
 
@@ -1256,6 +1286,12 @@ msgstr Остри
 
 msgid  Stalled
 msgstr Застой
+
+msgid  Start at once
+msgstr Стартират веднага
+
+msgid  Start paused
+msgstr Стартират на пауза
 
 msgid  Starting...
 msgstr Стартиране...
@@ -1418,6 +1454,9 @@ msgstr Определяне на кръвните групи на донорит
 
 msgid  Uncategorized
 msgstr Без категория
+
+msgid  Undo
+msgstr Отмени
 
 msgid  uTP
 msgstr uTP

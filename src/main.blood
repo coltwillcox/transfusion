@@ -59,6 +59,8 @@ pub fn Runner.flush(mut r: Runner) {
     if std.mem.take(mut r.app.preview_want) is .Some(p) { r.app.take_preview(transfusion.demo.preview_of(p)) }
     if std.mem.take(mut r.app.intake_want) { r.app.intake_ready(DEMO_INTAKE_URL, "") }
     if std.mem.take(mut r.app.ifaces_want) { r.app.ifaces = transfusion.demo.interfaces() }
+    // The demo changes nothing on the system.
+    if std.mem.take(mut r.app.register_want) is .Some(undo) { r.app.registered(if undo { "Demo: magnet links would no longer open here" } else { "Demo: magnet links would open here" }, true, undo) }
     if r.app.outbox.len() == 0 { return }
     let out = std.mem.take(mut r.app.outbox)
     for c in out { r.engine.apply(c) }
@@ -314,7 +316,7 @@ pub const GOODBYE_NS: u64 = 2_000_000_000
 /// Runs the interface on the real engine until it quits, saves the settings
 /// (to `file`, if they changed from `before`), and ends the program: it
 /// does not wait for announces still hanging on dead trackers.
-pub fn run_live(mut r: Runner, file: Option<str>, before: str) needs { std.sys.Tty, std.sys.Stdio, std.os.Libc, batatui.WinConsoleSys, std.sys.Clock, std.sys.Net, std.sys.Poll, std.sys.Fs, std.sys.FsSys, std.sys.Random, std.sys.Dns, http.Client, std.tasks.Tasks, std.sys.Process, transfusion.net.Binding } fails { std.sys.IoError } {
+pub fn run_live(mut r: Runner, file: Option<str>, before: str) needs { std.sys.Env, std.sys.Tty, std.sys.Stdio, std.os.Libc, batatui.WinConsoleSys, std.sys.Clock, std.sys.Net, std.sys.Poll, std.sys.Fs, std.sys.FsSys, std.sys.Random, std.sys.Dns, http.Client, std.tasks.Tasks, std.sys.Process, transfusion.net.Binding } fails { std.sys.IoError } {
     let jobs: std.sync.Channel<transfusion.engine.Job> = std.sync.Channel.unbounded()
     let answers: std.sync.Channel<transfusion.engine.Answer> = std.sync.Channel.unbounded()
     r.settings_file = file.clone()
@@ -351,7 +353,7 @@ pub fn run_live(mut r: Runner, file: Option<str>, before: str) needs { std.sys.T
 }
 
 priv fn ui_loop(mut r: Runner, jobs: std.sync.Channel<transfusion.engine.Job>, answers: std.sync.Channel<transfusion.engine.Answer>)
-    needs { std.sys.Tty, std.sys.Stdio, std.os.Libc, batatui.WinConsoleSys, std.sys.Clock, std.sys.Net, std.sys.Poll, std.sys.Fs, std.sys.FsSys, std.sys.Random, std.tasks.Tasks, transfusion.net.Binding } fails { std.sys.IoError } {
+    needs { std.sys.Env, std.sys.Process, std.sys.Tty, std.sys.Stdio, std.os.Libc, batatui.WinConsoleSys, std.sys.Clock, std.sys.Net, std.sys.Poll, std.sys.Fs, std.sys.FsSys, std.sys.Random, std.tasks.Tasks, transfusion.net.Binding } fails { std.sys.IoError } {
     let s = batatui.Screen.open(batatui.Options { tick_ms: TICK_MS.to_i32(), mouse: true, paste: true })?
     defer s.close()
     loop {
@@ -389,6 +391,12 @@ priv fn ui_loop(mut r: Runner, jobs: std.sync.Channel<transfusion.engine.Job>, a
         }
         if r.handoff_turn() { s.dirty() }
         if r.pump(jobs, answers) { s.dirty() }
+        // Asked for in F11: as `transfusion register` (or `unregister`) does it.
+        if std.mem.take(mut r.app.register_want) is .Some(undo) {
+            let (said, code) = transfusion.run_register(undo)
+            r.app.registered(said, code == 0, undo)
+            s.dirty()
+        }
     }
 }
 

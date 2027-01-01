@@ -64,6 +64,9 @@ msgstr Torrent hinzufügen
 msgid  Added .torrent files are renamed to .torrent.added
 msgstr Hinzugefügte .torrent-Dateien werden in .torrent.added umbenannt
 
+msgid  Added torrents
+msgstr Hinzugefügte Torrents
+
 msgid  Added {name}
 msgstr {name} hinzugefügt
 
@@ -124,6 +127,9 @@ msgstr BitTorrent v2
 msgid  Connection
 msgstr Verbindung
 
+msgid  Could not be set up
+msgstr Konnte nicht eingerichtet werden
+
 msgid  Default save folder
 msgstr Standard-Speicherordner
 
@@ -138,6 +144,12 @@ msgstr Downloads im Home-Ordner
 
 msgid  Encryption
 msgstr Verschlüsselung
+
+msgid  Enter sets it up
+msgstr Enter richtet es ein
+
+msgid  Every {count} minutes
+msgstr Alle {count} Minuten
 
 msgid  Format
 msgstr Format
@@ -644,6 +656,9 @@ msgstr Kategorie {name} angelegt
 msgid  Magnet link, URL, info hash or .torrent file:
 msgstr Magnet-Link, URL, Info-Hash oder .torrent-Datei:
 
+msgid  Magnet links
+msgstr Magnet-Links
+
 msgid  Making {name}
 msgstr Erstelle {name}
 
@@ -758,6 +773,9 @@ msgstr Hier gibt es keine Ordner oder .torrent-Dateien
 msgid  No limit
 msgstr Kein Limit
 
+msgid  No longer open here
+msgstr Werden hier nicht mehr geöffnet
+
 msgid  No matches
 msgstr Keine Treffer
 
@@ -866,6 +884,9 @@ msgstr Öffnen
 msgid  Open a .torrent file from a folder
 msgstr Eine .torrent-Datei aus einem Ordner öffnen
 
+msgid  Open here
+msgstr Werden hier geöffnet
+
 msgid  Open Torrent
 msgstr Torrent öffnen
 
@@ -913,6 +934,9 @@ msgstr SPITZE DOWNLOAD
 
 msgid  PEAK UPLOAD
 msgstr SPITZE UPLOAD
+
+msgid  Peer exchange
+msgstr Peer-Austausch
 
 msgid  Peers
 msgstr Peers
@@ -1122,6 +1146,9 @@ msgstr RSS-Download-Regeln
 msgid  RSS Feeds
 msgstr RSS-Feeds
 
+msgid  RSS feeds
+msgstr RSS-Feeds
+
 msgid  RSS feeds: read them and download from them
 msgstr RSS-Feeds: lesen und daraus herunterladen
 
@@ -1197,6 +1224,9 @@ msgstr Sequentieller Download an: {torrents}
 msgid  Set
 msgstr Setzen
 
+msgid  Set up
+msgstr Einrichten
+
 msgid  Share this
 msgstr Das teilen
 
@@ -1256,6 +1286,12 @@ msgstr Eckig
 
 msgid  Stalled
 msgstr Stockt
+
+msgid  Start at once
+msgstr Sofort starten
+
+msgid  Start paused
+msgstr Pausiert starten
 
 msgid  Starting...
 msgstr Startet...
@@ -1418,6 +1454,9 @@ msgstr Blutgruppen der Spender werden bestimmt...
 
 msgid  Uncategorized
 msgstr Ohne Kategorie
+
+msgid  Undo
+msgstr Rückgängig
 
 msgid  uTP
 msgstr uTP

@@ -64,6 +64,9 @@ msgstr Προσθήκη torrent
 msgid  Added .torrent files are renamed to .torrent.added
 msgstr Τα αρχεία .torrent που προστέθηκαν μετονομάζονται σε .torrent.added
 
+msgid  Added torrents
+msgstr Προστιθέμενα torrent
+
 msgid  Added {name}
 msgstr Προστέθηκε: {name}
 
@@ -124,6 +127,9 @@ msgstr BitTorrent v2
 msgid  Connection
 msgstr Σύνδεση
 
+msgid  Could not be set up
+msgstr Δεν ήταν δυνατή η ρύθμιση
+
 msgid  Default save folder
 msgstr Προεπιλεγμένος φάκελος αποθήκευσης
 
@@ -138,6 +144,12 @@ msgstr Downloads στον προσωπικό φάκελο
 
 msgid  Encryption
 msgstr Κρυπτογράφηση
+
+msgid  Enter sets it up
+msgstr Το Enter το ρυθμίζει
+
+msgid  Every {count} minutes
+msgstr Κάθε {count} λεπτά
 
 msgid  Format
 msgstr Μορφή
@@ -644,6 +656,9 @@ msgstr Δημιουργήθηκε η κατηγορία {name}
 msgid  Magnet link, URL, info hash or .torrent file:
 msgstr Σύνδεσμος magnet, URL, info hash ή αρχείο .torrent:
 
+msgid  Magnet links
+msgstr Σύνδεσμοι magnet
+
 msgid  Making {name}
 msgstr Δημιουργία {name}
 
@@ -758,6 +773,9 @@ msgstr Κανένας φάκελος ή αρχείο .torrent εδώ
 msgid  No limit
 msgstr Χωρίς όριο
 
+msgid  No longer open here
+msgstr Δεν ανοίγουν πια εδώ
+
 msgid  No matches
 msgstr Κανένα αποτέλεσμα
 
@@ -866,6 +884,9 @@ msgstr Άνοιγμα
 msgid  Open a .torrent file from a folder
 msgstr Άνοιγμα αρχείου .torrent από φάκελο
 
+msgid  Open here
+msgstr Ανοίγουν εδώ
+
 msgid  Open Torrent
 msgstr Άνοιγμα torrent
 
@@ -913,6 +934,9 @@ msgstr ΜΕΓΙΣΤΗ ΛΗΨΗ
 
 msgid  PEAK UPLOAD
 msgstr ΜΕΓΙΣΤΗ ΑΠΟΣΤΟΛΗ
+
+msgid  Peer exchange
+msgstr Ανταλλαγή ομότιμων
 
 msgid  Peers
 msgstr Ομότιμοι
@@ -1122,6 +1146,9 @@ msgstr Κανόνες λήψης RSS
 msgid  RSS Feeds
 msgstr Ροές RSS
 
+msgid  RSS feeds
+msgstr Ροές RSS
+
 msgid  RSS feeds: read them and download from them
 msgstr Ροές RSS: διαβάστε τες και κατεβάστε από αυτές
 
@@ -1197,6 +1224,9 @@ msgstr Σειριακή λήψη ενεργή: {torrents}
 msgid  Set
 msgstr Ορισμός
 
+msgid  Set up
+msgstr Ρύθμιση
+
 msgid  Share this
 msgstr Διαμοιρασμός αυτού
 
@@ -1256,6 +1286,12 @@ msgstr Ορθές
 
 msgid  Stalled
 msgstr Κολλημένο
+
+msgid  Start at once
+msgstr Έναρξη αμέσως
+
+msgid  Start paused
+msgstr Έναρξη σε παύση
 
 msgid  Starting...
 msgstr Εκκίνηση...
@@ -1418,6 +1454,9 @@ msgstr Ομαδοποίηση αίματος δοτών...
 
 msgid  Uncategorized
 msgstr Χωρίς κατηγορία
+
+msgid  Undo
+msgstr Αναίρεση
 
 msgid  uTP
 msgstr uTP

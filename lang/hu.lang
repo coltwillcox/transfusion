@@ -64,6 +64,9 @@ msgstr Torrent hozzáadása
 msgid  Added .torrent files are renamed to .torrent.added
 msgstr A hozzáadott .torrent fájlok új neve .torrent.added
 
+msgid  Added torrents
+msgstr Hozzáadott torrentek
+
 msgid  Added {name}
 msgstr Hozzáadva: {name}
 
@@ -124,6 +127,9 @@ msgstr BitTorrent v2
 msgid  Connection
 msgstr Kapcsolat
 
+msgid  Could not be set up
+msgstr Nem sikerült beállítani
+
 msgid  Default save folder
 msgstr Alapértelmezett mentési mappa
 
@@ -138,6 +144,12 @@ msgstr Downloads a saját mappában
 
 msgid  Encryption
 msgstr Titkosítás
+
+msgid  Enter sets it up
+msgstr Enter beállítja
+
+msgid  Every {count} minutes
+msgstr {count} percenként
 
 msgid  Format
 msgstr Formátum
@@ -644,6 +656,9 @@ msgstr {name} kategória létrehozva
 msgid  Magnet link, URL, info hash or .torrent file:
 msgstr Magnet hivatkozás, URL, info hash vagy .torrent fájl:
 
+msgid  Magnet links
+msgstr Magnet linkek
+
 msgid  Making {name}
 msgstr Létrehozás: {name}
 
@@ -758,6 +773,9 @@ msgstr Itt nincs mappa és .torrent fájl
 msgid  No limit
 msgstr Nincs korlát
 
+msgid  No longer open here
+msgstr Már nem itt nyílnak meg
+
 msgid  No matches
 msgstr Nincs találat
 
@@ -866,6 +884,9 @@ msgstr Megnyitás
 msgid  Open a .torrent file from a folder
 msgstr .torrent fájl megnyitása egy mappából
 
+msgid  Open here
+msgstr Itt nyílnak meg
+
 msgid  Open Torrent
 msgstr Torrent megnyitása
 
@@ -913,6 +934,9 @@ msgstr CSÚCS LETÖLTÉS
 
 msgid  PEAK UPLOAD
 msgstr CSÚCS FELTÖLTÉS
+
+msgid  Peer exchange
+msgstr Peercsere
 
 msgid  Peers
 msgstr Partnerek
@@ -1122,6 +1146,9 @@ msgstr RSS letöltési szabályok
 msgid  RSS Feeds
 msgstr RSS-hírcsatornák
 
+msgid  RSS feeds
+msgstr RSS-hírcsatornák
+
 msgid  RSS feeds: read them and download from them
 msgstr RSS-hírcsatornák: olvasás és letöltés belőlük
 
@@ -1197,6 +1224,9 @@ msgstr Sorrendi letöltés be: {torrents}
 msgid  Set
 msgstr Beállítás
 
+msgid  Set up
+msgstr Beállítás
+
 msgid  Share this
 msgstr Ezt osztom meg
 
@@ -1256,6 +1286,12 @@ msgstr Szögletes
 
 msgid  Stalled
 msgstr Elakadt
+
+msgid  Start at once
+msgstr Azonnal indul
+
+msgid  Start paused
+msgstr Szüneteltetve indul
 
 msgid  Starting...
 msgstr Indul...
@@ -1418,6 +1454,9 @@ msgstr A donorok vércsoportjának meghatározása...
 
 msgid  Uncategorized
 msgstr Kategória nélkül
+
+msgid  Undo
+msgstr Visszavonás
 
 msgid  uTP
 msgstr uTP
