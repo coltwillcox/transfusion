@@ -8,6 +8,8 @@ All notable changes to Transfusion will be documented in this file.
 
 ## [Unreleased]
 
+## [0.21.0] - 2027-01-02
+
 ### ✨ Added
 - 💾 **Read cache** - seeding reads each piece from disk once, in one go, and serves its blocks from memory, so a hard disk's head no longer jumps for every 16 KiB block; pieces just downloaded are kept too. F11's Read cache row sets its size (32 MiB by default, shared by the torrents uploading; `disk_cache` under `[downloads]`), and once it has served, the share of blocks sent from memory this run (kept when a torrent is rechecked or removed)
 - 💡 **Piece suggestions** (BEP 6) - peers that speak the Fast Extension are told of each piece just read into memory, so they ask for it while it costs no read; F11's Piece suggestions row turns it off (`suggest` under `[peers]`)
@@ -356,7 +358,8 @@ Released again, with no changes to the program.
 - 📄 **`transfusion info`** describes a .torrent file, and **`transfusion check`** hashes its data on every core and says what is there
 - 📦 **Release binaries** for Linux, macOS and Windows, built when a tag is pushed
 
-[Unreleased]: https://github.com/coltwillcox/transfusion/compare/v0.20.0...HEAD
+[Unreleased]: https://github.com/coltwillcox/transfusion/compare/v0.21.0...HEAD
+[0.21.0]: https://github.com/coltwillcox/transfusion/compare/v0.20.0...v0.21.0
 [0.20.0]: https://github.com/coltwillcox/transfusion/compare/v0.19.2...v0.20.0
 [0.19.2]: https://github.com/coltwillcox/transfusion/compare/v0.19.1...v0.19.2
 [0.19.1]: https://github.com/coltwillcox/transfusion/compare/v0.19.0...v0.19.1

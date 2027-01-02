@@ -1,6 +1,6 @@
 Package {
     name: "transfusion"
-    version: "0.20.0"
+    version: "0.21.0"
     entry: "transfusion.main"
     ffi: Ffi { symbols: ["setsockopt", "if_nametoindex", "getifaddrs", "freeifaddrs", "memcpy"] }
     windows: Windows {

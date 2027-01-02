@@ -561,7 +561,7 @@ pub fn eta(r: transfusion.model.Row) -> Option<u64> {
     .Some((r.size - r.done) / r.down_rate)
 }
 
-pub const CLIENTS: [str; 6] = ["qBittorrent/5.1.2", "Transmission 4.0.6", "Deluge 2.1.1", "libtorrent/2.0.11", "rTorrent 0.15.1", "Transfusion 0.20.0"]
+pub const CLIENTS: [str; 6] = ["qBittorrent/5.1.2", "Transmission 4.0.6", "Deluge 2.1.1", "libtorrent/2.0.11", "rTorrent 0.15.1", "Transfusion 0.21.0"]
 
 /// The web seeds two of the torrents have: a working mirror that has sent
 /// a share of what is done, and one that lost the file.
