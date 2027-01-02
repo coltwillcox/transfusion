@@ -896,3 +896,24 @@ test "with peer exchange off, addresses heard are not taken and none are told" {
         }
     }
 }
+
+test "seeding serves a block kept in memory first, then the next piece on from the last read" {
+    let s = Session.new(torrent(data()), "/dl", [0x55u8; 20], [true, true, true, true, true])
+    s.peers.push(Peer {
+        id: 1, raw: -1, addr: std.sys.SocketAddr.localhost(7000), stage: .Ready, since: 0,
+        pieces: transfusion.peer.Pieces.empty(5), last_block: 0,
+    })
+    s.peers[0].wants = [Req { piece: 1, begin: 0, len: 16384 }, Req { piece: 4, begin: 0, len: 16384 }, Req { piece: 3, begin: 0, len: 16384 }]
+    // Nothing kept: from piece 2 on, 3 is nearest; from 4, 4 itself.
+    s.head = 2
+    assert s.next_want(0) == 2
+    s.head = 4
+    assert s.next_want(0) == 1
+    // Past the last piece it goes round: from 4 nothing after, so 1 before 3.
+    s.peers[0].wants = [Req { piece: 3, begin: 0, len: 16384 }, Req { piece: 1, begin: 0, len: 16384 }]
+    assert s.next_want(0) == 1
+    // A block in memory goes before any.
+    s.cache.set_limit(1_000_000)
+    s.cache.put(3, 0, Vec.filled(40000, 7u8))
+    assert s.next_want(0) == 0
+}

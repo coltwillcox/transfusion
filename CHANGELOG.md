@@ -13,6 +13,7 @@ All notable changes to Transfusion will be documented in this file.
 
 ### 🛠️ Changed
 - 📂 **Files kept open while seeding** - a torrent's files stay open while its peers are served (eight at most), rather than opened and closed for every block, so the system's read-ahead can help; they are closed when no one is served, and before a file is renamed or the torrent moved
+- 🧭 **Seeding in disk order** - of the blocks a peer waits for, those in memory go first, then the one in the next piece on from the last read, so a hard disk's head sweeps one way instead of jumping back and forth
 
 ## [0.20.0] - 2027-01-01
 

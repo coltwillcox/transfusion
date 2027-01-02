@@ -53,6 +53,13 @@ pub fn Cache.find(mut c: Cache, piece: u64, begin: u64, len: u64) -> Option<Vec<
     .None
 }
 
+/// Whether `len` bytes of piece `piece` from `begin` are kept (not
+/// counted as a hit).
+pub fn Cache.holds(c: Cache, piece: u64, begin: u64, len: u64) -> bool {
+    for k in c.chunks { if k.piece == piece && begin >= k.start && begin + len <= k.start + k.data.len() { return true } }
+    false
+}
+
 /// Keep `data`, piece `piece`'s bytes from `start`, in place of what was
 /// kept there; what was used longest ago goes to make room. More than the
 /// limit is not kept at all.

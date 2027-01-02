@@ -236,6 +236,9 @@ pub struct Session {
     pub cache: transfusion.storage.Cache = transfusion.storage.Cache {},
     /// Its files kept open to read from while peers are served.
     pub files: transfusion.storage.Handles = transfusion.storage.Handles {},
+    /// The piece last read from disk to serve: the next read is the one
+    /// after it on disk, so the head sweeps one way.
+    pub head: u64 = 0,
 }
 
 /// A file's piece layer, being fetched: `count` hashes of a layer `width`
@@ -1228,10 +1231,13 @@ pub fn Session.add_incoming(mut s: Session, raw: i32, utp: u64, addr: std.sys.So
 /// its send queue allow.
 priv fn Session.give(mut s: Session, k: u64) needs { std.sys.Fs } {
     while s.peers[k].wants.len() > 0 && s.peers[k].out.len() < 131_072 && s.up_allow > 0 {
-        let r = s.peers[k].wants[0]
+        let at = s.next_want(k)
+        let r = s.peers[k].wants[at]
         // Choked, only its allowed fast pieces are left to send.
         if s.peers[k].choking && !(s.peers[k].fast && s.peers[k].allow_out.contains(r.piece)) { return }
-        s.peers[k].wants = s.peers[k].wants[1..s.peers[k].wants.len()].to_vec()
+        let rest: Vec<Req> = []
+        for i in 0..s.peers[k].wants.len() { if i != at { rest.push(s.peers[k].wants[i]) } }
+        s.peers[k].wants = rest
         let block = s.block(r) catch {
             std.sys.IoError { .. } => continue,
         }
@@ -1242,12 +1248,40 @@ priv fn Session.give(mut s: Session, k: u64) needs { std.sys.Fs } {
     }
 }
 
+/// Of the first `WANT_LOOK` requests peer `k` has waiting, the one to
+/// serve next: one kept in memory, else the one nearest after the last
+/// piece read from disk (round past the last piece), so a hard disk's head
+/// sweeps one way instead of jumping back and forth.
+pub fn Session.next_want(s: Session, k: u64) -> u64 {
+    let n = std.num.min(s.peers[k].wants.len(), WANT_LOOK)
+    for i in 0..n {
+        let r = s.peers[k].wants[i]
+        if s.cache.holds(r.piece, r.begin, r.len) { return i }
+    }
+    let count = std.num.max(s.picker.count(), 1)
+    let best: u64 = 0
+    let best_d = count
+    for i in 0..n {
+        let p = s.peers[k].wants[i].piece
+        let d = if p >= s.head { p - s.head } else { p + count - s.head }
+        if d < best_d {
+            best = i
+            best_d = d
+        }
+    }
+    best
+}
+
+/// How many of a peer's waiting requests are looked over for the next.
+pub const WANT_LOOK: u64 = 32
+
 /// The bytes request `r` asks for: from the cache, else read from disk
 /// with the rest of their piece (or stretch of it), which is kept to serve
 /// the blocks asked next.
 priv fn Session.block(mut s: Session, r: Req) -> Vec<u8> needs { std.sys.Fs } fails { std.sys.IoError } {
     if s.cache.find(r.piece, r.begin, r.len) is .Some(b) { return b }
     let (start, len) = transfusion.storage.chunk_of(s.picker.piece_size(r.piece), r.begin)
+    s.head = r.piece
     if s.cache.limit == 0 || r.begin + r.len > start + len || len > s.cache.limit { return transfusion.storage.read_block(mut s.files, s.dir, s.t, r.piece, r.begin, r.len)? }
     let data = transfusion.storage.read_block(mut s.files, s.dir, s.t, r.piece, start, len)?
     s.cache.reads = s.cache.reads + 1
