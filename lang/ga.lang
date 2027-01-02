@@ -13,6 +13,9 @@ msgstr %N ainm  %F comhad nó fillteán  %D a fhillteán  %I haiséis  %Z méid
 msgid  ... and {count} more
 msgstr ... agus {count} eile
 
+msgid  A BIOS-style self-test before the list appears
+msgstr Féintástáil mar BIOS roimh an liosta
+
 msgid  A category needs a name
 msgstr Tá ainm de dhíth ar chatagóir
 
@@ -27,6 +30,9 @@ msgstr Nasc magnet nó info hash
 
 msgid  A port is a number from 1 to 65535
 msgstr Is uimhir ó 1 go 65535 é port
+
+msgid  A second pair of limits, switched with t
+msgstr Dara péire teorainneacha, athraithe le t
 
 msgid  Active
 msgstr Gníomhach
@@ -136,6 +142,15 @@ msgstr Cuma
 msgid  as in F11
 msgstr mar atá in F11
 
+msgid  Ask before a torrent is taken off the list
+msgstr Fiafraigh sula mbaintear torrent den liosta
+
+msgid  Ask before Transfusion closes
+msgstr Fiafraigh sula ndúntar Transfusion
+
+msgid  Ask the router to open that port (UPnP, NAT-PMP)
+msgstr Iarr ar an ródaire an port a oscailt (UPnP, NAT-PMP)
+
 msgid  Automatic ({port})
 msgstr Uathoibríoch ({port})
 
@@ -190,6 +205,12 @@ msgstr Gach {count} nóiméad
 msgid  Files:
 msgstr Comhaid:
 
+msgid  Find peers on your own network
+msgstr Aimsigh piaraí ar do líonra féin
+
+msgid  Find peers without trackers, through other clients
+msgstr Aimsigh piaraí gan rianairí, trí chliaint eile
+
 msgid  Force start
 msgstr Tosaigh d'fhórsa
 
@@ -204,6 +225,27 @@ msgstr d'fhórsa
 
 msgid  Format
 msgstr Formáid
+
+msgid  Hide the traffic from peers, or not
+msgstr Folaigh an trácht ó phiaraí, nó ná folaigh
+
+msgid  How many may download at once
+msgstr Cé mhéad a íoslódálann le chéile
+
+msgid  How many may run at once, both kinds together
+msgstr Cé mhéad a ritheann le chéile, an dá chineál
+
+msgid  How many may seed at once
+msgstr Cé mhéad a roinneann le chéile
+
+msgid  How many peers each torrent connects to
+msgstr Cé mhéad piara lena nascann gach torrent
+
+msgid  How many peers each torrent uploads to at once
+msgstr Cé mhéad piara a uaslódálann gach torrent chucu
+
+msgid  How often feeds are read for new items
+msgstr Cé chomh minic a léitear fothaí
 
 msgid  Hybrid: v1 and v2
 msgstr Hibrideach: v1 agus v2
@@ -662,6 +704,9 @@ msgstr Míreanna
 msgid  Its info hash is not known yet
 msgstr Níl a info hash ar eolas fós
 
+msgid  Keep away the peers on a list of addresses (Enter)
+msgstr Coinnigh piaraí ó liosta seoltaí amach (Enter)
+
 msgid  Key hints
 msgstr Leideanna eochrach
 
@@ -682,6 +727,9 @@ msgstr Leagan amach
 
 msgid  Leave it where it is
 msgstr Fág é mar atá sé
+
+msgid  Let only so many torrents run at once
+msgstr Ná lig ach an oiread sin torrent ag an am céanna
 
 msgid  Limits
 msgstr Teorainneacha
@@ -716,6 +764,9 @@ msgstr Nasc maighnéid, URL, info hash nó comhad .torrent:
 msgid  Magnet links
 msgstr Naisc magnet
 
+msgid  Make Transfusion open magnet links and .torrent files
+msgstr Lig do Transfusion naisc magnet agus .torrent a oscailt
+
 msgid  Making {name}
 msgstr {name} á chruthú
 
@@ -727,6 +778,9 @@ msgstr Marcáil gach a thaispeántar
 
 msgid  Mark rows for a batch action; Esc clears
 msgstr Marcáil rónna do ghníomh baisce; glanann Esc
+
+msgid  Memory for pieces sent to peers, read once from disk
+msgstr Cuimhne do phíosaí do phiaraí, léite uair amháin
 
 msgid  Message
 msgstr Teachtaireacht
@@ -763,6 +817,9 @@ msgstr Bog go barr na scuaine
 
 msgid  Move up in the queue
 msgstr Bog suas sa scuaine
+
+msgid  Move when done, run a command, watch a folder (Enter)
+msgstr Bog, rith ordú, faire ar fhillteán (Enter)
 
 msgid  Moved down in the queue: {torrents}
 msgstr Bogtha síos sa scuaine: {torrents}
@@ -974,6 +1031,9 @@ msgstr Nó comhad .torrent:
 msgid  or paste a magnet link to add one
 msgstr nó greamaigh nasc maighnéid chun ceann a chur leis
 
+msgid  Paint the theme's background, or keep the terminal's
+msgstr Cúlra an téama, nó cúlra an teirminéil
+
 msgid  Painted
 msgstr Péinteáilte
 
@@ -998,6 +1058,9 @@ msgstr Cuir sos ar gach a thaispeántar
 msgid  Pause the torrent
 msgstr Cuir an torrent ar sos
 
+msgid  Pause the torrent, or remove it from the list
+msgstr Cuir an torrent ar sos, nó bain den liosta é
+
 msgid  Pause when its files are known, to choose them
 msgstr Cuir ar sos nuair is eol a chomhaid, chun iad a roghnú
 
@@ -1018,6 +1081,9 @@ msgstr Piaraí
 
 msgid  Peers per torrent
 msgstr Piaraí in aghaidh an torrent
+
+msgid  Peers tell each other of more peers
+msgstr Insíonn piaraí dá chéile faoi phiaraí eile
 
 msgid  Phone Link
 msgstr Nasc fóin
@@ -1112,6 +1178,9 @@ msgstr Príobháideach: a rianairí féin amháin, gan DHT ná malartú piaraí
 msgid  Progress
 msgstr Dul chun cinn
 
+msgid  Progress as plain bars or as blood bags
+msgstr Dul chun cinn mar bharraí nó mar mhálaí fola
+
 msgid  Published
 msgstr Foilsithe
 
@@ -1135,6 +1204,9 @@ msgstr Scoir de Transfusion?
 
 msgid  Ratio
 msgstr Cóimh.
+
+msgid  Reach peers over uTP too, which yields to other traffic
+msgstr Piaraí thar uTP freisin, a ghéilleann do thrácht eile
 
 msgid  Read cache
 msgstr Taisce léite
@@ -1248,6 +1320,9 @@ msgstr Aisiompaigh an tsórtáil
 msgid  Rounded
 msgstr Cruinn
 
+msgid  Rounded or square corners on panels and dialogs
+msgstr Coirnéil chruinne nó chearnacha ar phainéil
+
 msgid  RSS
 msgstr RSS
 
@@ -1314,6 +1389,9 @@ msgstr Síolta
 msgid  Send
 msgstr Seol
 
+msgid  Send everything by one interface, a VPN's for example
+msgstr Gach rud trí chomhéadan amháin, VPN mar shampla
+
 msgid  Send to Transfusion
 msgstr Seol chuig Transfusion
 
@@ -1374,6 +1452,9 @@ msgstr Le feiceáil
 msgid  Side by side
 msgstr Taobh le taobh
 
+msgid  Side by side, stacked, or chosen by the screen's shape
+msgstr Taobh le taobh, i gcruach, nó de réir an scáileáin
+
 msgid  Silver
 msgstr Airgead
 
@@ -1422,6 +1503,9 @@ msgstr Stoptha
 msgid  Start at once
 msgstr Tosaigh láithreach
 
+msgid  Start new torrents at once, or paused
+msgstr Tosaíonn torrent nua láithreach, nó ar sos
+
 msgid  Start paused
 msgstr Tosaigh ar sos
 
@@ -1461,6 +1545,12 @@ msgstr Stop tar éis (nóiméid)
 msgid  Stop at ratio
 msgstr Stop ag cóimheas
 
+msgid  Stop once a torrent has seeded this long
+msgstr Stop nuair a roinn torrent an fad sin
+
+msgid  Stop once this much was given for each byte taken
+msgstr Stop nuair a tugadh an méid sin ar gach beart
+
 msgid  Stop seeding after
 msgstr Stop an síolú tar éis
 
@@ -1491,8 +1581,14 @@ msgstr Clib: {name}
 msgid  Tags
 msgstr Clibeanna
 
+msgid  Take each file's full space on disk before it fills
+msgstr Tóg spás iomlán gach comhaid roimh ré
+
 msgid  Take the tag off its torrents
 msgstr Bain an chlib dá torrents
+
+msgid  Tell peers which pieces are in memory, ready to send
+msgstr Inis do phiaraí cé na píosaí atá sa chuimhne
 
 msgid  Terminal's own
 msgstr Cinn an teirminéil
@@ -1503,8 +1599,23 @@ msgstr Ní comhad .torrent é sin
 msgid  That is not a magnet link or info hash
 msgstr Ní nasc magnet ná info hash é sin
 
+msgid  The colors of every panel and dialog
+msgstr Dathanna gach painéil agus dialóige
+
 msgid  The default folder
 msgstr An fillteán réamhshocraithe
+
+msgid  The hours and days the alternative limits apply
+msgstr Na huaireanta agus laethanta do na teorainneacha eile
+
+msgid  The keys for what you are on, along the bottom
+msgstr Na heochracha don rud a bhfuil tú air, thíos
+
+msgid  The language of the interface
+msgstr Teanga na comhéadain
+
+msgid  The most it downloads and uploads per second (Enter)
+msgstr An méid is mó síos agus suas sa soicind (Enter)
 
 msgid  The name always shows
 msgstr Bíonn an t-ainm le feiceáil i gcónaí
@@ -1512,8 +1623,17 @@ msgstr Bíonn an t-ainm le feiceáil i gcónaí
 msgid  The phone link closed after 5 minutes
 msgstr Dúnadh an nasc fóin tar éis 5 nóiméad
 
+msgid  The port peers reach you on, TCP and UDP
+msgstr An port a shroicheann piaraí thú air, TCP agus UDP
+
 msgid  The ratio is a number such as 2 or 1.5
 msgstr Is uimhir é an cóimheas, mar shampla 2 nó 1.5
+
+msgid  The tabs under the list for the torrent selected
+msgstr Na cluaisíní faoin liosta don torrent roghnaithe
+
+msgid  The title row's buttons: with labels, icons, or none
+msgstr Cnaipí ró an teidil: le lipéid, deilbhíní, nó dada
 
 msgid  Their files move there; a torrent being checked stays
 msgstr Bogtar a gcomhaid ansin; fanann torrent atá á sheiceáil
@@ -1568,6 +1688,9 @@ msgstr Teorainneacha torrent
 
 msgid  Torrent Speed Limits
 msgstr Teorainneacha luais an torrent
+
+msgid  Torrents on one disk read it one at a time
+msgstr Léann torrent ar dhiosca amháin é ina gceann is ina gceann
 
 msgid  Tracker: {name}
 msgstr Rianaire: {name}
@@ -1695,6 +1818,9 @@ msgstr Cad é, don té a gheobhaidh é
 msgid  What it takes now
 msgstr A dtógann sí anois
 
+msgid  What the bottom row shows on its right (Enter)
+msgstr An méid a thaispeánann an ró íochtair ar dheis (Enter)
+
 msgid  When a download finishes, move it to:
 msgstr Nuair a chríochnaíonn íoslódáil, bog í go:
 
@@ -1703,6 +1829,12 @@ msgstr Nuair a chríochnaíonn íoslódáil, rith:
 
 msgid  When seeding stops
 msgstr Nuair a stopann an síolú
+
+msgid  Where torrents go when no folder is given
+msgstr Cá dtéann torrent nuair nach dtugtar fillteán
+
+msgid  Which columns the list shows, and their order (Enter)
+msgstr Na colúin a thaispeánann an liosta, agus a n-ord (Enter)
 
 msgid  Words in any case; spaces mean all of them, | means either side
 msgstr Focail i gcás ar bith; ciallaíonn spásanna iad go léir, | ceann amháin acu

@@ -13,6 +13,9 @@ msgstr %N ime  %F datoteka ali mapa  %D njena mapa  %I zgoščena vrednost  %Z v
 msgid  ... and {count} more
 msgstr ... in še {count}
 
+msgid  A BIOS-style self-test before the list appears
+msgstr Samopreizkus v slogu BIOS pred seznamom
+
 msgid  A category needs a name
 msgstr Kategorija potrebuje ime
 
@@ -27,6 +30,9 @@ msgstr Magnetna povezava ali info hash
 
 msgid  A port is a number from 1 to 65535
 msgstr Vrata so število od 1 do 65535
+
+msgid  A second pair of limits, switched with t
+msgstr Drugi par omejitev, preklopljen s t
 
 msgid  Active
 msgstr Dejavni
@@ -136,6 +142,15 @@ msgstr Videz
 msgid  as in F11
 msgstr kot v F11
 
+msgid  Ask before a torrent is taken off the list
+msgstr Vprašaj, preden torrent odide s seznama
+
+msgid  Ask before Transfusion closes
+msgstr Vprašaj, preden se Transfusion zapre
+
+msgid  Ask the router to open that port (UPnP, NAT-PMP)
+msgstr Prosi usmerjevalnik, naj odpre vrata (UPnP, NAT-PMP)
+
 msgid  Automatic ({port})
 msgstr Samodejno ({port})
 
@@ -190,6 +205,12 @@ msgstr Vsakih {count} minut
 msgid  Files:
 msgstr Datoteke:
 
+msgid  Find peers on your own network
+msgstr Najdi soležnike v svojem omrežju
+
+msgid  Find peers without trackers, through other clients
+msgstr Najdi soležnike brez sledilnikov, prek drugih odjemalcev
+
 msgid  Force start
 msgstr Prisilni zagon
 
@@ -204,6 +225,27 @@ msgstr prisilno
 
 msgid  Format
 msgstr Oblika
+
+msgid  Hide the traffic from peers, or not
+msgstr Skrij promet pred soležniki, ali ne
+
+msgid  How many may download at once
+msgstr Koliko jih sme prenašati hkrati
+
+msgid  How many may run at once, both kinds together
+msgstr Koliko jih sme teči hkrati, obe vrsti skupaj
+
+msgid  How many may seed at once
+msgstr Koliko jih sme deliti hkrati
+
+msgid  How many peers each torrent connects to
+msgstr S koliko soležniki se poveže vsak torrent
+
+msgid  How many peers each torrent uploads to at once
+msgstr Koliko soležnikom vsak torrent pošilja hkrati
+
+msgid  How often feeds are read for new items
+msgstr Kako pogosto se berejo viri
 
 msgid  Hybrid: v1 and v2
 msgstr Hibridni: v1 in v2
@@ -661,6 +703,9 @@ msgstr Elementi
 msgid  Its info hash is not known yet
 msgstr Njegov info hash še ni znan
 
+msgid  Keep away the peers on a list of addresses (Enter)
+msgstr Drži stran soležnike s seznama naslovov (Enter)
+
 msgid  Key hints
 msgstr Namigi tipk
 
@@ -681,6 +726,9 @@ msgstr Postavitev
 
 msgid  Leave it where it is
 msgstr Pusti, kjer je
+
+msgid  Let only so many torrents run at once
+msgstr Naj teče le toliko torrentov hkrati
 
 msgid  Limits
 msgstr Omejitve
@@ -715,6 +763,9 @@ msgstr Magnetna povezava, URL, info hash ali datoteka .torrent:
 msgid  Magnet links
 msgstr Magnet povezave
 
+msgid  Make Transfusion open magnet links and .torrent files
+msgstr Transfusion odpira povezave magnet in datoteke .torrent
+
 msgid  Making {name}
 msgstr Ustvarjam {name}
 
@@ -726,6 +777,9 @@ msgstr Označi vse prikazane
 
 msgid  Mark rows for a batch action; Esc clears
 msgstr Označi vrstice za skupno dejanje; Esc počisti
+
+msgid  Memory for pieces sent to peers, read once from disk
+msgstr Pomnilnik za kose soležnikom, prebrane enkrat
 
 msgid  Message
 msgstr Sporočilo
@@ -762,6 +816,9 @@ msgstr Premakni na vrh vrste
 
 msgid  Move up in the queue
 msgstr Premakni gor v vrsti
+
+msgid  Move when done, run a command, watch a folder (Enter)
+msgstr Premakni, zaženi ukaz, opazuj mapo (Enter)
 
 msgid  Moved down in the queue: {torrents}
 msgstr Premaknjeno dol v vrsti: {torrents}
@@ -973,6 +1030,9 @@ msgstr Ali datoteka .torrent:
 msgid  or paste a magnet link to add one
 msgstr ali prilepite magnetno povezavo, da ga dodate
 
+msgid  Paint the theme's background, or keep the terminal's
+msgstr Ozadje teme, ali ozadje terminala
+
 msgid  Painted
 msgstr Poslikana
 
@@ -997,6 +1057,9 @@ msgstr Ustavi vse prikazane
 msgid  Pause the torrent
 msgstr Zaustavi torrent
 
+msgid  Pause the torrent, or remove it from the list
+msgstr Zaustavi torrent ali ga odstrani s seznama
+
 msgid  Pause when its files are known, to choose them
 msgstr Začasno ustavi, ko so datoteke znane, da jih izberete
 
@@ -1017,6 +1080,9 @@ msgstr Peeri
 
 msgid  Peers per torrent
 msgstr Peerov na torrent
+
+msgid  Peers tell each other of more peers
+msgstr Soležniki si povedo za druge soležnike
 
 msgid  Phone Link
 msgstr Povezava s telefonom
@@ -1111,6 +1177,9 @@ msgstr Zasebno: le njegovi sledilniki, brez DHT in izmenjave peerov
 msgid  Progress
 msgstr Napredek
 
+msgid  Progress as plain bars or as blood bags
+msgstr Napredek kot trakovi ali kot vrečke krvi
+
 msgid  Published
 msgstr Objavljeno
 
@@ -1134,6 +1203,9 @@ msgstr Zapreti Transfusion?
 
 msgid  Ratio
 msgstr Razm.
+
+msgid  Reach peers over uTP too, which yields to other traffic
+msgstr Soležniki tudi prek uTP, ki se umika drugemu prometu
 
 msgid  Read cache
 msgstr Predpomnilnik branja
@@ -1246,6 +1318,9 @@ msgstr Obrni razvrščanje
 msgid  Rounded
 msgstr Zaobljeni
 
+msgid  Rounded or square corners on panels and dialogs
+msgstr Zaobljeni ali oglati koti plošč in oken
+
 msgid  RSS
 msgstr RSS
 
@@ -1312,6 +1387,9 @@ msgstr Seedi
 msgid  Send
 msgstr Pošlji
 
+msgid  Send everything by one interface, a VPN's for example
+msgstr Vse skozi en vmesnik, na primer VPN-jev
+
 msgid  Send to Transfusion
 msgstr Pošlji v Transfusion
 
@@ -1372,6 +1450,9 @@ msgstr Prikazani
 msgid  Side by side
 msgstr Drug ob drugem
 
+msgid  Side by side, stacked, or chosen by the screen's shape
+msgstr Drug ob drugem, drug pod drugim, ali po zaslonu
+
 msgid  Silver
 msgstr Srebro
 
@@ -1420,6 +1501,9 @@ msgstr Zastal
 msgid  Start at once
 msgstr Začni takoj
 
+msgid  Start new torrents at once, or paused
+msgstr Novi torrenti začnejo takoj ali zaustavljeni
+
 msgid  Start paused
 msgstr Začni zaustavljeno
 
@@ -1459,6 +1543,12 @@ msgstr Ustavi po (minutah)
 msgid  Stop at ratio
 msgstr Ustavi pri razmerju
 
+msgid  Stop once a torrent has seeded this long
+msgstr Ustavi, ko je torrent delil tako dolgo
+
+msgid  Stop once this much was given for each byte taken
+msgstr Ustavi, ko je dano toliko za vsak prejeti bajt
+
 msgid  Stop seeding after
 msgstr Ustavi sejanje po
 
@@ -1489,8 +1579,14 @@ msgstr Oznaka: {name}
 msgid  Tags
 msgstr Oznake
 
+msgid  Take each file's full space on disk before it fills
+msgstr Zasede ves prostor vsake datoteke vnaprej
+
 msgid  Take the tag off its torrents
 msgstr Odstrani oznako z njenih torrentov
+
+msgid  Tell peers which pieces are in memory, ready to send
+msgstr Povej soležnikom, kateri kosi so v pomnilniku
 
 msgid  Terminal's own
 msgstr Od terminala
@@ -1501,8 +1597,23 @@ msgstr To ni datoteka .torrent
 msgid  That is not a magnet link or info hash
 msgstr To ni magnetna povezava ali info hash
 
+msgid  The colors of every panel and dialog
+msgstr Barve vseh plošč in pogovornih oken
+
 msgid  The default folder
 msgstr Privzeta mapa
+
+msgid  The hours and days the alternative limits apply
+msgstr Ure in dnevi nadomestnih omejitev
+
+msgid  The keys for what you are on, along the bottom
+msgstr Tipke za to, na čemer ste, spodaj
+
+msgid  The language of the interface
+msgstr Jezik vmesnika
+
+msgid  The most it downloads and uploads per second (Enter)
+msgstr Največ prejetega in poslanega na sekundo (Enter)
 
 msgid  The name always shows
 msgstr Ime je vedno prikazano
@@ -1510,8 +1621,17 @@ msgstr Ime je vedno prikazano
 msgid  The phone link closed after 5 minutes
 msgstr Povezava s telefonom se je zaprla po 5 minutah
 
+msgid  The port peers reach you on, TCP and UDP
+msgstr Vrata, na katerih vas najdejo soležniki, TCP in UDP
+
 msgid  The ratio is a number such as 2 or 1.5
 msgstr Razmerje je število, na primer 2 ali 1.5
+
+msgid  The tabs under the list for the torrent selected
+msgstr Zavihki pod seznamom za izbrani torrent
+
+msgid  The title row's buttons: with labels, icons, or none
+msgstr Gumbi naslovne vrstice: z napisi, ikone ali nič
 
 msgid  Their files move there; a torrent being checked stays
 msgstr Njihove datoteke se premaknejo tja; torrent v preverjanju ostane
@@ -1566,6 +1686,9 @@ msgstr Omejitve torrenta
 
 msgid  Torrent Speed Limits
 msgstr Omejitve hitrosti torrenta
+
+msgid  Torrents on one disk read it one at a time
+msgstr Torrenti na enem disku ga berejo drug za drugim
 
 msgid  Tracker: {name}
 msgstr Sledilnik: {name}
@@ -1693,6 +1816,9 @@ msgstr Kaj je to, za tistega, ki ga dobi
 msgid  What it takes now
 msgstr Kaj zdaj vzame
 
+msgid  What the bottom row shows on its right (Enter)
+msgstr Kaj kaže spodnja vrstica desno (Enter)
+
 msgid  When a download finishes, move it to:
 msgstr Ko se prenos konča, ga premakni v:
 
@@ -1701,6 +1827,12 @@ msgstr Ko se prenos konča, zaženi:
 
 msgid  When seeding stops
 msgstr Ko se sejanje ustavi
+
+msgid  Where torrents go when no folder is given
+msgstr Kam gredo torrenti, ko mapa ni dana
+
+msgid  Which columns the list shows, and their order (Enter)
+msgstr Katere stolpce kaže seznam in njihov vrstni red (Enter)
 
 msgid  Words in any case; spaces mean all of them, | means either side
 msgstr Besede z velikimi ali malimi črkami; presledki pomenijo vse, | eno ali drugo

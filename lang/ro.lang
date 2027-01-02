@@ -13,6 +13,9 @@ msgstr %N nume  %F fișier sau dosar  %D dosarul lui  %I info-hash  %Z mărime
 msgid  ... and {count} more
 msgstr ... și încă {count}
 
+msgid  A BIOS-style self-test before the list appears
+msgstr Un autotest în stil BIOS înainte de listă
+
 msgid  A category needs a name
 msgstr O categorie are nevoie de un nume
 
@@ -27,6 +30,9 @@ msgstr Un link magnet sau un info hash
 
 msgid  A port is a number from 1 to 65535
 msgstr Un port este un număr de la 1 la 65535
+
+msgid  A second pair of limits, switched with t
+msgstr O a doua pereche de limite, schimbată cu t
 
 msgid  Active
 msgstr Active
@@ -136,6 +142,15 @@ msgstr Aspect
 msgid  as in F11
 msgstr ca în F11
 
+msgid  Ask before a torrent is taken off the list
+msgstr Întreabă înainte ca un torrent să fie scos din listă
+
+msgid  Ask before Transfusion closes
+msgstr Întreabă înainte ca Transfusion să se închidă
+
+msgid  Ask the router to open that port (UPnP, NAT-PMP)
+msgstr Cere routerului să deschidă portul (UPnP, NAT-PMP)
+
 msgid  Automatic ({port})
 msgstr Automat ({port})
 
@@ -190,6 +205,12 @@ msgstr La fiecare {count} minute
 msgid  Files:
 msgstr Fișiere:
 
+msgid  Find peers on your own network
+msgstr Găsește parteneri în rețeaua proprie
+
+msgid  Find peers without trackers, through other clients
+msgstr Găsește parteneri fără trackere, prin alți clienți
+
 msgid  Force start
 msgstr Pornire forțată
 
@@ -204,6 +225,27 @@ msgstr forțat
 
 msgid  Format
 msgstr Format
+
+msgid  Hide the traffic from peers, or not
+msgstr Ascunde traficul de parteneri, sau nu
+
+msgid  How many may download at once
+msgstr Câte pot descărca deodată
+
+msgid  How many may run at once, both kinds together
+msgstr Câte pot rula deodată, ambele feluri
+
+msgid  How many may seed at once
+msgstr Câte pot partaja deodată
+
+msgid  How many peers each torrent connects to
+msgstr La câți parteneri se conectează fiecare torrent
+
+msgid  How many peers each torrent uploads to at once
+msgstr La câți parteneri trimite fiecare torrent deodată
+
+msgid  How often feeds are read for new items
+msgstr Cât de des se citesc fluxurile
 
 msgid  Hybrid: v1 and v2
 msgstr Hibrid: v1 și v2
@@ -660,6 +702,9 @@ msgstr Elemente
 msgid  Its info hash is not known yet
 msgstr Info hash-ul nu se știe încă
 
+msgid  Keep away the peers on a list of addresses (Enter)
+msgstr Ține departe partenerii unei liste de adrese (Enter)
+
 msgid  Key hints
 msgstr Indicii taste
 
@@ -680,6 +725,9 @@ msgstr Aranjare
 
 msgid  Leave it where it is
 msgstr Lasă-l unde este
+
+msgid  Let only so many torrents run at once
+msgstr Lasă să ruleze doar atâtea torrente deodată
 
 msgid  Limits
 msgstr Limite
@@ -714,6 +762,9 @@ msgstr Link magnet, URL, info hash sau fișier .torrent:
 msgid  Magnet links
 msgstr Linkuri magnet
 
+msgid  Make Transfusion open magnet links and .torrent files
+msgstr Transfusion deschide linkuri magnet și fișiere .torrent
+
 msgid  Making {name}
 msgstr Se creează {name}
 
@@ -725,6 +776,9 @@ msgstr Marchează tot ce se vede
 
 msgid  Mark rows for a batch action; Esc clears
 msgstr Marchează rânduri pentru o acțiune în grup; Esc șterge
+
+msgid  Memory for pieces sent to peers, read once from disk
+msgstr Memorie pentru bucăți trimise, citite o dată
 
 msgid  Message
 msgstr Mesaj
@@ -761,6 +815,9 @@ msgstr La începutul cozii
 
 msgid  Move up in the queue
 msgstr Mai sus în coadă
+
+msgid  Move when done, run a command, watch a folder (Enter)
+msgstr Mută, rulează o comandă, urmărește un dosar (Enter)
 
 msgid  Moved down in the queue: {torrents}
 msgstr Mai jos în coadă: {torrents}
@@ -972,6 +1029,9 @@ msgstr Sau un fișier .torrent:
 msgid  or paste a magnet link to add one
 msgstr sau lipiți un link magnet pentru a adăuga unul
 
+msgid  Paint the theme's background, or keep the terminal's
+msgstr Fundalul temei, sau cel al terminalului
+
 msgid  Painted
 msgstr Pictat
 
@@ -996,6 +1056,9 @@ msgstr Pune pe pauză tot ce se arată
 msgid  Pause the torrent
 msgstr Pune torrentul pe pauză
 
+msgid  Pause the torrent, or remove it from the list
+msgstr Pune torrentul în pauză, sau scoate-l din listă
+
 msgid  Pause when its files are known, to choose them
 msgstr Pauză când fișierele sunt cunoscute, pentru a le alege
 
@@ -1016,6 +1079,9 @@ msgstr Parteneri
 
 msgid  Peers per torrent
 msgstr Parteneri per torrent
+
+msgid  Peers tell each other of more peers
+msgstr Partenerii își spun unii altora de alți parteneri
 
 msgid  Phone Link
 msgstr Legătură cu telefonul
@@ -1110,6 +1176,9 @@ msgstr Privat: doar trackerele sale, fără DHT sau schimb de parteneri
 msgid  Progress
 msgstr Progres
 
+msgid  Progress as plain bars or as blood bags
+msgstr Progresul ca bare sau ca pungi de sânge
+
 msgid  Published
 msgstr Publicat
 
@@ -1133,6 +1202,9 @@ msgstr Ieși din Transfusion?
 
 msgid  Ratio
 msgstr Raport
+
+msgid  Reach peers over uTP too, which yields to other traffic
+msgstr Parteneri și prin uTP, care cedează altui trafic
 
 msgid  Read cache
 msgstr Cache de citire
@@ -1244,6 +1316,9 @@ msgstr Inversează sortarea
 msgid  Rounded
 msgstr Rotunjite
 
+msgid  Rounded or square corners on panels and dialogs
+msgstr Colțuri rotunjite sau drepte la panouri și dialoguri
+
 msgid  RSS
 msgstr RSS
 
@@ -1310,6 +1385,9 @@ msgstr Surse
 msgid  Send
 msgstr Trimite
 
+msgid  Send everything by one interface, a VPN's for example
+msgstr Totul printr-o interfață, a unui VPN de exemplu
+
 msgid  Send to Transfusion
 msgstr Trimite la Transfusion
 
@@ -1370,6 +1448,9 @@ msgstr Afișate
 msgid  Side by side
 msgstr Alăturate
 
+msgid  Side by side, stacked, or chosen by the screen's shape
+msgstr Alăturate, suprapuse, sau după forma ecranului
+
 msgid  Silver
 msgstr Argint
 
@@ -1418,6 +1499,9 @@ msgstr Blocat
 msgid  Start at once
 msgstr Pornesc imediat
 
+msgid  Start new torrents at once, or paused
+msgstr Torrentele noi pornesc imediat, sau în pauză
+
 msgid  Start paused
 msgstr Pornesc în pauză
 
@@ -1457,6 +1541,12 @@ msgstr Oprește după (minute)
 msgid  Stop at ratio
 msgstr Oprește la raport
 
+msgid  Stop once a torrent has seeded this long
+msgstr Oprește când un torrent a partajat atât
+
+msgid  Stop once this much was given for each byte taken
+msgstr Oprește după ce a dat atât pe fiecare octet primit
+
 msgid  Stop seeding after
 msgstr Oprește distribuirea după
 
@@ -1487,8 +1577,14 @@ msgstr Etichetă: {name}
 msgid  Tags
 msgstr Etichete
 
+msgid  Take each file's full space on disk before it fills
+msgstr Ocupă dinainte tot locul fiecărui fișier
+
 msgid  Take the tag off its torrents
 msgstr Scoate eticheta de pe torrentele ei
+
+msgid  Tell peers which pieces are in memory, ready to send
+msgstr Spune partenerilor ce bucăți sunt în memorie
 
 msgid  Terminal's own
 msgstr Al terminalului
@@ -1499,8 +1595,23 @@ msgstr Acesta nu este un fișier .torrent
 msgid  That is not a magnet link or info hash
 msgstr Acesta nu este un link magnet sau un info hash
 
+msgid  The colors of every panel and dialog
+msgstr Culorile fiecărui panou și dialog
+
 msgid  The default folder
 msgstr Dosarul implicit
+
+msgid  The hours and days the alternative limits apply
+msgstr Orele și zilele limitelor alternative
+
+msgid  The keys for what you are on, along the bottom
+msgstr Tastele pentru ce aveți în față, jos
+
+msgid  The language of the interface
+msgstr Limba interfeței
+
+msgid  The most it downloads and uploads per second (Enter)
+msgstr Cel mult atât descărcat și trimis pe secundă (Enter)
 
 msgid  The name always shows
 msgstr Numele se vede mereu
@@ -1508,8 +1619,17 @@ msgstr Numele se vede mereu
 msgid  The phone link closed after 5 minutes
 msgstr Legătura cu telefonul s-a închis după 5 minute
 
+msgid  The port peers reach you on, TCP and UDP
+msgstr Portul pe care vă găsesc partenerii, TCP și UDP
+
 msgid  The ratio is a number such as 2 or 1.5
 msgstr Raportul este un număr ca 2 sau 1.5
+
+msgid  The tabs under the list for the torrent selected
+msgstr Filele de sub listă pentru torrentul ales
+
+msgid  The title row's buttons: with labels, icons, or none
+msgstr Butoanele barei de titlu: cu text, pictograme sau deloc
 
 msgid  Their files move there; a torrent being checked stays
 msgstr Fișierele lor se mută acolo; un torrent în verificare rămâne
@@ -1564,6 +1684,9 @@ msgstr Limitele torrentului
 
 msgid  Torrent Speed Limits
 msgstr Limite de viteză ale torrentului
+
+msgid  Torrents on one disk read it one at a time
+msgstr Torrentele de pe un disc îl citesc pe rând
 
 msgid  Tracker: {name}
 msgstr Tracker: {name}
@@ -1691,6 +1814,9 @@ msgstr Ce este, pentru cine îl primește
 msgid  What it takes now
 msgstr Ce ia acum
 
+msgid  What the bottom row shows on its right (Enter)
+msgstr Ce arată rândul de jos în dreapta (Enter)
+
 msgid  When a download finishes, move it to:
 msgstr Când o descărcare se termină, mut-o în:
 
@@ -1699,6 +1825,12 @@ msgstr Când o descărcare se termină, rulează:
 
 msgid  When seeding stops
 msgstr Când distribuirea se oprește
+
+msgid  Where torrents go when no folder is given
+msgstr Unde merg torrentele fără dosar dat
+
+msgid  Which columns the list shows, and their order (Enter)
+msgstr Ce coloane arată lista, și ordinea lor (Enter)
 
 msgid  Words in any case; spaces mean all of them, | means either side
 msgstr Cuvinte cu majuscule sau minuscule; spațiile cer toate, | unul sau altul

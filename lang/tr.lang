@@ -13,6 +13,9 @@ msgstr %N ad  %F dosya veya klasör  %D bulunduğu klasör  %I bilgi özeti  %Z 
 msgid  ... and {count} more
 msgstr ... ve {count} tane daha
 
+msgid  A BIOS-style self-test before the list appears
+msgstr Listeden önce BIOS tarzı bir öz sınama
+
 msgid  A category needs a name
 msgstr Kategorinin bir adı olmalı
 
@@ -27,6 +30,9 @@ msgstr Magnet bağlantısı veya bilgi karması
 
 msgid  A port is a number from 1 to 65535
 msgstr Bağlantı noktası 1 ile 65535 arasında bir sayıdır
+
+msgid  A second pair of limits, switched with t
+msgstr İkinci bir sınır çifti, t ile değişir
 
 msgid  Active
 msgstr Etkin
@@ -136,6 +142,15 @@ msgstr Görünüm
 msgid  as in F11
 msgstr F11'deki gibi
 
+msgid  Ask before a torrent is taken off the list
+msgstr Bir torrent listeden çıkmadan önce sor
+
+msgid  Ask before Transfusion closes
+msgstr Transfusion kapanmadan önce sor
+
+msgid  Ask the router to open that port (UPnP, NAT-PMP)
+msgstr Yönlendiriciden portu açmasını iste (UPnP, NAT-PMP)
+
 msgid  Automatic ({port})
 msgstr Otomatik ({port})
 
@@ -190,6 +205,12 @@ msgstr Her {count} dakikada
 msgid  Files:
 msgstr Dosyalar:
 
+msgid  Find peers on your own network
+msgstr Kendi ağınızda eş bul
+
+msgid  Find peers without trackers, through other clients
+msgstr İzleyicisiz eş bul, başka istemciler aracılığıyla
+
 msgid  Force start
 msgstr Zorla başlat
 
@@ -204,6 +225,27 @@ msgstr zorla
 
 msgid  Format
 msgstr Biçim
+
+msgid  Hide the traffic from peers, or not
+msgstr Trafiği eşlerden gizle, ya da gizleme
+
+msgid  How many may download at once
+msgstr Kaçı aynı anda indirebilir
+
+msgid  How many may run at once, both kinds together
+msgstr Kaçı aynı anda çalışabilir, iki tür birlikte
+
+msgid  How many may seed at once
+msgstr Kaçı aynı anda paylaşabilir
+
+msgid  How many peers each torrent connects to
+msgstr Her torrentin kaç eşe bağlandığı
+
+msgid  How many peers each torrent uploads to at once
+msgstr Her torrentin aynı anda kaç eşe yüklediği
+
+msgid  How often feeds are read for new items
+msgstr Beslemelerin ne sıklıkla okunacağı
 
 msgid  Hybrid: v1 and v2
 msgstr Karma: v1 ve v2
@@ -659,6 +701,9 @@ msgstr Öğeler
 msgid  Its info hash is not known yet
 msgstr Bilgi özeti henüz bilinmiyor
 
+msgid  Keep away the peers on a list of addresses (Enter)
+msgstr Bir adres listesindeki eşleri uzak tut (Enter)
+
 msgid  Key hints
 msgstr Tuş ipuçları
 
@@ -679,6 +724,9 @@ msgstr Yerleşim
 
 msgid  Leave it where it is
 msgstr Olduğu yerde bırak
+
+msgid  Let only so many torrents run at once
+msgstr Aynı anda ancak bu kadar torrent çalışsın
 
 msgid  Limits
 msgstr Sınırlar
@@ -713,6 +761,9 @@ msgstr Magnet bağlantısı, URL, bilgi özeti veya .torrent dosyası:
 msgid  Magnet links
 msgstr Magnet bağlantıları
 
+msgid  Make Transfusion open magnet links and .torrent files
+msgstr Transfusion magnet bağlantılarını ve .torrent dosyalarını açsın
+
 msgid  Making {name}
 msgstr Oluşturuluyor: {name}
 
@@ -724,6 +775,9 @@ msgstr Gösterilenlerin hepsini işaretle
 
 msgid  Mark rows for a batch action; Esc clears
 msgstr Toplu eylem için satırları işaretle; Esc temizler
+
+msgid  Memory for pieces sent to peers, read once from disk
+msgstr Eşlere giden parçalar için bellek, bir kez okunur
 
 msgid  Message
 msgstr İleti
@@ -760,6 +814,9 @@ msgstr Kuyruğun başına taşı
 
 msgid  Move up in the queue
 msgstr Kuyrukta yukarı taşı
+
+msgid  Move when done, run a command, watch a folder (Enter)
+msgstr Taşı, komut çalıştır, klasör izle (Enter)
 
 msgid  Moved down in the queue: {torrents}
 msgstr Kuyrukta aşağı taşındı: {torrents}
@@ -971,6 +1028,9 @@ msgstr Ya da bir .torrent dosyası:
 msgid  or paste a magnet link to add one
 msgstr ya da eklemek için bir magnet bağlantısı yapıştırın
 
+msgid  Paint the theme's background, or keep the terminal's
+msgstr Temanın arka planı, ya da terminalinki
+
 msgid  Painted
 msgstr Boyalı
 
@@ -995,6 +1055,9 @@ msgstr Gösterilenlerin hepsini duraklat
 msgid  Pause the torrent
 msgstr Torrenti duraklat
 
+msgid  Pause the torrent, or remove it from the list
+msgstr Torrenti duraklat ya da listeden kaldır
+
 msgid  Pause when its files are known, to choose them
 msgstr Dosyaları belli olunca seçmek için duraklat
 
@@ -1015,6 +1078,9 @@ msgstr Eşler
 
 msgid  Peers per torrent
 msgstr Torrent başına eş
+
+msgid  Peers tell each other of more peers
+msgstr Eşler birbirine başka eşleri söyler
 
 msgid  Phone Link
 msgstr Telefon Bağlantısı
@@ -1109,6 +1175,9 @@ msgstr Özel: yalnızca kendi izleyicileri, DHT ya da eş değişimi yok
 msgid  Progress
 msgstr İlerleme
 
+msgid  Progress as plain bars or as blood bags
+msgstr İlerleme çubuk ya da kan torbası olarak
+
 msgid  Published
 msgstr Yayınlanma
 
@@ -1132,6 +1201,9 @@ msgstr Transfusion'dan çıkılsın mı?
 
 msgid  Ratio
 msgstr Oran
+
+msgid  Reach peers over uTP too, which yields to other traffic
+msgstr Eşlere uTP ile de ulaş, o başka trafiğe yol verir
 
 msgid  Read cache
 msgstr Okuma önbelleği
@@ -1242,6 +1314,9 @@ msgstr Sıralamayı ters çevir
 msgid  Rounded
 msgstr Yuvarlak
 
+msgid  Rounded or square corners on panels and dialogs
+msgstr Panel ve pencerelerde yuvarlak ya da köşeli kenarlar
+
 msgid  RSS
 msgstr RSS
 
@@ -1308,6 +1383,9 @@ msgstr Kaynaklar
 msgid  Send
 msgstr Gönder
 
+msgid  Send everything by one interface, a VPN's for example
+msgstr Her şeyi tek arabirimden gönder, örneğin VPN'inkinden
+
 msgid  Send to Transfusion
 msgstr Transfusion'a gönder
 
@@ -1368,6 +1446,9 @@ msgstr Gösteriliyor
 msgid  Side by side
 msgstr Yan yana
 
+msgid  Side by side, stacked, or chosen by the screen's shape
+msgstr Yan yana, üst üste, ya da ekranın şekline göre
+
 msgid  Silver
 msgstr Gümüş
 
@@ -1416,6 +1497,9 @@ msgstr Takıldı
 msgid  Start at once
 msgstr Hemen başlat
 
+msgid  Start new torrents at once, or paused
+msgstr Yeni torrentler hemen ya da duraklatılmış başlar
+
 msgid  Start paused
 msgstr Duraklatılmış başlat
 
@@ -1455,6 +1539,12 @@ msgstr Şu süre sonra dur (dakika)
 msgid  Stop at ratio
 msgstr Şu oranda dur
 
+msgid  Stop once a torrent has seeded this long
+msgstr Torrent bu kadar paylaşınca dur
+
+msgid  Stop once this much was given for each byte taken
+msgstr Alınan her bayt için bu kadar verilince dur
+
 msgid  Stop seeding after
 msgstr Paylaşımı şu süre sonra durdur
 
@@ -1485,8 +1575,14 @@ msgstr Etiket: {name}
 msgid  Tags
 msgstr Etiketler
 
+msgid  Take each file's full space on disk before it fills
+msgstr Her dosyanın tüm yerini diskte baştan ayır
+
 msgid  Take the tag off its torrents
 msgstr Etiketi torrentlerinden kaldır
+
+msgid  Tell peers which pieces are in memory, ready to send
+msgstr Eşlere hangi parçaların bellekte olduğunu söyle
 
 msgid  Terminal's own
 msgstr Terminalinki
@@ -1497,8 +1593,23 @@ msgstr Bu bir .torrent dosyası değil
 msgid  That is not a magnet link or info hash
 msgstr Bu bir magnet bağlantısı veya bilgi karması değil
 
+msgid  The colors of every panel and dialog
+msgstr Her panel ve pencerenin renkleri
+
 msgid  The default folder
 msgstr Varsayılan klasör
+
+msgid  The hours and days the alternative limits apply
+msgstr Alternatif sınırların saatleri ve günleri
+
+msgid  The keys for what you are on, along the bottom
+msgstr Üzerinde olduğunuz şeyin tuşları, altta
+
+msgid  The language of the interface
+msgstr Arayüzün dili
+
+msgid  The most it downloads and uploads per second (Enter)
+msgstr Saniyede en çok inen ve giden (Enter)
 
 msgid  The name always shows
 msgstr Ad her zaman görünür
@@ -1506,8 +1617,17 @@ msgstr Ad her zaman görünür
 msgid  The phone link closed after 5 minutes
 msgstr Telefon bağlantısı 5 dakika sonra kapandı
 
+msgid  The port peers reach you on, TCP and UDP
+msgstr Eşlerin size ulaştığı port, TCP ve UDP
+
 msgid  The ratio is a number such as 2 or 1.5
 msgstr Oran 2 veya 1.5 gibi bir sayıdır
+
+msgid  The tabs under the list for the torrent selected
+msgstr Seçili torrent için listenin altındaki sekmeler
+
+msgid  The title row's buttons: with labels, icons, or none
+msgstr Başlık satırının düğmeleri: yazılı, simge ya da hiç
 
 msgid  Their files move there; a torrent being checked stays
 msgstr Dosyaları oraya taşınır; denetlenen bir torrent kalır
@@ -1562,6 +1682,9 @@ msgstr Torrent sınırları
 
 msgid  Torrent Speed Limits
 msgstr Torrent Hız Sınırları
+
+msgid  Torrents on one disk read it one at a time
+msgstr Bir diskteki torrentler onu sırayla okur
 
 msgid  Tracker: {name}
 msgstr İzleyici: {name}
@@ -1689,6 +1812,9 @@ msgstr Ne olduğu, alan kişi için
 msgid  What it takes now
 msgstr Şu an aldıkları
 
+msgid  What the bottom row shows on its right (Enter)
+msgstr Alt satırın sağda gösterdikleri (Enter)
+
 msgid  When a download finishes, move it to:
 msgstr Bir indirme bitince şuraya taşı:
 
@@ -1697,6 +1823,12 @@ msgstr Bir indirme bitince çalıştır:
 
 msgid  When seeding stops
 msgstr Paylaşım durduğunda
+
+msgid  Where torrents go when no folder is given
+msgstr Klasör verilmediğinde torrentlerin gittiği yer
+
+msgid  Which columns the list shows, and their order (Enter)
+msgstr Listenin gösterdiği sütunlar ve sıraları (Enter)
 
 msgid  Words in any case; spaces mean all of them, | means either side
 msgstr Büyük küçük harf fark etmez; boşluk hepsi, | ikisinden biri demektir

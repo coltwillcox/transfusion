@@ -13,6 +13,9 @@ msgstr %N név  %F fájl vagy mappa  %D a mappája  %I info-hash  %Z méret
 msgid  ... and {count} more
 msgstr ... és még {count}
 
+msgid  A BIOS-style self-test before the list appears
+msgstr BIOS-szerű önteszt a lista előtt
+
 msgid  A category needs a name
 msgstr A kategóriának kell egy név
 
@@ -27,6 +30,9 @@ msgstr Egy magnet link vagy info hash
 
 msgid  A port is a number from 1 to 65535
 msgstr A port egy szám 1 és 65535 között
+
+msgid  A second pair of limits, switched with t
+msgstr Második korlátpár, t-vel váltható
 
 msgid  Active
 msgstr Aktív
@@ -136,6 +142,15 @@ msgstr Megjelenés
 msgid  as in F11
 msgstr ahogy az F11-ben
 
+msgid  Ask before a torrent is taken off the list
+msgstr Kérdés, mielőtt egy torrent lekerül a listáról
+
+msgid  Ask before Transfusion closes
+msgstr Kérdés, mielőtt a Transfusion bezárul
+
+msgid  Ask the router to open that port (UPnP, NAT-PMP)
+msgstr A router nyissa meg a portot (UPnP, NAT-PMP)
+
 msgid  Automatic ({port})
 msgstr Automatikus ({port})
 
@@ -190,6 +205,12 @@ msgstr {count} percenként
 msgid  Files:
 msgstr Fájlok:
 
+msgid  Find peers on your own network
+msgstr Partnerek a saját hálózaton
+
+msgid  Find peers without trackers, through other clients
+msgstr Partnerek trackerek nélkül, más klienseken át
+
 msgid  Force start
 msgstr Kényszerített indítás
 
@@ -204,6 +225,27 @@ msgstr kényszerítve
 
 msgid  Format
 msgstr Formátum
+
+msgid  Hide the traffic from peers, or not
+msgstr A forgalom elrejtése a partnerek elől, vagy nem
+
+msgid  How many may download at once
+msgstr Hány tölthet le egyszerre
+
+msgid  How many may run at once, both kinds together
+msgstr Hány futhat egyszerre, a kettő együtt
+
+msgid  How many may seed at once
+msgstr Hány oszthat meg egyszerre
+
+msgid  How many peers each torrent connects to
+msgstr Hány partnerhez kapcsolódik minden torrent
+
+msgid  How many peers each torrent uploads to at once
+msgstr Hány partnernek tölt fel egyszerre minden torrent
+
+msgid  How often feeds are read for new items
+msgstr Milyen gyakran olvassa a csatornákat
 
 msgid  Hybrid: v1 and v2
 msgstr Hibrid: v1 és v2
@@ -659,6 +701,9 @@ msgstr Elemek
 msgid  Its info hash is not known yet
 msgstr Az info hash még nem ismert
 
+msgid  Keep away the peers on a list of addresses (Enter)
+msgstr Távol tartja egy címlista partnereit (Enter)
+
 msgid  Key hints
 msgstr Billentyűtippek
 
@@ -679,6 +724,9 @@ msgstr Elrendezés
 
 msgid  Leave it where it is
 msgstr Maradjon a helyén
+
+msgid  Let only so many torrents run at once
+msgstr Csak ennyi torrent fusson egyszerre
 
 msgid  Limits
 msgstr Korlátok
@@ -713,6 +761,9 @@ msgstr Magnet hivatkozás, URL, info hash vagy .torrent fájl:
 msgid  Magnet links
 msgstr Magnet linkek
 
+msgid  Make Transfusion open magnet links and .torrent files
+msgstr A Transfusion nyissa a magnet és .torrent fájlokat
+
 msgid  Making {name}
 msgstr Létrehozás: {name}
 
@@ -724,6 +775,9 @@ msgstr Minden látható jelölése
 
 msgid  Mark rows for a batch action; Esc clears
 msgstr Sorok jelölése csoportos művelethez; Esc törli
+
+msgid  Memory for pieces sent to peers, read once from disk
+msgstr Memória a partnereknek küldött darabokhoz
 
 msgid  Message
 msgstr Üzenet
@@ -760,6 +814,9 @@ msgstr A sor elejére
 
 msgid  Move up in the queue
 msgstr Feljebb a sorban
+
+msgid  Move when done, run a command, watch a folder (Enter)
+msgstr Áthelyezés, parancs, figyelt mappa (Enter)
 
 msgid  Moved down in the queue: {torrents}
 msgstr Lejjebb a sorban: {torrents}
@@ -971,6 +1028,9 @@ msgstr Vagy egy .torrent fájl:
 msgid  or paste a magnet link to add one
 msgstr vagy illesszen be egy magnet hivatkozást
 
+msgid  Paint the theme's background, or keep the terminal's
+msgstr A téma háttere, vagy a terminálé
+
 msgid  Painted
 msgstr Festett
 
@@ -995,6 +1055,9 @@ msgstr Minden látható szüneteltetése
 msgid  Pause the torrent
 msgstr Torrent szüneteltetése
 
+msgid  Pause the torrent, or remove it from the list
+msgstr A torrent szüneteltetése vagy levétele
+
 msgid  Pause when its files are known, to choose them
 msgstr Szüneteltetés, amint ismertek a fájlok, a kiválasztásukhoz
 
@@ -1015,6 +1078,9 @@ msgstr Partnerek
 
 msgid  Peers per torrent
 msgstr Partnerek torrentenként
+
+msgid  Peers tell each other of more peers
+msgstr A partnerek egymásnak szólnak további partnerekről
 
 msgid  Phone Link
 msgstr Telefonos kapcsolat
@@ -1109,6 +1175,9 @@ msgstr Privát: csak a saját trackerei, se DHT, se partnercsere
 msgid  Progress
 msgstr Folyamat
 
+msgid  Progress as plain bars or as blood bags
+msgstr Haladás sávként vagy vérzacskóként
+
 msgid  Published
 msgstr Közzétéve
 
@@ -1132,6 +1201,9 @@ msgstr Kilépsz a Transfusionből?
 
 msgid  Ratio
 msgstr Arány
+
+msgid  Reach peers over uTP too, which yields to other traffic
+msgstr Partnerek uTP-n is, ami enged más forgalomnak
 
 msgid  Read cache
 msgstr Olvasási gyorsítótár
@@ -1242,6 +1314,9 @@ msgstr Rendezés megfordítása
 msgid  Rounded
 msgstr Lekerekített
 
+msgid  Rounded or square corners on panels and dialogs
+msgstr Kerek vagy szögletes sarkok a paneleken
+
 msgid  RSS
 msgstr RSS
 
@@ -1308,6 +1383,9 @@ msgstr Seedek
 msgid  Send
 msgstr Küldés
 
+msgid  Send everything by one interface, a VPN's for example
+msgstr Minden egy csatolón át, például a VPN-én
+
 msgid  Send to Transfusion
 msgstr Küldés a Transfusionnek
 
@@ -1368,6 +1446,9 @@ msgstr Látható
 msgid  Side by side
 msgstr Egymás mellett
 
+msgid  Side by side, stacked, or chosen by the screen's shape
+msgstr Egymás mellett, egymás alatt, vagy a képernyő szerint
+
 msgid  Silver
 msgstr Ezüst
 
@@ -1416,6 +1497,9 @@ msgstr Elakadt
 msgid  Start at once
 msgstr Azonnal indul
 
+msgid  Start new torrents at once, or paused
+msgstr Az új torrentek rögtön vagy szüneteltetve indulnak
+
 msgid  Start paused
 msgstr Szüneteltetve indul
 
@@ -1455,6 +1539,12 @@ msgstr Leállítás ennyi után (perc)
 msgid  Stop at ratio
 msgstr Leállítás aránynál
 
+msgid  Stop once a torrent has seeded this long
+msgstr Leáll, ha a torrent ennyi ideig osztott meg
+
+msgid  Stop once this much was given for each byte taken
+msgstr Leáll, ha ennyit adott minden kapott bájtért
+
 msgid  Stop seeding after
 msgstr Seedelés leállítása ennyi után
 
@@ -1485,8 +1575,14 @@ msgstr Címke: {name}
 msgid  Tags
 msgstr Címkék
 
+msgid  Take each file's full space on disk before it fills
+msgstr Minden fájl teljes helyét előre lefoglalja
+
 msgid  Take the tag off its torrents
 msgstr Címke levétele a torrentjeiről
+
+msgid  Tell peers which pieces are in memory, ready to send
+msgstr Megmondja a partnereknek, mely darabok vannak a memóriában
 
 msgid  Terminal's own
 msgstr A terminálé
@@ -1497,8 +1593,23 @@ msgstr Ez nem .torrent fájl
 msgid  That is not a magnet link or info hash
 msgstr Ez nem magnet link és nem info hash
 
+msgid  The colors of every panel and dialog
+msgstr Minden panel és ablak színei
+
 msgid  The default folder
 msgstr Az alapértelmezett mappa
+
+msgid  The hours and days the alternative limits apply
+msgstr Az alternatív korlátok órái és napjai
+
+msgid  The keys for what you are on, along the bottom
+msgstr Az aktuális elem billentyűi, alul
+
+msgid  The language of the interface
+msgstr A felület nyelve
+
+msgid  The most it downloads and uploads per second (Enter)
+msgstr Legfeljebb ennyi le és fel másodpercenként (Enter)
 
 msgid  The name always shows
 msgstr A név mindig látszik
@@ -1506,8 +1617,17 @@ msgstr A név mindig látszik
 msgid  The phone link closed after 5 minutes
 msgstr A telefonos kapcsolat 5 perc után bezárult
 
+msgid  The port peers reach you on, TCP and UDP
+msgstr A port, amin a partnerek elérnek, TCP és UDP
+
 msgid  The ratio is a number such as 2 or 1.5
 msgstr Az arány egy szám, például 2 vagy 1.5
+
+msgid  The tabs under the list for the torrent selected
+msgstr A lista alatti fülek a kijelölt torrenthez
+
+msgid  The title row's buttons: with labels, icons, or none
+msgstr A címsor gombjai: felirattal, ikonnal, vagy semmi
 
 msgid  Their files move there; a torrent being checked stays
 msgstr A fájljaik oda kerülnek; az ellenőrzés alatt álló torrent marad
@@ -1562,6 +1682,9 @@ msgstr Torrent korlátai
 
 msgid  Torrent Speed Limits
 msgstr Torrent sebességkorlátai
+
+msgid  Torrents on one disk read it one at a time
+msgstr Egy lemez torrentjei sorban olvassák azt
 
 msgid  Tracker: {name}
 msgstr Tracker: {name}
@@ -1689,6 +1812,9 @@ msgstr Mi ez, annak, aki megkapja
 msgid  What it takes now
 msgstr Amit most elvesz
 
+msgid  What the bottom row shows on its right (Enter)
+msgstr Mit mutat az alsó sor jobbra (Enter)
+
 msgid  When a download finishes, move it to:
 msgstr Ha egy letöltés befejeződik, áthelyezés ide:
 
@@ -1697,6 +1823,12 @@ msgstr Ha egy letöltés befejeződik, futtatás:
 
 msgid  When seeding stops
 msgstr Amikor a seedelés leáll
+
+msgid  Where torrents go when no folder is given
+msgstr Hová kerülnek a torrentek, ha nincs mappa
+
+msgid  Which columns the list shows, and their order (Enter)
+msgstr Mely oszlopokat mutat a lista, és sorrendjük (Enter)
 
 msgid  Words in any case; spaces mean all of them, | means either side
 msgstr Szavak kis- és nagybetűtől függetlenül; a szóköz mindet, a | valamelyiket jelenti

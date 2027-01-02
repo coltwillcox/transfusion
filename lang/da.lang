@@ -13,6 +13,9 @@ msgstr %N navn  %F fil eller mappe  %D dens mappe  %I info-hash  %Z størrelse
 msgid  ... and {count} more
 msgstr ... og {count} mere
 
+msgid  A BIOS-style self-test before the list appears
+msgstr En selvtest i BIOS-stil før listen vises
+
 msgid  A category needs a name
 msgstr En kategori skal have et navn
 
@@ -27,6 +30,9 @@ msgstr Et magnetlink eller info-hash
 
 msgid  A port is a number from 1 to 65535
 msgstr En port er et tal fra 1 til 65535
+
+msgid  A second pair of limits, switched with t
+msgstr Et andet sæt grænser, skiftet med t
 
 msgid  Active
 msgstr Aktive
@@ -136,6 +142,15 @@ msgstr Udseende
 msgid  as in F11
 msgstr som i F11
 
+msgid  Ask before a torrent is taken off the list
+msgstr Spørg, før en torrent tages af listen
+
+msgid  Ask before Transfusion closes
+msgstr Spørg, før Transfusion lukker
+
+msgid  Ask the router to open that port (UPnP, NAT-PMP)
+msgstr Bed routeren åbne porten (UPnP, NAT-PMP)
+
 msgid  Automatic ({port})
 msgstr Automatisk ({port})
 
@@ -190,6 +205,12 @@ msgstr Hvert {count}. minut
 msgid  Files:
 msgstr Filer:
 
+msgid  Find peers on your own network
+msgstr Find peers på dit eget netværk
+
+msgid  Find peers without trackers, through other clients
+msgstr Find peers uden trackere, gennem andre klienter
+
 msgid  Force start
 msgstr Tving start
 
@@ -204,6 +225,27 @@ msgstr tvunget
 
 msgid  Format
 msgstr Format
+
+msgid  Hide the traffic from peers, or not
+msgstr Skjul trafikken for peers, eller ej
+
+msgid  How many may download at once
+msgstr Hvor mange der må downloade ad gangen
+
+msgid  How many may run at once, both kinds together
+msgstr Hvor mange der må køre ad gangen, begge slags
+
+msgid  How many may seed at once
+msgstr Hvor mange der må seede ad gangen
+
+msgid  How many peers each torrent connects to
+msgstr Hvor mange peers hver torrent forbinder til
+
+msgid  How many peers each torrent uploads to at once
+msgstr Hvor mange peers hver torrent uploader til ad gangen
+
+msgid  How often feeds are read for new items
+msgstr Hvor ofte feeds læses for nye emner
 
 msgid  Hybrid: v1 and v2
 msgstr Hybrid: v1 og v2
@@ -659,6 +701,9 @@ msgstr Elementer
 msgid  Its info hash is not known yet
 msgstr Info-hashen kendes ikke endnu
 
+msgid  Keep away the peers on a list of addresses (Enter)
+msgstr Hold peers fra en adresseliste væk (Enter)
+
 msgid  Key hints
 msgstr Tastetip
 
@@ -679,6 +724,9 @@ msgstr Layout
 
 msgid  Leave it where it is
 msgstr Lad den blive, hvor den er
+
+msgid  Let only so many torrents run at once
+msgstr Lad kun så mange torrents køre ad gangen
 
 msgid  Limits
 msgstr Grænser
@@ -713,6 +761,9 @@ msgstr Magnetlink, URL, info-hash eller .torrent-fil:
 msgid  Magnet links
 msgstr Magnetlinks
 
+msgid  Make Transfusion open magnet links and .torrent files
+msgstr Lad Transfusion åbne magnetlinks og .torrent-filer
+
 msgid  Making {name}
 msgstr Opretter {name}
 
@@ -724,6 +775,9 @@ msgstr Markér alle viste
 
 msgid  Mark rows for a batch action; Esc clears
 msgstr Markér rækker til en samlet handling; Esc rydder
+
+msgid  Memory for pieces sent to peers, read once from disk
+msgstr Hukommelse til stykker til peers, læst én gang
 
 msgid  Message
 msgstr Besked
@@ -760,6 +814,9 @@ msgstr Flyt øverst i køen
 
 msgid  Move up in the queue
 msgstr Flyt op i køen
+
+msgid  Move when done, run a command, watch a folder (Enter)
+msgstr Flyt når færdig, kør en kommando, overvåg mappe (Enter)
 
 msgid  Moved down in the queue: {torrents}
 msgstr Flyttet ned i køen: {torrents}
@@ -971,6 +1028,9 @@ msgstr Eller en .torrent-fil:
 msgid  or paste a magnet link to add one
 msgstr eller indsæt et magnetlink for at tilføje en
 
+msgid  Paint the theme's background, or keep the terminal's
+msgstr Temaets baggrund, eller terminalens egen
+
 msgid  Painted
 msgstr Malet
 
@@ -995,6 +1055,9 @@ msgstr Sæt alle viste på pause
 msgid  Pause the torrent
 msgstr Sæt torrenten på pause
 
+msgid  Pause the torrent, or remove it from the list
+msgstr Sæt torrenten på pause eller fjern den fra listen
+
 msgid  Pause when its files are known, to choose them
 msgstr Sæt på pause, når filerne kendes, for at vælge dem
 
@@ -1015,6 +1078,9 @@ msgstr Peers
 
 msgid  Peers per torrent
 msgstr Peers pr. torrent
+
+msgid  Peers tell each other of more peers
+msgstr Peers fortæller hinanden om flere peers
 
 msgid  Phone Link
 msgstr Telefonlink
@@ -1109,6 +1175,9 @@ msgstr Privat: kun egne trackere, ingen DHT eller peer-udveksling
 msgid  Progress
 msgstr Fremskridt
 
+msgid  Progress as plain bars or as blood bags
+msgstr Fremgang som bjælker eller som blodposer
+
 msgid  Published
 msgstr Udgivet
 
@@ -1132,6 +1201,9 @@ msgstr Afslut Transfusion?
 
 msgid  Ratio
 msgstr Ratio
+
+msgid  Reach peers over uTP too, which yields to other traffic
+msgstr Nå peers over uTP også, som viger for anden trafik
 
 msgid  Read cache
 msgstr Læsecache
@@ -1242,6 +1314,9 @@ msgstr Vend sorteringen
 msgid  Rounded
 msgstr Afrundede
 
+msgid  Rounded or square corners on panels and dialogs
+msgstr Runde eller firkantede hjørner på paneler og dialoger
+
 msgid  RSS
 msgstr RSS
 
@@ -1308,6 +1383,9 @@ msgstr Seeds
 msgid  Send
 msgstr Send
 
+msgid  Send everything by one interface, a VPN's for example
+msgstr Send alt ad én grænseflade, f.eks. en VPN's
+
 msgid  Send to Transfusion
 msgstr Send til Transfusion
 
@@ -1368,6 +1446,9 @@ msgstr Viste
 msgid  Side by side
 msgstr Side om side
 
+msgid  Side by side, stacked, or chosen by the screen's shape
+msgstr Side om side, stablet, eller efter skærmens form
+
 msgid  Silver
 msgstr Sølv
 
@@ -1416,6 +1497,9 @@ msgstr Går i stå
 msgid  Start at once
 msgstr Start straks
 
+msgid  Start new torrents at once, or paused
+msgstr Nye torrents starter med det samme eller på pause
+
 msgid  Start paused
 msgstr Start på pause
 
@@ -1455,6 +1539,12 @@ msgstr Stop efter (minutter)
 msgid  Stop at ratio
 msgstr Stop ved forhold
 
+msgid  Stop once a torrent has seeded this long
+msgstr Stop, når en torrent har seedet så længe
+
+msgid  Stop once this much was given for each byte taken
+msgstr Stop, når så meget er givet pr. modtaget byte
+
 msgid  Stop seeding after
 msgstr Stop deling efter
 
@@ -1485,8 +1575,14 @@ msgstr Mærke: {name}
 msgid  Tags
 msgstr Mærker
 
+msgid  Take each file's full space on disk before it fills
+msgstr Tag hver fils fulde plads på disken på forhånd
+
 msgid  Take the tag off its torrents
 msgstr Fjern mærket fra dets torrents
+
+msgid  Tell peers which pieces are in memory, ready to send
+msgstr Fortæl peers, hvilke stykker der er i hukommelsen
 
 msgid  Terminal's own
 msgstr Terminalens egen
@@ -1497,8 +1593,23 @@ msgstr Det er ikke en .torrent-fil
 msgid  That is not a magnet link or info hash
 msgstr Det er ikke et magnetlink eller info-hash
 
+msgid  The colors of every panel and dialog
+msgstr Farverne på alle paneler og dialoger
+
 msgid  The default folder
 msgstr Standardmappen
+
+msgid  The hours and days the alternative limits apply
+msgstr Timer og dage de alternative grænser gælder
+
+msgid  The keys for what you are on, along the bottom
+msgstr Tasterne for det, du står på, nederst
+
+msgid  The language of the interface
+msgstr Brugerfladens sprog
+
+msgid  The most it downloads and uploads per second (Enter)
+msgstr Højst så meget ned og op pr. sekund (Enter)
 
 msgid  The name always shows
 msgstr Navnet vises altid
@@ -1506,8 +1617,17 @@ msgstr Navnet vises altid
 msgid  The phone link closed after 5 minutes
 msgstr Telefonlinket lukkede efter 5 minutter
 
+msgid  The port peers reach you on, TCP and UDP
+msgstr Porten, peers når dig på, TCP og UDP
+
 msgid  The ratio is a number such as 2 or 1.5
 msgstr Forholdet er et tal som 2 eller 1.5
+
+msgid  The tabs under the list for the torrent selected
+msgstr Fanerne under listen for den valgte torrent
+
+msgid  The title row's buttons: with labels, icons, or none
+msgstr Titellinjens knapper: med tekst, ikoner eller ingen
 
 msgid  Their files move there; a torrent being checked stays
 msgstr Deres filer flyttes dertil; en torrent under kontrol bliver
@@ -1562,6 +1682,9 @@ msgstr Torrentgrænser
 
 msgid  Torrent Speed Limits
 msgstr Hastighedsgrænser for torrent
+
+msgid  Torrents on one disk read it one at a time
+msgstr Torrents på én disk læser den én ad gangen
 
 msgid  Tracker: {name}
 msgstr Tracker: {name}
@@ -1689,6 +1812,9 @@ msgstr Hvad det er, for den der får det
 msgid  What it takes now
 msgstr Hvad den tager nu
 
+msgid  What the bottom row shows on its right (Enter)
+msgstr Hvad nederste linje viser til højre (Enter)
+
 msgid  When a download finishes, move it to:
 msgstr Når en download er færdig, flyt den til:
 
@@ -1697,6 +1823,12 @@ msgstr Når en download er færdig, kør:
 
 msgid  When seeding stops
 msgstr Når delingen stopper
+
+msgid  Where torrents go when no folder is given
+msgstr Hvor torrents havner, når ingen mappe er angivet
+
+msgid  Which columns the list shows, and their order (Enter)
+msgstr Hvilke kolonner listen viser, og deres orden (Enter)
 
 msgid  Words in any case; spaces mean all of them, | means either side
 msgstr Ord med store eller små bogstaver; mellemrum betyder alle, | det ene eller det andet

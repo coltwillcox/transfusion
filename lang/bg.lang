@@ -13,6 +13,9 @@ msgstr %N име  %F файл или папка  %D папката му  %I хе
 msgid  ... and {count} more
 msgstr ... и още {count}
 
+msgid  A BIOS-style self-test before the list appears
+msgstr Самопроверка в стил BIOS преди списъка
+
 msgid  A category needs a name
 msgstr Категорията трябва да има име
 
@@ -27,6 +30,9 @@ msgstr Магнитна връзка или инфо хеш
 
 msgid  A port is a number from 1 to 65535
 msgstr Портът е число от 1 до 65535
+
+msgid  A second pair of limits, switched with t
+msgstr Втора двойка ограничения, сменяни с t
 
 msgid  Active
 msgstr Активни
@@ -136,6 +142,15 @@ msgstr Външен вид
 msgid  as in F11
 msgstr както в F11
 
+msgid  Ask before a torrent is taken off the list
+msgstr Питане преди торент да бъде махнат от списъка
+
+msgid  Ask before Transfusion closes
+msgstr Питане преди Transfusion да се затвори
+
+msgid  Ask the router to open that port (UPnP, NAT-PMP)
+msgstr Рутерът да отвори този порт (UPnP, NAT-PMP)
+
 msgid  Automatic ({port})
 msgstr Автоматично ({port})
 
@@ -190,6 +205,12 @@ msgstr На всеки {count} минути
 msgid  Files:
 msgstr Файлове:
 
+msgid  Find peers on your own network
+msgstr Намира пиъри в собствената ви мрежа
+
+msgid  Find peers without trackers, through other clients
+msgstr Намира пиъри без тракери, чрез други клиенти
+
 msgid  Force start
 msgstr Принудително стартиране
 
@@ -204,6 +225,27 @@ msgstr принудително
 
 msgid  Format
 msgstr Формат
+
+msgid  Hide the traffic from peers, or not
+msgstr Скрива трафика от пиърите, или не
+
+msgid  How many may download at once
+msgstr Колко да свалят наведнъж
+
+msgid  How many may run at once, both kinds together
+msgstr Колко да работят наведнъж, двата вида заедно
+
+msgid  How many may seed at once
+msgstr Колко да споделят наведнъж
+
+msgid  How many peers each torrent connects to
+msgstr С колко пиъри се свързва всеки торент
+
+msgid  How many peers each torrent uploads to at once
+msgstr На колко пиъри качва всеки торент наведнъж
+
+msgid  How often feeds are read for new items
+msgstr Колко често се четат фийдовете за нови неща
 
 msgid  Hybrid: v1 and v2
 msgstr Хибриден: v1 и v2
@@ -659,6 +701,9 @@ msgstr Елементи
 msgid  Its info hash is not known yet
 msgstr Неговият info хеш още не е известен
 
+msgid  Keep away the peers on a list of addresses (Enter)
+msgstr Държи настрана пиърите от списък с адреси (Enter)
+
 msgid  Key hints
 msgstr Подсказки
 
@@ -679,6 +724,9 @@ msgstr Подредба
 
 msgid  Leave it where it is
 msgstr Остави го, където е
+
+msgid  Let only so many torrents run at once
+msgstr Само толкова торенти да работят наведнъж
 
 msgid  Limits
 msgstr Ограничения
@@ -713,6 +761,9 @@ msgstr Магнитна връзка, URL, info хеш или .torrent файл:
 msgid  Magnet links
 msgstr Magnet връзки
 
+msgid  Make Transfusion open magnet links and .torrent files
+msgstr Transfusion да отваря magnet връзки и .torrent файлове
+
 msgid  Making {name}
 msgstr Създава се {name}
 
@@ -724,6 +775,9 @@ msgstr Отбележи всички показани
 
 msgid  Mark rows for a batch action; Esc clears
 msgstr Отбележи редове за групово действие; Esc изчиства
+
+msgid  Memory for pieces sent to peers, read once from disk
+msgstr Памет за части към пиъри, четени веднъж от диска
 
 msgid  Message
 msgstr Съобщение
@@ -760,6 +814,9 @@ msgstr В началото на опашката
 
 msgid  Move up in the queue
 msgstr Нагоре в опашката
+
+msgid  Move when done, run a command, watch a folder (Enter)
+msgstr Преместване, команда, следена папка (Enter)
 
 msgid  Moved down in the queue: {torrents}
 msgstr Надолу в опашката: {torrents}
@@ -971,6 +1028,9 @@ msgstr Или .torrent файл:
 msgid  or paste a magnet link to add one
 msgstr или поставете магнитна връзка, за да добавите
 
+msgid  Paint the theme's background, or keep the terminal's
+msgstr Фонът на темата, или този на терминала
+
 msgid  Painted
 msgstr Рисуван
 
@@ -995,6 +1055,9 @@ msgstr Постави на пауза всички показани
 msgid  Pause the torrent
 msgstr Пауза на торента
 
+msgid  Pause the torrent, or remove it from the list
+msgstr Пауза на торента или махане от списъка
+
 msgid  Pause when its files are known, to choose them
 msgstr Пауза, щом файловете са известни, за да ги изберете
 
@@ -1015,6 +1078,9 @@ msgstr Пиъри
 
 msgid  Peers per torrent
 msgstr Пиъри на торент
+
+msgid  Peers tell each other of more peers
+msgstr Пиърите си казват един на друг за още пиъри
 
 msgid  Phone Link
 msgstr Връзка с телефон
@@ -1109,6 +1175,9 @@ msgstr Частен: само неговите тракери, без DHT и о�
 msgid  Progress
 msgstr Напредък
 
+msgid  Progress as plain bars or as blood bags
+msgstr Напредъкът като ленти или като торбички кръв
+
 msgid  Published
 msgstr Публикувано
 
@@ -1132,6 +1201,9 @@ msgstr Изход от Transfusion?
 
 msgid  Ratio
 msgstr Съотн.
+
+msgid  Reach peers over uTP too, which yields to other traffic
+msgstr Връзка с пиъри и по uTP, който отстъпва на друг трафик
 
 msgid  Read cache
 msgstr Кеш за четене
@@ -1242,6 +1314,9 @@ msgstr Обърни подредбата
 msgid  Rounded
 msgstr Заоблени
 
+msgid  Rounded or square corners on panels and dialogs
+msgstr Заоблени или прави ъгли на панели и прозорци
+
 msgid  RSS
 msgstr RSS
 
@@ -1308,6 +1383,9 @@ msgstr Сийдове
 msgid  Send
 msgstr Изпрати
 
+msgid  Send everything by one interface, a VPN's for example
+msgstr Всичко през един интерфейс, например на VPN
+
 msgid  Send to Transfusion
 msgstr Изпрати към Transfusion
 
@@ -1368,6 +1446,9 @@ msgstr Показани
 msgid  Side by side
 msgstr Една до друга
 
+msgid  Side by side, stacked, or chosen by the screen's shape
+msgstr Една до друга, една над друга, или според екрана
+
 msgid  Silver
 msgstr Сребро
 
@@ -1416,6 +1497,9 @@ msgstr Застой
 msgid  Start at once
 msgstr Стартират веднага
 
+msgid  Start new torrents at once, or paused
+msgstr Новите торенти тръгват веднага или на пауза
+
 msgid  Start paused
 msgstr Стартират на пауза
 
@@ -1455,6 +1539,12 @@ msgstr Спри след (минути)
 msgid  Stop at ratio
 msgstr Спри при съотношение
 
+msgid  Stop once a torrent has seeded this long
+msgstr Спира, след като торентът е споделял толкова
+
+msgid  Stop once this much was given for each byte taken
+msgstr Спира, щом е дадено толкова за всеки взет байт
+
 msgid  Stop seeding after
 msgstr Спри споделянето след
 
@@ -1485,8 +1575,14 @@ msgstr Етикет: {name}
 msgid  Tags
 msgstr Етикети
 
+msgid  Take each file's full space on disk before it fills
+msgstr Заема цялото място на всеки файл предварително
+
 msgid  Take the tag off its torrents
 msgstr Махни етикета от торентите му
+
+msgid  Tell peers which pieces are in memory, ready to send
+msgstr Казва на пиърите кои части са в паметта
 
 msgid  Terminal's own
 msgstr На терминала
@@ -1497,8 +1593,23 @@ msgstr Това не е .torrent файл
 msgid  That is not a magnet link or info hash
 msgstr Това не е магнитна връзка или инфо хеш
 
+msgid  The colors of every panel and dialog
+msgstr Цветовете на всеки панел и прозорец
+
 msgid  The default folder
 msgstr Папката по подразбиране
+
+msgid  The hours and days the alternative limits apply
+msgstr Часовете и дните на алтернативните ограничения
+
+msgid  The keys for what you are on, along the bottom
+msgstr Клавишите за това, върху което сте, най-долу
+
+msgid  The language of the interface
+msgstr Езикът на интерфейса
+
+msgid  The most it downloads and uploads per second (Enter)
+msgstr Най-много сваляне и качване в секунда (Enter)
 
 msgid  The name always shows
 msgstr Името винаги се показва
@@ -1506,8 +1617,17 @@ msgstr Името винаги се показва
 msgid  The phone link closed after 5 minutes
 msgstr Връзката с телефона се затвори след 5 минути
 
+msgid  The port peers reach you on, TCP and UDP
+msgstr Портът, на който пиърите ви достигат, TCP и UDP
+
 msgid  The ratio is a number such as 2 or 1.5
 msgstr Съотношението е число като 2 или 1.5
+
+msgid  The tabs under the list for the torrent selected
+msgstr Разделите под списъка за избрания торент
+
+msgid  The title row's buttons: with labels, icons, or none
+msgstr Бутоните на заглавния ред: с надписи, икони, или без
 
 msgid  Their files move there; a torrent being checked stays
 msgstr Файловете им се преместват там; проверяван торент остава
@@ -1562,6 +1682,9 @@ msgstr Ограничения на торента
 
 msgid  Torrent Speed Limits
 msgstr Ограничения на скоростта на торента
+
+msgid  Torrents on one disk read it one at a time
+msgstr Торентите на един диск го четат един по един
 
 msgid  Tracker: {name}
 msgstr Тракер: {name}
@@ -1689,6 +1812,9 @@ msgstr Какво е, за този, който го получи
 msgid  What it takes now
 msgstr Какво взема сега
 
+msgid  What the bottom row shows on its right (Enter)
+msgstr Какво показва долният ред вдясно (Enter)
+
 msgid  When a download finishes, move it to:
 msgstr Когато изтеглянето приключи, премести го в:
 
@@ -1697,6 +1823,12 @@ msgstr Когато изтеглянето приключи, изпълни:
 
 msgid  When seeding stops
 msgstr Когато споделянето спре
+
+msgid  Where torrents go when no folder is given
+msgstr Къде отиват торентите, когато не е дадена папка
+
+msgid  Which columns the list shows, and their order (Enter)
+msgstr Кои колони показва списъкът и в какъв ред (Enter)
 
 msgid  Words in any case; spaces mean all of them, | means either side
 msgstr Думи с главни или малки букви; интервалите значат всички, | едната или другата

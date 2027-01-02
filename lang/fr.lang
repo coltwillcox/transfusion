@@ -13,6 +13,9 @@ msgstr %N nom  %F fichier ou dossier  %D son dossier  %I info-hash  %Z taille
 msgid  ... and {count} more
 msgstr ... et {count} de plus
 
+msgid  A BIOS-style self-test before the list appears
+msgstr Un autotest façon BIOS avant la liste
+
 msgid  A category needs a name
 msgstr Une catégorie a besoin d'un nom
 
@@ -27,6 +30,9 @@ msgstr Un lien magnet ou une empreinte
 
 msgid  A port is a number from 1 to 65535
 msgstr Un port est un nombre de 1 à 65535
+
+msgid  A second pair of limits, switched with t
+msgstr Une seconde paire de limites, changée avec t
 
 msgid  Active
 msgstr Actifs
@@ -136,6 +142,15 @@ msgstr Apparence
 msgid  as in F11
 msgstr comme dans F11
 
+msgid  Ask before a torrent is taken off the list
+msgstr Demander avant de retirer un torrent de la liste
+
+msgid  Ask before Transfusion closes
+msgstr Demander avant de fermer Transfusion
+
+msgid  Ask the router to open that port (UPnP, NAT-PMP)
+msgstr Demander au routeur d'ouvrir ce port (UPnP, NAT-PMP)
+
 msgid  Automatic ({port})
 msgstr Automatique ({port})
 
@@ -190,6 +205,12 @@ msgstr Toutes les {count} minutes
 msgid  Files:
 msgstr Fichiers :
 
+msgid  Find peers on your own network
+msgstr Trouver des pairs sur votre propre réseau
+
+msgid  Find peers without trackers, through other clients
+msgstr Trouver des pairs sans trackers, par d'autres clients
+
 msgid  Force start
 msgstr Forcer le démarrage
 
@@ -204,6 +225,27 @@ msgstr forcé
 
 msgid  Format
 msgstr Format
+
+msgid  Hide the traffic from peers, or not
+msgstr Cacher le trafic aux pairs, ou non
+
+msgid  How many may download at once
+msgstr Combien peuvent télécharger à la fois
+
+msgid  How many may run at once, both kinds together
+msgstr Combien peuvent tourner à la fois, les deux ensemble
+
+msgid  How many may seed at once
+msgstr Combien peuvent partager à la fois
+
+msgid  How many peers each torrent connects to
+msgstr À combien de pairs chaque torrent se connecte
+
+msgid  How many peers each torrent uploads to at once
+msgstr À combien de pairs chaque torrent envoie à la fois
+
+msgid  How often feeds are read for new items
+msgstr Tous les combien les flux sont lus
 
 msgid  Hybrid: v1 and v2
 msgstr Hybride : v1 et v2
@@ -659,6 +701,9 @@ msgstr Éléments
 msgid  Its info hash is not known yet
 msgstr Son info-hash n'est pas encore connu
 
+msgid  Keep away the peers on a list of addresses (Enter)
+msgstr Écarter les pairs d'une liste d'adresses (Enter)
+
 msgid  Key hints
 msgstr Aide des touches
 
@@ -679,6 +724,9 @@ msgstr Disposition
 
 msgid  Leave it where it is
 msgstr Le laisser où il est
+
+msgid  Let only so many torrents run at once
+msgstr Ne laisser tourner que tant de torrents à la fois
 
 msgid  Limits
 msgstr Limites
@@ -713,6 +761,9 @@ msgstr Lien magnet, URL, info-hash ou fichier .torrent :
 msgid  Magnet links
 msgstr Liens magnet
 
+msgid  Make Transfusion open magnet links and .torrent files
+msgstr Faire ouvrir à Transfusion les liens magnet et .torrent
+
 msgid  Making {name}
 msgstr Création de {name}
 
@@ -724,6 +775,9 @@ msgstr Marquer tout ce qui est affiché
 
 msgid  Mark rows for a batch action; Esc clears
 msgstr Marquer des lignes pour une action groupée ; Esc efface
+
+msgid  Memory for pieces sent to peers, read once from disk
+msgstr Mémoire pour les pièces envoyées, lues une fois
 
 msgid  Message
 msgstr Message
@@ -760,6 +814,9 @@ msgstr Mettre en haut de la file
 
 msgid  Move up in the queue
 msgstr Monter dans la file
+
+msgid  Move when done, run a command, watch a folder (Enter)
+msgstr Déplacer, lancer une commande, surveiller un dossier (Enter)
 
 msgid  Moved down in the queue: {torrents}
 msgstr Descendu dans la file : {torrents}
@@ -971,6 +1028,9 @@ msgstr Ou un fichier .torrent :
 msgid  or paste a magnet link to add one
 msgstr ou collez un lien magnet pour en ajouter un
 
+msgid  Paint the theme's background, or keep the terminal's
+msgstr Peindre le fond du thème, ou garder celui du terminal
+
 msgid  Painted
 msgstr Peint
 
@@ -995,6 +1055,9 @@ msgstr Mettre en pause tout ce qui est affiché
 msgid  Pause the torrent
 msgstr Mettre le torrent en pause
 
+msgid  Pause the torrent, or remove it from the list
+msgstr Mettre le torrent en pause, ou le retirer de la liste
+
 msgid  Pause when its files are known, to choose them
 msgstr Mettre en pause dès que ses fichiers sont connus, pour les choisir
 
@@ -1015,6 +1078,9 @@ msgstr Pairs
 
 msgid  Peers per torrent
 msgstr Pairs par torrent
+
+msgid  Peers tell each other of more peers
+msgstr Les pairs se parlent d'autres pairs
 
 msgid  Phone Link
 msgstr Lien téléphone
@@ -1109,6 +1175,9 @@ msgstr Privé : ses trackers seulement, ni DHT ni échange de pairs
 msgid  Progress
 msgstr Progression
 
+msgid  Progress as plain bars or as blood bags
+msgstr La progression en barres ou en poches de sang
+
 msgid  Published
 msgstr Publié
 
@@ -1132,6 +1201,9 @@ msgstr Quitter Transfusion ?
 
 msgid  Ratio
 msgstr Ratio
+
+msgid  Reach peers over uTP too, which yields to other traffic
+msgstr Joindre les pairs aussi par uTP, qui cède aux autres flux
 
 msgid  Read cache
 msgstr Cache de lecture
@@ -1242,6 +1314,9 @@ msgstr Inverser le tri
 msgid  Rounded
 msgstr Arrondis
 
+msgid  Rounded or square corners on panels and dialogs
+msgstr Coins arrondis ou carrés des panneaux et dialogues
+
 msgid  RSS
 msgstr RSS
 
@@ -1308,6 +1383,9 @@ msgstr Sources
 msgid  Send
 msgstr Envoyer
 
+msgid  Send everything by one interface, a VPN's for example
+msgstr Tout envoyer par une interface, celle d'un VPN par exemple
+
 msgid  Send to Transfusion
 msgstr Envoyer à Transfusion
 
@@ -1368,6 +1446,9 @@ msgstr Affichés
 msgid  Side by side
 msgstr Côte à côte
 
+msgid  Side by side, stacked, or chosen by the screen's shape
+msgstr Côte à côte, empilé, ou selon la forme de l'écran
+
 msgid  Silver
 msgstr Argent
 
@@ -1416,6 +1497,9 @@ msgstr Bloqué
 msgid  Start at once
 msgstr Démarrer aussitôt
 
+msgid  Start new torrents at once, or paused
+msgstr Les nouveaux torrents partent tout de suite, ou en pause
+
 msgid  Start paused
 msgstr Démarrer en pause
 
@@ -1455,6 +1539,12 @@ msgstr Arrêter après (minutes)
 msgid  Stop at ratio
 msgstr Arrêter au ratio
 
+msgid  Stop once a torrent has seeded this long
+msgstr Arrêter quand un torrent a partagé si longtemps
+
+msgid  Stop once this much was given for each byte taken
+msgstr Arrêter une fois donné autant par octet reçu
+
 msgid  Stop seeding after
 msgstr Arrêter le partage après
 
@@ -1485,8 +1575,14 @@ msgstr Étiquette : {name}
 msgid  Tags
 msgstr Étiquettes
 
+msgid  Take each file's full space on disk before it fills
+msgstr Réserver toute la place de chaque fichier d'avance
+
 msgid  Take the tag off its torrents
 msgstr Retirer l'étiquette de ses torrents
+
+msgid  Tell peers which pieces are in memory, ready to send
+msgstr Dire aux pairs quelles pièces sont en mémoire
 
 msgid  Terminal's own
 msgstr Celui du terminal
@@ -1497,8 +1593,23 @@ msgstr Ce n'est pas un fichier .torrent
 msgid  That is not a magnet link or info hash
 msgstr Ce n'est ni un lien magnet ni une empreinte
 
+msgid  The colors of every panel and dialog
+msgstr Les couleurs de chaque panneau et dialogue
+
 msgid  The default folder
 msgstr Le dossier par défaut
+
+msgid  The hours and days the alternative limits apply
+msgstr Les heures et jours des limites alternatives
+
+msgid  The keys for what you are on, along the bottom
+msgstr Les touches de ce que vous regardez, en bas
+
+msgid  The language of the interface
+msgstr La langue de l'interface
+
+msgid  The most it downloads and uploads per second (Enter)
+msgstr Le plus reçu et envoyé par seconde (Enter)
 
 msgid  The name always shows
 msgstr Le nom est toujours affiché
@@ -1506,8 +1617,17 @@ msgstr Le nom est toujours affiché
 msgid  The phone link closed after 5 minutes
 msgstr Le lien téléphone s'est fermé après 5 minutes
 
+msgid  The port peers reach you on, TCP and UDP
+msgstr Le port où les pairs vous joignent, TCP et UDP
+
 msgid  The ratio is a number such as 2 or 1.5
 msgstr Le ratio est un nombre comme 2 ou 1.5
+
+msgid  The tabs under the list for the torrent selected
+msgstr Les onglets sous la liste pour le torrent choisi
+
+msgid  The title row's buttons: with labels, icons, or none
+msgstr Les boutons de la barre de titre : texte, icônes ou rien
 
 msgid  Their files move there; a torrent being checked stays
 msgstr Leurs fichiers y sont déplacés ; un torrent en vérification reste
@@ -1562,6 +1682,9 @@ msgstr Limites du torrent
 
 msgid  Torrent Speed Limits
 msgstr Limites de vitesse du torrent
+
+msgid  Torrents on one disk read it one at a time
+msgstr Les torrents d'un disque le lisent chacun son tour
 
 msgid  Tracker: {name}
 msgstr Tracker : {name}
@@ -1689,6 +1812,9 @@ msgstr Ce que c'est, pour qui le reçoit
 msgid  What it takes now
 msgstr Ce qu'elle prend maintenant
 
+msgid  What the bottom row shows on its right (Enter)
+msgstr Ce que la ligne du bas montre à droite (Enter)
+
 msgid  When a download finishes, move it to:
 msgstr Quand un téléchargement est fini, le déplacer vers :
 
@@ -1697,6 +1823,12 @@ msgstr Quand un téléchargement est fini, lancer :
 
 msgid  When seeding stops
 msgstr Quand le partage s'arrête
+
+msgid  Where torrents go when no folder is given
+msgstr Où vont les torrents quand aucun dossier n'est donné
+
+msgid  Which columns the list shows, and their order (Enter)
+msgstr Quelles colonnes la liste montre, et leur ordre (Enter)
 
 msgid  Words in any case; spaces mean all of them, | means either side
 msgstr Mots en majuscules ou minuscules ; les espaces veulent tous, | l'un ou l'autre

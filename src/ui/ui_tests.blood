@@ -2948,6 +2948,19 @@ test "the network interface gone: a badge, said once; back, said" {
     assert !bar.contains("DOWN")
 }
 
+test "F11 says what the row under the cursor is for, in a line of its own" {
+    let r = transfusion.Runner.new()
+    press(mut r, ["\x1b[23~"])
+    assert screen(mut r, 150, 42).contains("The colors of every panel and dialog")
+    press(mut r, ["j"])
+    let s = screen(mut r, 150, 42)
+    assert s.contains("Paint the theme's background") && !s.contains("The colors of every panel")
+    // Every row has one, and it fits a narrow dialog once cut.
+    for k in 0..OPTION_ROWS { assert OPTION_HELP[k] != "" && batatui.width(OPTION_HELP[k]) <= 56 }
+    press(mut r, ["\t", "\t"])
+    assert r.app.options_cursor == SAVE_ROW && screen(mut r, 60, 40).contains("Where torrents go when no folder")
+}
+
 test "F11 in sections: names on the left, the cursor's section on the right, Tab and clicks between them" {
     let r = transfusion.Runner.new()
     press(mut r, ["\x1b[23~"])

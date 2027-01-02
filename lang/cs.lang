@@ -13,6 +13,9 @@ msgstr %N název  %F soubor nebo složka  %D jeho složka  %I info-hash  %Z veli
 msgid  ... and {count} more
 msgstr ... a dalších {count}
 
+msgid  A BIOS-style self-test before the list appears
+msgstr Samotest ve stylu BIOSu, než se objeví seznam
+
 msgid  A category needs a name
 msgstr Kategorie potřebuje název
 
@@ -27,6 +30,9 @@ msgstr Magnet odkaz nebo info hash
 
 msgid  A port is a number from 1 to 65535
 msgstr Port je číslo od 1 do 65535
+
+msgid  A second pair of limits, switched with t
+msgstr Druhá dvojice limitů, přepínaná klávesou t
 
 msgid  Active
 msgstr Aktivní
@@ -136,6 +142,15 @@ msgstr Vzhled
 msgid  as in F11
 msgstr jako v F11
 
+msgid  Ask before a torrent is taken off the list
+msgstr Zeptat se, než torrent zmizí ze seznamu
+
+msgid  Ask before Transfusion closes
+msgstr Zeptat se, než se Transfusion zavře
+
+msgid  Ask the router to open that port (UPnP, NAT-PMP)
+msgstr Požádat router o otevření portu (UPnP, NAT-PMP)
+
 msgid  Automatic ({port})
 msgstr Automaticky ({port})
 
@@ -190,6 +205,12 @@ msgstr Každých {count} minut
 msgid  Files:
 msgstr Soubory:
 
+msgid  Find peers on your own network
+msgstr Hledat peery ve vlastní síti
+
+msgid  Find peers without trackers, through other clients
+msgstr Hledat peery bez trackerů, přes jiné klienty
+
 msgid  Force start
 msgstr Vynutit spuštění
 
@@ -204,6 +225,27 @@ msgstr vynuceno
 
 msgid  Format
 msgstr Formát
+
+msgid  Hide the traffic from peers, or not
+msgstr Skrýt provoz před peery, nebo ne
+
+msgid  How many may download at once
+msgstr Kolik jich smí stahovat najednou
+
+msgid  How many may run at once, both kinds together
+msgstr Kolik jich smí běžet najednou, oba druhy dohromady
+
+msgid  How many may seed at once
+msgstr Kolik jich smí sdílet najednou
+
+msgid  How many peers each torrent connects to
+msgstr Ke kolika peerům se každý torrent připojí
+
+msgid  How many peers each torrent uploads to at once
+msgstr Kolika peerům každý torrent odesílá najednou
+
+msgid  How often feeds are read for new items
+msgstr Jak často se čtou kanály kvůli novinkám
 
 msgid  Hybrid: v1 and v2
 msgstr Hybridní: v1 a v2
@@ -660,6 +702,9 @@ msgstr Položky
 msgid  Its info hash is not known yet
 msgstr Jeho info hash ještě není znám
 
+msgid  Keep away the peers on a list of addresses (Enter)
+msgstr Nepouštět peery ze seznamu adres (Enter)
+
 msgid  Key hints
 msgstr Nápověda kláves
 
@@ -680,6 +725,9 @@ msgstr Rozvržení
 
 msgid  Leave it where it is
 msgstr Nechat, kde je
+
+msgid  Let only so many torrents run at once
+msgstr Nechat běžet jen tolik torrentů najednou
 
 msgid  Limits
 msgstr Limity
@@ -714,6 +762,9 @@ msgstr Magnet odkaz, URL, info hash nebo soubor .torrent:
 msgid  Magnet links
 msgstr Magnet odkazy
 
+msgid  Make Transfusion open magnet links and .torrent files
+msgstr Transfusion otevírá magnet odkazy a soubory .torrent
+
 msgid  Making {name}
 msgstr Vytváří se {name}
 
@@ -725,6 +776,9 @@ msgstr Označit všechny zobrazené
 
 msgid  Mark rows for a batch action; Esc clears
 msgstr Označit řádky pro hromadnou akci; Esc zruší
+
+msgid  Memory for pieces sent to peers, read once from disk
+msgstr Paměť pro části k peerům, čtené z disku jednou
 
 msgid  Message
 msgstr Zpráva
@@ -761,6 +815,9 @@ msgstr Na začátek fronty
 
 msgid  Move up in the queue
 msgstr Nahoru ve frontě
+
+msgid  Move when done, run a command, watch a folder (Enter)
+msgstr Přesun, příkaz po dokončení, sledovaná složka (Enter)
 
 msgid  Moved down in the queue: {torrents}
 msgstr Dolů ve frontě: {torrents}
@@ -972,6 +1029,9 @@ msgstr Nebo soubor .torrent:
 msgid  or paste a magnet link to add one
 msgstr nebo vložte magnet odkaz a přidejte ho
 
+msgid  Paint the theme's background, or keep the terminal's
+msgstr Pozadí motivu, nebo pozadí terminálu
+
 msgid  Painted
 msgstr Malovaná
 
@@ -996,6 +1056,9 @@ msgstr Pozastavit všechny zobrazené
 msgid  Pause the torrent
 msgstr Pozastavit torrent
 
+msgid  Pause the torrent, or remove it from the list
+msgstr Pozastavit torrent, nebo ho odebrat ze seznamu
+
 msgid  Pause when its files are known, to choose them
 msgstr Pozastavit, až budou soubory známé, a vybrat je
 
@@ -1016,6 +1079,9 @@ msgstr Peeři
 
 msgid  Peers per torrent
 msgstr Peerů na torrent
+
+msgid  Peers tell each other of more peers
+msgstr Peery si navzájem říkají o dalších peerech
 
 msgid  Phone Link
 msgstr Propojení s telefonem
@@ -1110,6 +1176,9 @@ msgstr Soukromý: jen jeho trackery, bez DHT a výměny peerů
 msgid  Progress
 msgstr Průběh
 
+msgid  Progress as plain bars or as blood bags
+msgstr Průběh jako pruhy, nebo jako vaky krve
+
 msgid  Published
 msgstr Zveřejněno
 
@@ -1133,6 +1202,9 @@ msgstr Ukončit Transfusion?
 
 msgid  Ratio
 msgstr Poměr
+
+msgid  Reach peers over uTP too, which yields to other traffic
+msgstr Peery i přes uTP, který ustupuje jinému provozu
 
 msgid  Read cache
 msgstr Mezipaměť čtení
@@ -1244,6 +1316,9 @@ msgstr Obrátit řazení
 msgid  Rounded
 msgstr Zaoblené
 
+msgid  Rounded or square corners on panels and dialogs
+msgstr Zaoblené, nebo hranaté rohy panelů a dialogů
+
 msgid  RSS
 msgstr RSS
 
@@ -1310,6 +1385,9 @@ msgstr Seedy
 msgid  Send
 msgstr Odeslat
 
+msgid  Send everything by one interface, a VPN's for example
+msgstr Vše jedním rozhraním, třeba rozhraním VPN
+
 msgid  Send to Transfusion
 msgstr Odeslat do Transfusion
 
@@ -1370,6 +1448,9 @@ msgstr Zobrazené
 msgid  Side by side
 msgstr Vedle sebe
 
+msgid  Side by side, stacked, or chosen by the screen's shape
+msgstr Vedle sebe, pod sebou, nebo podle tvaru obrazovky
+
 msgid  Silver
 msgstr Stříbro
 
@@ -1418,6 +1499,9 @@ msgstr Vázne
 msgid  Start at once
 msgstr Spustit hned
 
+msgid  Start new torrents at once, or paused
+msgstr Nové torrenty začnou hned, nebo pozastavené
+
 msgid  Start paused
 msgstr Spustit pozastavené
 
@@ -1457,6 +1541,12 @@ msgstr Zastavit po (minutách)
 msgid  Stop at ratio
 msgstr Zastavit při poměru
 
+msgid  Stop once a torrent has seeded this long
+msgstr Zastavit, když torrent sdílel tak dlouho
+
+msgid  Stop once this much was given for each byte taken
+msgstr Zastavit po odeslání tolika na každý přijatý bajt
+
 msgid  Stop seeding after
 msgstr Zastavit sdílení po
 
@@ -1487,8 +1577,14 @@ msgstr Štítek: {name}
 msgid  Tags
 msgstr Štítky
 
+msgid  Take each file's full space on disk before it fills
+msgstr Zabrat celé místo souborů na disku předem
+
 msgid  Take the tag off its torrents
 msgstr Odebrat štítek z jeho torrentů
+
+msgid  Tell peers which pieces are in memory, ready to send
+msgstr Říct peerům, které části jsou v paměti
 
 msgid  Terminal's own
 msgstr Z terminálu
@@ -1499,8 +1595,23 @@ msgstr To není soubor .torrent
 msgid  That is not a magnet link or info hash
 msgstr To není magnet odkaz ani info hash
 
+msgid  The colors of every panel and dialog
+msgstr Barvy všech panelů a dialogů
+
 msgid  The default folder
 msgstr Výchozí složka
+
+msgid  The hours and days the alternative limits apply
+msgstr Hodiny a dny, kdy platí alternativní limity
+
+msgid  The keys for what you are on, along the bottom
+msgstr Klávesy k tomu, na čem jste, dole
+
+msgid  The language of the interface
+msgstr Jazyk rozhraní
+
+msgid  The most it downloads and uploads per second (Enter)
+msgstr Nejvíc stahování a odesílání za sekundu (Enter)
 
 msgid  The name always shows
 msgstr Název je vždy zobrazen
@@ -1508,8 +1619,17 @@ msgstr Název je vždy zobrazen
 msgid  The phone link closed after 5 minutes
 msgstr Propojení s telefonem se zavřelo po 5 minutách
 
+msgid  The port peers reach you on, TCP and UDP
+msgstr Port, na kterém vás peery najdou, TCP i UDP
+
 msgid  The ratio is a number such as 2 or 1.5
 msgstr Poměr je číslo, třeba 2 nebo 1.5
+
+msgid  The tabs under the list for the torrent selected
+msgstr Karty pod seznamem pro vybraný torrent
+
+msgid  The title row's buttons: with labels, icons, or none
+msgstr Tlačítka titulního řádku: s popisky, ikony, nebo nic
 
 msgid  Their files move there; a torrent being checked stays
 msgstr Jejich soubory se přesunou tam; kontrolovaný torrent zůstane
@@ -1564,6 +1684,9 @@ msgstr Limity torrentu
 
 msgid  Torrent Speed Limits
 msgstr Limity rychlosti torrentu
+
+msgid  Torrents on one disk read it one at a time
+msgstr Torrenty na jednom disku ho čtou jeden po druhém
 
 msgid  Tracker: {name}
 msgstr Tracker: {name}
@@ -1691,6 +1814,9 @@ msgstr Co to je, pro toho, kdo to dostane
 msgid  What it takes now
 msgstr Co teď bere
 
+msgid  What the bottom row shows on its right (Enter)
+msgstr Co ukazuje spodní řádek vpravo (Enter)
+
 msgid  When a download finishes, move it to:
 msgstr Po dokončení stahování ho přesunout do:
 
@@ -1699,6 +1825,12 @@ msgstr Po dokončení stahování spustit:
 
 msgid  When seeding stops
 msgstr Když sdílení skončí
+
+msgid  Where torrents go when no folder is given
+msgstr Kam jdou torrenty, když není dána složka
+
+msgid  Which columns the list shows, and their order (Enter)
+msgstr Které sloupce seznam ukazuje a v jakém pořadí (Enter)
 
 msgid  Words in any case; spaces mean all of them, | means either side
 msgstr Slova s velkými i malými písmeny; mezery znamenají všechna, | jedno nebo druhé

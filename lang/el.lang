@@ -13,6 +13,9 @@ msgstr %N όνομα  %F αρχείο ή φάκελος  %D ο φάκελός τ
 msgid  ... and {count} more
 msgstr ... και {count} ακόμη
 
+msgid  A BIOS-style self-test before the list appears
+msgstr Αυτοέλεγχος τύπου BIOS πριν από τη λίστα
+
 msgid  A category needs a name
 msgstr Μια κατηγορία χρειάζεται όνομα
 
@@ -27,6 +30,9 @@ msgstr Ένας σύνδεσμος magnet ή info hash
 
 msgid  A port is a number from 1 to 65535
 msgstr Η θύρα είναι αριθμός από 1 έως 65535
+
+msgid  A second pair of limits, switched with t
+msgstr Δεύτερο ζεύγος ορίων, αλλάζει με το t
 
 msgid  Active
 msgstr Ενεργά
@@ -136,6 +142,15 @@ msgstr Εμφάνιση
 msgid  as in F11
 msgstr όπως στο F11
 
+msgid  Ask before a torrent is taken off the list
+msgstr Ερώτηση πριν βγει ένα torrent από τη λίστα
+
+msgid  Ask before Transfusion closes
+msgstr Ερώτηση πριν κλείσει το Transfusion
+
+msgid  Ask the router to open that port (UPnP, NAT-PMP)
+msgstr Ζητά από τον δρομολογητή να ανοίξει τη θύρα (UPnP, NAT-PMP)
+
 msgid  Automatic ({port})
 msgstr Αυτόματα ({port})
 
@@ -190,6 +205,12 @@ msgstr Κάθε {count} λεπτά
 msgid  Files:
 msgstr Αρχεία:
 
+msgid  Find peers on your own network
+msgstr Βρίσκει peers στο δικό σας δίκτυο
+
+msgid  Find peers without trackers, through other clients
+msgstr Βρίσκει peers χωρίς trackers, μέσω άλλων
+
 msgid  Force start
 msgstr Αναγκαστική έναρξη
 
@@ -204,6 +225,27 @@ msgstr αναγκαστικά
 
 msgid  Format
 msgstr Μορφή
+
+msgid  Hide the traffic from peers, or not
+msgstr Κρύβει την κίνηση από τους peers, ή όχι
+
+msgid  How many may download at once
+msgstr Πόσα να κατεβάζουν μαζί
+
+msgid  How many may run at once, both kinds together
+msgstr Πόσα να τρέχουν μαζί, και τα δύο είδη
+
+msgid  How many may seed at once
+msgstr Πόσα να μοιράζουν μαζί
+
+msgid  How many peers each torrent connects to
+msgstr Με πόσους peers συνδέεται κάθε torrent
+
+msgid  How many peers each torrent uploads to at once
+msgstr Σε πόσους peers στέλνει κάθε torrent μαζί
+
+msgid  How often feeds are read for new items
+msgstr Κάθε πότε διαβάζονται οι ροές για νέα
 
 msgid  Hybrid: v1 and v2
 msgstr Υβριδικό: v1 και v2
@@ -659,6 +701,9 @@ msgstr Στοιχεία
 msgid  Its info hash is not known yet
 msgstr Το info hash δεν είναι ακόμα γνωστό
 
+msgid  Keep away the peers on a list of addresses (Enter)
+msgstr Κρατά μακριά τους peers μιας λίστας διευθύνσεων (Enter)
+
 msgid  Key hints
 msgstr Υποδείξεις
 
@@ -679,6 +724,9 @@ msgstr Διάταξη
 
 msgid  Leave it where it is
 msgstr Να μείνει εκεί που είναι
+
+msgid  Let only so many torrents run at once
+msgstr Μόνο τόσα torrents να τρέχουν μαζί
 
 msgid  Limits
 msgstr Όρια
@@ -713,6 +761,9 @@ msgstr Σύνδεσμος magnet, URL, info hash ή αρχείο .torrent:
 msgid  Magnet links
 msgstr Σύνδεσμοι magnet
 
+msgid  Make Transfusion open magnet links and .torrent files
+msgstr Το Transfusion ανοίγει magnet και αρχεία .torrent
+
 msgid  Making {name}
 msgstr Δημιουργία {name}
 
@@ -724,6 +775,9 @@ msgstr Σημάδι σε όλα τα εμφανή
 
 msgid  Mark rows for a batch action; Esc clears
 msgstr Σημάδι σε γραμμές για ομαδική ενέργεια· Esc τα σβήνει
+
+msgid  Memory for pieces sent to peers, read once from disk
+msgstr Μνήμη για κομμάτια προς peers, διαβασμένα μία φορά
 
 msgid  Message
 msgstr Μήνυμα
@@ -760,6 +814,9 @@ msgstr Στην αρχή της ουράς
 
 msgid  Move up in the queue
 msgstr Πάνω στην ουρά
+
+msgid  Move when done, run a command, watch a folder (Enter)
+msgstr Μετακίνηση, εντολή, φάκελος παρακολούθησης (Enter)
 
 msgid  Moved down in the queue: {torrents}
 msgstr Κάτω στην ουρά: {torrents}
@@ -971,6 +1028,9 @@ msgstr Ή ένα αρχείο .torrent:
 msgid  or paste a magnet link to add one
 msgstr ή επικολλήστε έναν σύνδεσμο magnet για προσθήκη
 
+msgid  Paint the theme's background, or keep the terminal's
+msgstr Το φόντο του θέματος, ή του τερματικού
+
 msgid  Painted
 msgstr Βαμμένο
 
@@ -995,6 +1055,9 @@ msgstr Παύση όλων όσων εμφανίζονται
 msgid  Pause the torrent
 msgstr Παύση του torrent
 
+msgid  Pause the torrent, or remove it from the list
+msgstr Παύση του torrent ή αφαίρεση από τη λίστα
+
 msgid  Pause when its files are known, to choose them
 msgstr Παύση μόλις γίνουν γνωστά τα αρχεία, για να τα επιλέξετε
 
@@ -1015,6 +1078,9 @@ msgstr Ομότιμοι
 
 msgid  Peers per torrent
 msgstr Ομότιμοι ανά torrent
+
+msgid  Peers tell each other of more peers
+msgstr Οι peers λένε ο ένας στον άλλον για άλλους peers
 
 msgid  Phone Link
 msgstr Σύνδεση τηλεφώνου
@@ -1109,6 +1175,9 @@ msgstr Ιδιωτικό: μόνο οι δικοί του trackers, χωρίς DH
 msgid  Progress
 msgstr Πρόοδος
 
+msgid  Progress as plain bars or as blood bags
+msgstr Πρόοδος σε μπάρες ή σε σακούλες αίματος
+
 msgid  Published
 msgstr Δημοσίευση
 
@@ -1132,6 +1201,9 @@ msgstr Έξοδος από το Transfusion;
 
 msgid  Ratio
 msgstr Λόγος
+
+msgid  Reach peers over uTP too, which yields to other traffic
+msgstr Peers και μέσω uTP, που υποχωρεί σε άλλη κίνηση
 
 msgid  Read cache
 msgstr Κρυφή μνήμη ανάγνωσης
@@ -1242,6 +1314,9 @@ msgstr Αντιστροφή ταξινόμησης
 msgid  Rounded
 msgstr Στρογγυλές
 
+msgid  Rounded or square corners on panels and dialogs
+msgstr Στρογγυλές ή τετράγωνες γωνίες σε πλαίσια
+
 msgid  RSS
 msgstr RSS
 
@@ -1308,6 +1383,9 @@ msgstr Πηγές
 msgid  Send
 msgstr Αποστολή
 
+msgid  Send everything by one interface, a VPN's for example
+msgstr Όλα από μία διεπαφή, π.χ. ενός VPN
+
 msgid  Send to Transfusion
 msgstr Αποστολή στο Transfusion
 
@@ -1368,6 +1446,9 @@ msgstr Εμφανείς
 msgid  Side by side
 msgstr Δίπλα-δίπλα
 
+msgid  Side by side, stacked, or chosen by the screen's shape
+msgstr Δίπλα-δίπλα, το ένα πάνω στο άλλο, ή κατά την οθόνη
+
 msgid  Silver
 msgstr Ασημένιο
 
@@ -1416,6 +1497,9 @@ msgstr Κολλημένο
 msgid  Start at once
 msgstr Έναρξη αμέσως
 
+msgid  Start new torrents at once, or paused
+msgstr Νέα torrents ξεκινούν αμέσως ή σε παύση
+
 msgid  Start paused
 msgstr Έναρξη σε παύση
 
@@ -1455,6 +1539,12 @@ msgstr Διακοπή μετά από (λεπτά)
 msgid  Stop at ratio
 msgstr Διακοπή σε αναλογία
 
+msgid  Stop once a torrent has seeded this long
+msgstr Σταματά όταν ένα torrent μοίρασε τόση ώρα
+
+msgid  Stop once this much was given for each byte taken
+msgstr Σταματά όταν δοθεί τόσο για κάθε byte που πήρε
+
 msgid  Stop seeding after
 msgstr Διακοπή διαμοιρασμού μετά
 
@@ -1485,8 +1575,14 @@ msgstr Ετικέτα: {name}
 msgid  Tags
 msgstr Ετικέτες
 
+msgid  Take each file's full space on disk before it fills
+msgstr Δεσμεύει όλο τον χώρο κάθε αρχείου από πριν
+
 msgid  Take the tag off its torrents
 msgstr Αφαίρεση της ετικέτας από τα torrent της
+
+msgid  Tell peers which pieces are in memory, ready to send
+msgstr Λέει στους peers ποια κομμάτια είναι στη μνήμη
 
 msgid  Terminal's own
 msgstr Του τερματικού
@@ -1497,8 +1593,23 @@ msgstr Αυτό δεν είναι αρχείο .torrent
 msgid  That is not a magnet link or info hash
 msgstr Αυτό δεν είναι σύνδεσμος magnet ούτε info hash
 
+msgid  The colors of every panel and dialog
+msgstr Τα χρώματα κάθε πλαισίου και διαλόγου
+
 msgid  The default folder
 msgstr Ο προεπιλεγμένος φάκελος
+
+msgid  The hours and days the alternative limits apply
+msgstr Οι ώρες και μέρες των εναλλακτικών ορίων
+
+msgid  The keys for what you are on, along the bottom
+msgstr Τα πλήκτρα για ό,τι είστε, στο κάτω μέρος
+
+msgid  The language of the interface
+msgstr Η γλώσσα της διεπαφής
+
+msgid  The most it downloads and uploads per second (Enter)
+msgstr Το πολύ τόση λήψη και αποστολή ανά δευτερόλεπτο (Enter)
 
 msgid  The name always shows
 msgstr Το όνομα φαίνεται πάντα
@@ -1506,8 +1617,17 @@ msgstr Το όνομα φαίνεται πάντα
 msgid  The phone link closed after 5 minutes
 msgstr Η σύνδεση τηλεφώνου έκλεισε μετά από 5 λεπτά
 
+msgid  The port peers reach you on, TCP and UDP
+msgstr Η θύρα όπου σας βρίσκουν οι peers, TCP και UDP
+
 msgid  The ratio is a number such as 2 or 1.5
 msgstr Η αναλογία είναι αριθμός όπως 2 ή 1.5
+
+msgid  The tabs under the list for the torrent selected
+msgstr Οι καρτέλες κάτω από τη λίστα για το επιλεγμένο
+
+msgid  The title row's buttons: with labels, icons, or none
+msgstr Τα κουμπιά της γραμμής τίτλου: με ετικέτες, εικονίδια ή κανένα
 
 msgid  Their files move there; a torrent being checked stays
 msgstr Τα αρχεία τους μετακινούνται εκεί· ένα torrent σε έλεγχο μένει
@@ -1562,6 +1682,9 @@ msgstr Όρια torrent
 
 msgid  Torrent Speed Limits
 msgstr Όρια ταχύτητας torrent
+
+msgid  Torrents on one disk read it one at a time
+msgstr Τα torrents ενός δίσκου τον διαβάζουν ένα-ένα
 
 msgid  Tracker: {name}
 msgstr Tracker: {name}
@@ -1689,6 +1812,9 @@ msgstr Τι είναι, για όποιον το πάρει
 msgid  What it takes now
 msgstr Τι παίρνει τώρα
 
+msgid  What the bottom row shows on its right (Enter)
+msgstr Τι δείχνει δεξιά η κάτω γραμμή (Enter)
+
 msgid  When a download finishes, move it to:
 msgstr Όταν τελειώνει μια λήψη, μετακίνησέ τη στο:
 
@@ -1697,6 +1823,12 @@ msgstr Όταν τελειώνει μια λήψη, εκτέλεσε:
 
 msgid  When seeding stops
 msgstr Όταν σταματά ο διαμοιρασμός
+
+msgid  Where torrents go when no folder is given
+msgstr Πού πάνε τα torrents όταν δεν δοθεί φάκελος
+
+msgid  Which columns the list shows, and their order (Enter)
+msgstr Ποιες στήλες δείχνει η λίστα και η σειρά τους (Enter)
 
 msgid  Words in any case; spaces mean all of them, | means either side
 msgstr Λέξεις με κεφαλαία ή πεζά· τα κενά σημαίνουν όλες, το | τη μία ή την άλλη

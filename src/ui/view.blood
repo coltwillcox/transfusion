@@ -1586,6 +1586,9 @@ pub fn App.draw_section_strip(mut app: App, mut f: batatui.Frame, row: batatui.R
     }
 }
 
+/// What each option row is for, in a line: by row, as `OPTION_LABELS`.
+pub const OPTION_HELP: [str; 44] = ["The colors of every panel and dialog", "Paint the theme's background, or keep the terminal's", "Progress as plain bars or as blood bags", "Rounded or square corners on panels and dialogs", "The keys for what you are on, along the bottom", "The title row's buttons: with labels, icons, or none", "What the bottom row shows on its right (Enter)", "A BIOS-style self-test before the list appears", "Ask before a torrent is taken off the list", "Ask before Transfusion closes", "Keep away the peers on a list of addresses (Enter)", "The language of the interface", "Let only so many torrents run at once", "How many may download at once", "How many may seed at once", "How many may run at once, both kinds together", "Take each file's full space on disk before it fills", "Reach peers over uTP too, which yields to other traffic", "The port peers reach you on, TCP and UDP", "Send everything by one interface, a VPN's for example", "Hide the traffic from peers, or not", "Ask the router to open that port (UPnP, NAT-PMP)", "Find peers without trackers, through other clients", "Find peers on your own network", "How many peers each torrent connects to", "Where torrents go when no folder is given", "The tabs under the list for the torrent selected", "Which columns the list shows, and their order (Enter)", "The most it downloads and uploads per second (Enter)", "A second pair of limits, switched with t", "The hours and days the alternative limits apply", "Move when done, run a command, watch a folder (Enter)", "Start new torrents at once, or paused", "Make Transfusion open magnet links and .torrent files", "How often feeds are read for new items", "Peers tell each other of more peers", "Stop once this much was given for each byte taken", "Stop once a torrent has seeded this long", "Pause the torrent, or remove it from the list", "Side by side, stacked, or chosen by the screen's shape", "Memory for pieces sent to peers, read once from disk", "Tell peers which pieces are in memory, ready to send", "How many peers each torrent uploads to at once", "Torrents on one disk read it one at a time"]
+
 pub fn App.draw_options(mut app: App, mut f: batatui.Frame, area: batatui.Rect) {
     // The labels' column, as wide as the language's longest needs; the
     // sections' column beside it, as wide as their longest name.
@@ -1654,6 +1657,10 @@ pub fn App.draw_options(mut app: App, mut f: batatui.Frame, area: batatui.Rect) 
             swatches.push(batatui.span("██", batatui.fg(c)))
         }
         f.render_widget(batatui.rich(swatches), batatui.rect(rx, inner.y + page + 1, rw, 1))
+    }
+    // What the cursor row is for.
+    if inner.h > page + 6 {
+        f.render_widget(batatui.span(" ${fit(app.t(OPTION_HELP[app.options_cursor]), batatui.sub(rw, 1))}", batatui.fg(app.p.info)), batatui.rect(rx, inner.y + page + 2, rw, 1))
     }
     // The cursor row's default, when it is not at it; or R's question.
     if inner.h > page + 6 {
