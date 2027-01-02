@@ -8,6 +8,8 @@ All notable changes to Transfusion will be documented in this file.
 
 ## [Unreleased]
 
+## [0.22.0] - 2027-01-02
+
 ### ✨ Added
 - 🔁 **Disk turns** - torrents seeding from one disk take turns reading it (a quarter of a second each at most, while they read), so a hard disk's head is not pulled between their files; the others serve what they keep in memory meanwhile. A torrent alone on its disk reads as it likes. F11's Disk turns row turns it off (`disk_turns` under `[downloads]`)
 - 💬 **What each option is for** - F11 says in a line, under the rows, what the row under the cursor does
@@ -368,7 +370,8 @@ Released again, with no changes to the program.
 - 📄 **`transfusion info`** describes a .torrent file, and **`transfusion check`** hashes its data on every core and says what is there
 - 📦 **Release binaries** for Linux, macOS and Windows, built when a tag is pushed
 
-[Unreleased]: https://github.com/coltwillcox/transfusion/compare/v0.21.0...HEAD
+[Unreleased]: https://github.com/coltwillcox/transfusion/compare/v0.22.0...HEAD
+[0.22.0]: https://github.com/coltwillcox/transfusion/compare/v0.21.0...v0.22.0
 [0.21.0]: https://github.com/coltwillcox/transfusion/compare/v0.20.0...v0.21.0
 [0.20.0]: https://github.com/coltwillcox/transfusion/compare/v0.19.2...v0.20.0
 [0.19.2]: https://github.com/coltwillcox/transfusion/compare/v0.19.1...v0.19.2

@@ -15,7 +15,7 @@
 
 💜 *A qBittorrent-style BitTorrent client for the terminal, drawn in Blood* 💜
 
-**Version 0.21.0** ▀▄▀▄ *First Draw Edition*
+**Version 0.22.0** ▀▄▀▄ *First Draw Edition*
 
 </div>
 
@@ -42,7 +42,7 @@
 </tr>
 <tr>
 <td align="center" valign="top" width="50%"><img src="images/screen-palette.png" width="380"><br><sub><b>Ctrl+P - Commands</b><br>Every action, filter, tab, sort and theme, found by typing. The matched letters light up.</sub></td>
-<td align="center" valign="top" width="50%"><img src="images/screen-options.png" width="380"><br><sub><b>F11 - Options</b><br>Theme, background, progress, key hints and removal, each changed in place with <code>&larr;</code>/<code>&rarr;</code>.</sub></td>
+<td align="center" valign="top" width="50%"><img src="images/screen-options.png" width="380"><br><sub><b>F11 - Options</b><br>In sections, each row changed in place with <code>&larr;</code>/<code>&rarr;</code>, and a line saying what it is for.</sub></td>
 </tr>
 <tr>
 <td align="center" valign="top" width="50%"><img src="images/screen-content.png" width="380"><br><sub><b>Content</b><br>Big Buck Bunny's files, the poster skipped with Space, so its size leaves the torrent's.</sub></td>
@@ -51,6 +51,9 @@
 <tr>
 <td align="center" valign="top" width="50%"><img src="images/screen-vitals.png" width="380"><br><sub><b>Vitals</b><br>Debian on the heart monitor: each beat as tall as its speed was then, 160 BPM while it seeds.</sub></td>
 <td align="center" valign="top" width="50%"><img src="images/screen-add.png" width="380"><br><sub><b>Paste a magnet</b><br>Anywhere: the Add dialog opens with it, the save path and a start-paused box below.</sub></td>
+</tr>
+<tr>
+<td colspan="2" align="center" valign="top"><img src="images/screen-stacked.png" width="300"><br><sub><b>Upright</b><br>On a screen taller than wide: the filters in a band over the list, two lines to a torrent, the details below.</sub></td>
 </tr>
 </table>
 
@@ -98,7 +101,7 @@ Built with 💜 in **Blood**, using **Batatui**.
 - **The swarm**: HTTP and UDP trackers with scrape, the DHT, peer exchange, local peers, uTP, encryption, the Fast Extension, web seeds, BitTorrent v2 and hybrid torrents, IPv4 and IPv6
 - **qBittorrent's tools**: categories and tags, queueing and force start, set location, renaming, editing trackers, speed limits (alternative ones on a schedule, and per torrent), seeding limits, sequential download, super seeding, file priorities (chosen when adding, too), an IP filter, RSS feeds with download rules, moving when done, a watched folder, a command when done, creating torrents
 - **The network**: port mapping (NAT-PMP or UPnP), a listening port of your choice, and binding to one network interface (a VPN's) as a kill switch
-- **The disk**: preallocation, and a hard disk spared: a read cache with piece suggestions, seeding and writing in disk order, files kept open, upload slots
+- **The disk**: preallocation, and a hard disk spared: a read cache with piece suggestions, seeding and writing in disk order, torrents taking turns at a disk, files kept open, upload slots
 - **The interface**: sidebar filters, sortable columns, details tabs (General, Trackers, Peers, Content, Pieces, Vitals), a command palette, context menus, the mouse everywhere, a stacked layout for upright screens, Options (F11) in sections, settings kept in `config.toml`
 - **Theatrics**: blood bag progress, a heart monitor, a donor card, a POST screen, a phone link by QR code; 19 themes and 23 languages
 - **The command line**: `info`, `create`, `check`, `get`, `announce`, `peers`, `interfaces`, and `register` to open magnet links and .torrent files
