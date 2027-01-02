@@ -917,3 +917,28 @@ test "seeding serves a block kept in memory first, then the next piece on from t
     s.cache.put(3, 0, Vec.filled(40000, 7u8))
     assert s.next_want(0) == 0
 }
+
+test "a piece read into memory is suggested to the peers that would want it, once each" {
+    let s = Session.new(torrent(data()), "/dl", [0x55u8; 20], [true, true, true, true, true])
+    for n in 0..5u64 {
+        s.peers.push(Peer {
+            id: n + 1, raw: -1, addr: std.sys.SocketAddr.localhost((7000 + n).to_u16()), stage: .Ready, since: 0,
+            pieces: transfusion.peer.Pieces.empty(5), last_block: 0, fast: true, interested: true, choking: false,
+        })
+    }
+    // Not the Fast Extension; has it already; choked; not interested.
+    s.peers[1].fast = false
+    s.peers[2].pieces.set(2)?
+    s.peers[3].choking = true
+    s.peers[4].interested = false
+    s.suggest(2)
+    assert s.peers[0].suggested == [2u64] && s.peers[0].out.len() > 0
+    for j in 1..5 { assert s.peers[j].suggested.len() == 0 && s.peers[j].out.len() == 0 }
+    // Not twice; and none at all with suggestions off.
+    let sent = s.peers[0].out.len()
+    s.suggest(2)
+    assert s.peers[0].out.len() == sent
+    s.suggest_on = false
+    s.suggest(3)
+    assert s.peers[0].suggested == [2u64]
+}

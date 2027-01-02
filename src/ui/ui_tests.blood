@@ -935,6 +935,16 @@ test "the read cache row steps through its sizes, tells the engine, and goes bac
     assert app.disk_cache == 32 && app.outbox[app.outbox.len() - 1] is .SetDiskCache(32)
 }
 
+test "piece suggestions: on by default in Connection, off and back, the engine told" {
+    let app = App.new()
+    assert section_of(SUGGEST_ROW) == 5 && section_of(DISK_CACHE_ROW) == 2
+    assert app.option_value(SUGGEST_ROW) == "On" && !app.option_changed(SUGGEST_ROW)
+    app.change_option(SUGGEST_ROW, 1)
+    assert !app.settings().suggest && app.option_changed(SUGGEST_ROW) && app.outbox[app.outbox.len() - 1] is .SetSuggest(false)
+    app.reset_option(SUGGEST_ROW)
+    assert app.suggest && app.outbox[app.outbox.len() - 1] is .SetSuggest(true)
+}
+
 test "the # column shows queue places, and seeds a star" {
     let app = App.new()
     let snap = transfusion.demo.Demo.new().snapshot()

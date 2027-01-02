@@ -312,3 +312,9 @@ test "disk_cache: 32 MiB by default, 0 to 4096 kept; anything else is a problem"
     assert decode("[downloads]\ndisk_cache = 5000\n").problems.len() == 1
     assert decode("[downloads]\ndisk_cache = \"big\"\n").problems.len() == 1
 }
+
+test "suggest: on by default, kept when off" {
+    assert decode("").settings.suggest
+    assert !decode(encode(Settings { suggest: false })).settings.suggest
+    assert decode("[peers]\nsuggest = 1\n").problems.len() == 1
+}

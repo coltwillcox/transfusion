@@ -108,13 +108,16 @@ pub struct Peer {
     /// The info-hash this connection goes by: the torrent's, or for a
     /// hybrid met in its v2 swarm, that swarm's.
     pub hash: [u8; 20] = [0u8; 20],
+    /// Pieces we suggested to it (BEP 6), the latest last.
+    pub suggested: Vec<u64> = [],
 }
 
 /// How many pieces a peer may ask for while we choke it (BEP 6), and how
 /// many pieces a torrent needs before any are: 10 of 40 or more.
 pub const ALLOWED_FAST: u64 = 10
 pub const ALLOWED_FAST_FROM: u64 = 40
-/// The most pieces a peer may allow us, or refuse us, that we keep.
+/// The most pieces a peer may allow us, or refuse us, that we keep; and
+/// the most we remember suggesting to it.
 pub const MAX_FAST_LIST: u64 = 64
 
 /// How often a peer is told of the peers we met since: once a minute (BEP 11).
@@ -236,6 +239,8 @@ pub struct Session {
     pub cache: transfusion.storage.Cache = transfusion.storage.Cache {},
     /// Its files kept open to read from while peers are served.
     pub files: transfusion.storage.Handles = transfusion.storage.Handles {},
+    /// Peers are told of the pieces just read into memory (BEP 6).
+    pub suggest_on: bool = true,
     /// The piece last read from disk to serve: the next read is the one
     /// after it on disk, so the head sweeps one way.
     pub head: u64 = 0,
@@ -1287,7 +1292,24 @@ priv fn Session.block(mut s: Session, r: Req) -> Vec<u8> needs { std.sys.Fs } fa
     s.cache.reads = s.cache.reads + 1
     let block = data[r.begin - start..r.begin - start + r.len].to_vec()
     s.cache.put(r.piece, start, move data)
+    if s.cache.holds(r.piece, start, len) { s.suggest(r.piece) }
     block
+}
+
+/// Piece `piece` is in memory now: the peers that would want it are told
+/// (BEP 6), so they ask for it while it costs no read. Only those that
+/// speak the Fast Extension, are interested and served, lack it, and were
+/// not told already; never a peer being super-seeded.
+pub fn Session.suggest(mut s: Session, piece: u64) {
+    if !s.suggest_on { return }
+    for j in 0..s.peers.len() {
+        if !(s.peers[j].stage is .Ready) || !s.peers[j].fast || !s.peers[j].interested || s.peers[j].hidden { continue }
+        if s.peers[j].pieces.has(piece) || s.peers[j].suggested.contains(piece) { continue }
+        if s.peers[j].choking && !s.peers[j].allow_out.contains(piece) { continue }
+        queue(mut s.peers[j], .Suggest { piece })
+        s.peers[j].suggested.push(piece)
+        if s.peers[j].suggested.len() > MAX_FAST_LIST { s.peers[j].suggested = s.peers[j].suggested[1..s.peers[j].suggested.len()].to_vec() }
+    }
 }
 
 /// Whether any peer is being served now: unchoked and interested, or

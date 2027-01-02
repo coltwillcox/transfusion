@@ -448,6 +448,8 @@ pub enum Command {
     /// Torrents the engine adds itself (the watched folder) start paused.
     SetStartPaused(bool),
     SetPex(bool),
+    /// Peers are told of the pieces just read into memory.
+    SetSuggest(bool),
     /// Minutes between reads of each RSS feed.
     SetFeedEvery(u64),
     /// Seeding stops at a share ratio (thousandths) or after minutes (0:

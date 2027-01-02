@@ -125,6 +125,8 @@ pub struct App {
     /// Added torrents start paused; peer exchange; minutes between RSS reads.
     pub start_paused: bool = false,
     pub pex: bool = true,
+    /// Peers are told of the pieces just read into memory.
+    pub suggest: bool = true,
     pub feed_every: u64 = 30,
     /// Making Transfusion open magnet links (or, `true`, no longer): asked
     /// of the runner; and how the last try went (0 not tried, 1 set up,
@@ -2462,7 +2464,7 @@ pub fn App.palette_mouse(mut app: App, button: u64, x: u64, y: u64) -> batatui.A
 
 // ---------------------------------------------------------------- options
 
-pub const OPTION_ROWS: u64 = 41
+pub const OPTION_ROWS: u64 = 42
 /// The startup screen's, the language's and the IP filter's option rows
 /// (Enter on the IP filter's opens its dialog).
 pub const POST_ROW: u64 = 7
@@ -2483,6 +2485,8 @@ pub const LAYOUT_KEYS: [str; 3] = ["auto", "wide", "tall"]
 /// each piece once.
 pub const DISK_CACHE_ROW: u64 = 40
 pub const DISK_CACHE_SIZES: [u64; 8] = [0, 16, 32, 64, 128, 256, 512, 1024]
+/// Peers told of the pieces just read into memory, to ask for those next.
+pub const SUGGEST_ROW: u64 = 41
 /// The first of the queue's option rows, and the last of them.
 pub const QUEUE_ROW: u64 = 12
 pub const ACTIVE_ROW: u64 = 15
@@ -2541,7 +2545,7 @@ pub fn section_rows(s: u64) -> Vec<u64> {
         2 => [SAVE_ROW, PREALLOCATE_ROW, DISK_CACHE_ROW, AUTOMATION_ROW, FEED_ROW],
         3 => [QUEUE_ROW, 13, 14, ACTIVE_ROW, SEED_RATIO_ROW, SEED_TIME_ROW, SEED_ACTION_ROW],
         4 => [LIMITS_ROW, ALT_ROW, SCHEDULE_ROW],
-        5 => [PORT_ROW, PORTMAP_ROW, IFACE_ROW, UTP_ROW, PEERS_ROW],
+        5 => [PORT_ROW, PORTMAP_ROW, IFACE_ROW, UTP_ROW, PEERS_ROW, SUGGEST_ROW],
         _ => [ENCRYPT_ROW, FILTER_ROW, DHT_ROW, LSD_ROW, PEX_ROW],
     }
 }
@@ -2646,6 +2650,7 @@ pub fn App.option_value(app: App, k: u64) -> str {
         38 => app.t(if app.seed_remove { "Remove the torrent" } else { "Pause the torrent" }),
         39 => app.t(LAYOUT_MODES[app.layout]),
         40 => if app.disk_cache == 0 { app.t("Off") } else { piece_text(app.disk_cache * 1_048_576) },
+        41 => app.t(if app.suggest { "On" } else { "Off" }),
         33 => app.t(match app.register_state { 1 => "Open here", 2 => "No longer open here", 3 => "Could not be set up", _ => "Enter sets it up" }),
         34 => app.tf("Every {count} minutes", [("count", "${app.feed_every}")]),
         35 => app.t(if app.pex { "On" } else { "Off" }),
@@ -2842,6 +2847,10 @@ pub fn App.change_option(mut app: App, k: u64, step: i64) {
             app.disk_cache = step_in(DISK_CACHE_SIZES, app.disk_cache, step)
             app.outbox.push(.SetDiskCache(app.disk_cache))
         },
+        41 => {
+            app.suggest = !app.suggest
+            app.outbox.push(.SetSuggest(app.suggest))
+        },
         // Enter (or →) sets it up, ← undoes it.
         33 => app.register_want = .Some(step < 0),
         34 => {
@@ -2918,6 +2927,7 @@ pub fn App.option_changed(app: App, k: u64) -> bool {
         38 => s.seed_remove != d.seed_remove,
         39 => s.layout != d.layout,
         40 => s.disk_cache != d.disk_cache,
+        41 => s.suggest != d.suggest,
         // Not a setting: nothing to put back.
         33 => false,
         34 => s.feed_every != d.feed_every,
@@ -3029,6 +3039,10 @@ pub fn App.reset_option(mut app: App, k: u64) {
         40 => {
             app.disk_cache = d.disk_cache
             app.outbox.push(.SetDiskCache(app.disk_cache))
+        },
+        41 => {
+            app.suggest = d.suggest
+            app.outbox.push(.SetSuggest(app.suggest))
         },
         33 => {},
         34 => {

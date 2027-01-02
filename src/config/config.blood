@@ -100,6 +100,9 @@ pub struct Settings {
     pub max_peers: u64 = 40,
     /// Peer exchange (BEP 11).
     pub pex: bool = true,
+    /// Peers that speak the Fast Extension are told of the pieces just read
+    /// into memory (BEP 6 suggestions), to ask for those next.
+    pub suggest: bool = true,
     /// The network interface every connection goes by (a name, or an IPv4
     /// address), or "" for any.
     pub interface: str = "",
@@ -266,9 +269,9 @@ pub fn decode(text: str) -> Loaded {
     if doc.get("peers") is .Some(q) {
         if q is .Table { .. } {
             if read_bool_in(q, "peers", "utp", mut out.problems) is .Some(v) { out.settings.utp = v }
-            for key in ["port_forwarding", "dht", "local_peers", "pex"] {
+            for key in ["port_forwarding", "dht", "local_peers", "pex", "suggest"] {
                 if read_bool_in(q, "peers", key, mut out.problems) is .Some(v) {
-                    if key == "port_forwarding" { out.settings.port_forwarding = v } else if key == "dht" { out.settings.dht = v } else if key == "pex" { out.settings.pex = v } else { out.settings.local_peers = v }
+                    if key == "port_forwarding" { out.settings.port_forwarding = v } else if key == "dht" { out.settings.dht = v } else if key == "pex" { out.settings.pex = v } else if key == "suggest" { out.settings.suggest = v } else { out.settings.local_peers = v }
                 }
             }
             match q.get("encryption") {
@@ -562,6 +565,8 @@ pub fn encode(s: Settings) -> str {
     out.push("max_peers = ${s.max_peers}\n")
     out.push("# Peer exchange: peers tell each other of more peers.\n")
     out.push("pex = ${s.pex}\n")
+    out.push("# Tell peers of the pieces just read into memory, to ask for those next.\n")
+    out.push("suggest = ${s.suggest}\n")
     out.push("# The network interface every connection goes by, by name (\"proton0\",\n")
     out.push("# \"wg0\") or IPv4 address; \"\" for any. While it is down or gone nothing\n")
     out.push("# is sent at all. \"transfusion interfaces\" lists them.\n")

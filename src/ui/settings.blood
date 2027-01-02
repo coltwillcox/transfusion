@@ -73,6 +73,7 @@ pub fn App.settings(app: App) -> transfusion.config.Settings {
         seed_minutes: app.seed_minutes,
         seed_remove: app.seed_remove,
         pex: app.pex,
+        suggest: app.suggest,
         feed_every: app.feed_every,
         feeds: app.feeds.clone(),
         rules: app.rules.clone(),
@@ -167,6 +168,8 @@ pub fn App.apply_settings(mut app: App, s: transfusion.config.Settings) -> Vec<s
     app.feed_every = s.feed_every
     app.outbox.push(.SetStartPaused(app.start_paused))
     app.outbox.push(.SetPex(app.pex))
+    app.suggest = s.suggest
+    app.outbox.push(.SetSuggest(app.suggest))
     app.outbox.push(.SetFeedEvery(app.feed_every))
     app.feeds = s.feeds.clone()
     if app.feeds.len() > 0 { app.outbox.push(.SetFeeds(app.feeds.clone())) }
