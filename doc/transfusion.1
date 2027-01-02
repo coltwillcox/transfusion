@@ -550,7 +550,7 @@ once as the torrent's error rather than partway through.
 (32 by default, or F11's Read cache row: off, or 16 to 1024) is how many
 MiB of pieces are kept in memory to serve peers from, shared by the
 torrents uploading: the first block a peer asks of a piece reads the
-whole piece (4 MiB at most) in one go, and the rest come from memory, so
+whole piece (4 MiB at most, or half the torrent's share) in one go, and the rest come from memory, so
 a hard disk's head does not jump for every block; a piece just
 downloaded is kept too; the row shows the share of blocks sent from
 memory this run. 0 reads block by block. Either way, of the

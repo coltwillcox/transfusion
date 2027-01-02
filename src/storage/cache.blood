@@ -32,11 +32,16 @@ pub struct Cache {
     pub reads: u64 = 0,
 }
 
-/// The stretch of a piece `plen` long that holds byte `begin`: where it
+/// The stretch of a piece `plen` long to read for byte `begin`: all of
+/// it (up to `CHUNK`) while two fit in the cache's share, else whole
+/// blocks making half the share, so a share smaller than a piece (a big
+/// piece, a cache shared by many torrents) still saves reads. Where it
 /// starts, and how long it is.
-pub fn chunk_of(plen: u64, begin: u64) -> (u64, u64) {
-    let start = begin / CHUNK * CHUNK
-    (start, std.num.min(CHUNK, plen - start))
+pub fn Cache.stretch(c: Cache, plen: u64, begin: u64) -> (u64, u64) {
+    let half = c.limit / 2
+    let span = if plen <= half { CHUNK } else { std.num.min(CHUNK, std.num.max(transfusion.peer.BLOCK, half / transfusion.peer.BLOCK * transfusion.peer.BLOCK)) }
+    let start = begin / span * span
+    (start, std.num.min(span, plen - start))
 }
 
 /// `len` bytes of piece `piece` from `begin`, if they are kept (counted

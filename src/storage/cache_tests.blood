@@ -59,9 +59,10 @@ test "the same stretch put again replaces it, and clear forgets all" {
 }
 
 test "a big piece is kept in stretches of CHUNK, each found on its own" {
-    assert chunk_of(262144, 16384) == (0u64, 262144u64)
-    assert chunk_of(3 * CHUNK, CHUNK + 5) == (CHUNK, CHUNK)
-    assert chunk_of(CHUNK + 100, CHUNK + 20) == (CHUNK, 100u64)
+    let roomy = Cache { limit: 8 * CHUNK }
+    assert roomy.stretch(262144, 16384) == (0u64, 262144u64)
+    assert roomy.stretch(3 * CHUNK, CHUNK + 5) == (CHUNK, CHUNK)
+    assert roomy.stretch(CHUNK + 100, CHUNK + 20) == (CHUNK, 100u64)
     let c = Cache { limit: 3 * CHUNK }
     let all = bytes_of(CHUNK + 32768, 5)
     c.put_piece(7, all)
@@ -69,4 +70,19 @@ test "a big piece is kept in stretches of CHUNK, each found on its own" {
     assert c.find(7, CHUNK, 16384) == .Some(all[CHUNK..CHUNK + 16384].to_vec())
     // A block across the two stretches is not served from either.
     assert c.find(7, CHUNK - 8, 16).is_none()
+}
+
+test "a share smaller than a piece still reads stretches of it, half the share at most" {
+    let big = 4 * 1_048_576
+    // Room for pieces: all of one, up to CHUNK.
+    let c = Cache { limit: 32 * 1_048_576 }
+    assert c.stretch(big, 20000) == (0u64, big)
+    // A 3 MiB share, a 4 MiB piece: stretches of 1.5 MiB, whole blocks.
+    c.set_limit(3 * 1_048_576)
+    assert c.stretch(big, 20000) == (0u64, 1_572_864u64)
+    assert c.stretch(big, 1_572_864 + 5) == (1_572_864u64, 1_572_864u64)
+    assert c.stretch(big, 3_200_000) == (3_145_728u64, big - 3_145_728)
+    // Less than two blocks of room: a block at a time.
+    c.set_limit(20000)
+    assert c.stretch(big, 40000) == (32768u64, 16384u64)
 }

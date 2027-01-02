@@ -12,6 +12,7 @@ All notable changes to Transfusion will be documented in this file.
 - 🌐 **Web seed piece lost on pause** - a piece a web seed was fetching when its torrent was paused was never asked for again, so a torrent with only web seeds stopped short of done
 - 📦 **Web seed piece written mid-move** - a piece a web seed sent while a torrent's files were being moved could be written into the folder they were leaving; it is now asked for again once they are in place
 - 🎚️ **One upload slot served two** - with Upload slots at 1, a random peer was unchoked beside the best one; now only the best is
+- 💾 **Read cache idle for big pieces** - when a torrent's share of the cache was smaller than one of its pieces (4 MiB pieces, or many torrents seeding at once), every block was read on its own; now stretches of half the share are read
 
 ## [0.21.0] - 2027-01-02
 

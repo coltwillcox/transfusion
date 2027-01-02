@@ -1336,7 +1336,7 @@ pub const WANT_LOOK: u64 = 32
 /// the blocks asked next.
 priv fn Session.block(mut s: Session, r: Req) -> Vec<u8> needs { std.sys.Fs } fails { std.sys.IoError } {
     if s.cache.find(r.piece, r.begin, r.len) is .Some(b) { return b }
-    let (start, len) = transfusion.storage.chunk_of(s.picker.piece_size(r.piece), r.begin)
+    let (start, len) = s.cache.stretch(s.picker.piece_size(r.piece), r.begin)
     s.head = r.piece
     if s.cache.limit == 0 || r.begin + r.len > start + len || len > s.cache.limit { return transfusion.storage.read_block(mut s.files, s.dir, s.t, r.piece, r.begin, r.len)? }
     let data = transfusion.storage.read_block(mut s.files, s.dir, s.t, r.piece, start, len)?
