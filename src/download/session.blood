@@ -1391,7 +1391,10 @@ pub fn Session.rechoke(mut s: Session, now: u64) {
     // The optimistic one: kept for its term while it stays and wants.
     let opt_alive = false
     for p in s.peers { if p.id == s.optimistic && p.stage is .Ready && p.interested { opt_alive = true } }
-    if !opt_alive || now >= s.next_optimistic {
+    // One slot only: it goes to the best, with no optimistic one beside it.
+    if s.limits.upload_slots <= 1 {
+        s.optimistic = 0
+    } else if !opt_alive || now >= s.next_optimistic {
         let choked: Vec<u64> = []
         for p in s.peers { if p.stage is .Ready && p.interested && p.choking { choked.push(p.id) } }
         s.optimistic = if choked.len() == 0 { 0 } else { choked[s.random() % choked.len()] }

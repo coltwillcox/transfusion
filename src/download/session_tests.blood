@@ -976,3 +976,24 @@ test "checked pieces wait to be written together, then count as had; the last on
         }
     }
 }
+
+test "one upload slot unchokes one peer, the optimistic one left out" {
+    let s = Session.new(torrent(data()), "/dl", [0x55u8; 20], [true, true, true, true, true])
+    for n in 0..4u64 {
+        s.peers.push(Peer {
+            id: n + 1, raw: -1, addr: std.sys.SocketAddr.localhost((7000 + n).to_u16()), stage: .Ready, since: 0,
+            pieces: transfusion.peer.Pieces.empty(5), last_block: 0, interested: true, up_rate: n * 100,
+        })
+    }
+    s.limits.upload_slots = 1
+    s.rechoke(1_000_000_000)
+    let open: Vec<u64> = []
+    for p in s.peers { if !p.choking { open.push(p.id) } }
+    assert open == [4u64]
+    // Two slots: the best, and one more at random.
+    s.limits.upload_slots = 2
+    s.rechoke(2_000_000_000)
+    open = []
+    for p in s.peers { if !p.choking { open.push(p.id) } }
+    assert open.len() == 2
+}
