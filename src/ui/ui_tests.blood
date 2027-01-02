@@ -951,6 +951,22 @@ test "piece suggestions: on by default in Connection, off and back, the engine t
     assert app.suggest && app.outbox[app.outbox.len() - 1] is .SetSuggest(true)
 }
 
+test "upload slots: 4 by default in Connection, stepped around, the engine told" {
+    let app = App.new()
+    assert section_of(SLOTS_ROW) == 5 && app.option_value(SLOTS_ROW) == "4" && !app.option_changed(SLOTS_ROW)
+    app.change_option(SLOTS_ROW, 1)
+    assert app.settings().upload_slots == 5 && app.outbox[app.outbox.len() - 1] is .SetUploadSlots(5)
+    app.upload_slots = 1
+    app.change_option(SLOTS_ROW, -1)
+    assert app.upload_slots == 20
+    // One typed in config.toml steps to its neighbor.
+    app.upload_slots = 12
+    app.change_option(SLOTS_ROW, 1)
+    assert app.upload_slots == 15
+    app.reset_option(SLOTS_ROW)
+    assert app.upload_slots == 4 && !app.option_changed(SLOTS_ROW)
+}
+
 test "the # column shows queue places, and seeds a star" {
     let app = App.new()
     let snap = transfusion.demo.Demo.new().snapshot()

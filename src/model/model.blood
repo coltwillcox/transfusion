@@ -445,6 +445,8 @@ pub enum Command {
     SetLocalPeers(bool),
     /// Connections per torrent.
     SetMaxPeers(u64),
+    /// Peers each torrent uploads to at once.
+    SetUploadSlots(u64),
     /// MiB of pieces kept in memory to serve peers from.
     SetDiskCache(u64),
     /// Where torrents are saved when no folder is given ("" for ~/Downloads).

@@ -347,7 +347,7 @@ limits and their schedule, Automation (the columns, limits, schedule and
 Automation rows open those dialogs, which come back to Options when they
 close), preallocating files, the read cache, uTP, encryption (prefer encrypted, require it, or
 plain first), port forwarding, the DHT, local peers, peers per torrent,
-piece suggestions, the
+upload slots, piece suggestions, the
 listening port (automatic, or typed in:
 digits and Enter, or \(<- and \(-> to step it), and the network interface
 connections go by
@@ -586,6 +586,9 @@ and
 is off too.
 .B max_peers
 (40 by default, 1 to 500) is the connections each torrent keeps.
+.B upload_slots
+(4 by default, 1 to 50) is the peers each torrent uploads to at once,
+the optimistic one included; fewer spares a hard disk.
 .B pex
 (on by default) is peer exchange.
 .B suggest

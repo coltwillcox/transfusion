@@ -318,3 +318,10 @@ test "suggest: on by default, kept when off" {
     assert !decode(encode(Settings { suggest: false })).settings.suggest
     assert decode("[peers]\nsuggest = 1\n").problems.len() == 1
 }
+
+test "upload_slots: 4 by default, 1 to 50 kept; anything else is a problem" {
+    assert decode("").settings.upload_slots == 4
+    assert decode(encode(Settings { upload_slots: 2 })).settings.upload_slots == 2
+    assert decode("[peers]\nupload_slots = 0\n").problems.len() == 1
+    assert decode("[peers]\nupload_slots = 51\n").problems.len() == 1
+}

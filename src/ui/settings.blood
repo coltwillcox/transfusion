@@ -67,6 +67,7 @@ pub fn App.settings(app: App) -> transfusion.config.Settings {
         dht: app.dht,
         local_peers: app.local_peers,
         max_peers: app.max_peers,
+        upload_slots: app.upload_slots,
         save_to: app.save_to.clone(),
         start_paused: app.start_paused,
         seed_ratio: app.seed_ratio,
@@ -157,6 +158,8 @@ pub fn App.apply_settings(mut app: App, s: transfusion.config.Settings) -> Vec<s
     app.outbox.push(.SetDht(app.dht))
     app.outbox.push(.SetLocalPeers(app.local_peers))
     app.outbox.push(.SetMaxPeers(app.max_peers))
+    app.upload_slots = s.upload_slots
+    app.outbox.push(.SetUploadSlots(app.upload_slots))
     app.save_to = s.save_to.clone()
     app.outbox.push(.SetSaveTo(app.save_to.clone()))
     app.start_paused = s.start_paused

@@ -98,6 +98,8 @@ pub struct Settings {
     pub local_peers: bool = true,
     /// Connections per torrent.
     pub max_peers: u64 = 40,
+    /// Peers each torrent uploads to at once, the optimistic one included.
+    pub upload_slots: u64 = 4,
     /// Peer exchange (BEP 11).
     pub pex: bool = true,
     /// Peers that speak the Fast Extension are told of the pieces just read
@@ -282,6 +284,11 @@ pub fn decode(text: str) -> Loaded {
             match q.get("max_peers") {
                 .Some(.Int { v }) => if v >= 1 && v <= 500 { out.settings.max_peers = v.to_u64() } else { out.problems.push("peers.max_peers must be 1 to 500") },
                 .Some(_) => out.problems.push("peers.max_peers must be a number"),
+                .None => {},
+            }
+            match q.get("upload_slots") {
+                .Some(.Int { v }) => if v >= 1 && v <= 50 { out.settings.upload_slots = v.to_u64() } else { out.problems.push("peers.upload_slots must be 1 to 50") },
+                .Some(_) => out.problems.push("peers.upload_slots must be a number"),
                 .None => {},
             }
             match q.get("port") {
@@ -563,6 +570,8 @@ pub fn encode(s: Settings) -> str {
     out.push("local_peers = ${s.local_peers}\n")
     out.push("# Connections per torrent, 1 to 500.\n")
     out.push("max_peers = ${s.max_peers}\n")
+    out.push("# Peers each torrent uploads to at once, 1 to 50; fewer spares a hard disk.\n")
+    out.push("upload_slots = ${s.upload_slots}\n")
     out.push("# Peer exchange: peers tell each other of more peers.\n")
     out.push("pex = ${s.pex}\n")
     out.push("# Tell peers of the pieces just read into memory, to ask for those next.\n")

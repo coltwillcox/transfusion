@@ -644,6 +644,8 @@ pub struct Engine {
     pub lsd_reopen: bool = false,
     /// Connections per torrent.
     pub max_peers: u64 = 40,
+    /// Peers each torrent uploads to at once.
+    pub upload_slots: u64 = 4,
     /// Torrents from the watched folder start paused; peer exchange; how
     /// long between reads of each RSS feed.
     pub start_paused: bool = false,
@@ -1621,6 +1623,7 @@ pub fn Engine.apply(mut e: Engine, cmd: transfusion.model.Command, jobs: std.syn
             else { e.lsd_reopen = true }
         },
         .SetMaxPeers(n) => e.max_peers = std.num.max(n, 1),
+        .SetUploadSlots(n) => e.upload_slots = std.num.max(n, 1),
         .SetStartPaused(on) => e.start_paused = on,
         .AddTrackers { ids, urls } => for id in ids { if e.find(id) is .Some(k) { e.add_trackers(k, urls) } },
         .EditTracker { id, url, to } => if e.find(id) is .Some(k) { e.edit_tracker(k, url, to, jobs) },
@@ -2494,6 +2497,7 @@ pub fn Engine.tick(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync
         e.items[k].session.dht_port = if e.dht_on() && !e.items[k].t.private { e.dht.port } else { 0 }
         e.items[k].session.utp_on = e.utp_on && e.dht_on()
         e.items[k].session.limits.max_peers = e.max_peers
+        e.items[k].session.limits.upload_slots = e.upload_slots
         e.items[k].session.cache.set_limit(if e.items[k].session.serving() { e.disk_cache * 1_048_576 / std.num.max(serving, 1) } else { 0 })
         e.items[k].session.pex_on = e.pex_on
         e.items[k].session.suggest_on = e.suggest_on
