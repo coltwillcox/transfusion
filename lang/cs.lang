@@ -1764,6 +1764,9 @@ msgstr {shown} z {count}, {size}
 msgid  {size} received
 msgstr přijato {size}
 
+msgid  {size} ({share}% from memory)
+msgstr {size} ({share}% z paměti)
+
 msgid  {time} of {limit}
 msgstr {time} z {limit}
 

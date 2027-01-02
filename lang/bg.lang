@@ -1760,6 +1760,9 @@ msgstr {shown} от {count}, {size}
 msgid  {size} received
 msgstr получени {size}
 
+msgid  {size} ({share}% from memory)
+msgstr {size} ({share}% от паметта)
+
 msgid  {time} of {limit}
 msgstr {time} от {limit}
 

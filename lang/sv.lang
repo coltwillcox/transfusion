@@ -1760,6 +1760,9 @@ msgstr {shown} av {count}, {size}
 msgid  {size} received
 msgstr {size} mottaget
 
+msgid  {size} ({share}% from memory)
+msgstr {size} ({share} % från minnet)
+
 msgid  {time} of {limit}
 msgstr {time} av {limit}
 

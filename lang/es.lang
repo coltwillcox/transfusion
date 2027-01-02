@@ -1760,6 +1760,9 @@ msgstr {shown} de {count}, {size}
 msgid  {size} received
 msgstr {size} recibidos
 
+msgid  {size} ({share}% from memory)
+msgstr {size} ({share}% desde la memoria)
+
 msgid  {time} of {limit}
 msgstr {time} de {limit}
 

@@ -2649,7 +2649,7 @@ pub fn App.option_value(app: App, k: u64) -> str {
         37 => if app.seed_minutes == 0 { app.t("No limit") } else { minutes_text(app.seed_minutes) },
         38 => app.t(if app.seed_remove { "Remove the torrent" } else { "Pause the torrent" }),
         39 => app.t(LAYOUT_MODES[app.layout]),
-        40 => if app.disk_cache == 0 { app.t("Off") } else { piece_text(app.disk_cache * 1_048_576) },
+        40 => app.cache_text(),
         41 => app.t(if app.suggest { "On" } else { "Off" }),
         33 => app.t(match app.register_state { 1 => "Open here", 2 => "No longer open here", 3 => "Could not be set up", _ => "Enter sets it up" }),
         34 => app.tf("Every {count} minutes", [("count", "${app.feed_every}")]),
@@ -2660,6 +2660,17 @@ pub fn App.option_value(app: App, k: u64) -> str {
             if n == 0 { app.t("Nothing set") } else { app.tf("{count} of 3 set", [("count", "$n")]) }
         },
     }
+}
+
+/// The read cache row: off, its size, and once it has served, the share
+/// of blocks sent from memory.
+pub fn App.cache_text(app: App) -> str {
+    if app.disk_cache == 0 { return app.t("Off") }
+    let size = piece_text(app.disk_cache * 1_048_576)
+    let t = app.snap.totals
+    let served = t.cache_hits + t.cache_reads
+    if served == 0 { return size }
+    app.tf("{size} ({share}% from memory)", [("size", size), ("share", "${t.cache_hits * 100 / served}")])
 }
 
 /// The port row: as typed, automatic (with the port in use), or the port,
@@ -3063,6 +3074,8 @@ pub fn App.reset_option(mut app: App, k: u64) {
 
 /// Option row `k`'s default, as the row would show it.
 pub fn App.default_text(app: App, k: u64) -> str {
+    // Only the size: what the cache has done is not part of the default.
+    if k == DISK_CACHE_ROW { return piece_text(transfusion.config.Settings {}.disk_cache * 1_048_576) }
     let back = app.clone()
     back.reset_option(k)
     back.option_value(k)

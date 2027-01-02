@@ -9,7 +9,7 @@ All notable changes to Transfusion will be documented in this file.
 ## [Unreleased]
 
 ### ✨ Added
-- 💾 **Read cache** - seeding reads each piece from disk once, in one go, and serves its blocks from memory, so a hard disk's head no longer jumps for every 16 KiB block; pieces just downloaded are kept too. F11's Read cache row sets its size (32 MiB by default, shared by the torrents uploading; `disk_cache` under `[downloads]`)
+- 💾 **Read cache** - seeding reads each piece from disk once, in one go, and serves its blocks from memory, so a hard disk's head no longer jumps for every 16 KiB block; pieces just downloaded are kept too. F11's Read cache row sets its size (32 MiB by default, shared by the torrents uploading; `disk_cache` under `[downloads]`), and once it has served, the share of blocks sent from memory
 - 💡 **Piece suggestions** (BEP 6) - peers that speak the Fast Extension are told of each piece just read into memory, so they ask for it while it costs no read; F11's Piece suggestions row turns it off (`suggest` under `[peers]`)
 
 ### 🛠️ Changed

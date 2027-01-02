@@ -933,6 +933,12 @@ test "the read cache row steps through its sizes, tells the engine, and goes bac
     assert app.disk_cache == 1024 && app.option_value(DISK_CACHE_ROW) == "1024 MiB"
     app.reset_option(DISK_CACHE_ROW)
     assert app.disk_cache == 32 && app.outbox[app.outbox.len() - 1] is .SetDiskCache(32)
+    // Once it has served: the share of blocks sent from memory.
+    app.snap.totals.cache_hits = 90
+    app.snap.totals.cache_reads = 10
+    assert app.option_value(DISK_CACHE_ROW) == "32 MiB (90% from memory)"
+    app.change_option(DISK_CACHE_ROW, 1)
+    assert app.default_text(DISK_CACHE_ROW) == "32 MiB"
 }
 
 test "piece suggestions: on by default in Connection, off and back, the engine told" {

@@ -1764,6 +1764,9 @@ msgstr {shown} od {count}, {size}
 msgid  {size} received
 msgstr primljeno {size}
 
+msgid  {size} ({share}% from memory)
+msgstr {size} ({share}% iz memorije)
+
 msgid  {time} of {limit}
 msgstr {time} od {limit}
 

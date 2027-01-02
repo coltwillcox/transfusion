@@ -1760,6 +1760,9 @@ msgstr {shown} van {count}, {size}
 msgid  {size} received
 msgstr {size} ontvangen
 
+msgid  {size} ({share}% from memory)
+msgstr {size} ({share}% uit het geheugen)
+
 msgid  {time} of {limit}
 msgstr {time} van {limit}
 

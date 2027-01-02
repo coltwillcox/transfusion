@@ -1764,6 +1764,9 @@ msgstr {shown} din {count}, {size}
 msgid  {size} received
 msgstr {size} primiți
 
+msgid  {size} ({share}% from memory)
+msgstr {size} ({share}% din memorie)
+
 msgid  {time} of {limit}
 msgstr {time} din {limit}
 

@@ -657,6 +657,8 @@ pub fn Demo.snapshot(d: Demo) -> transfusion.model.Snapshot {
         making: d.making_name.clone(), making_done: d.making_done, making_size: d.making_size,
         // One peer kept away every seven seconds or so.
         filter_on: d.filter_on, filter_ranges: if d.filter_on { DEMO_RANGES } else { 0 }, blocked: if d.filter_on { (d.clock_ms - d.filter_since) / 7000 } else { 0 },
+        // Seeding from memory: a read for each piece, then its blocks.
+        cache_hits: 900 + d.clock_ms / 40, cache_reads: 60 + d.clock_ms / 640,
         // A seasoned donor: Gold, on the way to Platinum.
         donor: transfusion.model.Donor { uploaded: 187 * 1024 * MIB + d.uploaded, downloaded: 96 * 1024 * MIB + d.downloaded, peak_up: 9 * MIB, peak_down: 38 * MIB, since: 1_735_689_600 },
     }

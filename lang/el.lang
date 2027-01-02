@@ -1760,6 +1760,9 @@ msgstr {shown} από {count}, {size}
 msgid  {size} received
 msgstr {size} ελήφθησαν
 
+msgid  {size} ({share}% from memory)
+msgstr {size} ({share}% από τη μνήμη)
+
 msgid  {time} of {limit}
 msgstr {time} από {limit}
 

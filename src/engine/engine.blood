@@ -3246,6 +3246,8 @@ pub fn Engine.snapshot(e: Engine) -> transfusion.model.Snapshot {
     let rows: Vec<transfusion.model.Row> = []
     for it in e.items {
         let r = e.row(it)
+        totals.cache_hits = totals.cache_hits + it.session.cache.hits
+        totals.cache_reads = totals.cache_reads + it.session.cache.reads
         totals.down_rate = totals.down_rate + r.down_rate
         totals.up_rate = totals.up_rate + r.up_rate
         totals.downloaded = totals.downloaded + r.downloaded
