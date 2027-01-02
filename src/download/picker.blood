@@ -35,6 +35,8 @@ pub struct Picker {
     pub prio: Vec<u8> = [],
     /// New pieces in order, not rarest first.
     pub sequential: bool = false,
+    /// Per piece: checked, and waiting to be written (not asked again).
+    pub held: Vec<bool> = [],
 }
 
 pub const SKIP: u8 = 0
@@ -115,7 +117,7 @@ pub fn Picker.next(mut p: Picker, has: transfusion.peer.Pieces, mine: [Req]) -> 
     // Then a new piece it has: the most wanted, and of those the rarest.
     let best: Option<u64> = .None
     for i in 0..p.have.len() {
-        if p.have[i] || p.prio[i] == SKIP || !has.has(i) || p.part_of(i) is .Some(_) { continue }
+        if p.have[i] || p.prio[i] == SKIP || !has.has(i) || p.part_of(i) is .Some(_) || p.is_held(i) { continue }
         best = match best {
             .None => .Some(i),
             // In order: the first found of the most wanted stays.
@@ -159,7 +161,7 @@ pub fn Picker.next(mut p: Picker, has: transfusion.peer.Pieces, mine: [Req]) -> 
 pub fn Picker.take_piece(mut p: Picker) -> Option<u64> {
     let best: Option<u64> = .None
     for i in 0..p.have.len() {
-        if p.have[i] || p.prio[i] == SKIP || p.part_of(i) is .Some(_) { continue }
+        if p.have[i] || p.prio[i] == SKIP || p.part_of(i) is .Some(_) || p.is_held(i) { continue }
         best = match best {
             .None => .Some(i),
             .Some(j) => if p.prio[i] > p.prio[j] || (p.prio[i] == p.prio[j] && !p.sequential && p.avail[i] < p.avail[j]) { .Some(i) } else { .Some(j) },
@@ -220,7 +222,22 @@ pub fn Picker.got(mut p: Picker, piece: u64, begin: u64, data: [u8]) -> Got {
 }
 
 /// Piece `i` checked out and is written.
+/// Piece `i` is checked, its write to come: not to be asked for again
+/// meanwhile.
+pub fn Picker.hold(mut p: Picker, i: u64) {
+    if p.held.len() != p.have.len() { p.held = Vec.filled(p.have.len(), false) }
+    if i < p.held.len() { p.held[i] = true }
+}
+
+/// Piece `i` is no longer waiting to be written (done, or not written).
+pub fn Picker.unhold(mut p: Picker, i: u64) {
+    if i < p.held.len() { p.held[i] = false }
+}
+
+pub fn Picker.is_held(p: Picker, i: u64) -> bool { i < p.held.len() && p.held[i] }
+
 pub fn Picker.done(mut p: Picker, i: u64) {
+    p.unhold(i)
     if i < p.have.len() && !p.have[i] {
         p.have[i] = true
         if p.prio[i] != SKIP && p.missing > 0 { p.missing = p.missing - 1 }

@@ -555,7 +555,9 @@ a hard disk's head does not jump for every block; a piece just
 downloaded is kept too; the row shows the share of blocks sent from
 memory. 0 reads block by block. Either way, of the
 blocks a peer waits for, those in memory are sent first, then the one in
-the next piece on from the last read.
+the next piece on from the last read. Downloading, checked pieces are
+held in memory (4 MiB, or a second, at most) and written together, in
+order on disk.
 .B save_to
 (empty by default, for
 .IR ~/Downloads )

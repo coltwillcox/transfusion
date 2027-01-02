@@ -237,8 +237,15 @@ pub struct Session {
     pub v2_found: Vec<std.sys.SocketAddr> = [],
     /// Pieces kept in memory to serve from; the engine sets its limit.
     pub cache: transfusion.storage.Cache = transfusion.storage.Cache {},
-    /// Its files kept open to read from while peers are served.
+    /// Its files kept open to read from while peers are served, and to
+    /// write to while pieces come.
     pub files: transfusion.storage.Handles = transfusion.storage.Handles {},
+    pub writes: transfusion.storage.Handles = transfusion.storage.Handles { write: true },
+    /// Pieces checked and waiting to be written, together and in order on
+    /// disk (`flush`); their bytes, and since when the first has waited.
+    pub unwritten: Vec<(u64, Vec<u8>)> = [],
+    pub unwritten_bytes: u64 = 0,
+    pub unwritten_since: u64 = 0,
     /// Peers are told of the pieces just read into memory (BEP 6).
     pub suggest_on: bool = true,
     /// The piece last read from disk to serve: the next read is the one
@@ -513,6 +520,12 @@ pub fn Session.turn(mut s: Session) needs { std.sys.Net, std.sys.Poll, std.sys.C
     // No one served: its files are let be (Windows would keep them from
     // being moved or deleted while open).
     if s.files.open.len() > 0 && !s.serving() { s.files.close_all() }
+    // Pieces held too long are written; once whole, nothing is.
+    if s.unwritten.len() > 0 {
+        let now = std.sys.Clock.now()
+        if s.unwritten_since == 0 { s.unwritten_since = now } else if now - s.unwritten_since >= WRITE_WAIT_NS { s.flush() }
+    }
+    if s.writes.open.len() > 0 && s.unwritten.len() == 0 && s.done() { s.writes.close_all() }
     s.connect_more()
     if s.peers.len() == 0 {
         // Nothing to wait on: do not spin.
@@ -791,35 +804,73 @@ pub fn Session.take_whole(mut s: Session, i: u64, data: [u8]) -> str needs { std
     ""
 }
 
-/// A piece is whole: check it, write it, and cancel copies still asked.
-priv fn Session.finish_piece(mut s: Session, piece: u64, data: Vec<u8>) needs { std.sys.Fs } {
+/// Bytes of checked pieces held before they are written together, and
+/// how long the first may wait.
+pub const WRITE_BATCH: u64 = 4_194_304
+pub const WRITE_WAIT_NS: u64 = 1_000_000_000
+
+/// A piece is whole: check it, cancel copies still asked, and hold it to
+/// be written with the next few (`flush`), so a hard disk writes them in
+/// one sweep rather than one by one as they come. The last pieces, or a
+/// batch's worth, are written at once.
+priv fn Session.finish_piece(mut s: Session, piece: u64, move data: Vec<u8>) needs { std.sys.Fs } {
     if !s.t.check_piece(piece, data) {
         s.bad = s.bad + 1
         return
     }
-    transfusion.storage.write_piece(s.dir, s.t, piece, data) catch {
-        std.sys.IoError { kind, path } => {
-            s.disk_error = "writing $path: ${kind.message()}"
-            return
-        },
-    }
-    // Those told of it are likely to ask for it next.
-    s.cache.put_piece(piece, data)
-    s.picker.done(piece)
-    let finished = s.done()
     for j in 0..s.peers.len() {
-        if s.peers[j].stage is .Ready {
-            queue(mut s.peers[j], .Have { piece })
-            if finished && s.peers[j].told_interest {
-                queue(mut s.peers[j], .NotInterested)
-                s.peers[j].told_interest = false
-            }
-        }
         let keep: Vec<Req> = []
         let cancels: Vec<Req> = []
         for r in s.peers[j].asked { if r.piece == piece { cancels.push(r) } else { keep.push(r) } }
         s.peers[j].asked = keep
         for r in cancels { queue(mut s.peers[j], .Cancel { piece: r.piece, begin: r.begin, length: r.len }) }
+    }
+    s.picker.hold(piece)
+    s.unwritten_bytes = s.unwritten_bytes + data.len()
+    s.unwritten.push((piece, move data))
+    if s.unwritten_bytes >= WRITE_BATCH || s.unwritten.len() >= s.picker.missing { s.flush() }
+}
+
+/// Write the pieces held, in order on disk; then each counts as had, and
+/// every peer is told. On a write error the download stops (`disk_error`)
+/// and the pieces not written are let go, to be fetched again.
+pub fn Session.flush(mut s: Session) needs { std.sys.Fs } {
+    if s.unwritten.len() == 0 { return }
+    let all = std.mem.take(mut s.unwritten)
+    s.unwritten_bytes = 0
+    s.unwritten_since = 0
+    let order: Vec<(u64, u64)> = []
+    for i in 0..all.len() { order.push((all[i].0, i)) }
+    order.sort()
+    let written: Vec<u64> = []
+    for (piece, i) in order {
+        if s.disk_error != "" {
+            s.picker.unhold(piece)
+            continue
+        }
+        let ok = try { transfusion.storage.write_piece(mut s.writes, s.dir, s.t, piece, all[i].1)?; true } catch {
+            std.sys.IoError { kind, path } => {
+                s.disk_error = "writing $path: ${kind.message()}"
+                false
+            },
+        }
+        if !ok {
+            s.picker.unhold(piece)
+            continue
+        }
+        // Those told of it are likely to ask for it next.
+        s.cache.put_piece(piece, all[i].1)
+        s.picker.done(piece)
+        written.push(piece)
+    }
+    let finished = s.done()
+    for j in 0..s.peers.len() {
+        if !(s.peers[j].stage is .Ready) { continue }
+        for piece in written { queue(mut s.peers[j], .Have { piece }) }
+        if finished && s.peers[j].told_interest {
+            queue(mut s.peers[j], .NotInterested)
+            s.peers[j].told_interest = false
+        }
     }
 }
 
@@ -1312,6 +1363,14 @@ pub fn Session.suggest(mut s: Session, piece: u64) {
     }
 }
 
+/// Write what is held, and close every file kept open (to move, rename
+/// or let the files be).
+pub fn Session.let_files_be(mut s: Session) needs { std.sys.Fs } {
+    s.flush()
+    s.files.close_all()
+    s.writes.close_all()
+}
+
 /// Whether any peer is being served now: unchoked and interested, or
 /// with requests waiting.
 pub fn Session.serving(s: Session) -> bool {
@@ -1400,7 +1459,8 @@ pub fn Session.let_go(mut s: Session, addrs: Vec<std.sys.SocketAddr>) needs { st
 }
 
 pub fn Session.close(mut s: Session) needs { std.sys.Net, std.sys.Fs } {
+    s.flush()
     while s.peers.len() > 0 { s.drop_peer(s.peers.len() - 1) }
     s.cache.clear()
-    s.files.close_all()
+    s.let_files_be()
 }

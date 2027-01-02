@@ -1894,7 +1894,7 @@ priv fn Engine.rename_file(mut e: Engine, k: u64, f: u64, name: str) needs { std
     // changed, on a system that ignores case (macOS, Windows).
     if (std.sys.Fs.exists(new) ?? false) && !same_file(old, new) { e.say("Not renamed: there is a file named $safe there already"); return }
     // Its handle goes first: Windows renames no file held open.
-    e.items[k].session.files.close_file(f)
+    e.items[k].session.let_files_be()
     if std.sys.Fs.exists(old) ?? false {
         std.sys.Fs.rename(old, new) catch { std.sys.IoError { kind, .. } => { e.say("Not renamed: $kind"); return } }
     }
@@ -2018,7 +2018,7 @@ priv fn Engine.relocate(mut e: Engine, k: u64, path: str, jobs: std.sync.Channel
     }
     e.items[k].moving_to = to.clone()
     e.items[k].moving_by_hand = true
-    e.items[k].session.files.close_all()
+    e.items[k].session.let_files_be()
     let _ = jobs.send(Job { torrent: e.items[k].id, url: MOVE, req: e.no_request(), from: e.items[k].dir.clone(), to, name: e.items[k].t.files[0].path[0].clone() })
 }
 
@@ -2026,7 +2026,7 @@ priv fn Engine.finished(mut e: Engine, k: u64, jobs: std.sync.Channel<Job>) need
     let to = if std.text.trim(e.automation.move_to) == "" { "" } else { e.expand(e.automation.move_to) }
     if to != "" && to != e.items[k].dir && e.items[k].t.files.len() > 0 {
         e.items[k].moving_to = to.clone()
-        e.items[k].session.files.close_all()
+        e.items[k].session.let_files_be()
         let _ = jobs.send(Job { torrent: e.items[k].id, url: MOVE, req: e.no_request(), from: e.items[k].dir.clone(), to, name: e.items[k].t.files[0].path[0].clone() })
         return
     }

@@ -942,3 +942,37 @@ test "a piece read into memory is suggested to the peers that would want it, onc
     s.suggest(3)
     assert s.peers[0].suggested == [2u64]
 }
+
+test "checked pieces wait to be written together, then count as had; the last ones at once" {
+    provide { std.sys.Host } {
+        provide { std.sys.MemFs } {
+            let all = data()
+            let t = torrent(all)
+            transfusion.storage.prepare("/dl", t)?
+            let s = Session.new(t, "/dl", [0x55u8; 20], [false, false, false, false, false])
+            // As a web seed sends them: pieces 0 and 1.
+            for _ in 0..2 {
+                let i = s.picker.take_piece() ?? 99
+                assert s.take_whole(i, all[i * 40000..i * 40000 + 40000]) == ""
+            }
+            // Held, not had yet, not asked again, and nothing on disk.
+            assert s.picker.is_held(0) && s.picker.is_held(1) && !s.picker.have[0] && s.unwritten.len() == 2
+            assert s.picker.take_piece() == .Some(2u64)
+            s.picker.give_back(2)
+            assert !(std.sys.Fs.exists("/dl/pair/a.bin")?)
+            s.flush()
+            assert s.picker.have[0] && s.picker.have[1] && !s.picker.is_held(1) && s.unwritten.len() == 0
+            assert transfusion.storage.read_block(mut s.files, "/dl", t, 1, 0, 40000)? == all[40000..80000].to_vec()
+            // The last three: written as the third comes, and the torrent is whole.
+            for n in 0..3 {
+                let i = s.picker.take_piece() ?? 99
+                assert s.take_whole(i, all[i * 40000..i * 40000 + 40000]) == ""
+                assert s.unwritten.len() == (if n < 2 { n + 1 } else { 0 })
+            }
+            assert s.done()
+            assert std.sys.Fs.read("/dl/pair/a.bin")? == all[0..70000].to_vec() && std.sys.Fs.read("/dl/pair/b.bin")? == all[70000..200000].to_vec()
+            s.let_files_be()
+            assert s.writes.open.len() == 0 && s.files.open.len() == 0
+        }
+    }
+}

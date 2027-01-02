@@ -107,3 +107,14 @@ test "sequential: pieces in order, not rarest first" {
     q.add_peer(peer_with(4, [0, 1, 2]))
     assert q.next(all, []) is .Some(Req { piece: 3, .. })
 }
+
+test "a piece held to be written is not taken again, and done lets it go" {
+    let p = Picker.new(16384, 4 * 16384, [false, false, false, false])
+    p.hold(0)
+    p.hold(1)
+    assert p.is_held(0) && p.take_piece() == .Some(2u64)
+    p.done(0)
+    p.unhold(1)
+    assert !p.is_held(0) && !p.is_held(1) && p.have[0] && !p.have[1]
+    assert p.take_piece() == .Some(1u64)
+}
