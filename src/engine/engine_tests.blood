@@ -93,6 +93,40 @@ test "adding a torrent checks the disk first: complete data is seeding at once" 
     }
 }
 
+test "the read cache's counts stay in the totals after a recheck and a removal" {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc } {
+    provide { std.sys.MemFs, std.tasks.Tasks.Deterministic } {
+        let all = content()
+        std.sys.Fs.write("/t.torrent", torrent_bytes(all))?
+        std.sys.Fs.create_dir("/dl")?
+        std.sys.Fs.write("/dl/movie.bin", all)?
+        let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
+        defer std.sync.Channel.release(move jobs)
+        let answers: std.sync.Channel<Answer> = std.sync.Channel.unbounded()
+        defer std.sync.Channel.release(move answers)
+        let e = engine()
+        e.apply(.Add { source: "/t.torrent", save_path: "/dl", paused: false }, jobs)
+        settle(mut e, jobs, answers)
+        // As if it had served: 9 blocks from memory, 3 reads.
+        e.items[0].session.cache.hits = 9
+        e.items[0].session.cache.reads = 3
+        let t = e.snapshot().totals
+        assert t.cache_hits == 9 && t.cache_reads == 3
+        e.apply(.Recheck([e.items[0].id]), jobs)
+        settle(mut e, jobs, answers)
+        assert e.items[0].session.cache.hits == 0
+        e.items[0].session.cache.hits = 1
+        t = e.snapshot().totals
+        assert t.cache_hits == 10 && t.cache_reads == 3
+        e.apply(.Remove { ids: [e.items[0].id], with_files: false }, jobs)
+        t = e.snapshot().totals
+        assert t.cache_hits == 10 && t.cache_reads == 3
+        jobs.close()
+        answers.close()
+    }
+    }
+}
+
 test "a missing file, a magnet and a broken torrent are error rows" {
     provide { std.sys.Host, std.sys.FsSys, std.os.Libc } {
     provide { std.sys.MemFs, std.tasks.Tasks.Deterministic } {

@@ -202,7 +202,7 @@ pub struct Totals {
     pub filter_ranges: u64 = 0,
     pub blocked: u64 = 0,
     /// The read cache: blocks served from it, and reads from disk to fill
-    /// it, over the torrents there are.
+    /// it, this run.
     pub cache_hits: u64 = 0,
     pub cache_reads: u64 = 0,
 }

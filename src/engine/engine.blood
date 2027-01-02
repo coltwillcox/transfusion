@@ -697,8 +697,11 @@ pub struct Engine {
     pub banned: Vec<str> = [],
     /// Give a torrent's files their full size once it is checked.
     pub preallocate: bool = false,
-    /// MiB of pieces kept in memory, shared by the torrents uploading.
+    /// MiB of pieces kept in memory, shared by the torrents uploading; and
+    /// what the caches of sessions gone (rechecked, removed) did this run.
     pub disk_cache: u64 = 32,
+    pub cache_hits_gone: u64 = 0,
+    pub cache_reads_gone: u64 = 0,
     pub schedule: transfusion.model.Schedule = transfusion.model.Schedule {},
     /// Inside the window at the last look (none: not looked since set), and
     /// when to look next.
@@ -1145,6 +1148,7 @@ priv fn Engine.got_info(mut e: Engine, k: u64) needs { std.sys.Fs, std.sys.Net }
     }
     let known = e.items[k].session.known.clone()
     e.items[k].session.close()
+    e.keep_cache_counts(k)
     e.items[k].session = transfusion.download.Session.new(t, e.items[k].dir, e.peer_id, Vec.filled(t.piece_count(), false))
     e.items[k].session.known = known
     e.items[k].t = t.clone()
@@ -1428,6 +1432,13 @@ priv fn Engine.halt(mut e: Engine, k: u64, jobs: std.sync.Channel<Job>) needs { 
     e.park(k)
 }
 
+/// Torrent `k`'s session is going: what its cache did stays in the
+/// run's totals.
+priv fn Engine.keep_cache_counts(mut e: Engine, k: u64) {
+    e.cache_hits_gone = e.cache_hits_gone + e.items[k].session.cache.hits
+    e.cache_reads_gone = e.cache_reads_gone + e.items[k].session.cache.reads
+}
+
 /// Close torrent `k`'s connections, its counts kept; its trackers are
 /// told it started again when it goes on.
 priv fn Engine.park(mut e: Engine, k: u64) needs { std.sys.Net, std.sys.Fs } {
@@ -1546,6 +1557,7 @@ pub fn Engine.apply(mut e: Engine, cmd: transfusion.model.Command, jobs: std.syn
                     continue
                 }
                 e.halt(k, jobs)
+                e.keep_cache_counts(k)
                 e.unsaved = true
                 if e.store != "" && e.items[k].t.size > 0 {
                     std.sys.Fs.remove(transfusion.meta.join_kept(e.store, "${transfusion.meta.hex(e.items[k].t.info_hash)}.torrent")) ?? ()
@@ -2462,6 +2474,7 @@ pub fn Engine.tick(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync
             if c2.done() {
                 let known = e.items[k].session.known.clone()
                 e.forget_seed_work(k)
+                e.keep_cache_counts(k)
                 e.items[k].session = transfusion.download.Session.new(e.items[k].t, e.items[k].dir, e.peer_id, c2.have)
                 e.items[k].session.info = e.items[k].info.clone()
                 // Peers met while fetching a magnet's info are asked back.
@@ -3246,6 +3259,7 @@ pub fn Engine.snapshot(e: Engine) -> transfusion.model.Snapshot {
         donor: e.donor, notice: e.notice.clone(), notices: e.notices, notice_ok: e.notice_ok,
         making: e.making.clone(), making_done: e.making_done, making_size: e.making_size,
         filter_on: e.filter_on, filter_ranges: e.ip_filter.count(), blocked: e.blocked,
+        cache_hits: e.cache_hits_gone, cache_reads: e.cache_reads_gone,
     }
     let rows: Vec<transfusion.model.Row> = []
     for it in e.items {
