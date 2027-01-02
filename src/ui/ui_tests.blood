@@ -951,6 +951,15 @@ test "piece suggestions: on by default in Connection, off and back, the engine t
     assert app.suggest && app.outbox[app.outbox.len() - 1] is .SetSuggest(true)
 }
 
+test "disk turns: on by default in Downloads, off and back, the engine told" {
+    let app = App.new()
+    assert section_of(DISK_TURNS_ROW) == 2 && app.option_value(DISK_TURNS_ROW) == "On" && !app.option_changed(DISK_TURNS_ROW)
+    app.change_option(DISK_TURNS_ROW, 1)
+    assert !app.settings().disk_turns && app.outbox[app.outbox.len() - 1] is .SetDiskTurns(false)
+    app.reset_option(DISK_TURNS_ROW)
+    assert app.disk_turns && app.outbox[app.outbox.len() - 1] is .SetDiskTurns(true)
+}
+
 test "upload slots: 4 by default in Connection, stepped around, the engine told" {
     let app = App.new()
     assert section_of(SLOTS_ROW) == 5 && app.option_value(SLOTS_ROW) == "4" && !app.option_changed(SLOTS_ROW)

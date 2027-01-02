@@ -997,3 +997,32 @@ test "one upload slot unchokes one peer, the optimistic one left out" {
     for p in s.peers { if !p.choking { open.push(p.id) } }
     assert open.len() == 2
 }
+
+test "waiting its turn at the disk: only what is in memory is sent, and it says it waits" {
+    provide { std.sys.Host } {
+        provide { std.sys.MemFs } {
+            let all = data()
+            let t = torrent(all)
+            transfusion.storage.prepare("/dl", t)?
+            std.sys.Fs.write("/dl/pair/a.bin", all[0..70000].to_vec())?
+            std.sys.Fs.write("/dl/pair/b.bin", all[70000..200000].to_vec())?
+            let s = Session.new(t, "/dl", [0x55u8; 20], [true, true, true, true, true])
+            s.cache.set_limit(1_000_000)
+            s.cache.put(2, 0, all[80000..120000].to_vec())
+            s.peers.push(Peer {
+                id: 1, raw: -1, addr: std.sys.SocketAddr.localhost(7000), stage: .Ready, since: 0,
+                pieces: transfusion.peer.Pieces.empty(5), last_block: 0, interested: true, choking: false,
+            })
+            s.peers[0].wants = [Req { piece: 0, begin: 0, len: 16384 }, Req { piece: 2, begin: 0, len: 16384 }]
+            s.disk_ok = false
+            s.give(0)
+            // Piece 2's block went; piece 0's waits, and no file was read.
+            assert s.uploaded == 16384 && s.peers[0].wants.len() == 1 && s.peers[0].wants[0].piece == 0
+            assert s.disk_waiting && !s.disk_used && s.files.open.len() == 0
+            // Its turn: read, and sent.
+            s.disk_ok = true
+            s.give(0)
+            assert s.uploaded == 32768 && s.peers[0].wants.len() == 0 && s.disk_used
+        }
+    }
+}

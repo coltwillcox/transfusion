@@ -325,3 +325,8 @@ test "upload_slots: 4 by default, 1 to 50 kept; anything else is a problem" {
     assert decode("[peers]\nupload_slots = 0\n").problems.len() == 1
     assert decode("[peers]\nupload_slots = 51\n").problems.len() == 1
 }
+
+test "disk_turns: on by default, kept when off" {
+    assert decode("").settings.disk_turns
+    assert !decode(encode(Settings { disk_turns: false })).settings.disk_turns
+}

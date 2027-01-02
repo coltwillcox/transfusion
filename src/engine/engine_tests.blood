@@ -2509,3 +2509,47 @@ test "removed with its files, a torrent's emptied folders go too; a folder holdi
     }
     }
 }
+
+/// Torrent `id` on disk `disk`, one peer interested and unchoked: serving.
+priv fn serving_item(id: u64, disk: u64) -> Item {
+    let t = transfusion.meta.Torrent { name: "t$id", info_hash: [id.to_u8(); 20], piece_length: 16384, hashes: [0u8; 20].to_vec(), size: 16384, single: true, files: [transfusion.meta.File { path: ["t$id"], size: 16384, offset: 0 }] }
+    let s = transfusion.download.Session.new(t, "/d$disk", [0x54u8; 20], [true])
+    s.peers.push(transfusion.download.Peer {
+        id: 1, raw: -1, addr: std.sys.SocketAddr.localhost(7000), stage: .Ready, since: 0,
+        pieces: transfusion.peer.Pieces.empty(1), last_block: 0, interested: true, choking: false,
+    })
+    Item { id, t, dir: "/d$disk", added: 0, session: s, disk: disk, disk_of: "/d$disk" }
+}
+
+test "torrents on one disk take turns reading it; one alone on its disk reads as it likes" {
+    provide { std.sys.Host } {
+        provide { std.sys.MemFs } {
+            let e = engine()
+            e.items = [serving_item(1, 7), serving_item(2, 7), serving_item(3, 9)]
+            // No one waits yet: no turn given on disk 7; disk 9 is free.
+            e.give_turns(1_000)
+            assert !e.items[0].session.disk_ok && !e.items[1].session.disk_ok && e.items[2].session.disk_ok
+            // Both wait: the first has it, and keeps it while it reads.
+            e.items[0].session.disk_waiting = true
+            e.items[1].session.disk_waiting = true
+            e.give_turns(2_000)
+            assert e.items[0].session.disk_ok && !e.items[1].session.disk_ok
+            e.items[0].session.disk_waiting = false
+            e.items[0].session.disk_used = true
+            e.give_turns(3_000)
+            assert e.items[0].session.disk_ok && !e.items[1].session.disk_ok
+            // Its time up: the second's turn, though the first still reads.
+            e.give_turns(2_000 + DISK_TURN_NS)
+            assert !e.items[0].session.disk_ok && e.items[1].session.disk_ok
+            // Done reading before its time: the turn goes on at once.
+            e.items[1].session.disk_waiting = false
+            e.items[0].session.disk_waiting = true
+            e.give_turns(2_000 + DISK_TURN_NS + 1)
+            assert e.items[0].session.disk_ok && !e.items[1].session.disk_ok
+            // Turns off: everyone reads.
+            e.disk_turns = false
+            e.give_turns(2_000 + DISK_TURN_NS + 2)
+            assert e.items[0].session.disk_ok && e.items[1].session.disk_ok
+        }
+    }
+}

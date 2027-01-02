@@ -449,6 +449,8 @@ pub enum Command {
     SetUploadSlots(u64),
     /// MiB of pieces kept in memory to serve peers from.
     SetDiskCache(u64),
+    /// Torrents on one disk take turns reading it.
+    SetDiskTurns(bool),
     /// Where torrents are saved when no folder is given ("" for ~/Downloads).
     SetSaveTo(str),
     /// Torrents the engine adds itself (the watched folder) start paused.

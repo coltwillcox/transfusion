@@ -8,6 +8,9 @@ All notable changes to Transfusion will be documented in this file.
 
 ## [Unreleased]
 
+### ✨ Added
+- 🔁 **Disk turns** - torrents seeding from one disk take turns reading it (a quarter of a second each at most, while they read), so a hard disk's head is not pulled between their files; the others serve what they keep in memory meanwhile. A torrent alone on its disk reads as it likes. F11's Disk turns row turns it off (`disk_turns` under `[downloads]`)
+
 ### 🐛 Fixed
 - 🌐 **Web seed piece lost on pause** - a piece a web seed was fetching when its torrent was paused was never asked for again, so a torrent with only web seeds stopped short of done
 - 📦 **Web seed piece written mid-move** - a piece a web seed sent while a torrent's files were being moved could be written into the folder they were leaving; it is now asked for again once they are in place

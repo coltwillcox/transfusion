@@ -411,6 +411,10 @@ pub struct Item {
     pub session: transfusion.download.Session,
     /// A recheck under way.
     pub check: Option<transfusion.storage.Check> = .None,
+    /// The disk its folder is on (the device's number, 0 not known), and
+    /// the folder that was looked at.
+    pub disk: u64 = 0,
+    pub disk_of: str = "",
     pub paused: bool = false,
     pub error: str = "",
     pub trackers: Vec<Tracker> = [],
@@ -702,6 +706,11 @@ pub struct Engine {
     pub disk_cache: u64 = 32,
     pub cache_hits_gone: u64 = 0,
     pub cache_reads_gone: u64 = 0,
+    /// Torrents on one disk take turns reading it to serve peers, so its
+    /// head is not pulled between their files; per disk: whose turn it is
+    /// (by torrent id, 0 none) and until when.
+    pub disk_turns: bool = true,
+    pub turns: Vec<(u64, u64, u64)> = [],
     pub schedule: transfusion.model.Schedule = transfusion.model.Schedule {},
     /// Inside the window at the last look (none: not looked since set), and
     /// when to look next.
@@ -1432,6 +1441,69 @@ priv fn Engine.halt(mut e: Engine, k: u64, jobs: std.sync.Channel<Job>) needs { 
     e.park(k)
 }
 
+/// How long a torrent may keep its turn at a disk while it reads.
+pub const DISK_TURN_NS: u64 = 250_000_000
+
+/// The disk torrent `k`'s files are on, by the device of its folder (0
+/// when it cannot be told); looked up again when the folder changes.
+priv fn Engine.disk_of(mut e: Engine, k: u64) -> u64 needs { std.sys.Fs } {
+    if e.items[k].disk_of != e.items[k].dir {
+        e.items[k].disk_of = e.items[k].dir.clone()
+        let st: Option<std.sys.Stat> = try { Option.Some(std.sys.Fs.stat(e.items[k].dir)?) } catch { std.sys.IoError { .. } => Option.None }
+        e.items[k].disk = match st { .Some(x) => x.dev, .None => 0 }
+    }
+    e.items[k].disk
+}
+
+/// Give each disk that more than one running torrent reads from to one
+/// of them at a time: the one whose turn it is keeps it while it reads,
+/// for `DISK_TURN_NS` at most, then the next one waiting has it. The rest
+/// serve only what they keep in memory meanwhile. A torrent alone on its
+/// disk, or with turns off, reads as it likes.
+pub fn Engine.give_turns(mut e: Engine, now: u64) needs { std.sys.Fs } {
+    let disks: Vec<u64> = []
+    let on: Vec<u64> = []
+    for k in 0..e.items.len() {
+        e.items[k].session.disk_ok = true
+        // Only those serving peers read to serve them.
+        if !e.disk_turns || e.items[k].paused || e.items[k].queued || e.items[k].error != "" || e.items[k].moving_to != "" || !e.items[k].session.serving() { continue }
+        let d = e.disk_of(k)
+        if d == 0 { continue }
+        on.push(k)
+        if !disks.contains(d) { disks.push(d) }
+    }
+    let turns: Vec<(u64, u64, u64)> = []
+    for d in disks {
+        let group: Vec<u64> = []
+        for k in on { if e.items[k].disk == d { group.push(k) } }
+        if group.len() < 2 { continue }
+        let (holder, until) = (0u64, 0u64)
+        for (td, h, u) in e.turns { if td == d { holder = h; until = u } }
+        let at: Option<u64> = .None
+        for i in 0..group.len() { if e.items[group[i]].id == holder { at = .Some(i) } }
+        let keep = match at {
+            .Some(i) => now < until && (e.items[group[i]].session.disk_used || e.items[group[i]].session.disk_waiting),
+            .None => false,
+        }
+        if !keep {
+            // The next one on that waits for the disk, round the group.
+            let from = match at { .Some(i) => i + 1, .None => 0 }
+            holder = 0
+            for j in 0..group.len() {
+                let k = group[(from + j) % group.len()]
+                if e.items[k].session.disk_waiting {
+                    holder = e.items[k].id
+                    break
+                }
+            }
+            until = now + DISK_TURN_NS
+        }
+        for k in group { e.items[k].session.disk_ok = e.items[k].id == holder }
+        turns.push((d, holder, until))
+    }
+    e.turns = turns
+}
+
 /// Torrent `k`'s session is going: what its cache did stays in the
 /// run's totals.
 priv fn Engine.keep_cache_counts(mut e: Engine, k: u64) {
@@ -1613,6 +1685,7 @@ pub fn Engine.apply(mut e: Engine, cmd: transfusion.model.Command, jobs: std.syn
         .SetQueueing(q) => e.queueing = q,
         .SetPreallocate(on) => e.preallocate = on,
         .SetDiskCache(mib) => e.disk_cache = mib,
+        .SetDiskTurns(on) => e.disk_turns = on,
         .SetUtp(on) => e.utp_on = on,
         .SetInterface(name) => e.set_iface(name),
         .SetPort(p) => e.set_port(p),
@@ -2471,6 +2544,7 @@ pub fn Engine.tick(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync
     let (down_share, up_share) = e.allowances(running)
     let scrape_now = std.sys.Clock.now()
     if !e.dark { e.feeds_due(jobs, scrape_now) }
+    e.give_turns(std.sys.Clock.now())
     // The cache is shared by the torrents uploading; the rest keep none.
     let serving: u64 = 0
     for it in e.items { if it.session.serving() { serving = serving + 1 } }

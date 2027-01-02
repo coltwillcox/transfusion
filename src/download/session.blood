@@ -248,6 +248,12 @@ pub struct Session {
     pub unwritten_since: u64 = 0,
     /// Peers are told of the pieces just read into memory (BEP 6).
     pub suggest_on: bool = true,
+    /// It may read its files to serve peers now (the engine gives disks
+    /// in turns, one torrent at a time); and this turn it read from disk,
+    /// or held a peer back for want of its turn.
+    pub disk_ok: bool = true,
+    pub disk_used: bool = false,
+    pub disk_waiting: bool = false,
     /// The piece last read from disk to serve: the next read is the one
     /// after it on disk, so the head sweeps one way.
     pub head: u64 = 0,
@@ -520,6 +526,8 @@ pub fn Session.turn(mut s: Session) needs { std.sys.Net, std.sys.Poll, std.sys.C
     // No one served: its files are let be (Windows would keep them from
     // being moved or deleted while open).
     if s.files.open.len() > 0 && !s.serving() { s.files.close_all() }
+    s.disk_used = false
+    s.disk_waiting = false
     // Pieces held too long are written; once whole, nothing is.
     if s.unwritten.len() > 0 {
         let now = std.sys.Clock.now()
@@ -1285,12 +1293,17 @@ pub fn Session.add_incoming(mut s: Session, raw: i32, utp: u64, addr: std.sys.So
 
 /// Send peer `k` the blocks it asked for, while the upload allowance and
 /// its send queue allow.
-priv fn Session.give(mut s: Session, k: u64) needs { std.sys.Fs } {
+pub fn Session.give(mut s: Session, k: u64) needs { std.sys.Fs } {
     while s.peers[k].wants.len() > 0 && s.peers[k].out.len() < 131_072 && s.up_allow > 0 {
         let at = s.next_want(k)
         let r = s.peers[k].wants[at]
         // Choked, only its allowed fast pieces are left to send.
         if s.peers[k].choking && !(s.peers[k].fast && s.peers[k].allow_out.contains(r.piece)) { return }
+        // Nothing it waits for is in memory, and the disk is another's turn.
+        if !s.disk_ok && !s.cache.holds(r.piece, r.begin, r.len) {
+            s.disk_waiting = true
+            return
+        }
         let rest: Vec<Req> = []
         for i in 0..s.peers[k].wants.len() { if i != at { rest.push(s.peers[k].wants[i]) } }
         s.peers[k].wants = rest
@@ -1338,6 +1351,7 @@ priv fn Session.block(mut s: Session, r: Req) -> Vec<u8> needs { std.sys.Fs } fa
     if s.cache.find(r.piece, r.begin, r.len) is .Some(b) { return b }
     let (start, len) = s.cache.stretch(s.picker.piece_size(r.piece), r.begin)
     s.head = r.piece
+    s.disk_used = true
     if s.cache.limit == 0 || r.begin + r.len > start + len || len > s.cache.limit { return transfusion.storage.read_block(mut s.files, s.dir, s.t, r.piece, r.begin, r.len)? }
     let data = transfusion.storage.read_block(mut s.files, s.dir, s.t, r.piece, start, len)?
     s.cache.reads = s.cache.reads + 1

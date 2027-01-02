@@ -345,7 +345,7 @@ exchange, the folder torrents are saved in when none is given (Enter browses for
 it), the details panel, the columns, the speed limits, the alternative
 limits and their schedule, Automation (the columns, limits, schedule and
 Automation rows open those dialogs, which come back to Options when they
-close), preallocating files, the read cache, uTP, encryption (prefer encrypted, require it, or
+close), preallocating files, the read cache, disk turns, uTP, encryption (prefer encrypted, require it, or
 plain first), port forwarding, the DHT, local peers, peers per torrent,
 upload slots, piece suggestions, the
 listening port (automatic, or typed in:
@@ -558,6 +558,11 @@ blocks a peer waits for, those in memory are sent first, then the one in
 the next piece on from the last read. Downloading, checked pieces are
 held in memory (4 MiB, or a second, at most) and written together, in
 order on disk.
+.B disk_turns
+(on by default, or F11's Disk turns row) has the torrents seeding from
+one disk take turns reading it, a quarter of a second each at most while
+they read, so its head is not pulled between their files; the others
+serve what they keep in memory meanwhile.
 .B save_to
 (empty by default, for
 .IR ~/Downloads )
