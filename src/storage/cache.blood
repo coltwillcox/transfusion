@@ -1,0 +1,108 @@
+namespace transfusion.storage
+
+// Pieces kept in memory to serve peers from. A peer asks for a piece a
+// block (16 KiB) at a time, and several peers ask for different pieces at
+// once: read block by block, a hard disk's head jumps for each. So the
+// first block asked of a piece reads the whole of it (up to `CHUNK`, for
+// pieces bigger than that) in one go, and the rest are served from here;
+// a piece just downloaded is kept too, as the peers told of it ask next.
+// Once over its limit, what was used longest ago goes first.
+
+/// The most read from disk at once: a piece, or a stretch of a bigger one.
+pub const CHUNK: u64 = 4_194_304
+
+/// What is kept of piece `piece`, from byte `start` of it.
+pub struct Chunk {
+    pub piece: u64,
+    pub start: u64,
+    pub data: Vec<u8>,
+    /// When it was last used, by the cache's own count.
+    pub used: u64,
+}
+
+pub struct Cache {
+    /// Bytes it may keep; 0 keeps none.
+    pub limit: u64 = 0,
+    /// Bytes it keeps now.
+    pub size: u64 = 0,
+    pub chunks: Vec<Chunk> = [],
+    pub tick: u64 = 0,
+    /// Blocks served from memory, and reads from disk to fill it.
+    pub hits: u64 = 0,
+    pub reads: u64 = 0,
+}
+
+/// The stretch of a piece `plen` long that holds byte `begin`: where it
+/// starts, and how long it is.
+pub fn chunk_of(plen: u64, begin: u64) -> (u64, u64) {
+    let start = begin / CHUNK * CHUNK
+    (start, std.num.min(CHUNK, plen - start))
+}
+
+/// `len` bytes of piece `piece` from `begin`, if they are kept (counted
+/// as a hit).
+pub fn Cache.find(mut c: Cache, piece: u64, begin: u64, len: u64) -> Option<Vec<u8>> {
+    for i in 0..c.chunks.len() {
+        if c.chunks[i].piece != piece || begin < c.chunks[i].start || begin + len > c.chunks[i].start + c.chunks[i].data.len() { continue }
+        c.tick = c.tick + 1
+        c.chunks[i].used = c.tick
+        c.hits = c.hits + 1
+        let at = begin - c.chunks[i].start
+        return .Some(c.chunks[i].data[at..at + len].to_vec())
+    }
+    .None
+}
+
+/// Keep `data`, piece `piece`'s bytes from `start`, in place of what was
+/// kept there; what was used longest ago goes to make room. More than the
+/// limit is not kept at all.
+pub fn Cache.put(mut c: Cache, piece: u64, start: u64, move data: Vec<u8>) {
+    if data.len() == 0 || data.len() > c.limit { return }
+    c.drop_where(piece, start)
+    c.trim(c.limit - data.len())
+    c.tick = c.tick + 1
+    c.size = c.size + data.len()
+    c.chunks.push(Chunk { piece, start, data, used: c.tick })
+}
+
+/// Keep all of piece `piece`, `data`, in stretches as a read makes them.
+pub fn Cache.put_piece(mut c: Cache, piece: u64, data: [u8]) {
+    let start: u64 = 0
+    while start < data.len() {
+        let end = std.num.min(start + CHUNK, data.len())
+        c.put(piece, start, move data[start..end].to_vec())
+        start = end
+    }
+}
+
+/// A new limit: what is over it goes, the oldest first.
+pub fn Cache.set_limit(mut c: Cache, limit: u64) {
+    c.limit = limit
+    c.trim(limit)
+}
+
+/// Forget everything kept (the files changed, or went elsewhere).
+pub fn Cache.clear(mut c: Cache) {
+    c.chunks = []
+    c.size = 0
+}
+
+/// Drop the least recently used until at most `room` bytes are kept.
+priv fn Cache.trim(mut c: Cache, room: u64) {
+    while c.size > room && c.chunks.len() > 0 {
+        let old: u64 = 0
+        for i in 0..c.chunks.len() { if c.chunks[i].used < c.chunks[old].used { old = i } }
+        c.size = c.size - c.chunks[old].data.len()
+        let keep: Vec<Chunk> = []
+        for i in 0..c.chunks.len() { if i != old { keep.push(c.chunks[i].clone()) } }
+        c.chunks = keep
+    }
+}
+
+priv fn Cache.drop_where(mut c: Cache, piece: u64, start: u64) {
+    let keep: Vec<Chunk> = []
+    for k in c.chunks {
+        if k.piece == piece && k.start == start { c.size = c.size - k.data.len() } else { keep.push(k.clone()) }
+    }
+    c.chunks = keep
+}

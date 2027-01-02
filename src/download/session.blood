@@ -232,6 +232,8 @@ pub struct Session {
     /// peers heard of there, who are greeted by that name.
     pub swarm2: Vec<u8> = [],
     pub v2_found: Vec<std.sys.SocketAddr> = [],
+    /// Pieces kept in memory to serve from; the engine sets its limit.
+    pub cache: transfusion.storage.Cache = transfusion.storage.Cache {},
 }
 
 /// A file's piece layer, being fetched: `count` hashes of a layer `width`
@@ -788,6 +790,8 @@ priv fn Session.finish_piece(mut s: Session, piece: u64, data: Vec<u8>) needs { 
             return
         },
     }
+    // Those told of it are likely to ask for it next.
+    s.cache.put_piece(piece, data)
     s.picker.done(piece)
     let finished = s.done()
     for j in 0..s.peers.len() {
@@ -1223,7 +1227,7 @@ priv fn Session.give(mut s: Session, k: u64) needs { std.sys.Fs } {
         // Choked, only its allowed fast pieces are left to send.
         if s.peers[k].choking && !(s.peers[k].fast && s.peers[k].allow_out.contains(r.piece)) { return }
         s.peers[k].wants = s.peers[k].wants[1..s.peers[k].wants.len()].to_vec()
-        let block = transfusion.storage.read_block(s.dir, s.t, r.piece, r.begin, r.len) catch {
+        let block = s.block(r) catch {
             std.sys.IoError { .. } => continue,
         }
         queue(mut s.peers[k], .Piece { piece: r.piece, begin: r.begin, block })
@@ -1231,6 +1235,27 @@ priv fn Session.give(mut s: Session, k: u64) needs { std.sys.Fs } {
         s.uploaded = s.uploaded + r.len
         if s.up_allow != UNLIMITED { s.up_allow = if r.len >= s.up_allow { 0 } else { s.up_allow - r.len } }
     }
+}
+
+/// The bytes request `r` asks for: from the cache, else read from disk
+/// with the rest of their piece (or stretch of it), which is kept to serve
+/// the blocks asked next.
+priv fn Session.block(mut s: Session, r: Req) -> Vec<u8> needs { std.sys.Fs } fails { std.sys.IoError } {
+    if s.cache.find(r.piece, r.begin, r.len) is .Some(b) { return b }
+    let (start, len) = transfusion.storage.chunk_of(s.picker.piece_size(r.piece), r.begin)
+    if s.cache.limit == 0 || r.begin + r.len > start + len || len > s.cache.limit { return transfusion.storage.read_block(s.dir, s.t, r.piece, r.begin, r.len)? }
+    let data = transfusion.storage.read_block(s.dir, s.t, r.piece, start, len)?
+    s.cache.reads = s.cache.reads + 1
+    let block = data[r.begin - start..r.begin - start + r.len].to_vec()
+    s.cache.put(r.piece, start, move data)
+    block
+}
+
+/// Whether any peer is being served now: unchoked and interested, or
+/// with requests waiting.
+pub fn Session.serving(s: Session) -> bool {
+    for p in s.peers { if p.stage is .Ready && ((!p.choking && p.interested) || p.wants.len() > 0) { return true } }
+    false
 }
 
 priv fn Session.random(mut s: Session) -> u64 {
@@ -1315,4 +1340,5 @@ pub fn Session.let_go(mut s: Session, addrs: Vec<std.sys.SocketAddr>) needs { st
 
 pub fn Session.close(mut s: Session) needs { std.sys.Net } {
     while s.peers.len() > 0 { s.drop_peer(s.peers.len() - 1) }
+    s.cache.clear()
 }

@@ -345,7 +345,7 @@ exchange, the folder torrents are saved in when none is given (Enter browses for
 it), the details panel, the columns, the speed limits, the alternative
 limits and their schedule, Automation (the columns, limits, schedule and
 Automation rows open those dialogs, which come back to Options when they
-close), preallocating files, uTP, encryption (prefer encrypted, require it, or
+close), preallocating files, the read cache, uTP, encryption (prefer encrypted, require it, or
 plain first), port forwarding, the DHT, local peers, peers per torrent, the
 listening port (automatic, or typed in:
 digits and Enter, or \(<- and \(-> to step it), and the network interface
@@ -545,6 +545,13 @@ when it is turned on, and are hung up on when they dial in. Under
 their full size once it is checked, before their pieces come, skipped
 files left out; on Linux the space is reserved, so a full disk shows at
 once as the torrent's error rather than partway through.
+.B disk_cache
+(32 by default, or F11's Read cache row: off, or 16 to 1024) is how many
+MiB of pieces are kept in memory to serve peers from, shared by the
+torrents uploading: the first block a peer asks of a piece reads the
+whole piece (4 MiB at most) in one go, and the rest come from memory, so
+a hard disk's head does not jump for every block; a piece just
+downloaded is kept too. 0 reads block by block.
 .B save_to
 (empty by default, for
 .IR ~/Downloads )

@@ -1,0 +1,72 @@
+namespace transfusion.storage
+
+priv fn bytes_of(n: u64, seed: u64) -> Vec<u8> {
+    let v: Vec<u8> = []
+    for i in 0..n { v.push(((i + seed * 31) % 251).to_u8()) }
+    v
+}
+
+/// Whether any of piece `p` is kept.
+priv fn kept(c: Cache, p: u64) -> bool {
+    for k in c.chunks { if k.piece == p { return true } }
+    false
+}
+
+test "a kept piece serves its blocks, and counts each as a hit" {
+    let c = Cache { limit: 1_000_000 }
+    c.put(3, 0, bytes_of(65536, 3))
+    assert c.find(3, 16384, 16384) == .Some(bytes_of(65536, 3)[16384..32768].to_vec())
+    assert c.find(3, 0, 100).is_some()
+    assert c.hits == 2
+    // Another piece, or past the end, is not there.
+    assert c.find(4, 0, 16384).is_none()
+    assert c.find(3, 60000, 16384).is_none()
+    assert kept(c, 3) && !kept(c, 4)
+}
+
+test "over the limit, the least recently used piece goes first" {
+    let c = Cache { limit: 3 * 16384 }
+    c.put(1, 0, bytes_of(16384, 1))
+    c.put(2, 0, bytes_of(16384, 2))
+    c.put(3, 0, bytes_of(16384, 3))
+    // 1 used again: 2 is the oldest now.
+    let _ = c.find(1, 0, 16)
+    c.put(4, 0, bytes_of(16384, 4))
+    assert kept(c, 1) && !kept(c, 2) && kept(c, 3) && kept(c, 4)
+    assert c.size == 3 * 16384
+}
+
+test "more than the limit is not kept, and a lower limit drops the oldest" {
+    let c = Cache { limit: 20000 }
+    c.put(1, 0, bytes_of(30000, 1))
+    assert !kept(c, 1) && c.size == 0
+    c.put(1, 0, bytes_of(10000, 1))
+    c.put(2, 0, bytes_of(10000, 2))
+    c.set_limit(15000)
+    assert !kept(c, 1) && kept(c, 2) && c.size == 10000
+    c.set_limit(0)
+    assert c.chunks.len() == 0 && c.size == 0
+}
+
+test "the same stretch put again replaces it, and clear forgets all" {
+    let c = Cache { limit: 100000 }
+    c.put(1, 0, bytes_of(1000, 1))
+    c.put(1, 0, bytes_of(1000, 9))
+    assert c.size == 1000
+    assert c.find(1, 0, 4) == .Some(bytes_of(1000, 9)[0..4].to_vec())
+    c.clear()
+    assert c.size == 0 && !kept(c, 1)
+}
+
+test "a big piece is kept in stretches of CHUNK, each found on its own" {
+    assert chunk_of(262144, 16384) == (0u64, 262144u64)
+    assert chunk_of(3 * CHUNK, CHUNK + 5) == (CHUNK, CHUNK)
+    assert chunk_of(CHUNK + 100, CHUNK + 20) == (CHUNK, 100u64)
+    let c = Cache { limit: 3 * CHUNK }
+    let all = bytes_of(CHUNK + 32768, 5)
+    c.put_piece(7, all)
+    assert c.chunks.len() == 2
+    assert c.find(7, CHUNK, 16384) == .Some(all[CHUNK..CHUNK + 16384].to_vec())
+    // A block across the two stretches is not served from either.
+    assert c.find(7, CHUNK - 8, 16).is_none()
+}

@@ -225,7 +225,7 @@ pub fn Demo.apply(mut d: Demo, cmd: transfusion.model.Command) {
         // Nothing to bind: no connections are made.
         .SetInterface(_) => {},
         .SetPort(_) => {},
-        .SetEncryption(_) | .SetPortForwarding(_) | .SetDht(_) | .SetLocalPeers(_) | .SetMaxPeers(_) | .SetSaveTo(_) | .SetStartPaused(_) | .SetPex(_) | .SetFeedEvery(_) | .SetSeedLimits { .. } => {},
+        .SetEncryption(_) | .SetPortForwarding(_) | .SetDht(_) | .SetLocalPeers(_) | .SetMaxPeers(_) | .SetDiskCache(_) | .SetSaveTo(_) | .SetStartPaused(_) | .SetPex(_) | .SetFeedEvery(_) | .SetSeedLimits { .. } => {},
         .SetSequential { .. } => {},
         .SetFirstLast { .. } => {},
         .SetSuperSeed { ids, on } => for id in ids { if d.find(id) is .Some(i) { d.torrents[i].row.super_seed = on } },

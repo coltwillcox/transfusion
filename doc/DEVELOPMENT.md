@@ -41,7 +41,7 @@ builds them in (and makes `sr-cyrl.lang` from `sr.lang`), and
 | `lang/` | Translations in fm84's `.lang` format; `sr-cyrl.lang` is made from `sr.lang` by `tools/lang.py` |
 | `src/bencode/` | Bencode: a lenient reader that keeps every value's bytes, a canonical writer |
 | `src/meta/` | .torrent files: pieces, files, trackers, safe names, the info-hash; magnets; making new ones |
-| `src/storage/` | Data on disk: recheck, writing checked pieces into their files, and preallocating them |
+| `src/storage/` | Data on disk: recheck, writing checked pieces into their files, preallocating them, and the cache pieces are served from |
 | `src/net/` | Network groundwork: message framing, socket calls with deadlines, sockets for the event loop, addresses, DNS, port mapping, the IP filter, local peer discovery, the phone link's QR codes and page, handing links to the Transfusion already running, uTP, the network interfaces and binding to one |
 | `src/platform/` | The only calls to the libc layer (`std.os`) beyond socket handles, each for what `std.sys` does not offer yet: the address of a peer that dialed in, sharing the local-peers port, and reserving disk space (`posix_fallocate`) |
 | `src/tracker/` | Trackers: HTTP and UDP announces and scrapes, compact peer lists |

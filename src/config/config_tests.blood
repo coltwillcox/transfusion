@@ -304,3 +304,11 @@ test "layout: auto by default, wide or tall, kept; anything else is a problem" {
     assert decode("[ui]\nlayout = \"wide\"\n").settings.layout == "wide"
     assert decode("[ui]\nlayout = \"portrait\"\n").problems.len() == 1
 }
+
+test "disk_cache: 32 MiB by default, 0 to 4096 kept; anything else is a problem" {
+    assert decode("").settings.disk_cache == 32
+    assert decode(encode(Settings { disk_cache: 256 })).settings.disk_cache == 256
+    assert decode("[downloads]\ndisk_cache = 0\n").settings.disk_cache == 0
+    assert decode("[downloads]\ndisk_cache = 5000\n").problems.len() == 1
+    assert decode("[downloads]\ndisk_cache = \"big\"\n").problems.len() == 1
+}

@@ -78,6 +78,9 @@ pub struct Settings {
     pub watch_folder: str = "",
     /// Give a torrent's files their full size before their pieces come.
     pub preallocate: bool = false,
+    /// MiB of pieces kept in memory to serve peers from, so a hard disk
+    /// reads each piece once rather than block by block; 0 for none.
+    pub disk_cache: u64 = 32,
     /// Where torrents are saved when no folder is given; "" for ~/Downloads.
     pub save_to: str = "",
     /// Torrents added (F2, a link handed over, the watched folder) start paused.
@@ -246,6 +249,11 @@ pub fn decode(text: str) -> Loaded {
         if q is .Table { .. } {
             if read_bool_in(q, "downloads", "preallocate", mut out.problems) is .Some(v) { out.settings.preallocate = v }
             if read_bool_in(q, "downloads", "start_paused", mut out.problems) is .Some(v) { out.settings.start_paused = v }
+            match q.get("disk_cache") {
+                .Some(.Int { v }) => if v >= 0 && v <= 4096 { out.settings.disk_cache = v.to_u64() } else { out.problems.push("downloads.disk_cache must be 0 to 4096") },
+                .Some(_) => out.problems.push("downloads.disk_cache must be a number"),
+                .None => {},
+            }
             match q.get("save_to") {
                 .Some(.Str { v }) => out.settings.save_to = std.text.trim(v),
                 .Some(_) => out.problems.push("downloads.save_to must be text"),
@@ -528,6 +536,9 @@ pub fn encode(s: Settings) -> str {
     out.push("# Give a torrent's files their full size once it is checked, before\n")
     out.push("# their pieces come: the space is taken at once, and on Linux reserved.\n")
     out.push("preallocate = ${s.preallocate}\n")
+    out.push("# MiB of pieces kept in memory to serve peers from, shared by the torrents\n")
+    out.push("# uploading; a hard disk then reads each piece once. 0 to 4096, 0 for none.\n")
+    out.push("disk_cache = ${s.disk_cache}\n")
     out.push("# Where torrents are saved when no folder is given; \"\" for ~/Downloads.\n")
     out.push("save_to = ${quote(s.save_to)}\n")
     out.push("# Torrents added (F2, a link handed over, the watched folder) start paused.\n")

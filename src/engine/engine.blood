@@ -693,6 +693,8 @@ pub struct Engine {
     pub banned: Vec<str> = [],
     /// Give a torrent's files their full size once it is checked.
     pub preallocate: bool = false,
+    /// MiB of pieces kept in memory, shared by the torrents uploading.
+    pub disk_cache: u64 = 32,
     pub schedule: transfusion.model.Schedule = transfusion.model.Schedule {},
     /// Inside the window at the last look (none: not looked since set), and
     /// when to look next.
@@ -1594,6 +1596,7 @@ pub fn Engine.apply(mut e: Engine, cmd: transfusion.model.Command, jobs: std.syn
         .SetIpFilter { on, path } => e.set_ip_filter(on, path),
         .SetQueueing(q) => e.queueing = q,
         .SetPreallocate(on) => e.preallocate = on,
+        .SetDiskCache(mib) => e.disk_cache = mib,
         .SetUtp(on) => e.utp_on = on,
         .SetInterface(name) => e.set_iface(name),
         .SetPort(p) => e.set_port(p),
@@ -2437,6 +2440,9 @@ pub fn Engine.tick(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync
     let (down_share, up_share) = e.allowances(running)
     let scrape_now = std.sys.Clock.now()
     if !e.dark { e.feeds_due(jobs, scrape_now) }
+    // The cache is shared by the torrents uploading; the rest keep none.
+    let serving: u64 = 0
+    for it in e.items { if it.session.serving() { serving = serving + 1 } }
     for k in 0..e.items.len() {
         if e.items[k].error != "" { continue }
         if !e.dark { e.scrape_due(k, jobs, scrape_now) }
@@ -2481,6 +2487,7 @@ pub fn Engine.tick(mut e: Engine, jobs: std.sync.Channel<Job>, answers: std.sync
         e.items[k].session.dht_port = if e.dht_on() && !e.items[k].t.private { e.dht.port } else { 0 }
         e.items[k].session.utp_on = e.utp_on && e.dht_on()
         e.items[k].session.limits.max_peers = e.max_peers
+        e.items[k].session.cache.set_limit(if e.items[k].session.serving() { e.disk_cache * 1_048_576 / std.num.max(serving, 1) } else { 0 })
         e.items[k].session.pex_on = e.pex_on
         let (own_down, own_up) = e.own_shares(k, down_share, up_share)
         e.items[k].session.down_allow = e.items[k].pay_debt(own_down)

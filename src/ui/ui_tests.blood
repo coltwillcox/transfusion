@@ -920,6 +920,21 @@ test "queue keys, the piece-order toggles and the queue options send commands" {
     assert app.outbox.len() == 1 && app.outbox[0] is .SetPreallocate(true)
 }
 
+test "the read cache row steps through its sizes, tells the engine, and goes back" {
+    let app = App.new()
+    assert app.option_value(DISK_CACHE_ROW) == "32 MiB" && !app.option_changed(DISK_CACHE_ROW)
+    app.change_option(DISK_CACHE_ROW, 1)
+    assert app.disk_cache == 64 && app.settings().disk_cache == 64 && app.option_changed(DISK_CACHE_ROW)
+    assert app.outbox[app.outbox.len() - 1] is .SetDiskCache(64)
+    app.disk_cache = 16
+    app.change_option(DISK_CACHE_ROW, -1)
+    assert app.disk_cache == 0 && app.option_value(DISK_CACHE_ROW) == "Off"
+    app.change_option(DISK_CACHE_ROW, -1)
+    assert app.disk_cache == 1024 && app.option_value(DISK_CACHE_ROW) == "1024 MiB"
+    app.reset_option(DISK_CACHE_ROW)
+    assert app.disk_cache == 32 && app.outbox[app.outbox.len() - 1] is .SetDiskCache(32)
+}
+
 test "the # column shows queue places, and seeds a star" {
     let app = App.new()
     let snap = transfusion.demo.Demo.new().snapshot()

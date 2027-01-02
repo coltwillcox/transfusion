@@ -58,6 +58,7 @@ pub fn App.settings(app: App) -> transfusion.config.Settings {
         run_when_done: app.automation.run.clone(),
         watch_folder: app.automation.watch.clone(),
         preallocate: app.preallocate,
+        disk_cache: app.disk_cache,
         utp: app.utp,
         interface: app.iface.clone(),
         port: app.port,
@@ -137,6 +138,8 @@ pub fn App.apply_settings(mut app: App, s: transfusion.config.Settings) -> Vec<s
     app.outbox.push(.SetQueueing(app.queueing))
     app.preallocate = s.preallocate
     app.outbox.push(.SetPreallocate(app.preallocate))
+    app.disk_cache = s.disk_cache
+    app.outbox.push(.SetDiskCache(app.disk_cache))
     app.utp = s.utp
     app.outbox.push(.SetUtp(app.utp))
     app.iface = s.interface.clone()

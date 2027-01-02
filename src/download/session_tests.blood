@@ -270,6 +270,35 @@ test "seeding: a peer that asks is unchoked and gets every block, right" {
     }
 }
 
+test "seeding with a cache: each piece is read from disk once, its blocks from memory" {
+    provide { std.sys.Host, std.tasks.PoolTasks } {
+        provide { std.sys.MemFs } {
+            let all = data()
+            let t = torrent(all)
+            transfusion.storage.prepare("/dl", t)?
+            std.sys.Fs.write("/dl/pair/a.bin", all[0..70000].to_vec())?
+            std.sys.Fs.write("/dl/pair/b.bin", all[70000..200000].to_vec())?
+            let listener = std.sys.Net.listen(std.sys.SocketAddr.localhost(0), std.sys.ListenOptions {})?
+            defer std.sys.Net.close_quiet(move listener)
+            let s = Session.new(t, "/dl", [0x55u8; 20], [true, true, true, true, true])
+            s.encrypt = false
+            s.cache.set_limit(1_048_576)
+            let _ = s.add_addrs([std.sys.SocketAddr.localhost(std.sys.Net.local_port(listener)?)])
+            let got = scope {
+                let task = fork { leech_from(listener, all) }
+                serve_until(mut s, 200000)
+                s.close()
+                std.tasks.Task.join_ok(move task)
+            }
+            assert got == 200000
+            assert s.cache.reads == 5
+            // Every block but each piece's first came from memory.
+            assert s.cache.hits == 10
+            assert s.cache.size == 0
+        }
+    }
+}
+
 test "a peer that came to us is served too" {
     provide { std.sys.Host, std.tasks.PoolTasks } {
         provide { std.sys.MemFs } {
