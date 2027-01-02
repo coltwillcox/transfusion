@@ -10,6 +10,7 @@ All notable changes to Transfusion will be documented in this file.
 
 ### 🐛 Fixed
 - 🌐 **Web seed piece lost on pause** - a piece a web seed was fetching when its torrent was paused was never asked for again, so a torrent with only web seeds stopped short of done
+- 📦 **Web seed piece written mid-move** - a piece a web seed sent while a torrent's files were being moved could be written into the folder they were leaving; it is now asked for again once they are in place
 
 ## [0.21.0] - 2027-01-02
 

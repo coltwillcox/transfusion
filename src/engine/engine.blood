@@ -2031,6 +2031,8 @@ priv fn Engine.relocate(mut e: Engine, k: u64, path: str, jobs: std.sync.Channel
     e.items[k].moving_to = to.clone()
     e.items[k].moving_by_hand = true
     e.items[k].session.let_files_be()
+    // What web seeds are fetching would be written where the files were.
+    e.forget_seed_work(k)
     let _ = jobs.send(Job { torrent: e.items[k].id, url: MOVE, req: e.no_request(), from: e.items[k].dir.clone(), to, name: e.items[k].t.files[0].path[0].clone() })
 }
 
@@ -2039,6 +2041,8 @@ priv fn Engine.finished(mut e: Engine, k: u64, jobs: std.sync.Channel<Job>) need
     if to != "" && to != e.items[k].dir && e.items[k].t.files.len() > 0 {
         e.items[k].moving_to = to.clone()
         e.items[k].session.let_files_be()
+        // What web seeds are fetching would be written where the files were.
+        e.forget_seed_work(k)
         let _ = jobs.send(Job { torrent: e.items[k].id, url: MOVE, req: e.no_request(), from: e.items[k].dir.clone(), to, name: e.items[k].t.files[0].path[0].clone() })
         return
     }

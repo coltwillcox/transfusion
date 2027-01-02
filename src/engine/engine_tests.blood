@@ -1345,6 +1345,49 @@ test "a web seed's piece that comes after a pause is asked again once resumed" {
     }
 }
 
+test "a web seed's piece that comes while the files are moved is not written where they were" {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc, std.tasks.PoolTasks } {
+        provide { std.sys.MemFs } {
+            let all = content()
+            std.sys.Fs.write("/t.torrent", torrent_with_seeds(all, ["http://seed.test/files/"]))?
+            let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
+            defer std.sync.Channel.release(move jobs)
+            let answers: std.sync.Channel<Answer> = std.sync.Channel.unbounded()
+            defer std.sync.Channel.release(move answers)
+            let routes = http.ClientStubConfig.empty()
+                .with_route(http.StubRoute.ok(http.Method.Get, http.StubMatch.Url { url: "http://seed.test/files/movie.bin" }, 200u16, http.ClientHeaders.new(), all.clone()))
+            provide { http.Client.Stub(move routes) } {
+                let e = engine()
+                e.apply(.Add { source: "/t.torrent", save_path: "/dl", paused: false }, jobs)
+                let id = e.snapshot().rows[0].id
+                settle(mut e, jobs, answers)
+                // Two of its three pieces come; the third is asked for.
+                let answered: u64 = 0
+                let last: Vec<Job> = []
+                for _ in 0..50 {
+                    e.tick(jobs, answers)
+                    let out: Vec<Job> = []
+                    let _ = jobs.drain(mut out)
+                    for j in out {
+                        if !j.seed { continue }
+                        if answered < 2 { let _ = answers.send(fetch_seed_piece(j)); answered = answered + 1 } else { last.push(j.clone()) }
+                    }
+                    if last.len() > 0 { break }
+                }
+                assert last.len() == 1
+                // The files go elsewhere; the third piece comes meanwhile.
+                e.apply(.SetLocation { ids: [id], path: "/new" }, jobs)
+                assert e.items[0].moving_to == "/new"
+                let before = std.sys.Fs.read("/dl/movie.bin")?.len()
+                let _ = answers.send(fetch_seed_piece(last[0]))
+                e.tick(jobs, answers)
+                assert std.sys.Fs.read("/dl/movie.bin")?.len() == before
+                assert before == 2 * 32768
+            }
+        }
+    }
+}
+
 test "bytes from a web seed are paid out of a limited allowance before peers read more" {
     let it = Item { id: 1, t: transfusion.meta.Torrent { name: "x", info_hash: [0u8; 20], piece_length: 1, hashes: [], files: [], size: 0, single: true }, dir: "/", added: 0, session: transfusion.download.Session.for_magnet([0u8; 20], "/", [0u8; 20]) }
     it.seed_debt = 100
