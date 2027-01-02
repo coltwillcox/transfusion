@@ -2204,7 +2204,12 @@ priv fn Engine.seed_answer(mut e: Engine, a: Answer, now: u64) needs { std.sys.F
     for j in 0..e.items[k].seeds.len() {
         if e.items[k].seeds[j].url != a.url || !e.items[k].seeds[j].busy { continue }
         e.items[k].seeds[j].busy = false
-        if std.mem.take(mut e.items[k].seeds[j].stale) { return }
+        // Asked before the session stopped: not taken, but given back, or
+        // no one would ask for it again.
+        if std.mem.take(mut e.items[k].seeds[j].stale) {
+            e.items[k].session.picker.give_back(a.piece)
+            return
+        }
         let why = if a.error != "" {
             e.items[k].session.picker.give_back(a.piece)
             a.error.clone()

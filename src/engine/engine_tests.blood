@@ -1302,6 +1302,49 @@ test "web seeds: a torrent comes whole over HTTP, a seed that lost the file is l
     }
 }
 
+test "a web seed's piece that comes after a pause is asked again once resumed" {
+    provide { std.sys.Host, std.sys.FsSys, std.os.Libc, std.tasks.PoolTasks } {
+        provide { std.sys.MemFs } {
+            let all = content()
+            std.sys.Fs.write("/t.torrent", torrent_with_seeds(all, ["http://seed.test/files/"]))?
+            let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
+            defer std.sync.Channel.release(move jobs)
+            let answers: std.sync.Channel<Answer> = std.sync.Channel.unbounded()
+            defer std.sync.Channel.release(move answers)
+            let routes = http.ClientStubConfig.empty()
+                .with_route(http.StubRoute.ok(http.Method.Get, http.StubMatch.Url { url: "http://seed.test/files/movie.bin" }, 200u16, http.ClientHeaders.new(), all.clone()))
+            provide { http.Client.Stub(move routes) } {
+                let e = engine()
+                e.apply(.Add { source: "/t.torrent", save_path: "/dl", paused: false }, jobs)
+                let id = e.snapshot().rows[0].id
+                settle(mut e, jobs, answers)
+                // A piece asked of the seed, then the torrent paused before it comes.
+                let held: Vec<Job> = []
+                for _ in 0..10 {
+                    e.tick(jobs, answers)
+                    let _ = jobs.drain(mut held)
+                    let asked = false
+                    for j in held { if j.seed { asked = true } }
+                    if asked { break }
+                }
+                e.apply(.Pause([id]), jobs)
+                for j in held { if j.seed { let _ = answers.send(fetch_seed_piece(j)) } }
+                e.tick(jobs, answers)
+                e.apply(.Resume([id]), jobs)
+                for _ in 0..80 {
+                    e.tick(jobs, answers)
+                    let out: Vec<Job> = []
+                    let _ = jobs.drain(mut out)
+                    for j in out { if j.seed { let _ = answers.send(fetch_seed_piece(j)) } }
+                    if e.snapshot().rows[0].status == .Donating { break }
+                }
+                assert e.snapshot().rows[0].status == .Donating
+                assert std.sys.Fs.read("/dl/movie.bin")? == all
+            }
+        }
+    }
+}
+
 test "bytes from a web seed are paid out of a limited allowance before peers read more" {
     let it = Item { id: 1, t: transfusion.meta.Torrent { name: "x", info_hash: [0u8; 20], piece_length: 1, hashes: [], files: [], size: 0, single: true }, dir: "/", added: 0, session: transfusion.download.Session.for_magnet([0u8; 20], "/", [0u8; 20]) }
     it.seed_debt = 100

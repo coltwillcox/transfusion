@@ -8,6 +8,9 @@ All notable changes to Transfusion will be documented in this file.
 
 ## [Unreleased]
 
+### 🐛 Fixed
+- 🌐 **Web seed piece lost on pause** - a piece a web seed was fetching when its torrent was paused was never asked for again, so a torrent with only web seeds stopped short of done
+
 ## [0.21.0] - 2027-01-02
 
 ### ✨ Added
