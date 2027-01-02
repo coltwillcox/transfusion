@@ -1,0 +1,45 @@
+namespace transfusion.storage
+
+priv fn numbered(n: u64) -> Vec<u8> {
+    let v: Vec<u8> = []
+    for i in 0..n { v.push((i % 253).to_u8()) }
+    v
+}
+
+/// Ten files of 1000 bytes, in pieces of 1500: most pieces span two.
+priv fn ten() -> transfusion.meta.Torrent {
+    let files: Vec<transfusion.meta.File> = []
+    for k in 0..10 { files.push(transfusion.meta.File { path: ["ten", "f$k"], size: 1000, offset: k * 1000 }) }
+    transfusion.meta.Torrent { name: "ten", info_hash: [0x11u8; 20], piece_length: 1500, hashes: [0u8; 140].to_vec(), size: 10000, single: false, files }
+}
+
+test "blocks read by kept handles: each file opened once, at most OPEN_FILES at a time" {
+    provide { std.sys.Host } {
+        provide { std.sys.MemFs } {
+            let all = numbered(10000)
+            let t = ten()
+            prepare("/dl", t)?
+            for k in 0..10 { std.sys.Fs.write("/dl/ten/f$k", all[k * 1000..k * 1000 + 1000].to_vec())? }
+            let h = Handles {}
+            // Piece 1 is bytes 1500..3000: files 1 and 2.
+            assert read_block(mut h, "/dl", t, 1, 0, 1500)? == all[1500..3000].to_vec()
+            assert h.open.len() == 2
+            assert read_block(mut h, "/dl", t, 1, 200, 100)? == all[1700..1800].to_vec()
+            assert h.open.len() == 2
+            // Every piece: no more than OPEN_FILES stay open, and all read right.
+            for i in 0..7 {
+                let len = if i == 6 { 1000u64 } else { 1500u64 }
+                assert read_block(mut h, "/dl", t, i, 0, len)? == all[i * 1500..i * 1500 + len].to_vec()
+            }
+            assert h.open.len() == OPEN_FILES
+            h.close_file(9)
+            assert h.open.len() == OPEN_FILES - 1
+            h.close_all()
+            assert h.open.len() == 0
+            // A file gone: the read fails, and no handle is kept for it.
+            std.sys.Fs.remove("/dl/ten/f0")?
+            let failed = try { let _ = read_block(mut h, "/dl", t, 0, 0, 100)?; false } catch { std.sys.IoError { .. } => true }
+            assert failed && h.open.len() == 0
+        }
+    }
+}

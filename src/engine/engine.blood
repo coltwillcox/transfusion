@@ -1067,7 +1067,7 @@ priv fn Engine.move_queue(mut e: Engine, ids: [u64], to: transfusion.model.Queue
 
 /// Who may run: with queueing on, the first downloads in queue order up
 /// to the limits, then seeds; the rest wait, stopped.
-priv fn Engine.schedule(mut e: Engine, jobs: std.sync.Channel<Job>) needs { std.sys.Net } {
+priv fn Engine.schedule(mut e: Engine, jobs: std.sync.Channel<Job>) needs { std.sys.Fs, std.sys.Net } {
     let q = e.queueing
     let downs: u64 = 0
     let ups: u64 = 0
@@ -1419,14 +1419,14 @@ pub fn Engine.save(mut e: Engine) needs { std.sys.Fs } {
 
 /// Stop downloading `k` (pause, recheck, remove): close its peers and tell
 /// the trackers that heard from us.
-priv fn Engine.halt(mut e: Engine, k: u64, jobs: std.sync.Channel<Job>) needs { std.sys.Net } {
+priv fn Engine.halt(mut e: Engine, k: u64, jobs: std.sync.Channel<Job>) needs { std.sys.Fs, std.sys.Net } {
     for j in 0..e.items[k].trackers.len() { if e.items[k].trackers[j].started { e.announce(k, j, .Stopped, jobs) } }
     e.park(k)
 }
 
 /// Close torrent `k`'s connections, its counts kept; its trackers are
 /// told it started again when it goes on.
-priv fn Engine.park(mut e: Engine, k: u64) needs { std.sys.Net } {
+priv fn Engine.park(mut e: Engine, k: u64) needs { std.sys.Net, std.sys.Fs } {
     e.items[k].received_earlier = e.items[k].received_earlier + e.items[k].session.received
     e.items[k].session.received = 0
     e.items[k].received_before = 0
@@ -1848,7 +1848,7 @@ priv fn Engine.no_request(e: Engine) -> transfusion.tracker.Request {
 /// in it already; then its command, if there is one.
 /// Torrent `k` in `category`; its files go to `move_to` too, unless that
 /// is where they are, or they are being checked or moved already.
-priv fn Engine.set_category(mut e: Engine, k: u64, category: str, move_to: str, jobs: std.sync.Channel<Job>) {
+priv fn Engine.set_category(mut e: Engine, k: u64, category: str, move_to: str, jobs: std.sync.Channel<Job>) needs { std.sys.Fs } {
     e.items[k].category = category.clone()
     e.unsaved = true
     if std.text.trim(move_to) != "" { e.relocate(k, move_to, jobs) }
@@ -1887,6 +1887,8 @@ priv fn Engine.rename_file(mut e: Engine, k: u64, f: u64, name: str) needs { std
     // The name taken already, unless by the file itself: only its case
     // changed, on a system that ignores case (macOS, Windows).
     if (std.sys.Fs.exists(new) ?? false) && !same_file(old, new) { e.say("Not renamed: there is a file named $safe there already"); return }
+    // Its handle goes first: Windows renames no file held open.
+    e.items[k].session.files.close_file(f)
     if std.sys.Fs.exists(old) ?? false {
         std.sys.Fs.rename(old, new) catch { std.sys.IoError { kind, .. } => { e.say("Not renamed: $kind"); return } }
     }
@@ -1989,7 +1991,7 @@ priv fn Engine.edit_tracker(mut e: Engine, k: u64, url: str, to: str, jobs: std.
 
 /// Torrent `k`'s files to folder `path`, on a worker, unless they are
 /// there, or being checked or moved already; no command after.
-priv fn Engine.relocate(mut e: Engine, k: u64, path: str, jobs: std.sync.Channel<Job>) {
+priv fn Engine.relocate(mut e: Engine, k: u64, path: str, jobs: std.sync.Channel<Job>) needs { std.sys.Fs } {
     let to = e.expand(path)
     if to == e.items[k].dir { return }
     if e.items[k].moving_to != "" {
@@ -2010,13 +2012,15 @@ priv fn Engine.relocate(mut e: Engine, k: u64, path: str, jobs: std.sync.Channel
     }
     e.items[k].moving_to = to.clone()
     e.items[k].moving_by_hand = true
+    e.items[k].session.files.close_all()
     let _ = jobs.send(Job { torrent: e.items[k].id, url: MOVE, req: e.no_request(), from: e.items[k].dir.clone(), to, name: e.items[k].t.files[0].path[0].clone() })
 }
 
-priv fn Engine.finished(mut e: Engine, k: u64, jobs: std.sync.Channel<Job>) {
+priv fn Engine.finished(mut e: Engine, k: u64, jobs: std.sync.Channel<Job>) needs { std.sys.Fs } {
     let to = if std.text.trim(e.automation.move_to) == "" { "" } else { e.expand(e.automation.move_to) }
     if to != "" && to != e.items[k].dir && e.items[k].t.files.len() > 0 {
         e.items[k].moving_to = to.clone()
+        e.items[k].session.files.close_all()
         let _ = jobs.send(Job { torrent: e.items[k].id, url: MOVE, req: e.no_request(), from: e.items[k].dir.clone(), to, name: e.items[k].t.files[0].path[0].clone() })
         return
     }
@@ -2623,7 +2627,7 @@ pub fn Engine.scheduled(mut e: Engine, m: u64, d: u64) {
 }
 
 /// Close every connection and say goodbye to the trackers.
-pub fn Engine.close(mut e: Engine, jobs: std.sync.Channel<Job>) needs { std.sys.Net } {
+pub fn Engine.close(mut e: Engine, jobs: std.sync.Channel<Job>) needs { std.sys.Fs, std.sys.Net } {
     for k in 0..e.items.len() { if !e.items[k].paused { e.halt(k, jobs) } }
     for n in e.incoming { transfusion.net.raw_close(n.raw) }
     e.incoming = []
@@ -2639,7 +2643,7 @@ pub fn Engine.close(mut e: Engine, jobs: std.sync.Channel<Job>) needs { std.sys.
 /// to be opened again bound to it once it is seen to be there. The
 /// binding itself is the caller's (`transfusion.net.Binding`), before
 /// `iface_seen`.
-pub fn Engine.set_iface(mut e: Engine, name: str) needs { std.sys.Net } {
+pub fn Engine.set_iface(mut e: Engine, name: str) needs { std.sys.Fs, std.sys.Net } {
     let n = std.text.trim(name)
     if n == e.iface { return }
     e.go_dark()
@@ -2658,7 +2662,7 @@ pub fn Engine.iface_due(mut e: Engine) -> bool needs { std.sys.Clock } {
 }
 
 /// Close everything: connections, the listening sockets, the DHT, LSD.
-pub fn Engine.go_dark(mut e: Engine) needs { std.sys.Net } {
+pub fn Engine.go_dark(mut e: Engine) needs { std.sys.Fs, std.sys.Net } {
     e.dark = true
     for k in 0..e.items.len() { e.park(k) }
     for n in e.incoming { if n.raw >= 0 { transfusion.net.raw_close(n.raw) } }

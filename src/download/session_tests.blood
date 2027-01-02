@@ -294,7 +294,7 @@ test "seeding with a cache: each piece is read from disk once, its blocks from m
             assert s.cache.reads == 5
             // Every block but each piece's first came from memory.
             assert s.cache.hits == 10
-            assert s.cache.size == 0
+            assert s.cache.size == 0 && s.files.open.len() == 0
         }
     }
 }

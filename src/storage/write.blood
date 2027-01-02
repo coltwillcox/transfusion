@@ -50,9 +50,75 @@ pub fn write_piece(dir: str, t: transfusion.meta.Torrent, i: u64, data: [u8]) ne
     }
 }
 
+/// How many of a torrent's files are kept open to read from at once.
+pub const OPEN_FILES: u64 = 8
+
+/// A torrent's files kept open to read from, so serving peers does not
+/// open and close a file for every block (and the system's read-ahead,
+/// which follows one open file, can work). By file: the handle's number
+/// (an `std.os.Fd` is linear, which a list cannot keep; see
+/// `transfusion.net.raw_connect`) and when it was last used. Closed with
+/// `close_all`; the least recently used goes when more are wanted.
+pub struct Handles {
+    pub open: Vec<(u64, i32, u64)> = [],
+    pub tick: u64 = 0,
+}
+
+/// File `f`'s handle, at `path`: the one kept, or opened now.
+priv fn Handles.raw_for(mut h: Handles, f: u64, path: str) -> i32 needs { std.sys.Fs } fails { std.sys.IoError } {
+    h.tick = h.tick + 1
+    for i in 0..h.open.len() {
+        if h.open[i].0 == f {
+            h.open[i].2 = h.tick
+            return h.open[i].1
+        }
+    }
+    if h.open.len() >= OPEN_FILES {
+        let old: u64 = 0
+        for i in 0..h.open.len() { if h.open[i].2 < h.open[old].2 { old = i } }
+        h.close_file(h.open[old].0)
+    }
+    let fd = std.sys.Fs.open(path, .Read)?
+    let raw = std.os.into_raw(move fd)
+    h.open.push((f, raw, h.tick))
+    raw
+}
+
+/// Close file `f`'s handle, if it is open.
+pub fn Handles.close_file(mut h: Handles, f: u64) needs { std.sys.Fs } {
+    let keep: Vec<(u64, i32, u64)> = []
+    for (g, raw, used) in h.open {
+        if g == f { std.sys.Fs.close_quiet(std.os.from_raw(raw)) } else { keep.push((g, raw, used)) }
+    }
+    h.open = keep
+}
+
+/// Close every handle kept (the files are moved, renamed or let be).
+pub fn Handles.close_all(mut h: Handles) needs { std.sys.Fs } {
+    for (_, raw, _) in h.open { std.sys.Fs.close_quiet(std.os.from_raw(raw)) }
+    h.open = []
+}
+
+/// `len` bytes of file `f` at `at`, by its handle in `h`; one that fails
+/// is closed, to be opened afresh next time.
+priv fn read_kept(mut h: Handles, f: u64, path: str, at: u64, len: u64, mut into: std.bytes.Bytes) -> u64 needs { std.sys.Fs } fails { std.sys.IoError } {
+    let raw = h.raw_for(f, path)?
+    let fd = std.os.from_raw(raw)
+    let r: Result<u64, std.sys.IoError> = try { .Ok(std.sys.Fs.read_at(fd, at, len, mut into)?) } catch { e => .Err(e) }
+    let _ = std.os.into_raw(move fd)
+    match r {
+        .Ok(n) => n,
+        .Err(e) => {
+            h.close_file(f)
+            fail e
+        },
+    }
+}
+
 /// `len` bytes of piece `i` from `begin`, read from `t`'s files under `dir`
-/// (padding reads as zeros): a block to send a peer.
-pub fn read_block(dir: str, t: transfusion.meta.Torrent, i: u64, begin: u64, len: u64) -> Vec<u8> needs { std.sys.Fs } fails { std.sys.IoError } {
+/// by the handles in `h` (padding reads as zeros): a block to send a peer,
+/// or more of the piece to keep.
+pub fn read_block(mut h: Handles, dir: str, t: transfusion.meta.Torrent, i: u64, begin: u64, len: u64) -> Vec<u8> needs { std.sys.Fs } fails { std.sys.IoError } {
     let out: Vec<u8> = Vec.filled(len, 0u8)
     let at: u64 = 0
     for s in t.slices_of(i) {
@@ -60,11 +126,9 @@ pub fn read_block(dir: str, t: transfusion.meta.Torrent, i: u64, begin: u64, len
         let from = if begin > at { begin } else { at }
         let to = if begin + len < at + s.len { begin + len } else { at + s.len }
         if from < to && !t.files[s.file].pad {
-            let fd = std.sys.Fs.open(path_of(dir, t, s.file), .Read)?
-            defer std.sys.Fs.close_quiet(move fd)
             let want = to - from
             let got = std.bytes.Bytes.with_capacity(want)
-            let n = std.sys.Fs.read_at(fd, s.offset + (from - at), want, mut got)?
+            let n = read_kept(mut h, s.file, path_of(dir, t, s.file), s.offset + (from - at), want, mut got)?
             if n < want { fail std.sys.IoError { kind: .UnexpectedEof, path: path_of(dir, t, s.file) } }
             let bytes = got.view_of()
             for x in 0..want { out[from - begin + x] = bytes[x] }

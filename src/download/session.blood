@@ -234,6 +234,8 @@ pub struct Session {
     pub v2_found: Vec<std.sys.SocketAddr> = [],
     /// Pieces kept in memory to serve from; the engine sets its limit.
     pub cache: transfusion.storage.Cache = transfusion.storage.Cache {},
+    /// Its files kept open to read from while peers are served.
+    pub files: transfusion.storage.Handles = transfusion.storage.Handles {},
 }
 
 /// A file's piece layer, being fetched: `count` hashes of a layer `width`
@@ -500,6 +502,9 @@ priv fn flush(mut p: Peer) needs { std.sys.Net } fails { transfusion.net.NetErro
 
 /// One turn of the loop.
 pub fn Session.turn(mut s: Session) needs { std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Fs } {
+    // No one served: its files are let be (Windows would keep them from
+    // being moved or deleted while open).
+    if s.files.open.len() > 0 && !s.serving() { s.files.close_all() }
     s.connect_more()
     if s.peers.len() == 0 {
         // Nothing to wait on: do not spin.
@@ -1243,8 +1248,8 @@ priv fn Session.give(mut s: Session, k: u64) needs { std.sys.Fs } {
 priv fn Session.block(mut s: Session, r: Req) -> Vec<u8> needs { std.sys.Fs } fails { std.sys.IoError } {
     if s.cache.find(r.piece, r.begin, r.len) is .Some(b) { return b }
     let (start, len) = transfusion.storage.chunk_of(s.picker.piece_size(r.piece), r.begin)
-    if s.cache.limit == 0 || r.begin + r.len > start + len || len > s.cache.limit { return transfusion.storage.read_block(s.dir, s.t, r.piece, r.begin, r.len)? }
-    let data = transfusion.storage.read_block(s.dir, s.t, r.piece, start, len)?
+    if s.cache.limit == 0 || r.begin + r.len > start + len || len > s.cache.limit { return transfusion.storage.read_block(mut s.files, s.dir, s.t, r.piece, r.begin, r.len)? }
+    let data = transfusion.storage.read_block(mut s.files, s.dir, s.t, r.piece, start, len)?
     s.cache.reads = s.cache.reads + 1
     let block = data[r.begin - start..r.begin - start + r.len].to_vec()
     s.cache.put(r.piece, start, move data)
@@ -1338,7 +1343,8 @@ pub fn Session.let_go(mut s: Session, addrs: Vec<std.sys.SocketAddr>) needs { st
     s.pool = pool
 }
 
-pub fn Session.close(mut s: Session) needs { std.sys.Net } {
+pub fn Session.close(mut s: Session) needs { std.sys.Net, std.sys.Fs } {
     while s.peers.len() > 0 { s.drop_peer(s.peers.len() - 1) }
     s.cache.clear()
+    s.files.close_all()
 }
